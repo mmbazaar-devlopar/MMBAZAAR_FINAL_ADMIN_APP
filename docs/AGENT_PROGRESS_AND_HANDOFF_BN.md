@@ -9856,3 +9856,48 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Complete the remaining §18.2 order-level campaign attribution contract. Inspect the canonical Own order read/write path and the existing sector-attribution guard; add attribution only where a single eligible Own campaign/source can be proven, and preserve mixed/unclassified basket exclusions. Do not infer attribution from timestamps, customer identity or campaign dates.
 
+
+
+## 307. Own Business Marketing — Manual order attribution touch ledger (Blueprint §18.2 / P2)
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / Marketing, Growth & Retention.
+- **Blueprint alignment:** Remaining order-level attribution work in §18.2.
+- **Implemented:**
+  - Added an append-only own_business.order_attribution_touches ledger for manual source/channel observations against canonical Own orders. Each touch stores channel, source, medium, optional campaign ID, UTM source/medium/campaign/term/content, landing page, optional evidence reference, reason, actor and capture time.
+  - Added request-fingerprint idempotency and immutable records; multiple touches may be recorded for one order. No first-touch/last-touch winner, weighted model or ROI calculation is inferred.
+  - Attribution capture is fail-closed: the order must exist in the canonical Own order store, have a non-empty item array, have a normalized order_items count matching the order JSON, and contain no non-Own/unclassified item.
+  - If a campaign is linked, it must be scheduled/completed, permit the selected channel, and match every configured UTM value supplied by the operator. No campaign date/attribution window was invented because the approved attribution window and business timezone are not specified.
+  - Added a separate attribution-read RPC instead of changing the existing order-detail RPC contract. Ineligible/mixed/incomplete orders still load their detail but show attribution capture as disabled.
+  - Added an attribution panel to Own order detail, manual capture form, evidence/reason fields, immutable touch history and bilingual labels. Marketing campaign detail exposes a selectable campaign ID for manual linking.
+- **Attribution boundary:** This is a manual, evidence-backed observation ledger, not automated checkout attribution. The admin app does not own the customer checkout writer, so no public/anonymous attribution endpoint or assumed checkout token was introduced. Automatic UTM capture at checkout and conversion/ROI reporting remain external integration work.
+- **Changed files:**
+  - supabase/migrations/20270101900000_own_order_manual_campaign_attribution_touches.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderAttributionPanel.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/presentation/OwnMarketingView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Attribution schema, manual write/read RPCs, fail-closed Own-order guard and UTM/campaign matching: abc7ec81f597832cfb947709c513c1d5baab35c4, 91a01a6351db0a4aaa3bec21ba37ed4fb0244e17, 62507fa5875100a533e0f119ae7710693464588b, 3fe66902d34d5479c281a9a18735ea86711855af, 2b704321db6c8f2d0fcb6519cb5a7ba810960721, d2eaacdfdfaf6e21dfd8825e3e737e6f0c753967
+  - Order attribution domain contracts and eligibility: d8371e9b51c2896b49c7b6abaa4ee23b4f1f0974, e8376d83b4d3a5471684f3b3fd96cf0eb52f753f
+  - Repository mapping and write action: f0452259e7bc8db813c48d12c5555abc82dfdc4e, 421b68c28e628354009610f535582c96e085ae5c
+  - Controller state/action: ee69496b06631af81d3c9b3df1ceb264d6e9f76a, 1fee3132df39e6bb535182b6be78c2f70ae3adae
+  - Attribution panel and order-detail integration: 2bc612b303c01c6ababd32780f1a6bdbeb16a4fc, 8d80b3249586218b58212de0a64ee39bc3547237, d4b0d2e96c8ff35f905b6616d6affca915b91c8e, 4541821762b9a031cf3ac3e24a74e39311f42f47, 33f1df01daacc26ccbe094717ea0d73f4557c1e0, 4917a1d2d7619a70da95765e10ed8592efc16aa6
+  - Activity wiring and campaign ID copy: 1aa1c00f294bc6f71805327e63b13d87e5e7eb64, d13b4a1cc5449e4d9bacde037dde7d75e1f32482
+  - English/Bengali resources: 6c5274e5f59ac3bf1afa2e9c1f31f96d10db5193, 86b6dd4d6a0a18a20370dc02f7cf394e8e5bfe94, 28657e23485d807ade20ac4af3e7026167f0558f, f63a58d14cfa7aa4cd0eed1b5cc5e0805b64b9fa
+  - Progress/handoff: this commit.
+- **Known limitations / deployment notes:**
+  - The migration is written but not applied. Order attribution UI requires migration deployment first.
+  - Only manual touches can be recorded. No checkout SDK, storefront callback, signed attribution token, automatic UTM ingestion, deterministic conversion model, spend import, ROI/CAC calculation or customer-level audience export was added.
+  - Campaign-linked manual touches require a scheduled/completed campaign and matching configured channel/UTM values. The system deliberately does not infer a campaign attribution window from order timestamps.
+  - Mixed, incomplete or unclassified orders remain ineligible; the UI still permits ordinary order detail.
+  - No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Implement the Own Business product-launch readiness checklist under Blueprint §18.5, linking only existing Own products, approved creative assets and campaign landing-page metadata. The checklist must not publish products, change prices/stock, or imply an external launch unless the existing product/catalog workflow confirms it.
+
