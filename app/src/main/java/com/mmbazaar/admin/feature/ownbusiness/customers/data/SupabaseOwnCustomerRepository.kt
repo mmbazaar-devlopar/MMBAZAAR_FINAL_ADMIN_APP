@@ -186,7 +186,42 @@ class SupabaseOwnCustomerRepository(
                 ))
             }
         }
-        return OwnSupportTicketDetail(mapTicket(row), events, messages, row.optString("sla_state"))
+        val attemptRows = row.optJSONArray("call_attempts") ?: JSONArray()
+        val callAttempts = buildList {
+            for (i in 0 until attemptRows.length()) {
+                val attempt = attemptRows.optJSONObject(i) ?: continue
+                val attemptId = attempt.optString("id").trim()
+                if (attemptId.isBlank()) continue
+                add(OwnSupportTicketCallAttempt(
+                    id = attemptId,
+                    outcome = attempt.optString("outcome"),
+                    contactChannel = attempt.optString("contact_channel"),
+                    durationSeconds = attempt.optInt("duration_seconds"),
+                    followUpAt = attempt.optString("follow_up_at").takeIf { it != "null" }.orEmpty(),
+                    note = attempt.optString("note"),
+                    actorId = attempt.optString("actor_id"),
+                    attemptedAt = attempt.optString("attempted_at")
+                ))
+            }
+        }
+        return OwnSupportTicketDetail(
+            mapTicket(row), events, messages, row.optString("sla_state"),
+            callAttempts, row.optInt("call_attempts_total_count", callAttempts.size),
+            row.optBoolean("call_attempts_truncated", false)
+        )
+    }
+
+    override suspend fun recordSupportTicketCallAttempt(
+        ticketId: String, outcome: String, durationSeconds: Int, followUpAt: String?, note: String
+    ) {
+        require(ticketId.isNotBlank() && outcome.isNotBlank() && durationSeconds in 0..3600)
+        require(note.trim().length in 4..2000)
+        rpc("/rest/v1/rpc/admin_record_own_support_ticket_call_attempt", JSONObject()
+            .put("p_request_id", java.util.UUID.randomUUID().toString())
+            .put("p_ticket_id", ticketId).put("p_outcome", outcome)
+            .put("p_duration_seconds", durationSeconds)
+            .put("p_follow_up_at", followUpAt?.takeIf(String::isNotBlank) ?: JSONObject.NULL)
+            .put("p_note", note.trim()))
     }
 
     override suspend fun requestCustomerMerge(sourceKey: String, targetKey: String, reason: String): String =
