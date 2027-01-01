@@ -16,6 +16,7 @@ import com.mmbazaar.admin.core.design.AdminDesignTokens
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProduct
 import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.*
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseDestinationOption
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnActiveBinOption
 import java.math.BigDecimal
 
 /** Own-only procurement workspace. All writes are routed through the authenticated procurement controller. */
@@ -38,7 +39,7 @@ class OwnProcurementView(
         fun receivePurchaseOrder(id: String, lines: List<OwnProcurementReceiptLineInput>, reference: String, note: String)
         fun registerInvoice(input: OwnSupplierInvoiceInput)
         fun openGoodsReceipt(id: String)
-        fun inspectReceipt(id: String, lines: List<OwnProcurementInspectionLineInput>, note: String)
+        fun inspectReceipt(id: String, lines: List<OwnProcurementInspectionLineInput>, binId: String?, note: String)
         fun openInvoice(id: String)
         fun reviewInvoice(id: String, approve: Boolean, reason: String)
         fun recordInvoiceVariance(id: String, reason: String)
@@ -568,7 +569,9 @@ class OwnProcurementView(
                 }
             }
             if (grn.status == "inspection_pending") {
-                panel.addView(button(context.getString(R.string.own_procurement_ui_complete_inspection)) { showInspectionDialog(grn) }, spaced())
+                panel.addView(button(context.getString(R.string.own_procurement_ui_complete_inspection)) {
+                    showInspectionDialog(grn, state.goodsReceiptPurchaseOrderDetail, state.activeBins)
+                }, spaced())
             }
             details.addView(panel, spaced())
         }
@@ -1008,24 +1011,63 @@ class OwnProcurementView(
             }.show()
     }
 
-    private fun showInspectionDialog(grn: OwnGoodsReceiptDetail) {
+    private fun showInspectionDialog(
+        grn: OwnGoodsReceiptDetail,
+        purchaseOrder: OwnPurchaseOrderDetail?,
+        activeBins: List<OwnActiveBinOption>
+    ) {
         val fields = grn.items.filter { it.inspectionStatus == "pending" }.map { line ->
             line to input(context.getString(R.string.own_procurement_ui_accepted_qty_hint, line.productTitle), InputType.TYPE_CLASS_NUMBER)
                 .apply { setText(line.receivedQuantity.toString()) }
+        }
+        if (fields.isEmpty()) return
+        val warehouseId = purchaseOrder?.deliveryAddressSnapshot?.warehouseId
+        val eligibleBins = if (warehouseId == null) emptyList() else activeBins.filter { it.warehouseId == warehouseId }
+        var selectedBinId: String? = null
+        val binPicker = TextView(context).apply {
+            text = context.getString(R.string.own_procurement_ui_grn_destination_select)
+            textSize = 14f
+            setTextColor(INK)
+            setPadding(dp(10), dp(13), dp(10), dp(13))
+            setBackground(cardBackground())
+            isEnabled = eligibleBins.isNotEmpty()
+            setOnClickListener {
+                AlertDialog.Builder(context)
+                    .setTitle(R.string.own_procurement_ui_grn_destination_title)
+                    .setSingleChoiceItems(eligibleBins.map { it.displayName }.toTypedArray(), -1) { dialog, which ->
+                        selectedBinId = eligibleBins[which].id
+                        text = eligibleBins[which].displayName
+                        dialog.dismiss()
+                    }
+                    .setNegativeButton(R.string.own_procurement_ui_cancel, null)
+                    .show()
+            }
         }
         val note = input(context.getString(R.string.own_procurement_ui_inspection_note_hint))
         val form = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(8), dp(20), dp(4))
+            addView(label(context.getString(R.string.own_procurement_ui_grn_destination_notice), 12f, MUTED))
+            if (warehouseId == null) {
+                addView(label(context.getString(R.string.own_procurement_ui_grn_destination_no_snapshot), 12f, DANGER, true), spaced())
+            } else if (eligibleBins.isEmpty()) {
+                addView(label(context.getString(R.string.own_procurement_ui_grn_destination_no_active_bins), 12f, DANGER, true), spaced())
+            }
+            addView(binPicker, spaced())
             fields.forEach { (line, field) ->
-                addView(label(context.getString(R.string.own_procurement_ui_received_qty, line.productTitle, line.receivedQuantity), 12f, MUTED))
+                addView(label(context.getString(R.string.own_procurement_ui_received_qty, line.productTitle, line.receivedQuantity), 12f, MUTED), spaced())
                 addView(field, spaced())
             }
             addView(note, spaced())
         }
-        AlertDialog.Builder(context).setTitle(context.getString(R.string.own_procurement_ui_quality_inspection_title))
-            .setView(form).setNegativeButton("বাতিল", null)
-            .setPositiveButton(context.getString(R.string.own_procurement_ui_inspection_complete)) { _, _ ->
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_procurement_ui_quality_inspection_title))
+            .setView(form)
+            .setNegativeButton(context.getString(R.string.own_procurement_ui_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_procurement_ui_inspection_complete), null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val lines = fields.map { (line, field) ->
                     val accepted = field.text.toString().toIntOrNull() ?: 0
                     OwnProcurementInspectionLineInput(
@@ -1033,8 +1075,21 @@ class OwnProcurementView(
                         note.text.toString()
                     )
                 }
-                actions.inspectReceipt(grn.id, lines, note.text.toString())
-            }.show()
+                val acceptedTotal = lines.sumOf { it.acceptedQuantity }
+                if (acceptedTotal > 0 && warehouseId == null) {
+                    binPicker.error = context.getString(R.string.own_procurement_ui_grn_destination_no_snapshot)
+                    return@setOnClickListener
+                }
+                if (acceptedTotal > 0 && (selectedBinId == null || eligibleBins.none { it.id == selectedBinId })) {
+                    binPicker.error = context.getString(R.string.own_procurement_ui_grn_destination_required)
+                    return@setOnClickListener
+                }
+                actions.inspectReceipt(grn.id, lines, if (acceptedTotal > 0) selectedBinId else null, note.text.toString())
+                dialog.dismiss()
+            }
+        }
+        dialog.show()
+        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.92f).toInt(), -2)
     }
 
     private fun showInvoiceReviewDialog(invoice: OwnSupplierInvoiceDetail) {
