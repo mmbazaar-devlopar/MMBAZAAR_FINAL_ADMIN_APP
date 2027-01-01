@@ -1568,6 +1568,22 @@ class SupabaseOwnOrderRepository(
                         deliveryProofReference = row.optString("delivery_proof_reference"),
                         receivedBy = row.optString("received_by"),
                         returnedAt = row.optString("returned_at").takeIf { it != "null" }.orEmpty(),
+                        effectiveStatus = row.optString("effective_status").takeIf { it.isNotBlank() && it != "null" }
+                            ?: row.optString("status"),
+                        effectiveTrackingReference = row.optString("effective_tracking_reference")
+                            .takeIf { it.isNotBlank() && it != "null" } ?: row.optString("tracking_reference"),
+                        effectiveDeliveredAt = row.optString("effective_delivered_at")
+                            .takeIf { it.isNotBlank() && it != "null" }
+                            ?: row.optString("delivered_at").takeIf { it != "null" }.orEmpty(),
+                        effectiveDeliveryProofReference = row.optString("effective_delivery_proof_reference")
+                            .takeIf { it.isNotBlank() && it != "null" } ?: row.optString("delivery_proof_reference"),
+                        effectiveReceivedBy = row.optString("effective_received_by")
+                            .takeIf { it.isNotBlank() && it != "null" } ?: row.optString("received_by"),
+                        effectiveReturnedAt = row.optString("effective_returned_at")
+                            .takeIf { it.isNotBlank() && it != "null" }
+                            ?: row.optString("returned_at").takeIf { it != "null" }.orEmpty(),
+                        effectiveReattemptId = row.optString("effective_reattempt_id")
+                            .takeIf { it.isNotBlank() && it != "null" }.orEmpty(),
                         attempts = attempts,
                         items = packageItems,
                         rtoReturnId = row.optString("rto_return_id").takeIf { it != "null" }.orEmpty(),
