@@ -6991,3 +6991,44 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Handoff update: recorded by this documentation commit.
 - **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Continue Own Business Procurement retrofit by inspecting the existing vendor lifecycle and permission/read contracts, then implement the missing vendor archive/reactivate flow without changing approved invoice/payable snapshots or deleting historical vendor references.
+
+
+## 233. Own Procurement vendor archive and reactivation lifecycle
+
+- **Updated at:** 2027-01-01 09:17 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Procurement / Vendor Lifecycle.
+- **Blueprint alignment:** Own Business-only vendor ownership; permission-enforced lifecycle transition; immutable historical purchase-order, invoice and payable references; reason-bearing audit trail; no physical deletion or cross-business data access.
+- **Inspected source-backed gap:**
+  - The vendor table already supported `active`, `on_hold` and `archived` states, and purchase-order issuance already required an active vendor.
+  - Vendor save rejected edits to archived rows, but the vendor read RPC excluded archived rows and no controlled reactivation/archive command existed.
+  - Vendor records are referenced by historical procurement records with restrictive foreign keys, so physical deletion would be unsafe and unnecessary.
+- **Implemented in this batch:**
+  - Added a Finance/Procurement-scope lifecycle RPC protected by the existing server-side `can_manage_products()` authorization.
+  - The RPC locks the vendor row, accepts only archive or reactivate targets, requires a non-empty reason, validates the transition, updates actor/timestamp and writes an append-only procurement audit event with previous/new status and reason.
+  - Updated the vendor read model to include archived vendors, sorted after active/on-hold vendors, enabling explicit reactivation without creating a duplicate vendor identity.
+  - Added typed repository/controller transition wiring and localized archive/reactivate actions with a reason-bearing confirmation dialog.
+  - Preserved existing purchase-order active-vendor enforcement and all historical invoice/payable references. No vendor, invoice, PO, payable or ledger rows were deleted or rewritten.
+- **Changed files:**
+  - `supabase/migrations/20270101220000_own_procurement_vendor_archive_reactivation.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Domain contract: `e0400b0c3ebe1217aad03519600540601004a83c`
+  - Repository RPC mapping: `38e1cd89628e5374d1b9d12e370c8112d3a40c10`
+  - Controller transition: `19ce6d21218c1b351dff409eb9aa08447a2b79aa`
+  - Vendor UI actions: `8bee1ebf64aeddbc04bee760f58c9e8c3547ab35`
+  - Activity action wiring: `902c6ca0ca0cf753c8d8de8220c4adc462fc7584`
+  - English resources: `d731cb04f6c0426ef1876538279286e2da790328`
+  - Bengali resources: `292d2bd6f798b0ad0a33612c550766304c4844c4`
+  - SQL migration: `b9f03525974493daeabd0a6ce2cb67099c86567a`
+  - Progress handoff: recorded by this update.
+- **UI/action traceability:** Own Business → Procurement → Vendor list → Archive / Reactivate. Both actions require a reason and are routed through the authenticated repository RPC; the server remains authoritative.
+- **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Inspect the Own Procurement vendor read model and RFQ vendor-selection flow for stale archived/on-hold vendor eligibility; add server-side lifecycle revalidation to RFQ creation and ensure archived vendors remain visible only for historical records/reactivation, not new sourcing.
