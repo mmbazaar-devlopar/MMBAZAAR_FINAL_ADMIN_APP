@@ -28,7 +28,9 @@ data class OwnMarketingCampaignEvent(
     val version: Long,
     val reason: String,
     val actorId: String,
-    val createdAt: String
+    val createdAt: String,
+    val beforeStateJson: String = "{}",
+    val afterStateJson: String = "{}"
 )
 
 data class OwnMarketingCampaign(
