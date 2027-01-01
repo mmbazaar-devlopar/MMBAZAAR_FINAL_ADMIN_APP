@@ -3258,4 +3258,5 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_inventory_brand">MM BAZAAR / OWN BUSINESS</string>
     <string name="own_bin_stock_history_from">থেকে: %1$s</string>
     <string name="own_bin_stock_history_to">পর্যন্ত: %1$s</string>
+    <string name="own_warehouse_brand">MM BAZAAR / OWN BUSINESS</string>
 </resources>
