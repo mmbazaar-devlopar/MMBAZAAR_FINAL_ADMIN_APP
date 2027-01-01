@@ -143,7 +143,7 @@ class OwnKnowledgeBaseView(
         if (article.summary.isNotBlank()) card.addView(text(article.summary, 13f, INK), spaced())
         card.addView(text(article.bodyMarkdown, 13f, INK), spaced())
         article.publishedSnapshot?.takeIf { it.version != article.contentVersion }?.let { published ->
-            val publishedCard = card()
+            val publishedCard = this.card()
             publishedCard.addView(text(
                 "Currently published snapshot • content v" + published.version,
                 13f, BRAND, true
@@ -151,7 +151,7 @@ class OwnKnowledgeBaseView(
             publishedCard.addView(text(published.title, 15f, INK, true), spaced())
             if (published.summary.isNotBlank()) publishedCard.addView(text(published.summary, 12f, MUTED), spaced())
             publishedCard.addView(text(published.bodyMarkdown, 12f, INK), spaced())
-            detail.addView(publishedCard, spaced())
+            card.addView(publishedCard, spaced())
         }
         if (article.tags.isNotEmpty()) card.addView(text("Tags: " + article.tags.joinToString(", "), 11f, MUTED), spaced())
         card.addView(text(
