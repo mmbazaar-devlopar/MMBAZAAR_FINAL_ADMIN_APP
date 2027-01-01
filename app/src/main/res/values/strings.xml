@@ -2818,5 +2818,5 @@ Actor: %4$s</string>
     <string name="own_order_detail_package_width_hint">Width in millimetres (optional)</string>
     <string name="own_order_detail_package_height_hint">Height in millimetres (optional)</string>
     <string name="own_order_detail_package_reason_hint">Reason for adding package(s)</string>
-    <string name="own_order_detail_package_validation">Enter a package label, positive optional dimensions and a 3–2,000 character reason.</string>
+    <string name="own_order_detail_package_validation">Enter a package label, tracking reference, positive optional dimensions and a 3–2,000 character reason.</string>
 </resources>
