@@ -9400,3 +9400,41 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Progress/handoff: this commit.
 - **Known limitations / deployment notes:** This is an explicit manual breakdown and arithmetic validation, not an automatic price/discount policy engine. Finance must enter item amount, discount deduction, delivery and fee components with reasons. No price or discount is inferred from aggregate order totals. The migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Add a bounded Own refund approval allocation/event audit export projection with role-scoped columns and PII-safe CSV export; keep approval, item allocation and actual refund records immutable and do not expose customer phone/address by default.
+
+
+## 298. Own refund approval PII-safe audit CSV export
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Finance / Refund approval audit export.
+- **Blueprint alignment:** Master Blueprint §14.25–§14.26. Export is finance-only, order-scoped, date-filterable, bounded and excludes direct customer/staff identifiers and free-text reasons.
+- **Implemented:**
+  - Added an authenticated finance-only refund approval audit export RPC with a maximum 1,000-row deterministic projection and explicit truncation metadata.
+  - Fixed export columns cover approval, Own order, return and collection references, amount/method/channel/status, approval timestamps, pseudonymous requester/approver references, allocation components, accepted quantities, item/discount amounts and recent event summaries.
+  - Raw staff UUIDs are replaced by order-scoped pseudonymous hashes. Customer name, phone, email, address and free-text request/decision/item reasons are not exported; reason hashes are included for audit integrity.
+  - Added immutable export audit records with actor, Own order, date filters, row count, truncation flag and export purpose.
+  - Added Kotlin repository CSV serialization using the server-provided fixed columns, controller export action, Order Detail finance-only export dialog and Android document-save handoff.
+  - Added Bengali and English privacy explanations and export-purpose validation.
+- **Changed files:**
+  - supabase/migrations/20270101800000_own_refund_approval_audit_export.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - PII-safe export SQL: 02242467e8f58f5593fae1e0a5350a4af1000393
+  - Export repository: 438269caae8f04774fcf950336bfd1a90b974336
+  - Export controller: 0ad3c8ba12eac904e2a9ded972af017d8f4ec4d1
+  - Export UI: 13ed06f34363250795824317d366a1505f556410, 21c38f008c36c02e6dc07b0715799b4cb37c014f
+  - Activity wiring: f7e6660125878402e0f8011106d80da39a821a6e
+  - English resources: 2c9f837c8ae0ea68b2d65f61637ed49ea4cb9dea
+  - Bengali resources: 22a113d50008f4a95d37307aac87d43d8c688fab
+  - Master Blueprint: pending documentation commit.
+  - Progress/handoff: this commit.
+- **Known limitations / deployment notes:** Export is bounded to 1,000 flattened approval/allocation rows and does not yet provide older-page export continuation. Raw free-text reasons are intentionally omitted from CSV; only their hashes are exported. The migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Inspect the remaining Own Business Finance collection reconciliation and daily cash close requirements in the Master Blueprint and latest handoff; implement the next incomplete source-backed cash reconciliation subfeature without treating order payable or order status as evidence of collection.
