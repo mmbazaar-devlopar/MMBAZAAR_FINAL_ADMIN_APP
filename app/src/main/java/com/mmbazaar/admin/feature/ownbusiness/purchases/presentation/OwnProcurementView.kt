@@ -347,6 +347,43 @@ class OwnProcurementView(
                             receiptLine.rejectedQuantity,
                             procurementStatusLabel(receiptLine.inspectionStatus)
                         ), 11f, MUTED))
+                        receiptLine.inventoryPosting?.let { posting ->
+                            receiptCard.addView(label(
+                                context.getString(
+                                    R.string.own_procurement_ui_grn_inventory_posted,
+                                    posting.ledgerEntryId,
+                                    posting.quantity,
+                                    posting.unitCost.toPlainString(),
+                                    posting.totalCost?.toPlainString() ?: context.getString(R.string.own_procurement_ui_not_available)
+                                ), 11f, INK, true
+                            ))
+                            if (posting.quantity != receiptLine.acceptedQuantity) {
+                                receiptCard.addView(label(
+                                    context.getString(R.string.own_procurement_ui_grn_inventory_quantity_mismatch),
+                                    10f, DANGER, true
+                                ))
+                            }
+                            if (posting.vendorName.isNotBlank()) {
+                                receiptCard.addView(label(context.getString(
+                                    R.string.own_procurement_ui_grn_inventory_vendor, posting.vendorName
+                                ), 10f, MUTED))
+                            }
+                            if (posting.invoiceReference.isNotBlank()) {
+                                receiptCard.addView(label(context.getString(
+                                    R.string.own_procurement_ui_grn_inventory_invoice, posting.invoiceReference
+                                ), 10f, MUTED))
+                            }
+                        } ?: if (receiptLine.acceptedQuantity > 0) {
+                            receiptCard.addView(label(
+                                context.getString(R.string.own_procurement_ui_po_receipt_missing_inventory_posting),
+                                10f, DANGER, true
+                            ))
+                        } else {
+                            receiptCard.addView(label(
+                                context.getString(R.string.own_procurement_ui_po_receipt_no_posting_expected),
+                                10f, MUTED
+                            ))
+                        }
                         if (receiptLine.inspectionNote.isNotBlank()) {
                             receiptCard.addView(label(context.getString(
                                 R.string.own_procurement_ui_po_receipt_inspection_note, receiptLine.inspectionNote
