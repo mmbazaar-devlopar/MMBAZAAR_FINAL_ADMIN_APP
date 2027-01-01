@@ -20,6 +20,8 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionOutcom
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnDeliveryExpense
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCashDrawerEvent
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCashDrawerSnapshot
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnLegacyPaymentChannelRecord
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnLegacyPaymentChannelEvent
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCashDrawerOverview
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionSettlementOverview
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnUnsettledCollection
@@ -483,6 +485,86 @@ class SupabaseOwnExpenseRepository(
             throw failure
         } catch (failure: IOException) {
             throw OwnDeliveryExpenseOutcomeUnknownException(failure)
+        }
+    }
+
+    override suspend fun fetchLegacyPaymentChannelQueue(): List<OwnLegacyPaymentChannelRecord> {
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_list_own_legacy_payment_channel_records",
+                body = JSONObject().put("p_limit", 200).toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+        return mapLegacyPaymentChannelQueue(JSONObject(response.body))
+    }
+
+    override suspend fun classifyLegacyPaymentChannel(
+        recordType: String,
+        recordId: String,
+        paymentChannel: String,
+        reason: String,
+        reverse: Boolean
+    ): List<OwnLegacyPaymentChannelRecord> {
+        require(recordType in setOf("collection", "refund") && recordId.isNotBlank())
+        require(reason.trim().length in 3..1000)
+        val path = if (reverse) {
+            "/rest/v1/rpc/admin_reverse_own_legacy_payment_channel_classification"
+        } else {
+            require(paymentChannel in setOf("cash", "cod_cash", "cod_courier", "bank", "mobile_wallet", "card", "other"))
+            "/rest/v1/rpc/admin_classify_own_legacy_payment_channel"
+        }
+        val body = JSONObject()
+            .put("p_request_id", java.util.UUID.randomUUID().toString())
+            .put("p_record_type", recordType)
+            .put("p_record_id", recordId)
+            .put("p_reason", reason.trim())
+        if (!reverse) body.put("p_payment_channel", paymentChannel)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(method = "POST", pathAndQuery = path, body = body.toString())
+        )
+        requireSuccess(response.statusCode)
+        return mapLegacyPaymentChannelQueue(JSONObject(response.body))
+    }
+
+    private fun mapLegacyPaymentChannelQueue(payload: JSONObject): List<OwnLegacyPaymentChannelRecord> {
+        val rows = payload.optJSONArray("records") ?: JSONArray()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("record_id").trim()
+                if (id.isBlank()) continue
+                val eventRows = row.optJSONArray("events") ?: JSONArray()
+                val events = buildList {
+                    for (eventIndex in 0 until eventRows.length()) {
+                        val event = eventRows.optJSONObject(eventIndex) ?: continue
+                        val eventId = event.optString("event_id").trim()
+                        if (eventId.isBlank()) continue
+                        add(OwnLegacyPaymentChannelEvent(
+                            eventId = eventId,
+                            eventType = event.optString("event_type"),
+                            paymentChannel = event.optString("payment_channel").takeIf { it != "null" }.orEmpty(),
+                            reason = event.optString("reason"),
+                            actorId = event.optString("actor_id"),
+                            createdAt = event.optString("created_at")
+                        ))
+                    }
+                }
+                add(OwnLegacyPaymentChannelRecord(
+                    recordType = row.optString("record_type"),
+                    recordId = id,
+                    orderId = row.optString("order_id"),
+                    amount = decimal(row, "amount"),
+                    reference = row.optString("reference"),
+                    recordedAt = row.optString("recorded_at"),
+                    effectiveChannel = row.optString("effective_channel").takeIf { it != "null" }.orEmpty(),
+                    settled = row.optBoolean("settled", false),
+                    drawerClosed = row.optBoolean("drawer_closed", false),
+                    canChange = row.optBoolean("can_change", false),
+                    events = events
+                ))
+            }
         }
     }
 
