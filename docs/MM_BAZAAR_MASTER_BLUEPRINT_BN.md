@@ -2222,6 +2222,7 @@ Agent কোনো planning-only phase তৈরি করবে না। এ�
 17.9 Knowledge base, FAQ and internal SOP search.
 17.10 Customer identity merge requests must capture a conflict snapshot for email, display name and default address. Approval requires an independent reviewer and an explicit source/target choice for each conflict; merge execution is version-guarded and reason-bearing.
 17.11 Merge aliases preserve order history, consent history, customer addresses, support tickets, feedback and privacy-request continuity. Verification state must remain bound to the exact selected contact value; a merge must never silently upgrade an unselected email or phone to verified.
+17.12 Support-ticket phone call attempts are immutable, request-idempotent records with controlled outcome codes, duration, note, actor and optional future follow-up timestamp. Callback-requested outcomes require a follow-up time; ticket detail exposes the newest 50 attempts and explicit truncation metadata.
 
 ## 18. Marketing, growth & retention
 18.1 Campaign planning calendar, owner, budget and approval.  
