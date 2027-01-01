@@ -45,8 +45,19 @@ data class OwnWarehouseSnapshot(
     val truncated: Boolean
 )
 
+data class OwnWarehouseEvent(
+    val eventId: String,
+    val eventType: String,
+    val previousSnapshot: String?,
+    val nextSnapshot: String,
+    val reason: String,
+    val actorId: String,
+    val createdAt: String
+)
+
 interface OwnWarehouseRepository {
     suspend fun load(): OwnWarehouseSnapshot
+    suspend fun loadHistory(warehouseId: String, limit: Int = 50): List<OwnWarehouseEvent>
     suspend fun save(
         warehouseId: String?,
         expectedVersion: Long,
