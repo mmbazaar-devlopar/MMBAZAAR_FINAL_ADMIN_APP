@@ -2837,4 +2837,11 @@ Actor: %4$s</string>
     <string name="own_orders_ui_status_partially_delivered">Partially delivered</string>
     <string name="own_orders_ui_status_returned_to_origin">Returned to origin</string>
     <string name="own_order_detail_package_progress">Packages: %1$d delivered • %2$d returned • %3$d in progress • %4$d total</string>
+
+    <string name="own_order_detail_package_contents">Manage package contents</string>
+    <string name="own_order_detail_package_content_line">%1$s • %2$d units</string>
+    <string name="own_order_detail_package_content_quantity">Quantity assigned to this package (0 = not included)</string>
+    <string name="own_order_detail_package_content_reason">Reason for package allocation (required)</string>
+    <string name="own_order_detail_package_contents_policy">Package allocations must reconcile exactly to the original ordered quantities across all packages before a courier manifest can be created. This does not change the order or stock ledger.</string>
+    <string name="own_order_detail_package_contents_validation">Assign at least one positive item quantity and provide a 3–2,000 character reason.</string>
 </resources>
