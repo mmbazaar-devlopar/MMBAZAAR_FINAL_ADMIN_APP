@@ -104,11 +104,6 @@ begin
    p_product_id,p_quantity_delta,v_cost,v_stock,v_after,left(v_reason,2000),auth.uid()
  ) returning id into v_adjustment_id;
 
- insert into own_business.procurement_audit(entity_type,entity_id,action,actor_id,details)
- values('inventory_adjustment',v_adjustment_id,'bin_assigned_adjustment',auth.uid(),jsonb_build_object(
-   'product_id',p_product_id,'bin_id',p_bin_id,'quantity_delta',p_quantity_delta,
-   'stock_before',v_stock,'stock_after',v_after,'bin_event_id',v_event_id
- ));
  return v_event_id;
 end $$;
 
