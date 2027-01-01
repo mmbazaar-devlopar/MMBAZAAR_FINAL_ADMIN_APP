@@ -497,6 +497,18 @@ data class OwnOrderShipmentPackageAttempt(
     val attemptedAt: String
 )
 
+data class OwnPackageRtoReattemptAttempt(
+    val attemptId: String,
+    val attemptNumber: Int,
+    val outcome: String,
+    val recipientName: String,
+    val receiverPhone: String,
+    val evidenceReference: String,
+    val note: String,
+    val reason: String,
+    val attemptedAt: String
+)
+
 data class OwnPackageRtoReattempt(
     val reattemptId: String,
     val manifestId: String,
@@ -508,7 +520,15 @@ data class OwnPackageRtoReattempt(
     val reason: String,
     val createdAt: String,
     val pickupConfirmedAt: String,
-    val pickupConfirmationReference: String
+    val pickupConfirmationReference: String,
+    val dispatchedAt: String = "",
+    val dispatchReference: String = "",
+    val deliveredAt: String = "",
+    val deliveryProofReference: String = "",
+    val receivedBy: String = "",
+    val returnedAt: String = "",
+    val attempts: List<OwnPackageRtoReattemptAttempt> = emptyList(),
+    val trackingEvents: List<OwnOrderShipmentTrackingEvent> = emptyList()
 )
 
 data class OwnOrderShipmentPackage(
@@ -543,7 +563,8 @@ data class OwnOrderShipmentTrackingEvent(
     val recordedAt: String,
     val packageId: String = "",
     val packageNumber: Int? = null,
-    val packageLabel: String = ""
+    val packageLabel: String = "",
+    val packageReattemptId: String = ""
 )
 
 data class OwnOrderDeliveryAttempt(
@@ -869,6 +890,27 @@ interface OwnOrderRepository {
         notes: String, reason: String
     ): String {
         throw UnsupportedOperationException("Own package RTO reattempt is unavailable")
+    }
+
+    suspend fun recordOwnPackageRtoReattemptTrackingEvent(
+        orderId: String, reattemptId: String, expectedVersion: Long,
+        eventType: String, eventLocation: String, description: String, occurredAt: String
+    ): OwnOrderShipmentSnapshot {
+        throw UnsupportedOperationException("Own package reattempt tracking is unavailable")
+    }
+
+    suspend fun dispatchOwnPackageRtoReattempt(
+        orderId: String, reattemptId: String, expectedVersion: Long,
+        dispatchReference: String, reason: String
+    ): OwnOrderShipmentSnapshot {
+        throw UnsupportedOperationException("Own package reattempt dispatch is unavailable")
+    }
+
+    suspend fun recordOwnPackageRtoReattemptAttempt(
+        orderId: String, reattemptId: String, expectedVersion: Long, outcome: String,
+        recipientName: String, receiverPhone: String, evidenceReference: String, note: String, reason: String
+    ): OwnOrderShipmentSnapshot {
+        throw UnsupportedOperationException("Own package reattempt delivery attempt is unavailable")
     }
 
     suspend fun setOwnOrderPackageContents(
