@@ -344,7 +344,7 @@ class OwnMarketingView(
                 ), spaced())
                 launchCard.addView(text(check.evidence, 10f, MUTED), spaced())
             }
-            launchCard.addView(button("Refresh launch readiness snapshot", !saving) {
+            if (canApproveCreative) launchCard.addView(button("Refresh launch readiness snapshot", !saving) {
                 showReason("Refresh product launch checklist") {
                     actions.refreshLaunchChecklist(
                         campaign.id, launchProduct.id, launchProduct.version, it
