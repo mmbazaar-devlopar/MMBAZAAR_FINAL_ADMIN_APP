@@ -527,6 +527,8 @@ class OwnProcurementView(
             details.addView(panel, spaced())
         }
 
+    }
+
     private fun showRfqDialog(requisition: OwnPurchaseRequisitionDetail) {
         // Archived and on-hold vendors remain visible in the vendor register for
         // history/reactivation, but must never be offered for a new sourcing event.
