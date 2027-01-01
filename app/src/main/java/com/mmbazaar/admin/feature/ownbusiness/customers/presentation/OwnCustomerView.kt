@@ -236,7 +236,7 @@ class OwnCustomerView(
             card.addView(label(request.reason, 11f, MUTED))
             val conflicts = runCatching { JSONObject(request.conflictSnapshot) }.getOrNull()
             if (conflicts != null && conflicts.length() > 0) {
-                card.addView(label("Conflicts: " + conflicts.keys().asSequence().joinToString(", "), 11f, MUTED))
+                card.addView(label(context.getString(R.string.own_customer_merge_conflicts, conflicts.keys().asSequence().joinToString(", ")), 11f, MUTED))
             }
             if (request.status == "submitted") {
                 card.addView(button("Approve and merge with conflict resolution") {
@@ -247,7 +247,7 @@ class OwnCustomerView(
                 }, spaced())
             } else if (request.status == "approved") {
                 card.addView(label(
-                    "Merged at " + request.mergedAt + " • reviewer …" + request.reviewedBy.takeLast(6),
+                    context.getString(R.string.own_customer_merge_done, request.mergedAt, request.reviewedBy.takeLast(6)),
                     11f, MUTED
                 ))
             }
@@ -313,36 +313,46 @@ class OwnCustomerView(
             resolution.put(key, choices.firstOrNull()?.second.orEmpty())
         }
         if (approve && conflicts.has("email_conflict")) {
-            addChoice("Keep email from", listOf("Target customer" to "target", "Source customer" to "source"), "email")
+            addChoice(context.getString(R.string.own_customer_merge_keep_email_from), listOf(
+              context.getString(R.string.own_customer_merge_target_customer) to "target",
+              context.getString(R.string.own_customer_merge_source_customer) to "source"
+            ), "email")
         }
         if (approve && conflicts.has("display_name_conflict")) {
-            addChoice("Keep display name from", listOf("Target customer" to "target", "Source customer" to "source"), "display_name")
+            addChoice(context.getString(R.string.own_customer_merge_keep_display_name_from), listOf(
+              context.getString(R.string.own_customer_merge_target_customer) to "target",
+              context.getString(R.string.own_customer_merge_source_customer) to "source"
+            ), "display_name")
         }
         if (approve && conflicts.has("default_address_conflict")) {
             val default = conflicts.optJSONObject("default_address_conflict") ?: JSONObject()
             val sourceId = default.optString("source_address_id")
             val targetId = default.optString("target_address_id")
             addChoice(
-                "Keep default address",
-                listOf("Target default address" to targetId, "Source default address" to sourceId)
+                context.getString(R.string.own_customer_merge_keep_default_address),
+                listOf(context.getString(R.string.own_customer_merge_target_customer) to targetId,
+                  context.getString(R.string.own_customer_merge_source_customer) to sourceId)
                     .filter { it.second.isNotBlank() },
                 "default_address_id"
             )
         }
-        val reason = input(if (approve) "Merge approval / conflict resolution reason" else "Merge rejection reason")
+        val reason = input(if (approve) context.getString(R.string.own_customer_merge_approve_reason)
+            else context.getString(R.string.own_customer_merge_reject_reason))
         panel.addView(reason, spaced())
         AlertDialog.Builder(context)
-            .setTitle(if (approve) "Approve and execute customer merge" else "Reject customer merge")
+            .setTitle(if (approve) context.getString(R.string.own_customer_merge_approve_title)
+                else context.getString(R.string.own_customer_merge_reject_title))
             .setMessage(
-                if (approve) "Choose an explicit source/target value for every conflict. Orders and consent history remain preserved through the canonical alias."
-                else "The request will be rejected without changing customer data."
+                if (approve) context.getString(R.string.own_customer_merge_approve_message)
+                else context.getString(R.string.own_customer_merge_reject_message)
             )
             .setView(panel)
             .setNegativeButton("Cancel", null)
-            .setPositiveButton(if (approve) "Approve merge" else "Reject merge") { _, _ ->
+            .setPositiveButton(if (approve) context.getString(R.string.own_customer_merge_approve_action)
+                else context.getString(R.string.own_customer_merge_reject_action)) { _, _ ->
                 val reasonText = reason.text.toString().trim()
                 if (reasonText.length < 4) {
-                    AlertDialog.Builder(context).setMessage("A review reason of at least 4 characters is required.")
+                    AlertDialog.Builder(context).setMessage(context.getString(R.string.own_customer_merge_reason_required))
                         .setPositiveButton("OK", null).show()
                 } else actions.reviewCustomerMerge(
                     request.id, request.version, approve, reasonText, if (approve) resolution.toString() else "{}"
