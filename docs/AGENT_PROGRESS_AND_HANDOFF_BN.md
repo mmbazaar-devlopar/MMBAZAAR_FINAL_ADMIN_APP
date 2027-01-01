@@ -10286,3 +10286,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None. No accounting rule, journal posting behavior, financial calculation or authorization contract was changed.
 - **Next agent task:** Localize the main Own Finance workspace (OwnFinanceView.kt), including expenses, collections/refunds, cash drawer, settlement batches, statement import/review entry points and all visible action/dialog copy. Preserve immutable ledgers, payment-channel separation, settlement matching and finance permission contracts. Do not run build/test/check/audit/verification.
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
+
+
+## 81. Own Finance workspace remaining navigation copy localization
+
+- **Updated at:** 2027-01-02 05:40 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E07 Own Finance → Finance workspace navigation
+- **Implemented:**
+  - Moved the remaining hard-coded Inventory Cost Baseline shortcut label to a resource-backed string.
+  - Added English and Bengali variants while preserving the existing navigation callback and destination.
+  - Existing expense, collection, cash drawer, settlement and statement import controls already use resource-backed presentation copy in this screen.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Finance UI: a0880ca540dcb5ecf6170b08b05e2513915aa692
+  - English resource: 573f5d771d59f57a96db4bfb57dfa5a25c747bfe
+  - Bengali resource: 048877742b51ada9e4d14314ecb691eda1dab21d
+  - Progress handoff: pending
+- **Remaining work:** Own inventory/warehouse/bin stock, product catalogue/PIM, procurement/purchase, order, customer, delivery, marketing and reports screen localization remains. The Finance workspace copy is resource-backed except dynamic source-record values and backend-provided messages.
+- **Blockers / approvals:** None. No finance ledger, collection, refund, cash drawer, settlement or import behavior was changed.
+- **Next agent task:** Continue Own Business Inventory localization. Start with the inventory and bin-stock screens, migrate static UI copy and known status/action labels into default English and Bengali resources, and preserve stock ledger, reservation, warehouse/bin ownership, adjustment and permission contracts. Do not run build/test/check/audit/verification.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
