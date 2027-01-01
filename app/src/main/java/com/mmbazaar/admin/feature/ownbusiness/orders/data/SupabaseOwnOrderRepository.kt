@@ -971,14 +971,17 @@ class SupabaseOwnOrderRepository(
             )
         )
         if (logisticsResponse.statusCode !in 200..299) throw SupabaseHttpException(logisticsResponse.statusCode)
-        val logisticsRequests = mapCustomerReturnLogistics(JSONObject(logisticsResponse.body))
+        val logisticsPayload = JSONObject(logisticsResponse.body)
+        val logisticsRequests = mapCustomerReturnLogistics(logisticsPayload)
         return snapshot.copy(
             returns = snapshot.returns.map { receipt ->
                 receipt.copy(evidenceAttachments = evidenceByReturn[receipt.returnId].orEmpty())
             },
             evidenceHistoryTruncated = evidencePayload.optBoolean("has_more", false),
             evidenceHistoryTotalCount = evidencePayload.optInt("total_count", evidenceRows.length()),
-            logisticsRequests = logisticsRequests
+            logisticsRequests = logisticsRequests,
+            logisticsHistoryTruncated = logisticsPayload.optBoolean("has_more", false),
+            logisticsHistoryTotalCount = logisticsPayload.optInt("total_count", logisticsRequests.size)
         )
     }
 
@@ -1235,7 +1238,9 @@ class SupabaseOwnOrderRepository(
                     version = row.optLong("version"),
                     createdAt = row.optString("created_at"),
                     items = items,
-                    events = events
+                    events = events,
+                    eventHistoryTruncated = row.optBoolean("event_history_truncated", false),
+                    eventTotalCount = row.optInt("event_total_count", events.size)
                 ))
             }
         }
