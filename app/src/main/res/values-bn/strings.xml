@@ -2838,4 +2838,11 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_orders_ui_status_partially_delivered">আংশিক ডেলিভারি</string>
     <string name="own_orders_ui_status_returned_to_origin">প্রেরকের কাছে ফেরত</string>
     <string name="own_order_detail_package_progress">প্যাকেজ: %1$dটি delivered • %2$dটি ফেরত • %3$dটি চলমান • মোট %4$dটি</string>
+
+    <string name="own_order_detail_package_contents">প্যাকেজের পণ্য বরাদ্দ</string>
+    <string name="own_order_detail_package_content_line">%1$s • %2$d ইউনিট</string>
+    <string name="own_order_detail_package_content_quantity">এই প্যাকেজে বরাদ্দ পরিমাণ (0 = অন্তর্ভুক্ত নয়)</string>
+    <string name="own_order_detail_package_content_reason">প্যাকেজ বরাদ্দের কারণ (আবশ্যক)</string>
+    <string name="own_order_detail_package_contents_policy">কুরিয়ার ম্যানিফেস্ট তৈরির আগে সব প্যাকেজের বরাদ্দ মূল অর্ডারের পরিমাণের সঙ্গে হুবহু মিলতে হবে। এতে অর্ডার বা stock ledger পরিবর্তন হবে না।</string>
+    <string name="own_order_detail_package_contents_validation">কমপক্ষে একটি ধনাত্মক পণ্যের পরিমাণ বরাদ্দ করুন এবং ৩–২,০০০ অক্ষরের কারণ দিন।</string>
 </resources>
