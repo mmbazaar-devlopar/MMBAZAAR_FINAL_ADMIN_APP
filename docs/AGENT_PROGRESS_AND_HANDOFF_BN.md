@@ -8009,3 +8009,46 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/action traceability:** Own Warehouse Directory → selected warehouse → Locations → selected Bin → Bin Stock Allocation → explicit product and quantity selection → Allocate/Release/Transfer → immutable movement history.
 - **Known limitations:** This is a location-allocation subledger, not a replacement for aggregate product stock. Existing stock-changing sales/GRN/return flows are not yet bin-aware; if aggregate stock later falls below the sum of bin allocations, the page surfaces an overage and blocks allocation/transfers until an operator releases the discrepancy. No default bin is created or inferred. Barcode/QR scanning and bin capacity rules are not included. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed under CODE ONLY policy.
 - **Next single task:** Integrate the bin allocation ledger with Own stock-changing workflows (GRN acceptance, customer dispatch/return and manual adjustment) so bin allocations remain consistent with aggregate stock. Require explicit bin selection at stock-in/stock-out, keep all product stock changes in the existing canonical stock functions, and never silently select a default bin.
+
+
+## 265. Manual stock adjustment requires explicit bin assignment
+
+- **Updated at:** 2027-01-01 13:29 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Inventory / Manual stock adjustment.
+- **Blueprint alignment:** Manual product stock adjustment now requires a specific active Own Bin and updates the canonical aggregate stock plus bin allocation ledger atomically. The previous product-only adjustment path is retired for authenticated clients.
+- **Implemented:**
+  - Added a permission-checked active-bin list RPC sourced from the Zone → Aisle → Shelf → Bin hierarchy. No default bin is created or inferred.
+  - Added a new manual adjustment RPC requiring request UUID, Own product, active bin, non-zero delta and reason. It locks the product and bin/warehouse rows in one transaction.
+  - Positive adjustments update `own_business.products.stock`, append the canonical `inventory_adjustments` event and allocate the added quantity to the explicitly selected bin.
+  - Negative adjustments require sufficient quantity in the selected bin, reduce aggregate product stock and release the same quantity from that bin in the same transaction. Aggregate stock cannot become negative.
+  - Added idempotency through the shared bin stock ledger request UUID/fingerprint. The previous destination-less public adjustment RPC is revoked for authenticated callers, and the old strict private function now rejects calls without bin context.
+  - Updated Android inventory repository/controller/view to load active bins, disable manual adjustment when no active bin is available, require an explicit bin choice, validate reason/quantity and call the new atomic RPC.
+  - Updated the Own Inventory screen contract to trace explicit bin selection and atomic aggregate/bin ledger updates.
+- **Changed files:**
+  - `supabase/migrations/20270101500000_own_inventory_manual_adjustment_requires_bin.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/domain/OwnInventoryModels.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Bin-aware adjustment and active-bin RPC: `ce4dff627a7cf27d42944d23c08380d07e40d6fe`
+  - Inventory repository contract: `8710ed17998886066c40195bc1b81437b6243568`
+  - Active-bin repository and new adjustment RPC client: `a14549c9d7eb98a0e88521a0a1ba85f72d5fb177`
+  - Inventory controller: `f93764b90029ff69b148b5297610d1280f48e274`
+  - Explicit bin selector UI: `279e9fbc125982453d699c256d1762e8ec7bb808`
+  - Picker color correction: `8f2e01f19b44932428bbbd66227de58938344772`
+  - Activity callback wiring: `db0f03122b24f77ee36f6409b2f71cc43a680177`
+  - English resources: `9dd4bc829c372af4a5f46f1ae34bc6ef8e9e0357`
+  - Bengali resources: `fb73764160fd447a5e866111055196df5f443bf7`
+  - Inventory screen contract: `a805dcbf3e7fc12651c71fa6ccdac3dd0342395a`
+  - Manual adjustment audit-path correction: `80861a6cb0147fe2b737d034edd7560a66e47d24`
+  - Progress/handoff: recorded by this update.
+- **UI/action traceability:** Own Inventory → product → Adjust Stock → explicit active Bin picker (no initial selection) → signed quantity and reason → atomic aggregate stock and bin ledger adjustment.
+- **Known limitations:** GRN acceptance, customer dispatch and return-restock flows are not yet bin-aware. Until those batches are complete, their existing aggregate stock mutations can create an allocation overage; the bin stock page surfaces the mismatch and blocks new allocations/transfers until released. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed under CODE ONLY policy.
+- **Next single task:** Integrate Goods Receipt Note acceptance with an explicit active destination Bin, updating the canonical aggregate stock, inventory purchase/receipt provenance and bin allocation ledger atomically. Do not infer a bin from the warehouse, PO or first available location.
