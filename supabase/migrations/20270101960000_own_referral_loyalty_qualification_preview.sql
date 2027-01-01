@@ -10,8 +10,9 @@ as $$
     select 1
     from own_business.orders o
     where private.own_customer_identity_key(o.user_id::text,o.phone::text,o.id::text)=p_customer_key
-      and case when jsonb_typeof(o.items)='array' then jsonb_array_length(o.items)>0 else false end
-      and (select count(*) from own_business.order_items oi where oi.order_id=o.id)=jsonb_array_length(o.items)
+      and case when jsonb_typeof(o.items)='array' then jsonb_array_length(o.items)>0
+        and (select count(*) from own_business.order_items oi where oi.order_id=o.id)=jsonb_array_length(o.items)
+        else false end
       and not exists(
         select 1
         from own_business.order_items oi
@@ -25,7 +26,7 @@ as $$
     where private.own_customer_identity_key(o.user_id::text,o.phone::text,o.id::text)=p_customer_key
       and case when jsonb_typeof(o.items)='array' then jsonb_array_length(o.items)>0 else false end
       and not exists(
-        select 1 from jsonb_array_elements(o.items) item
+        select 1 from jsonb_array_elements(case when jsonb_typeof(o.items)='array' then o.items else '[]'::jsonb end) item
         where jsonb_typeof(item)<>'object'
           or nullif(btrim(item->>'id'),'') is null
           or not exists(select 1 from public.products p where p.id=item->>'id' and p.supplier_id='own')
@@ -217,8 +218,9 @@ begin
     raise exception 'Qualifying order must belong to the referee Own customer identity' using errcode='23514';
   end if;
   select count(*)::integer into v_item_count from own_business.order_items oi where oi.order_id=v_order.id;
-  if coalesce(jsonb_typeof(v_order.items)<>'array',true) or coalesce(jsonb_array_length(v_order.items),0)=0
-    or v_item_count<>coalesce(jsonb_array_length(v_order.items),0)
+  if case when jsonb_typeof(v_order.items)='array'
+      then jsonb_array_length(v_order.items)=0 or v_item_count<>jsonb_array_length(v_order.items)
+      else true end
     or exists(
       select 1 from own_business.order_items oi
       left join own_business.products p on p.id=oi.product_id
@@ -326,8 +328,9 @@ begin
       private.own_reward_order_qualification(o.id) as qualification
     from own_business.orders o
     where private.own_customer_identity_key(o.user_id::text,o.phone::text,o.id::text)=p_customer_key
-      and jsonb_typeof(o.items)='array' and jsonb_array_length(o.items)>0
-      and (select count(*) from own_business.order_items oi where oi.order_id=o.id)=jsonb_array_length(o.items)
+      and case when jsonb_typeof(o.items)='array' then jsonb_array_length(o.items)>0
+        and (select count(*) from own_business.order_items oi where oi.order_id=o.id)=jsonb_array_length(o.items)
+        else false end
       and not exists(
         select 1 from own_business.order_items oi
         left join own_business.products p on p.id=oi.product_id
