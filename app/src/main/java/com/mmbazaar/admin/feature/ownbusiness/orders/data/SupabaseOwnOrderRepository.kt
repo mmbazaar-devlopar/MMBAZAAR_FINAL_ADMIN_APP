@@ -1258,7 +1258,8 @@ class SupabaseOwnOrderRepository(
                                 condition = item.optString("condition").trim(),
                                 note = item.optString("note").trim(),
                                 inventoryAdjustmentId = item.optString("inventory_adjustment_id").trim(),
-                                qcAt = item.optString("qc_at").trim()
+                                qcAt = item.optString("qc_at").trim(),
+                                binId = item.optString("bin_id").takeIf { it.isNotBlank() && it != "null" }.orEmpty()
                             )
                         )
                     }
