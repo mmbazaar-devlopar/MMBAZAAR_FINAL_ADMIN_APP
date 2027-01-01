@@ -196,7 +196,7 @@ class OwnWarehouseLocationView(
         val reason = field(form, context.getString(R.string.own_warehouse_location_reason), "")
         form.addView(label(context.getString(R.string.own_warehouse_location_type), 12f, MUTED, true))
         form.addView(typePicker, spaced())
-        form.addView(label(context.getString(R.string.own_warehouse_location_parent), 12f, MUTED, true), spaced())
+        form.addView(label(context.getString(R.string.own_warehouse_location_parent_label), 12f, MUTED, true), spaced())
         form.addView(parentPicker, spaced())
         refreshParentText()
         val dialog = AlertDialog.Builder(context)
