@@ -674,7 +674,20 @@ class SupabaseOwnProcurementRepository(
                             inspectionStatus = item.optString("inspection_status"),
                             inspectionNote = item.optString("inspection_note"),
                             inspectedBy = item.optString("inspected_by"),
-                            inspectedAt = item.optString("inspected_at")
+                            inspectedAt = item.optString("inspected_at"),
+                            inventoryPosting = item.optJSONObject("inventory_posting")?.let { evidence ->
+                                OwnGoodsReceiptInventoryPosting(
+                                    ledgerEntryId = evidence.optString("id"),
+                                    quantity = evidence.optInt("quantity"),
+                                    unitCost = decimalOrZero(evidence, "unit_cost"),
+                                    totalCost = if (evidence.isNull("total_cost")) null else decimalOrZero(evidence, "total_cost"),
+                                    vendorName = evidence.optString("vendor_name"),
+                                    invoiceReference = evidence.optString("invoice_ref"),
+                                    note = evidence.optString("note"),
+                                    createdBy = evidence.optString("created_by"),
+                                    createdAt = evidence.optString("created_at")
+                                )
+                            }
                         ))
                     }
                 }
