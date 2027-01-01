@@ -87,6 +87,8 @@ data class OwnMarketingCreativeAsset(
     val mediaSha256: String,
     val mediaScanStatus: String,
     val mediaProductId: String,
+    val mediaActive: Boolean,
+    val mediaRightsCurrent: Boolean,
     val rightsValid: Boolean,
     val events: List<OwnMarketingCreativeEvent> = emptyList(),
     val eventTotalCount: Int = events.size,
