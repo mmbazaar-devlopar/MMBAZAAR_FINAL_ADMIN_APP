@@ -7568,3 +7568,37 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Commit SHAs:** migration `f7f9bc6e278253829bacdd5deb42f24afb085e4e`; domain `5daddb878b7ef5cd479b83628b201d5a98b7f561`; repository `2fd98eba50c42c1bd54508fad52ed7dd01025932`; UI `d48ac7caa8b6fb04d220f50b6f9f5f4d90de9fa5`; resource commits recorded in the commit history.
 - **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Next single task:** Continue Own Business Procurement ↔ Inventory reconciliation by adding a read-only per-PO-item roll-up of accepted GRN quantity versus ordered quantity and explicit ledger-posted quantity, while keeping receipt-line provenance as the sole ledger linkage and not treating unreceived or rejected quantity as stock.
+
+
+## 253. Own Purchase Order item-level receiving and inventory reconciliation
+
+- **Updated at:** 2027-01-01 12:18 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Procurement ↔ Inventory read-only reconciliation.
+- **Blueprint alignment:** Own procurement workflow; item-level traceability from PO → GRN receipt line → explicit Own inventory ledger source reference; no inferred stock relationship.
+- **Implemented:**
+  - Extended the authenticated Own PO detail RPC with a per-PO-item `receipt_reconciliation` projection.
+  - Each PO item now reports GRN receipt-line count, accepted quantity total, rejected quantity total, exact ledger-posted quantity total, accepted lines missing a ledger link, and accepted lines with posted-quantity mismatch.
+  - The aggregation is bounded to the selected PO item and its GRNs; ledger evidence is joined only by `inventory_purchases.source_receipt_item_id = goods_receipt_items.id`.
+  - Preserved the existing PO detail RPC signature, product-management permission gate, authenticated grants, PO-level summary, source RFQ/requisition references, and bounded receipt history.
+  - Added typed Kotlin fields with zero-safe defaults, defensive JSON mapping, and per-item reconciliation display in English and Bengali. Missing links and quantity mismatches are highlighted.
+  - No unreceived or rejected quantity is represented as stock. No Inventory, GRN, PO, invoice, payable, or ledger record is created, repaired, backfilled, or mutated.
+- **Changed files:**
+  - `supabase/migrations/20270101400000_own_procurement_po_item_reconciliation.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - SQL migration: `9c305d0079cbc4543f79fe3db6c4f585abfdf276`
+  - Domain contract: `db8d9515a14f1d9fa434ddbbff9ec3643b7f1f7b`
+  - Repository mapping: `4415e9d28ed7ba336f383bbd4e1723b0a40266d3`
+  - PO item UI: `b78c543c3867237ed3833394720e17f75414eed3`
+  - English resources: `df321ffd5f949f3f8ba02b483c240c2aeee17d25`
+  - Bengali resources: `2700221958040a76d6a221dc9202d5780c1e0e7e`
+  - Progress/handoff: recorded by this documentation update.
+- **UI/action traceability:** Own Business → Procurement → Purchase Order detail → PO item reconciliation and receipt-line provenance. Read-only; no new mutation action.
+- **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, or runtime operation was performed under `PROJECT_GUIDE.md` CODE ONLY policy. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Next single task:** Continue Own Business procurement integrity by reviewing the purchase-order item received-quantity semantics against GRN receipt totals, then add a read-only PO item discrepancy indicator for any mismatch between the stored PO received quantity and source-linked receipt quantities. Do not infer or mutate ledger data.
