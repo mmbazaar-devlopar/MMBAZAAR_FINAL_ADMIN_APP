@@ -69,6 +69,8 @@ data class OwnInventoryReconciliationRow(
     val latestPurchaseAt: String?,
     val acceptedReceiptLineCount: Long,
     val unlinkedAcceptedReceiptLineCount: Long,
+    val allocatedBinQuantity: Int,
+    val binAllocationOverage: Int,
     val status: OwnInventoryReconciliationStatus,
     val openingBalanceVerified: Boolean
 )
@@ -82,6 +84,8 @@ data class OwnInventoryReconciliation(
     val unlinkedGrnLedgerCount: Int,
     val unlinkedAcceptedReceiptLineCount: Int,
     val openingBalanceUnverifiedCount: Int,
+    val binAllocationOverageCount: Int,
+    val binAllocationOverageUnits: Int,
     val products: List<OwnInventoryReconciliationRow>
 )
 
