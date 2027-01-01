@@ -806,6 +806,17 @@
     <string name="own_order_detail_collection_validation">A positive actual amount (up to 2 decimals) and payment method are required.</string>
     <string name="own_order_detail_refund_approval_history_truncated">Showing the newest 100 refund approval requests of %1$d recorded for this order.</string>
     <string name="own_order_detail_refund_approval_events_truncated">Showing recent approval events only. %1$d events are recorded for this request.</string>
+    <string name="own_order_detail_refund_allocation_policy">Enter a manual, finance-reviewed breakdown. Item amounts and discount deductions are not auto-derived from order totals. The final amount is calculated from these entered components.</string>
+    <string name="own_order_detail_refund_accepted_quantity">QC accepted quantity: %1$d</string>
+    <string name="own_order_detail_refund_item_amount">Item refund amount (for this accepted line)</string>
+    <string name="own_order_detail_refund_discount_deduction">Discount deduction for this item</string>
+    <string name="own_order_detail_refund_item_allocation_reason">Item allocation reason (3–500 characters)</string>
+    <string name="own_order_detail_refund_delivery_amount">Delivery refund component</string>
+    <string name="own_order_detail_refund_fee_amount">Fee refund component</string>
+    <string name="own_order_detail_refund_other_adjustment">Other adjustment (+ / −)</string>
+    <string name="own_order_detail_refund_allocation_reason">Breakdown / exception justification (required)</string>
+    <string name="own_order_detail_refund_allocation_validation">Each QC-accepted line needs a valid item amount, discount deduction and reason. Delivery and fee components cannot be negative. The manually calculated total must be positive and use at most two decimal places.</string>
+    <string name="own_order_detail_refund_item_allocation_line">Accepted quantity %1$d · item net amount</string>
     <string name="own_order_detail_request_refund_approval">Request refund approval · %1$s</string>
     <string name="own_order_detail_request_refund_approval_title">Request refund approval</string>
     <string name="own_order_detail_refund_approval_message">This submits an approval request only. It does not transfer money. A different finance operator must approve or reject it.</string>
