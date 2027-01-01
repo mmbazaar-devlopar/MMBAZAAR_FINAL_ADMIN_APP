@@ -93,6 +93,7 @@ interface OwnProcurementRepository {
     suspend fun reviewSupplierInvoice(invoiceId: String, approve: Boolean, reason: String)
     suspend fun recordSupplierInvoiceVariance(invoiceId: String, reason: String)
     suspend fun fetchPurchaseOrderDetail(id: String): OwnPurchaseOrderDetail
+    suspend fun fetchPurchaseOrderReceiptHistoryPage(purchaseOrderId: String, beforeReceivedAt: String, beforeReceiptId: String, limit: Int = 30): OwnPurchaseOrderReceiptHistoryPage
     suspend fun fetchGoodsReceiptDetail(id: String): OwnGoodsReceiptDetail
     suspend fun fetchRequisitionDetail(id: String): OwnPurchaseRequisitionDetail
     suspend fun fetchRequisitionTimelinePage(requisitionId: String, beforeOccurredAt: String? = null, beforeEventId: String? = null, limit: Int = 30): OwnRequisitionTimelinePage
@@ -230,6 +231,13 @@ data class OwnPurchaseOrderReceiptHistory(
     val note: String,
     val items: List<OwnPurchaseOrderReceiptLine>,
     val auditEvents: List<OwnPurchaseOrderReceiptAuditEvent>
+)
+
+data class OwnPurchaseOrderReceiptHistoryPage(
+    val receipts: List<OwnPurchaseOrderReceiptHistory>,
+    val hasMore: Boolean,
+    val nextReceivedAt: String?,
+    val nextReceiptId: String?
 )
 
 data class OwnPurchaseOrderReceiptLine(
