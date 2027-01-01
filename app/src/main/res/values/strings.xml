@@ -998,6 +998,8 @@
     <string name="own_order_detail_label_refundable_balance">Refundable balance</string>
     <string name="own_order_detail_status_transition_title">Order status change</string>
     <string name="own_order_detail_status_transition_reason">Reason for this transition</string>
+    <string name="own_order_detail_return_logistics_history_truncated">Showing the newest 100 return transport requests of %1$d recorded. Older requests remain in the audit ledger.</string>
+    <string name="own_order_detail_return_logistics_event_history_truncated">Showing recent events only. %1$d events are recorded for this request.</string>
     <string name="own_order_detail_start_return_logistics">Start customer return pickup / drop-off</string>
     <string name="own_order_detail_return_logistics_policy">This creates a separate return transport request. Warehouse receipt creates the existing return/QC case; it does not restock inventory or record a refund.</string>
     <string name="own_order_detail_return_logistics_method">Return handover method</string>
