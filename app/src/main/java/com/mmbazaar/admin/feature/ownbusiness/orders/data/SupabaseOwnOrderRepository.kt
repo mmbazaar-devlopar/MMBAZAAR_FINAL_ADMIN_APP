@@ -1437,6 +1437,26 @@ class SupabaseOwnOrderRepository(
                 val row = packageRows.optJSONObject(index) ?: continue
                 val id = row.optString("package_id").trim()
                 if (id.isBlank()) continue
+                val attemptsJson = row.optJSONArray("attempts") ?: JSONArray()
+                val attempts = buildList {
+                    for (attemptIndex in 0 until attemptsJson.length()) {
+                        val attempt = attemptsJson.optJSONObject(attemptIndex) ?: continue
+                        val attemptId = attempt.optString("attempt_id").trim()
+                        if (attemptId.isBlank()) continue
+                        add(
+                            com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentPackageAttempt(
+                                attemptId = attemptId,
+                                attemptNumber = attempt.optInt("attempt_number"),
+                                outcome = attempt.optString("outcome"),
+                                recipientName = attempt.optString("recipient_name"),
+                                evidenceReference = attempt.optString("evidence_reference"),
+                                note = attempt.optString("note"),
+                                reason = attempt.optString("reason"),
+                                attemptedAt = attempt.optString("attempted_at")
+                            )
+                        )
+                    }
+                }
                 add(
                     com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentPackage(
                         packageId = id,
@@ -1452,7 +1472,8 @@ class SupabaseOwnOrderRepository(
                         deliveredAt = row.optString("delivered_at").takeIf { it != "null" }.orEmpty(),
                         deliveryProofReference = row.optString("delivery_proof_reference"),
                         receivedBy = row.optString("received_by"),
-                        returnedAt = row.optString("returned_at").takeIf { it != "null" }.orEmpty()
+                        returnedAt = row.optString("returned_at").takeIf { it != "null" }.orEmpty(),
+                        attempts = attempts
                     )
                 )
             }
@@ -1521,6 +1542,49 @@ class SupabaseOwnOrderRepository(
                     .put("p_dispatch_note", draft.dispatchNote.trim())
                     .put("p_customer_consent_channel", draft.customerConsentChannel)
                     .put("p_customer_consent_reference", draft.customerConsentReference.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderShipment(orderId)
+    }
+
+    override suspend fun recordOwnPackageDeliveryAttempt(
+        orderId: String,
+        expectedLifecycleVersion: Long,
+        expectedShipmentVersion: Long,
+        packageId: String,
+        expectedPackageVersion: Long,
+        outcome: String,
+        recipientName: String,
+        receiverPhone: String,
+        evidenceReference: String,
+        note: String,
+        reason: String
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && packageId.isNotBlank() &&
+            expectedLifecycleVersion > 0L && expectedShipmentVersion > 0L && expectedPackageVersion > 0L)
+        require(outcome in setOf("delivered", "failed", "recipient_unavailable", "address_issue", "refused", "return_to_origin"))
+        require(recipientName.trim().length <= 150 && receiverPhone.trim().length <= 32 &&
+            evidenceReference.trim().length <= 500 && note.trim().length <= 2000 && reason.trim().length in 1..2000)
+        require(outcome != "delivered" || (recipientName.trim().isNotBlank() && evidenceReference.trim().isNotBlank()))
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_record_own_package_delivery_attempt",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_order_id", orderId)
+                    .put("p_expected_lifecycle_version", expectedLifecycleVersion)
+                    .put("p_expected_shipment_version", expectedShipmentVersion)
+                    .put("p_package_id", packageId)
+                    .put("p_expected_package_version", expectedPackageVersion)
+                    .put("p_outcome", outcome)
+                    .put("p_recipient_name", recipientName.trim())
+                    .put("p_receiver_phone", receiverPhone.trim())
+                    .put("p_evidence_reference", evidenceReference.trim())
+                    .put("p_note", note.trim())
+                    .put("p_reason", reason.trim())
                     .toString()
             )
         )
