@@ -58,13 +58,13 @@ begin
 
   perform 1 from own_business.orders o
   join own_business.order_lifecycle l on l.order_id = o.id
-  where o.id = p_order_id and l.current_status in ('delivered','partially_delivered','returned_to_origin')
+  where o.id = p_order_id and l.current_status in ('dispatched','partially_delivered','delivered','returned_to_origin')
   for update of o, l;
   if not found or not exists (
     select 1 from own_business.order_shipments s
-    where s.order_id = p_order_id and s.status in ('delivered','partially_delivered','returned_to_origin')
+    where s.order_id = p_order_id and s.status in ('dispatched','partially_delivered','delivered','returned_to_origin')
       and (s.status = 'delivered' and s.delivery_proof_reference <> '' or
-        s.status in ('partially_delivered','returned_to_origin') and exists(
+        s.status in ('dispatched','partially_delivered','returned_to_origin') and exists(
           select 1 from own_business.order_shipment_packages p
           where p.shipment_id=s.id and p.status='returned_to_origin'
         ))
@@ -110,7 +110,7 @@ begin
     where ri.order_item_id = v_item.order_item_id;
     if exists(
       select 1 from own_business.order_lifecycle l
-      where l.order_id=p_order_id and l.current_status in ('partially_delivered','returned_to_origin')
+      where l.order_id=p_order_id and l.current_status in ('dispatched','partially_delivered','returned_to_origin')
     ) and v_item.returned_quantity > (
       coalesce((
         select sum(pi.quantity_snapshot)
