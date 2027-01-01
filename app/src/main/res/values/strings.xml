@@ -824,6 +824,15 @@
     <string name="own_order_detail_refund_export_privacy">Finance-only export, maximum 1,000 rows. Customer names, phone numbers, addresses, raw staff IDs and free-text reasons are excluded. Reason hashes and pseudonymous actor references are included for audit integrity.</string>
     <string name="own_order_detail_refund_export_reason_required">Enter an export purpose of 3–500 characters.</string>
     <string name="own_order_detail_refund_export_ready">The refund approval audit CSV is ready to save.</string>
+    <string name="own_customer_notification_queue_title">Customer notification outbox</string>
+    <string name="own_customer_notification_queue_loading">Loading notification queue…</string>
+    <string name="own_customer_notification_queue_status">Attempts %1$d/%2$d · Next: %3$s · Error: %4$s</string>
+    <string name="own_customer_notification_retry">Retry failed notification</string>
+    <string name="own_customer_notification_dead_letter">Dead-lettered after maximum attempts. Manual investigation is required.</string>
+    <string name="own_customer_notification_refresh">Refresh notification queue</string>
+    <string name="own_customer_notification_channel">Delivery channel (current consent is checked)</string>
+    <string name="own_customer_notification_consent_policy">Customer-visible messages are queued only when the latest recorded consent for the selected channel is granted. A service-role worker must recheck consent before delivery. The admin app does not send messages.</string>
+    <string name="own_customer_notification_enqueue">Queue customer message</string>
     <string name="own_customer_call_attempt_history">Phone call attempts recorded: %1$d</string>
     <string name="own_customer_call_attempt_history_truncated">Showing the newest 50 attempts. Older immutable call records remain stored.</string>
     <string name="own_customer_call_attempt_add">Log phone call attempt</string>
