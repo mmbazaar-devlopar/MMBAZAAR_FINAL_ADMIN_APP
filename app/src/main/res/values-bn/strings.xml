@@ -2445,4 +2445,5 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_po_item_reconciliation">গৃহীত: %1$d • লেজারে পোস্ট: %2$d • বাতিল: %3$d • GRN লাইন: %4$d</string>
     <string name="own_procurement_ui_po_item_reconciliation_warning">সমন্বয় সতর্কতা: %1$dটি গৃহীত লাইনে Ledger link নেই; %2$dটি লাইনে Posted quantity অমিল।</string>
     <string name="own_procurement_ui_po_item_received_quantity_check">PO-তে প্রাপ্ত: %1$d • GRN-এ মোট প্রাপ্ত: %2$d • পার্থক্য: %3$d</string>
+    <string name="own_procurement_ui_po_received_quantity_summary">PO আইটেম: %1$d • অমিল থাকা আইটেম: %2$d • PO-তে মোট প্রাপ্ত: %3$d • GRN-এ মোট প্রাপ্ত: %4$d • মোট পরম পার্থক্য: %5$d</string>
 </resources>
