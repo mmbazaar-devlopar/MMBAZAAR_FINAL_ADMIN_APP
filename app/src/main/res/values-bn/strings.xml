@@ -2781,4 +2781,5 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_order_detail_customer_consent_channel">গ্রাহককে জানানোর মাধ্যম</string>
     <string name="own_order_detail_customer_consent_reference">গ্রাহকের নিশ্চিতকরণ রেফারেন্স (আবশ্যক)</string>
     <string name="own_order_detail_customer_consent_reference_required">কুরিয়ার shipment প্রস্তুতি সংরক্ষণের আগে গ্রাহকের নিশ্চিতকরণ রেফারেন্স দিন।</string>
+    <string name="own_order_detail_customer_delivery_quote_preview">গ্রাহকের জন্য প্রকাশিত কোট: %1$s + %2$s = %3$s %4$s</string>
 </resources>
