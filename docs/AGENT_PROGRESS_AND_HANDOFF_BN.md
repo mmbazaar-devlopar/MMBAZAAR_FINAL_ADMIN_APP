@@ -10108,3 +10108,34 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - The workflow records a cost baseline; it does not post an opening journal, choose FIFO/weighted-average valuation for the inventory ledger, or infer freight/duty/handling allocation across multiple products.
   - No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Connect the approved, current Own product cost evidence to the existing read-only coupon quote preview so it can show evidence-backed estimated cost and margin impact per eligible cart line. Keep margin unavailable for stale, missing, mixed-scope or unapproved cost evidence; do not alter order prices, apply discounts, consume budgets/usage caps or post journals.
+
+## 313. Own Business Marketing — Approved cost evidence in coupon margin preview (Blueprint §18.3 / P2)
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / Marketing promotion simulation + Finance cost provenance.
+- **Blueprint alignment:** Read-only promotion margin simulation using current, approved Own product landed-cost evidence.
+- **Implemented in this batch:**
+  - Added a typed Own product cost-evidence integration contract. Purchases remains the owner of the cost evidence read model; Marketing consumes only the explicit read-only provider contract.
+  - Added an application-layer coupon margin estimator that enriches the existing server quote without changing the coupon RPC, order, price, stock or usage/budget ledgers.
+  - Margin is computed only when every cart line has active Own product evidence, a current independently approved cost baseline, verified unit cost, sufficient current stock, and selling prices that exactly reconcile with the server quote subtotal.
+  - Allocates the server-estimated coupon discount proportionally across cart lines with deterministic two-decimal rounding and a final-line remainder adjustment. Reports per-line verified unit cost, estimated cost, allocated discount and estimated margin.
+  - If cost evidence is missing, stale, unapproved, insufficient-stock, unreadable or price-mismatched, the quote remains available but aggregate margin is unavailable with an explicit reason.
+  - Margin disclosure excludes delivery, payment fees, tax, returns and operating overhead. No accounting posting or policy activation is performed.
+- **Changed/created files:**
+  - app/src/main/java/com/mmbazaar/admin/integration/ownbusiness/cost/OwnProductCostEvidenceProvider.kt
+  - app/src/main/java/com/mmbazaar/admin/integration/ownbusiness/cost/OwnCouponMarginEstimator.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnPurchaseContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/domain/OwnOfferPolicyContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/presentation/OwnOfferPolicyController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/presentation/OwnOfferPolicyView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** integration contracts and estimator 41a5e3e9f3f570ffc0830a064ad691f560c98049, fd1b2aa6602a87a93b8491b2f1a33283e4184327, 23d13ed6312c9bd310dedac8d21910d2892e74bd; Purchases contract bridge 191e6d2a6b10382ea31347fd91d2424651c185f8, 215a9791e5e3472bab0fa653b9b65af01b55fe98; Marketing result/controller/activity/UI b8c515ce923dd77219f42cd63bd2c1010534121e, 1087988eb8be5aecf139193d7f6fa1f6fda10976, eb98249ade33ca85bc409e6a124b0384d59fd6e6, f539d542de33b1c82123cbd50a8fb9db69d2d4a4; progress/handoff: this commit.
+- **Known limitations / deployment notes:**
+  - The cost-baseline migration remains unapplied; verified margin requires the migration and approved current baseline data.
+  - Cost evidence currently uses the existing product-level baseline. Variant-specific costing, multiple warehouse/lot cost layers and valuation-method selection remain outside this slice.
+  - Quote and cost evidence are separate read requests. The exact subtotal price comparison fails closed if selling price changes between them; no snapshot reservation is created.
+  - Margin is an estimate before delivery/payment/tax/returns/overhead, not net profit or a posted accounting result.
+  - No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Implement a read-only Own referral and loyalty qualification preview from the existing approved policy registry and Own customer/order evidence. Keep it simulation-only: no referral reward, points accrual/redemption, payout, customer messaging or journal posting until an authorized execution contract exists.
