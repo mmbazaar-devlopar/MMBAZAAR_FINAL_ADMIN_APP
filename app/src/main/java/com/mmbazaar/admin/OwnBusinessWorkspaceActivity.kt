@@ -1193,6 +1193,14 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 ) = ordersController.recordPackageTrackingEvent(
                     orderId, packageId, expectedPackageVersion, eventType, location, description, occurredAt
                 )
+                override fun recordPackageDeliveryAttempt(
+                    orderId: String, packageId: String, expectedPackageVersion: Long,
+                    outcome: String, recipientName: String, receiverPhone: String,
+                    evidenceReference: String, note: String, reason: String
+                ) = ordersController.recordPackageDeliveryAttempt(
+                    orderId, packageId, expectedPackageVersion, outcome, recipientName,
+                    receiverPhone, evidenceReference, note, reason
+                )
                 override fun cancelOrder(orderId: String, reason: String) =
                     ordersController.cancelOrder(orderId, reason)
                 override fun receiveStockRecovery(
