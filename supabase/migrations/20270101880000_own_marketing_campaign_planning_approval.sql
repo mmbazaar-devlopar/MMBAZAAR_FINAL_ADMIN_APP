@@ -8,7 +8,7 @@ create table if not exists own_business.marketing_campaigns (
   description text not null default '',
   channels text[] not null default '{}',
   audience text not null default '',
-  budget_amount numeric(24,4),
+  budget_amount numeric,
   budget_currency text,
   start_date date not null,
   end_date date not null,
@@ -28,6 +28,8 @@ create table if not exists own_business.marketing_campaigns (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   approved_at timestamptz,
+  submitted_by uuid references auth.users(id) on delete restrict,
+  submitted_at timestamptz,
   constraint own_marketing_campaign_dates check(start_date <= end_date),
   constraint own_marketing_campaign_name check(length(btrim(name)) between 3 and 160),
   constraint own_marketing_campaign_objective check(length(btrim(objective)) between 5 and 2000),
@@ -35,7 +37,7 @@ create table if not exists own_business.marketing_campaigns (
   constraint own_marketing_campaign_audience check(length(audience) <= 1000),
   constraint own_marketing_campaign_channels check(
     cardinality(channels) between 1 and 5 and
-    not exists(select 1 from unnest(channels) c where c not in ('website','app','social','messaging','offline'))
+    channels <@ array['website','app','social','messaging','offline']::text[]
   ),
   constraint own_marketing_campaign_budget check(
     (budget_amount is null and budget_currency is null) or
@@ -113,7 +115,7 @@ begin
     raise exception 'Campaign version must increment exactly once' using errcode='55000';
   end if;
   if new.status is distinct from old.status and not (
-    (old.status in ('draft','rejected') and new.status in ('draft','in_review'))
+    (old.status in ('draft','rejected') and new.status in ('draft','in_review','cancelled'))
     or (old.status='in_review' and new.status in ('approved','rejected','cancelled'))
     or (old.status='approved' and new.status in ('scheduled','cancelled'))
     or (old.status='scheduled' and new.status in ('completed','cancelled'))
@@ -262,7 +264,7 @@ begin
       name=v_name,objective=v_objective,description=v_description,channels=v_channels,audience=v_audience,
       budget_amount=p_budget_amount,budget_currency=nullif(v_currency,''),start_date=p_start_date,end_date=p_end_date,
       landing_page_url=v_url,utm_source=v_source,utm_medium=v_medium,utm_campaign=v_campaign,
-      utm_term=v_term,utm_content=v_content,status='draft',updated_by=auth.uid(),updated_at=now(),
+      utm_term=v_term,utm_content=v_content,status='draft',submitted_by=null,submitted_at=null,updated_by=auth.uid(),updated_at=now(),
       version=version+1
     where id=p_campaign_id;
     insert into own_business.marketing_campaign_events(campaign_id,event_type,from_status,to_status,version,reason,actor_id,payload)
@@ -299,13 +301,13 @@ begin
       v_status:='in_review';v_event:='submitted';
     when 'approve' then
       if not private.can_manage_finance() then raise exception 'Campaign approval permission required' using errcode='42501'; end if;
-      if v_row.status<>'in_review' or v_row.created_by=auth.uid() then
+      if v_row.status<>'in_review' or v_row.created_by=auth.uid() or v_row.submitted_by=auth.uid() then
         raise exception 'Only an independent finance-authorized reviewer can approve a submitted campaign' using errcode='42501';
       end if;
       v_status:='approved';v_event:='approved';
     when 'reject' then
       if not private.can_manage_finance() then raise exception 'Campaign review permission required' using errcode='42501'; end if;
-      if v_row.status<>'in_review' or v_row.created_by=auth.uid() then
+      if v_row.status<>'in_review' or v_row.created_by=auth.uid() or v_row.submitted_by=auth.uid() then
         raise exception 'Only an independent finance-authorized reviewer can reject a submitted campaign' using errcode='42501';
       end if;
       v_status:='rejected';v_event:='rejected';
@@ -322,6 +324,8 @@ begin
   end case;
   update own_business.marketing_campaigns set
     status=v_status,
+    submitted_by=case when p_action='submit' then auth.uid() else submitted_by end,
+    submitted_at=case when p_action='submit' then now() else submitted_at end,
     approved_by=case when p_action='approve' then auth.uid() else approved_by end,
     approved_at=case when p_action='approve' then now() else approved_at end,
     updated_by=auth.uid(),updated_at=now(),version=version+1
