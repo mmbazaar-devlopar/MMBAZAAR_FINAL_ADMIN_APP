@@ -99,7 +99,8 @@ begin
    or not (v_channels <@ array['website','app','social','messaging','offline']::text[])
    or length(btrim(coalesce(p_audience,''))) not between 2 and 300
    or (p_budget_amount is not null and p_budget_amount<0)
-   or ((p_budget_amount is null)<>(p_budget_currency is null))
+   or (p_budget_amount is null and p_budget_currency is not null)
+   or (p_budget_amount is not null and p_budget_currency is null)
    or (p_budget_currency is not null and p_budget_currency !~ '^[A-Z]{3}$')
    or p_start_date is null or p_end_date is null or p_end_date<p_start_date
    or length(coalesce(p_landing_page_url,''))>2048
