@@ -70,6 +70,10 @@ data class OwnFinanceState(
     val cashDrawerOverview: OwnCashDrawerOverview? = null,
     val cashDrawerError: String? = null,
     val cashDrawerNotice: String? = null,
+    val legacyPaymentChannelLoading: Boolean = false,
+    val legacyPaymentChannelSavingId: String? = null,
+    val legacyPaymentChannelRecords: List<OwnLegacyPaymentChannelRecord> = emptyList(),
+    val legacyPaymentChannelError: String? = null,
     val settlementsLoading: Boolean = false,
     val settlementsSaving: Boolean = false,
     val settlementOverview: OwnCollectionSettlementOverview? = null,
@@ -556,6 +560,7 @@ class OwnFinanceController(
                     cashDrawerOverview = overview,
                     cashDrawerError = null
                 )
+                loadLegacyPaymentChannelQueue()
             } catch (cancelled: CancellationException) {
                 mutable.value = mutable.value.copy(cashDrawerLoading = false)
                 throw cancelled
@@ -690,6 +695,70 @@ class OwnFinanceController(
         }
     }
 
+
+    fun loadLegacyPaymentChannelQueue() {
+        val current = mutable.value
+        if (current.legacyPaymentChannelLoading) return
+        mutable.value = current.copy(legacyPaymentChannelLoading = true, legacyPaymentChannelError = null)
+        scope.launch {
+            try {
+                val records = repository.fetchLegacyPaymentChannelQueue()
+                mutable.value = mutable.value.copy(
+                    legacyPaymentChannelLoading = false,
+                    legacyPaymentChannelRecords = records,
+                    legacyPaymentChannelError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(legacyPaymentChannelLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    legacyPaymentChannelLoading = false,
+                    legacyPaymentChannelError = failure.message ?: "Legacy payment-channel queue could not be loaded."
+                )
+            }
+        }
+    }
+
+    fun classifyLegacyPaymentChannel(
+        record: OwnLegacyPaymentChannelRecord,
+        paymentChannel: String,
+        reason: String,
+        reverse: Boolean
+    ) {
+        val current = mutable.value
+        if (current.legacyPaymentChannelSavingId != null || !record.canChange) return
+        if (reason.trim().length !in 3..1000) {
+            mutable.value = current.copy(legacyPaymentChannelError = "Classification reason must be 3–1,000 characters.")
+            return
+        }
+        mutable.value = current.copy(
+            legacyPaymentChannelSavingId = record.recordId,
+            legacyPaymentChannelError = null
+        )
+        scope.launch {
+            try {
+                val records = repository.classifyLegacyPaymentChannel(
+                    record.recordType, record.recordId, paymentChannel, reason, reverse
+                )
+                val overview = repository.fetchCashDrawerOverview()
+                mutable.value = mutable.value.copy(
+                    legacyPaymentChannelSavingId = null,
+                    legacyPaymentChannelRecords = records,
+                    cashDrawerOverview = overview,
+                    legacyPaymentChannelError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(legacyPaymentChannelSavingId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    legacyPaymentChannelSavingId = null,
+                    legacyPaymentChannelError = failure.message ?: "Legacy payment-channel classification failed."
+                )
+            }
+        }
+    }
 
     fun decideCashDrawerClose(
         decision: String,
