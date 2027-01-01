@@ -740,6 +740,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             }
             override fun onSaveMedia(value: OwnProductMedia) =
                 productPimController.saveMedia(value)
+            override fun onReviewMediaRights(mediaId: String, expectedVersion: Int, action: String, reason: String) =
+                productPimController.reviewMediaRights(mediaId, expectedVersion, action, reason)
             override fun onOpenAsset(assetId: String) {
                 productPimController.openMediaAsset(assetId) { access ->
                     try {
@@ -761,7 +763,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 }
                 startActivityForResult(intent, REQUEST_PRODUCT_MEDIA)
             }
-        })
+        }, canReviewRights = AdminAccessPolicy.allows(authenticatedPrincipal(), AdminAction.MANAGE_FINANCE))
         productPimView = view
         view.bindProduct(productId, product.categoryId)
         body.addView(view, fill())
