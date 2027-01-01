@@ -7204,3 +7204,29 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/action traceability:** Own Business → Procurement → Recent RFQs → RFQ detail. Award summary is read-only and appears only when an awarded quotation and linked PO audit evidence exist. Existing award and quotation actions retain their current permission and RPC contracts.
 - **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, or runtime operation was performed, as required by `PROJECT_GUIDE.md` CODE ONLY policy. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Next single task:** Inspect Own Purchase Order detail's existing read contract and navigation for source RFQ/quotation provenance; add a bounded, permission-checked read-only source reference to the PO detail without changing PO snapshots, payable state, or the award RPC.
+
+
+## 240. Own Procurement PO source RFQ/quotation provenance
+
+- **Updated at:** 2027-01-01 09:32 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Procurement / Purchase Order Traceability.
+- **Blueprint alignment:** Feature-owned read contracts, immutable purchase-order snapshots, audit-backed cross-feature references, permission-checked bounded read models.
+- **Source-backed gap:** PO detail exposed the vendor and line snapshots but did not show which RFQ/quotation produced the PO. Batch 239 exposed the inverse trace on RFQ detail, but the PO destination had no source reference.
+- **Implemented in this batch:**
+  - Added a forward-only migration extending the existing PO detail RPC with an optional single-row `source_rfq_reference` derived from the immutable `awarded` procurement audit event and its linked RFQ.
+  - Preserved the existing PO JSON fields, item snapshot projection, RPC signature, permission check, and authenticated grants.
+  - Added a typed optional `OwnPurchaseOrderSourceRfqReference` domain contract and defensive repository mapping.
+  - Displayed source RFQ number, quotation ID, and award timestamp in PO detail with English and Bengali resources.
+  - Kept the source reference read-only; no PO snapshot, payable state, quotation, or award RPC mutation was introduced.
+- **Changed files:**
+  - `supabase/migrations/20270101290000_own_procurement_po_source_rfq_reference.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:** migration `f20ee8ace7c3bde6afb2bbdf13df612d9071ad12`; domain `53be15c0fee8b85d311cf4fc71629399b0146d02`; repository `31ca1e131c91ce8d86080cb6d598e39dc1f6567a`; UI `4a41142d3b17f790629bbd8e9589662b902970f9`; English strings `76cba7cf98255ea0c7bbf83575d946245b36d2a1`; Bengali strings `c371f4b6eea0f6f48a6ec97900317e45715e4b31`.
+- **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Inspect Own PO's upstream requisition relationship and the existing requisition read contract; add a bounded, read-only source requisition reference to PO detail where the existing schema proves the relationship, without changing PO snapshots or procurement workflow state.
