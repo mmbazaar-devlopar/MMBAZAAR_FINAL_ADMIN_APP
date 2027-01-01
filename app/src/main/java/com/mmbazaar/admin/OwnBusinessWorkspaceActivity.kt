@@ -47,6 +47,8 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.data.SharedPreferencesOwnS
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceView
 import com.mmbazaar.admin.feature.ownbusiness.finance.accounting.presentation.OwnAccountingController
 import com.mmbazaar.admin.feature.ownbusiness.finance.accounting.presentation.OwnAccountingView
+import com.mmbazaar.admin.feature.ownbusiness.finance.costbaseline.presentation.OwnInventoryCostBaselineController
+import com.mmbazaar.admin.feature.ownbusiness.finance.costbaseline.presentation.OwnInventoryCostBaselineView
 import com.mmbazaar.admin.feature.ownbusiness.finance.accounting.domain.*
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnStatementImportView
 import com.mmbazaar.admin.feature.ownbusiness.products.data.OwnProductImageContentReader
@@ -87,6 +89,7 @@ import com.mmbazaar.admin.feature.ownbusiness.reports.presentation.OwnReportsVie
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
@@ -124,6 +127,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private var procurementView: OwnProcurementView? = null
     private var financeView: OwnFinanceView? = null
     private var accountingView: OwnAccountingView? = null
+    private var costBaselineView: OwnInventoryCostBaselineView? = null
+    private var costBaselineObserver: Job? = null
     private var statementImportView: OwnStatementImportView? = null
     private var dashboardView: OwnDashboardView? = null
     private var ordersView: OwnOrdersView? = null
@@ -224,6 +229,9 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     }
     private val accountingController by lazy {
         OwnAccountingController(requireNotNull(app.ownAccountingRepository), scope)
+    }
+    private val costBaselineController by lazy {
+        OwnInventoryCostBaselineController(requireNotNull(app.ownInventoryCostBaselineRepository), scope)
     }
     private val reportsController by lazy {
         OwnReportsController(
@@ -1544,10 +1552,13 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
 
     private fun showFinance() {
         if (!allowed(AdminAction.MANAGE_FINANCE)) return
+        costBaselineObserver?.cancel()
+        costBaselineObserver = null
         body.removeAllViews()
         val view = OwnFinanceView(this, object : OwnFinanceView.Actions {
             override fun reload() = financeController.load()
             override fun openAccounting() = showAccounting()
+            override fun openCostBaseline() = showCostBaseline()
             override fun search(value: String) = financeController.search(value)
             override fun searchCollections(value: String) = financeController.searchCollections(value)
             override fun add(title: String, amount: String) = financeController.addExpense(title, amount)
@@ -1612,6 +1623,34 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     }
 
 
+    private fun showCostBaseline() {
+        if (!allowed(AdminAction.MANAGE_FINANCE)) return
+        costBaselineObserver?.cancel()
+        body.removeAllViews()
+        val view = OwnInventoryCostBaselineView(this, object : OwnInventoryCostBaselineView.Actions {
+            override fun back() = showFinance()
+            override fun reload() = costBaselineController.load()
+            override fun create(
+                productId: String, quantity: String, valuationDate: String,
+                directTotal: String, freight: String, duty: String, handling: String,
+                sourceType: String, sourceReference: String, evidenceReference: String, reason: String
+            ) = costBaselineController.create(
+                productId, quantity, valuationDate, directTotal, freight, duty, handling,
+                sourceType, sourceReference, evidenceReference, reason
+            )
+            override fun retryCreate() = costBaselineController.retryCreate()
+            override fun submit(id: String, reason: String) = costBaselineController.submit(id, reason)
+            override fun review(id: String, decision: String, reason: String) =
+                costBaselineController.review(id, decision, reason)
+        })
+        costBaselineView = view
+        body.addView(view, fill())
+        notice.text = "Own Business Finance • Inventory cost baseline"
+        costBaselineObserver = scope.launch {
+            costBaselineController.state.collect { state -> view.render(state) }
+        }
+        costBaselineController.load()
+    }
     private fun showAccounting() {
         if (!allowed(AdminAction.MANAGE_FINANCE)) return
         body.removeAllViews()
