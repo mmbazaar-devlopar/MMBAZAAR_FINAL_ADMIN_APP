@@ -87,8 +87,11 @@ begin
    select * into v_campaign from own_business.marketing_campaigns c where c.id=p_campaign_id for share;
    if not found or v_campaign.status not in ('scheduled','completed')
      or not (p_channel=any(v_campaign.channels))
-     or (nullif(v_campaign.utm_campaign,'') is not null
-       and coalesce(p_utm_campaign,'')<>v_campaign.utm_campaign) then
+     or (nullif(v_campaign.utm_source,'') is not null and coalesce(p_utm_source,'')<>v_campaign.utm_source)
+     or (nullif(v_campaign.utm_medium,'') is not null and coalesce(p_utm_medium,'')<>v_campaign.utm_medium)
+     or (nullif(v_campaign.utm_campaign,'') is not null and coalesce(p_utm_campaign,'')<>v_campaign.utm_campaign)
+     or (nullif(v_campaign.utm_term,'') is not null and coalesce(p_utm_term,'')<>v_campaign.utm_term)
+     or (nullif(v_campaign.utm_content,'') is not null and coalesce(p_utm_content,'')<>v_campaign.utm_content) then
      raise exception 'Campaign is not eligible for this order date, channel or UTM campaign' using errcode='23514';
    end if;
  end if;
