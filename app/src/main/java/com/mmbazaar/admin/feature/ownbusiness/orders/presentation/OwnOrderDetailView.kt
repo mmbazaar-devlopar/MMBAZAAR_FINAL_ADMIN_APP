@@ -1567,6 +1567,11 @@ class OwnOrderDetailView(
                 }
             }
         }
+        coverageSpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = updateQuotePreview()
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) =
+                updateQuotePreview()
+        }
         courierSpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {
                 updateCoverageSelection()
