@@ -194,22 +194,44 @@ begin
   end if;
   select * into v_referrer from own_business.customer_profiles where customer_key=p_referrer_customer_key;
   select * into v_referee from own_business.customer_profiles where customer_key=p_referee_customer_key;
-  if not found or v_referrer.customer_key is null or v_referee.customer_key is null
-    or (v_referrer.phone_verification_status<>'verified' and v_referrer.email_verification_status<>'verified')
-    or (v_referee.phone_verification_status<>'verified' and v_referee.email_verification_status<>'verified') then
-    raise exception 'Both referrer and referee need a verified phone or email in Own CRM' using errcode='23514';
-  end if;
-  if lower(btrim(v_referrer.email))<>'' and lower(btrim(v_referrer.email))=lower(btrim(v_referee.email))
-    or exists(
-      select 1 from own_business.customer_addresses ra
-      join own_business.customer_addresses ea
-        on regexp_replace(ra.phone,'[^0-9]','','g')=regexp_replace(ea.phone,'[^0-9]','','g')
-      where ra.customer_key=p_referrer_customer_key and ea.customer_key=p_referee_customer_key
-        and ra.status='active' and ea.status='active'
-        and regexp_replace(ra.phone,'[^0-9]','','g')<>''
-        and v_referrer.phone_verification_status='verified'
-        and v_referee.phone_verification_status='verified'
+  if v_referrer.customer_key is null or v_referee.customer_key is null
+    or not exists(
+      select 1 from own_business.customer_contact_verification_events e
+      where e.customer_key=p_referrer_customer_key
+        and e.contact_hash=private.own_customer_contact_hash(p_referrer_customer_key,e.channel)
+        and e.action='verified'
+        and not exists(select 1 from own_business.customer_contact_verification_events newer
+          where newer.customer_key=e.customer_key and newer.channel=e.channel
+            and newer.contact_hash=e.contact_hash
+            and (newer.created_at,newer.id)>(e.created_at,e.id))
+    )
+    or not exists(
+      select 1 from own_business.customer_contact_verification_events e
+      where e.customer_key=p_referee_customer_key
+        and e.contact_hash=private.own_customer_contact_hash(p_referee_customer_key,e.channel)
+        and e.action='verified'
+        and not exists(select 1 from own_business.customer_contact_verification_events newer
+          where newer.customer_key=e.customer_key and newer.channel=e.channel
+            and newer.contact_hash=e.contact_hash
+            and (newer.created_at,newer.id)>(e.created_at,e.id))
     ) then
+    raise exception 'Both referral parties need current, evidence-backed verified phone or email contacts' using errcode='23514';
+  end if;
+  if exists(
+    select 1 from own_business.customer_contact_verification_events r
+    join own_business.customer_contact_verification_events e
+      on e.channel=r.channel and e.contact_hash=r.contact_hash
+    where r.customer_key=p_referrer_customer_key and e.customer_key=p_referee_customer_key
+      and r.action='verified' and e.action='verified'
+      and r.contact_hash=private.own_customer_contact_hash(p_referrer_customer_key,r.channel)
+      and e.contact_hash=private.own_customer_contact_hash(p_referee_customer_key,e.channel)
+      and not exists(select 1 from own_business.customer_contact_verification_events rn
+        where rn.customer_key=r.customer_key and rn.channel=r.channel and rn.contact_hash=r.contact_hash
+          and (rn.created_at,rn.id)>(r.created_at,r.id))
+      and not exists(select 1 from own_business.customer_contact_verification_events en
+        where en.customer_key=e.customer_key and en.channel=e.channel and en.contact_hash=e.contact_hash
+          and (en.created_at,en.id)>(e.created_at,e.id))
+  ) then
     raise exception 'Shared verified contact details are not eligible for referral attribution' using errcode='23514';
   end if;
 
@@ -380,10 +402,18 @@ begin
 end;
 $$;
 
-revoke all on function private.admin_record_own_referral_attribution(uuid,uuid,text,text,text,text,text),
+revoke all on function private.admin_record_own_customer_contact_verification(uuid,text,text,text,text,text),
+  private.admin_record_own_referral_attribution(uuid,uuid,text,text,text,text,text),
   private.admin_preview_own_referral_loyalty(uuid,text) from public,anon,authenticated;
-grant execute on function private.admin_record_own_referral_attribution(uuid,uuid,text,text,text,text,text),
+grant execute on function private.admin_record_own_customer_contact_verification(uuid,text,text,text,text,text),
+  private.admin_record_own_referral_attribution(uuid,uuid,text,text,text,text,text),
   private.admin_preview_own_referral_loyalty(uuid,text) to authenticated;
+
+create or replace function public.admin_record_own_customer_contact_verification(
+  p_request_id uuid,p_customer_key text,p_channel text,p_action text,p_evidence_reference text,p_reason text
+) returns jsonb language sql security invoker
+set search_path=pg_catalog,public,private,own_business,pg_temp
+as $ select private.admin_record_own_customer_contact_verification($1,$2,$3,$4,$5,$6) $;
 
 create or replace function public.admin_record_own_referral_attribution(
   p_request_id uuid,p_policy_id uuid,p_referrer_customer_key text,p_referee_customer_key text,
@@ -397,17 +427,122 @@ returns jsonb language sql stable security invoker
 set search_path=pg_catalog,public,private,own_business,pg_temp
 as $$ select private.admin_preview_own_referral_loyalty($1,$2) $$;
 
-revoke all on function public.admin_record_own_referral_attribution(uuid,uuid,text,text,text,text,text),
+revoke all on function public.admin_record_own_customer_contact_verification(uuid,text,text,text,text,text),
+  public.admin_record_own_referral_attribution(uuid,uuid,text,text,text,text,text),
   public.admin_preview_own_referral_loyalty(uuid,text) from public,anon;
-grant execute on function public.admin_record_own_referral_attribution(uuid,uuid,text,text,text,text,text),
+grant execute on function public.admin_record_own_customer_contact_verification(uuid,text,text,text,text,text),
+  public.admin_record_own_referral_attribution(uuid,uuid,text,text,text,text,text),
   public.admin_preview_own_referral_loyalty(uuid,text) to authenticated;
 
+comment on table own_business.customer_contact_verification_events is
+'Append-only manual evidence attestations for the current Own CRM contact value; not an OTP/provider verification integration.';
 comment on table own_business.customer_referral_attributions is
 'Immutable, manually evidenced referral attribution for Own Business customers and Own-only orders; not a reward ledger.';
 comment on function public.admin_preview_own_referral_loyalty(uuid,text) is
 'Read-only Own referral reward and loyalty points qualification preview; never credits rewards or points.';
 
       and (policy->>'max_points_per_order')::integer between 1 and 1000000));
+
+create table if not exists own_business.customer_contact_verification_events (
+  id uuid primary key default gen_random_uuid(),
+  request_id uuid not null unique,
+  request_fingerprint text not null check(length(request_fingerprint)=32),
+  customer_key text not null,
+  channel text not null check(channel in ('phone','email')),
+  action text not null check(action in ('verified','revoked')),
+  contact_hash text not null check(length(contact_hash)=32),
+  verification_method text not null default 'manual_evidence' check(verification_method='manual_evidence'),
+  evidence_reference text not null check(length(btrim(evidence_reference)) between 1 and 500),
+  reason text not null check(length(btrim(reason)) between 4 and 500),
+  actor_id uuid not null references auth.users(id) on delete restrict,
+  created_at timestamptz not null default now()
+);
+create index if not exists own_customer_contact_verification_latest_idx
+  on own_business.customer_contact_verification_events(customer_key,channel,contact_hash,created_at desc,id desc);
+alter table own_business.customer_contact_verification_events enable row level security;
+revoke all on own_business.customer_contact_verification_events from public,anon,authenticated;
+drop trigger if exists own_customer_contact_verification_events_immutable on own_business.customer_contact_verification_events;
+create trigger own_customer_contact_verification_events_immutable before update or delete
+on own_business.customer_contact_verification_events for each row
+execute function private.prevent_own_customer_event_mutation();
+
+create or replace function private.own_customer_contact_hash(p_customer_key text,p_channel text)
+returns text language plpgsql stable security definer
+set search_path=pg_catalog,public,private,own_business,pg_temp
+as $
+declare v_value text;
+begin
+  if p_channel='email' then
+    select lower(btrim(coalesce(cp.email,''))) into v_value
+      from own_business.customer_profiles cp where cp.customer_key=p_customer_key;
+  elsif p_channel='phone' then
+    select regexp_replace(coalesce(a.phone,''),'[^0-9]','','g') into v_value
+      from own_business.customer_addresses a
+      where a.customer_key=p_customer_key and a.status='active'
+        and regexp_replace(a.phone,'[^0-9]','','g')<>''
+      order by a.is_default desc,a.updated_at desc,a.id desc limit 1;
+    if nullif(v_value,'') is null then
+      select regexp_replace(coalesce(o.phone,''),'[^0-9]','','g') into v_value
+        from own_business.orders o
+        where private.own_customer_identity_key(o.user_id::text,o.phone::text,o.id::text)=p_customer_key
+          and regexp_replace(coalesce(o.phone,''),'[^0-9]','','g')<>''
+        order by o.created_at desc,o.id desc limit 1;
+    end if;
+  else
+    return null;
+  end if;
+  if nullif(v_value,'') is null then return null; end if;
+  return md5(v_value);
+end;
+$;
+revoke all on function private.own_customer_contact_hash(text,text) from public,anon,authenticated;
+
+create or replace function private.admin_record_own_customer_contact_verification(
+  p_request_id uuid,p_customer_key text,p_channel text,p_action text,p_evidence_reference text,p_reason text
+) returns jsonb language plpgsql security definer
+set search_path=pg_catalog,public,private,own_business,pg_temp
+as $
+declare
+  v_hash text;
+  v_id uuid:=gen_random_uuid();
+  v_fingerprint text;
+  v_existing own_business.customer_contact_verification_events%rowtype;
+begin
+  if not private.can_manage_orders() then raise exception 'Own customer verification permission required' using errcode='42501'; end if;
+  if p_request_id is null or p_channel not in ('phone','email')
+    or p_action not in ('verified','revoked')
+    or length(btrim(coalesce(p_evidence_reference,''))) not between 1 and 500
+    or length(btrim(coalesce(p_reason,''))) not between 4 and 500
+    or not private.own_customer_key_exists(p_customer_key) then
+    raise exception 'Customer verification evidence fields are invalid' using errcode='22023';
+  end if;
+  if not exists(select 1 from own_business.customer_profiles cp where cp.customer_key=p_customer_key) then
+    raise exception 'Create the Own CRM customer profile before recording contact verification' using errcode='P0002';
+  end if;
+  v_hash:=private.own_customer_contact_hash(p_customer_key,p_channel);
+  if v_hash is null then raise exception 'The selected verified contact is not available in the current Own CRM profile/address' using errcode='23514'; end if;
+  v_fingerprint:=md5(jsonb_build_object('customer_key',p_customer_key,'channel',p_channel,'action',p_action,
+    'contact_hash',v_hash,'evidence',btrim(p_evidence_reference),'reason',btrim(p_reason),'actor',auth.uid())::text);
+  perform pg_advisory_xact_lock(hashtextextended('own:contact-verification:'||p_request_id::text,0));
+  select * into v_existing from own_business.customer_contact_verification_events where request_id=p_request_id;
+  if found then
+    if v_existing.request_fingerprint<>v_fingerprint then
+      raise exception 'Contact verification request ID reused with different evidence' using errcode='23505';
+    end if;
+    return jsonb_build_object('id',v_existing.id,'customer_key',v_existing.customer_key,
+      'channel',v_existing.channel,'action',v_existing.action,'status','recorded');
+  end if;
+  insert into own_business.customer_contact_verification_events(
+    id,request_id,request_fingerprint,customer_key,channel,action,contact_hash,
+    evidence_reference,reason,actor_id
+  ) values(
+    v_id,p_request_id,v_fingerprint,p_customer_key,p_channel,p_action,v_hash,
+    btrim(p_evidence_reference),btrim(p_reason),auth.uid()
+  );
+  return jsonb_build_object('id',v_id,'customer_key',p_customer_key,
+    'channel',p_channel,'action',p_action,'status','recorded');
+end;
+$;
 
 create table if not exists own_business.customer_referral_attributions (
   id uuid primary key default gen_random_uuid(),
