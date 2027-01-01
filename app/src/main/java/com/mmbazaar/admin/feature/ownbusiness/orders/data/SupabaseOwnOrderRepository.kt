@@ -206,6 +206,12 @@ class SupabaseOwnOrderRepository(
         require(request.address.trim().length in 5..1000) {
             "কমপক্ষে ৫ অক্ষরের ডেলিভারি ঠিকানা লিখুন।"
         }
+        require(request.deliveryDistrict.trim().length in 2..100) {
+            "ডেলিভারি জেলা ২–১০০ অক্ষরের মধ্যে হতে হবে।"
+        }
+        require(request.deliveryArea.trim().length <= 120 && request.deliveryPostalCode.trim().length <= 20) {
+            "ডেলিভারি এলাকা বা পোস্টাল কোডের দৈর্ঘ্য সঠিক নয়।"
+        }
         require(request.notes.length <= 2000) { "নোট ২০০০ অক্ষরের বেশি হতে পারবে না।" }
         require(request.paymentMethod.trim().length in 1..40) {
             "পেমেন্ট মাধ্যম নির্বাচন করুন।"
