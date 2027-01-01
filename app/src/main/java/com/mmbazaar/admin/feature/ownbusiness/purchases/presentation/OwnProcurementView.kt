@@ -297,6 +297,24 @@ class OwnProcurementView(
                     12f, MUTED
                 ))
             }
+            panel.addView(label(context.getString(R.string.own_procurement_ui_po_inventory_provenance_title), 14f, INK, true), spaced())
+            val provenance = po.inventoryProvenanceSummary
+            panel.addView(label(
+                context.getString(
+                    R.string.own_procurement_ui_po_inventory_provenance_summary,
+                    provenance.receiptLineCount,
+                    provenance.acceptedLineCount,
+                    provenance.postedLineCount,
+                    provenance.missingPostingLineCount,
+                    provenance.quantityMismatchLineCount,
+                    provenance.zeroAcceptedLineCount,
+                    provenance.acceptedQuantityTotal,
+                    provenance.postedQuantityTotal
+                ),
+                12f,
+                if (provenance.missingPostingLineCount > 0 || provenance.quantityMismatchLineCount > 0) DANGER else INK,
+                true
+            ), spaced())
             panel.addView(label(context.getString(R.string.own_procurement_ui_po_receipt_history_title), 14f, INK, true), spaced())
             if (po.receiptHistory.isEmpty()) {
                 panel.addView(label(context.getString(R.string.own_procurement_ui_po_receipt_history_empty), 12f, MUTED))
