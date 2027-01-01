@@ -95,6 +95,7 @@ begin
    or length(btrim(coalesce(p_objective,''))) not between 4 and 500
    or length(coalesce(p_description,''))>4000
    or cardinality(v_channels) not between 1 and 5
+   or cardinality(v_channels)<>(select count(distinct channel.value) from unnest(v_channels) as channel(value))
    or not (v_channels <@ array['website','app','social','messaging','offline']::text[])
    or length(btrim(coalesce(p_audience,''))) not between 2 and 300
    or (p_budget_amount is not null and p_budget_amount<0)
