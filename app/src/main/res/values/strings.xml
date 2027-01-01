@@ -2401,4 +2401,13 @@ Actor: %4$s</string>
     <string name="own_procurement_ui_requisition_timeline_loading">Loading older timeline events…</string>
     <string name="own_procurement_ui_requisition_timeline_load_more">Load older events</string>
     <string name="own_reports_export_success">Report export prepared successfully.</string>
+
+    <string name="own_procurement_ui_loading">Loading procurement data…</string>
+    <string name="own_procurement_ui_saving">Saving procurement changes…</string>
+    <string name="own_procurement_ui_permission_denied">You do not have permission to view procurement data.</string>
+    <string name="own_procurement_ui_requested_line">%1$s • Requested: %2$d</string>
+    <string name="own_procurement_ui_approved_quantity">Approved: %1$d</string>
+    <string name="own_procurement_ui_awarded_audit_reason">Quotation awarded after procurement review.</string>
+    <string name="own_statement_ui_escalate_dispute">Escalate dispute for Finance review</string>
+    <string name="own_order_detail_label_ordered_picked">Ordered %1$d • Picked %2$d</string>
 </resources>
