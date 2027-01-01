@@ -10518,3 +10518,31 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None. No merge eligibility rule, dependency blocker, compensation guard or import audit contract changed.
 - **Next agent task:** Continue Own Business Procurement/Purchase localization, starting with purchase orders and receiving screens. Preserve supplier/Own ownership boundaries, purchase receipt inventory movements, invoice/settlement linkage, approval permissions and immutable source references. Do not run build/test/check/audit/verification.
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
+
+
+## 90. Own Purchase and Procurement dialog/export localization
+
+- **Updated at:** 2027-01-02 09:20 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E06 Own Procurement → Purchase / Vendor / RFQ / GRN / Invoice
+- **Implemented:**
+  - Replaced remaining hard-coded Bengali cancel/save labels in vendor, requisition, receiving, quotation and invoice dialogs with the existing procurement resources.
+  - Moved the Own Purchase Ledger share subject into default English and Bengali resources.
+  - Existing purchase and procurement status/error copy, RFQ/quotation/PO/GRN/invoice/payable detail labels and validation hints were already resource-backed.
+  - Preserved purchase ledger export columns, supplier ownership, invoice matching, receiving quantities, stock provenance and payable workflow actions.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnPurchaseView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Procurement UI: 831d0b925d46f97fa374b8d7314098ddf87c2b2c
+  - Purchase UI: 060779945c8a80769a47dcb57b9ce9a9bb5a92c1
+  - English resource: 97ad0f07d13412242f60b2fa808d29804a377ec0
+  - Bengali resource: 1c0a4aca9eaf38764a28e36252dabb03ec266054
+  - Progress handoff: pending
+- **Remaining work:** Own order lifecycle, customers, delivery, marketing and reports remain. Supplier Business and Reseller Business screen localization remains after Own scope.
+- **Blockers / approvals:** None. No purchase order, GRN, supplier invoice, three-way match, payable, stock receipt or payment posting rule changed.
+- **Next agent task:** Continue Own Order lifecycle localization. Inspect order list/detail, status transitions, item fulfilment, cancellations/refunds and customer-facing delivery/collection actions. Migrate remaining hard-coded UI copy and status labels into English/Bengali resources while preserving order ownership, inventory reservation, fulfillment evidence, payment/refund ledger and permission contracts. Do not run build/test/check/audit/verification.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
