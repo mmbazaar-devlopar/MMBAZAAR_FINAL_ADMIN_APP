@@ -3387,4 +3387,18 @@ Reason: %4$s</string>
     <string name="own_pim_permission_denied">You do not have permission to manage Own PIM.</string>
     <string name="own_pim_snapshot_missing">PIM data is unavailable. Refresh the screen.</string>
     <string name="own_pim_counts">Attributes: %1$d • Media: %2$d</string>
+    <string name="own_pim_bulk_result">Bulk result • Saved %1$d • Conflict %2$d • Failed %3$d</string>
+    <string name="own_pim_bulk_row_error">%1$s: %2$s • %3$s</string>
+    <string name="own_pim_product_id_label">Own Product ID: %1$s</string>
+    <string name="own_pim_template_attribute_option">%1$s • %2$s</string>
+    <string name="own_pim_no_template_attributes">No active attribute definitions exist for this category. Create an attribute in the dictionary first.</string>
+    <string name="own_pim_no_definitions">No attribute definitions yet. Create one using the form above.</string>
+    <string name="own_pim_definition_summary">%1$s • %2$s • %3$s • ID: %4$s%5$s</string>
+    <string name="own_pim_required_suffix"> • Required</string>
+    <string name="own_pim_edit_definition">Edit definition</string>
+    <string name="own_pim_choice_hint">Choose one: %1$s</string>
+    <string name="own_pim_multi_choice_hint">Choose multiple, comma separated: %1$s</string>
+    <string name="own_pim_boolean_hint">true / false</string>
+    <string name="own_pim_no_product_values">Product-specific value fields will appear here after attributes are created.</string>
+    <string name="own_pim_impact_summary">Impact preview • Active products %1$d • Incomplete after template %2$d • Complete %3$d</string>
 </resources>
