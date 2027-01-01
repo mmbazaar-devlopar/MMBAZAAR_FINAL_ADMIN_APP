@@ -390,7 +390,7 @@ class OwnOrderDetailView(
                                 }
                             ).joinToString(" • ")
                         )
-                        if (shipment.status == "dispatched") {
+                        if (shipment.status in setOf("dispatched", "partially_delivered")) {
                             content.addView(button(context.getString(R.string.own_order_detail_package_tracking_update)) {
                                 requestPackageTrackingEvent(packageItem)
                             }.apply { isEnabled = !shipmentBusy }, spaced())
@@ -406,7 +406,8 @@ class OwnOrderDetailView(
                                 11f, MUTED
                             ), spaced())
                         }
-                        if (packageItem.status == "dispatched" && shipment.status in setOf("dispatched", "partially_delivered")) {
+                        if (detail.shipment.packages.size > 1 && packageItem.status == "dispatched" &&
+                            shipment.status in setOf("dispatched", "partially_delivered")) {
                             content.addView(button(context.getString(R.string.own_order_detail_package_delivery_attempt)) {
                                 requestPackageDeliveryAttempt(packageItem)
                             }.apply { isEnabled = !shipmentBusy }, spaced())
