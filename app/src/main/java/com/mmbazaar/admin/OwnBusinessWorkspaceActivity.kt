@@ -58,6 +58,8 @@ import com.mmbazaar.admin.feature.ownbusiness.warehouses.presentation.OwnWarehou
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.presentation.OwnWarehouseLocationView
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseDraft
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseLocationDraft
+import com.mmbazaar.admin.feature.ownbusiness.inventory.presentation.OwnBinStockController
+import com.mmbazaar.admin.feature.ownbusiness.inventory.presentation.OwnBinStockView
 import com.mmbazaar.admin.feature.ownbusiness.purchases.presentation.OwnPurchaseController
 import com.mmbazaar.admin.feature.ownbusiness.purchases.presentation.OwnPurchaseView
 import com.mmbazaar.admin.feature.ownbusiness.purchases.presentation.OwnProcurementController
@@ -99,6 +101,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private var inventoryView: OwnInventoryView? = null
     private var warehouseView: OwnWarehouseView? = null
     private var warehouseLocationView: OwnWarehouseLocationView? = null
+    private var binStockView: OwnBinStockView? = null
     private var purchaseView: OwnPurchaseView? = null
     private var procurementView: OwnProcurementView? = null
     private var financeView: OwnFinanceView? = null
@@ -142,6 +145,9 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     }
     private val warehouseLocationController by lazy {
         OwnWarehouseLocationController(requireNotNull(app.ownWarehouseLocationRepository), scope)
+    }
+    private val binStockController by lazy {
+        OwnBinStockController(requireNotNull(app.ownBinStockRepository), scope)
     }
     private val purchaseController by lazy {
         OwnPurchaseController(
@@ -437,6 +443,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         scope.launch { inventoryController.state.collect { inventoryView?.render(it) } }
         scope.launch { warehouseController.state.collect { warehouseView?.render(it) } }
         scope.launch { warehouseLocationController.state.collect { warehouseLocationView?.render(it) } }
+        scope.launch { binStockController.state.collect { binStockView?.render(it) } }
         scope.launch { purchaseController.state.collect { purchaseView?.render(it) } }
         scope.launch { procurementController.state.collect { procurementView?.render(it) } }
         scope.launch { financeController.state.collect { financeView?.render(it); statementImportView?.render(it) } }
@@ -756,6 +763,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         body.removeAllViews()
         val view = OwnWarehouseLocationView(this, object : OwnWarehouseLocationView.Actions {
             override fun onBack() = showWarehouses()
+            override fun onManageBinStock(binId: String) = showBinStock(binId)
             override fun onReload() = warehouseLocationController.load(warehouseId)
             override fun onSave(locationId: String?, draft: OwnWarehouseLocationDraft) =
                 warehouseLocationController.save(locationId, draft)
@@ -767,6 +775,30 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         body.addView(view, fill())
         notice.text = getString(R.string.own_warehouse_location_title)
         warehouseLocationController.load(warehouseId)
+    }
+
+    private fun showBinStock(binId: String) {
+        if (!allowed(AdminAction.MANAGE_PRODUCTS) || !routeAllowed("own.inventory.bin_stock")) return
+        val warehouseId = binStockController.state.value.directory?.warehouseId
+        body.removeAllViews()
+        val view = OwnBinStockView(this, object : OwnBinStockView.Actions {
+            override fun onBack() {
+                val previousWarehouseId = binStockController.state.value.directory?.warehouseId ?: warehouseId
+                if (previousWarehouseId != null) showWarehouseLocations(previousWarehouseId) else showWarehouses()
+            }
+            override fun onReload() = binStockController.load(binId)
+            override fun onAllocate(productId: String, quantity: String, reason: String) =
+                binStockController.allocate(productId, quantity, reason)
+            override fun onRelease(productId: String, quantity: String, reason: String) =
+                binStockController.release(productId, quantity, reason)
+            override fun onTransfer(productId: String, destinationBinId: String, quantity: String, reason: String) =
+                binStockController.transfer(productId, destinationBinId, quantity, reason)
+            override fun onLoadHistory() = binStockController.loadHistory()
+        })
+        binStockView = view
+        body.addView(view, fill())
+        notice.text = getString(R.string.own_bin_stock_title)
+        binStockController.load(binId)
     }
 
     private fun showPurchases() {
