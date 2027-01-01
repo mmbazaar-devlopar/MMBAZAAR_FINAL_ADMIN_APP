@@ -107,7 +107,7 @@ begin
    or length(btrim(coalesce(p_reason,''))) not between 4 and 500 then
    raise exception 'Creative asset fields are invalid' using errcode='22023';
  end if;
- select * into v_campaign from own_business.marketing_campaigns where id=p_campaign_id;
+ select * into v_campaign from own_business.marketing_campaigns where id=p_campaign_id for update;
  if not found or v_campaign.status in ('completed','cancelled') then
    raise exception 'Active campaign required for creative asset' using errcode='23514';
  end if;
@@ -134,12 +134,12 @@ begin
      raise exception 'Product media access permission required' using errcode='42501';
    end if;
    select * into v_media_asset from public.own_product_media_assets a
-     where a.id=p_media_asset_id and a.scan_status='clean' and a.archived_at is null;
+     where a.id=p_media_asset_id and a.scan_status='clean' and a.archived_at is null for share;
    if not found or not private.own_pim_product_allowed(v_media_asset.product_id) then
      raise exception 'Clean Own PIM media asset not found or access denied' using errcode='42501';
    end if;
    select * into v_media from public.own_product_media m
-     where m.id=v_media_asset.media_id and m.product_id=v_media_asset.product_id and m.is_active;
+     where m.id=v_media_asset.media_id and m.product_id=v_media_asset.product_id and m.is_active for share;
    if not found or v_media.media_type<>p_asset_type then
      raise exception 'PIM media type does not match the creative asset type' using errcode='22023';
    end if;
@@ -214,7 +214,9 @@ create or replace function private.admin_transition_own_marketing_creative(
 set search_path=pg_catalog,public,private,own_business,pg_temp
 as $$
 declare v_row own_business.marketing_creative_assets%rowtype;v_action text:=lower(btrim(coalesce(p_action,'')));
- v_next text;v_event text;v_before jsonb;v_after jsonb;v_media public.own_product_media_assets%rowtype;
+ v_next text;v_event text;v_before jsonb;v_after jsonb;
+ v_media public.own_product_media_assets%rowtype;v_pim_media public.own_product_media%rowtype;
+ v_campaign own_business.marketing_campaigns%rowtype;
 begin
  if not private.can_manage_orders() then raise exception 'Own marketing creative permission required' using errcode='42501'; end if;
  if p_creative_id is null or p_expected_version is null
@@ -224,6 +226,10 @@ begin
  select * into v_row from own_business.marketing_creative_assets where id=p_creative_id for update;
  if not found or v_row.version<>p_expected_version then raise exception 'Creative asset version is stale' using errcode='40001'; end if;
  v_before:=to_jsonb(v_row);
+ select * into v_campaign from own_business.marketing_campaigns where id=v_row.campaign_id for share;
+ if not found or v_campaign.status in ('completed','cancelled') then
+   raise exception 'Campaign is no longer active for creative approval' using errcode='23514';
+ end if;
  case v_action
   when 'submit' then
    if v_row.status not in ('draft','rejected') then raise exception 'Only draft or rejected creative can be submitted' using errcode='23514'; end if;
@@ -237,9 +243,19 @@ begin
    end if;
    if v_row.media_asset_id is not null then
      select * into v_media from public.own_product_media_assets a
-       where a.id=v_row.media_asset_id and a.scan_status='clean' and a.archived_at is null;
+       where a.id=v_row.media_asset_id and a.scan_status='clean' and a.archived_at is null for share;
      if not found or not private.own_pim_product_allowed(v_media.product_id) then
        raise exception 'Creative media is no longer clean and accessible' using errcode='42501';
+     end if;
+     select * into v_pim_media from public.own_product_media m
+       where m.id=v_media.media_id and m.product_id=v_media.product_id and m.is_active for share;
+     if not found or not private.own_pim_product_allowed(v_media.product_id) then
+       raise exception 'PIM media record is no longer active or accessible' using errcode='42501';
+     end if;
+     if v_pim_media.usage_rights<>v_row.usage_rights
+       or coalesce(v_pim_media.rights_reference,'')<>coalesce(v_row.rights_reference,'')
+       or v_pim_media.rights_expires_at is distinct from v_row.rights_expires_at then
+       raise exception 'PIM rights metadata changed; refresh the creative rights snapshot' using errcode='40001';
      end if;
    end if;
    v_next:='approved';v_event:='approved';
