@@ -38,6 +38,7 @@ import com.mmbazaar.admin.feature.ownbusiness.customers.domain.OwnKnowledgeArtic
 import com.mmbazaar.admin.feature.ownbusiness.marketing.presentation.OwnMarketingController
 import com.mmbazaar.admin.feature.ownbusiness.marketing.presentation.OwnMarketingView
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCampaignDraft
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCreativeAssetDraft
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceController
 import com.mmbazaar.admin.feature.ownbusiness.finance.data.SharedPreferencesOwnStatementImportRetryStore
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceView
@@ -206,7 +207,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private val marketingController by lazy {
         OwnMarketingController(
             requireNotNull(app.ownMarketingRepository), scope,
-            AdminAccessPolicy.allows(authenticatedPrincipal(), AdminAction.MANAGE_FINANCE)
+            AdminAccessPolicy.allows(authenticatedPrincipal(), AdminAction.MANAGE_FINANCE),
+            AdminAccessPolicy.allows(authenticatedPrincipal(), AdminAction.MANAGE_PRODUCTS)
         )
     }
     private val accountingController by lazy {
@@ -1485,6 +1487,12 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 campaignId: String?, expectedVersion: Long?, draft: OwnMarketingCampaignDraft
             ) = marketingController.save(campaignId, expectedVersion, draft)
             override fun transition(action: String, reason: String) = marketingController.transition(action, reason)
+            override fun saveCreative(
+                campaignId: String, creativeId: String?, expectedVersion: Long?, draft: OwnMarketingCreativeAssetDraft
+            ) = marketingController.saveCreative(campaignId, creativeId, expectedVersion, draft)
+            override fun transitionCreative(
+                campaignId: String, creativeId: String, expectedVersion: Long, action: String, reason: String
+            ) = marketingController.transitionCreative(campaignId, creativeId, expectedVersion, action, reason)
             override fun clearSelection() = marketingController.clearSelection()
         })
         marketingView = view
