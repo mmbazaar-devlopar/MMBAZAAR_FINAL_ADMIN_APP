@@ -4,6 +4,8 @@ import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCampa
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCampaignDraft
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCreativeAssetDraft
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingRepository
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProduct
+import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductDirectory
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -24,6 +26,9 @@ data class OwnMarketingState(
     val hasMore: Boolean = false,
     val canApproveCampaign: Boolean = false,
     val canApproveCreative: Boolean = false,
+    val launchProductOptions: List<OwnProduct> = emptyList(),
+    val loadingLaunchProductOptions: Boolean = false,
+    val launchProductOptionsLoaded: Boolean = false,
     val error: String? = null,
     val notice: String? = null
 )
@@ -32,7 +37,8 @@ class OwnMarketingController(
     private val repository: OwnMarketingRepository,
     private val scope: CoroutineScope,
     canApproveCampaign: Boolean,
-    canApproveCreative: Boolean
+    canApproveCreative: Boolean,
+    private val ownProductDirectory: OwnProductDirectory? = null
 ) {
     private val mutable = MutableStateFlow(OwnMarketingState(
         canApproveCampaign = canApproveCampaign, canApproveCreative = canApproveCreative
@@ -203,6 +209,88 @@ class OwnMarketingController(
             } catch (failure: Exception) {
                 mutable.value = mutable.value.copy(
                     saving = false, error = failure.message ?: "Creative rights workflow action failed."
+                )
+            }
+        }
+    }
+
+    fun loadLaunchProductOptions() {
+        if (!mutable.value.canApproveCreative || mutable.value.loadingLaunchProductOptions ||
+            mutable.value.launchProductOptionsLoaded) return
+        val directory = ownProductDirectory
+        if (directory == null) {
+            mutable.value = mutable.value.copy(
+                error = "Own product directory is unavailable.",
+                launchProductOptionsLoaded = true
+            )
+            return
+        }
+        mutable.value = mutable.value.copy(loadingLaunchProductOptions = true, error = null)
+        scope.launch {
+            try {
+                val products = directory.fetchProducts().sortedBy { it.title.lowercase() }
+                mutable.value = mutable.value.copy(
+                    loadingLaunchProductOptions = false,
+                    launchProductOptionsLoaded = true,
+                    launchProductOptions = products,
+                    error = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(loadingLaunchProductOptions = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    loadingLaunchProductOptions = false,
+                    launchProductOptionsLoaded = true,
+                    error = failure.message ?: "Own products could not be loaded."
+                )
+            }
+        }
+    }
+
+    fun linkProduct(campaignId: String, productId: String, reason: String) {
+        if (!mutable.value.canApproveCreative || mutable.value.saving) return
+        mutable.value = mutable.value.copy(saving = true, error = null, notice = null)
+        scope.launch {
+            try {
+                val campaign = repository.linkProductToCampaign(campaignId, productId, reason)
+                mutable.value = mutable.value.copy(
+                    saving = false, selected = campaign,
+                    notice = "Product launch checklist linked and evaluated.", error = null
+                )
+                load(refresh = true)
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(saving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    saving = false, error = failure.message ?: "Product could not be linked to the campaign."
+                )
+            }
+        }
+    }
+
+    fun refreshLaunchChecklist(
+        campaignId: String, launchProductId: String, expectedVersion: Long, reason: String
+    ) {
+        if (!mutable.value.canApproveCreative || mutable.value.saving) return
+        mutable.value = mutable.value.copy(saving = true, error = null, notice = null)
+        scope.launch {
+            try {
+                val campaign = repository.refreshLaunchChecklist(
+                    campaignId, launchProductId, expectedVersion, reason
+                )
+                mutable.value = mutable.value.copy(
+                    saving = false, selected = campaign,
+                    notice = "Product launch readiness checklist refreshed.", error = null
+                )
+                load(refresh = true)
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(saving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    saving = false, error = failure.message ?: "Launch checklist could not be refreshed."
                 )
             }
         }
