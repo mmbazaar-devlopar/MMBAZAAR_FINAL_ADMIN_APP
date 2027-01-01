@@ -3017,4 +3017,5 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_order_detail_attribution_reason">এই touch রেকর্ড করার কারণ</string>
     <string name="own_order_detail_attribution_manual_only">এটি ম্যানুয়াল রেকর্ড। এটি স্বয়ংক্রিয় checkout capture দাবি করে না এবং first/last-touch winner নির্বাচন করে না।</string>
     <string name="own_order_detail_attribution_save">Attribution touch সংরক্ষণ করুন</string>
+    <string name="own_order_detail_attribution_ineligible">Mixed, অসম্পূর্ণ বা unclassified order-এর জন্য attribution capture বন্ধ রাখা হয়েছে।</string>
 </resources>
