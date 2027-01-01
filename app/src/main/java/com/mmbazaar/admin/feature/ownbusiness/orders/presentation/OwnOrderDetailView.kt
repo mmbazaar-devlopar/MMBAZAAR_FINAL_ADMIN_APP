@@ -603,15 +603,7 @@ class OwnOrderDetailView(
                         val coverageSnapshot = runCatching { org.json.JSONObject(shipment.courierCoverageSnapshot) }.getOrNull()
                         if (coverageSnapshot != null) {
                             line(context.getString(R.string.own_order_detail_courier_snapshot),
-                                coverageSnapshot.optString("district") + " • " +
-                                    coverageSnapshot.optString("area") + " • " +
-                                    coverageSnapshot.optString("delivery_fee") + " " +
-                                    coverageSnapshot.optString("currency_code") + " + remote " +
-                                    coverageSnapshot.optString("remote_area_surcharge") + " • COD " +
-                                    coverageSnapshot.optString("cod_fixed_fee") + " + " +
-                                    coverageSnapshot.optString("cod_percentage") + "% • SLA " +
-                                    coverageSnapshot.optInt("minimum_sla_days") + "–" +
-                                    coverageSnapshot.optInt("maximum_sla_days") + " days")
+                                context.getString(R.string.own_order_detail_courier_coverage_format, coverageSnapshot.optString("district"), coverageSnapshot.optString("area"), coverageSnapshot.optString("delivery_fee"), coverageSnapshot.optString("currency_code"), coverageSnapshot.optString("remote_area_surcharge"), coverageSnapshot.optString("cod_fixed_fee"), coverageSnapshot.optString("cod_percentage"), coverageSnapshot.optInt("minimum_sla_days"), coverageSnapshot.optInt("maximum_sla_days")))
                         }
                     }
                 }
