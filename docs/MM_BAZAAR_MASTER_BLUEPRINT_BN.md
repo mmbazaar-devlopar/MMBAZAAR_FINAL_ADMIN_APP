@@ -2106,6 +2106,9 @@ Agent কোনো planning-only phase তৈরি করবে না। এ�
 13.14 Courier shipment preparation must select an active Own courier and one of its active configured coverage records. Manual-carrier shipments remain supported without courier directory references.
 13.15 Shipment preparation snapshots the courier identity and the selected coverage's delivery fee, remote surcharge, COD fixed/percentage fee, currency and SLA. The snapshot is retained on the shipment and cannot be changed after dispatch; later directory edits do not rewrite shipment history.
 13.16 Dispatch remains blocked unless the prepared shipment has a valid carrier record and the existing order stock-consumption/bin-ledger invariants are satisfied. Courier selection does not bypass stock, order lifecycle or proof-of-delivery controls.
+13.17 Shipment tracking events are append-only and deduplicated by provider/courier event identity. Authorized operators may record manual tracking updates; provider webhook events require timestamped HMAC-SHA256 verification at a server-side Edge Function.
+13.18 Tracking events are evidence/timeline data only. A provider's `delivered` or `returned_to_origin` event cannot independently change Own order lifecycle, release/recover stock, or replace proof-of-delivery and authorized return workflows.
+
 
 
 
