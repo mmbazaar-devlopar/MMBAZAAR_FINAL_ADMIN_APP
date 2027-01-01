@@ -3016,4 +3016,5 @@ Actor: %4$s</string>
     <string name="own_order_detail_attribution_reason">Reason for recording this touch</string>
     <string name="own_order_detail_attribution_manual_only">This is a manual record. It does not claim automated checkout capture or select a first/last-touch winner.</string>
     <string name="own_order_detail_attribution_save">Save attribution touch</string>
+    <string name="own_order_detail_attribution_ineligible">Attribution capture is disabled for mixed, incomplete or unclassified orders.</string>
 </resources>
