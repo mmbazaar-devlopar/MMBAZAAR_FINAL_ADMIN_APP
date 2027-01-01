@@ -22,6 +22,7 @@ class OwnWarehouseLocationView(
 
     interface Actions {
         fun onBack()
+        fun onManageBinStock(binId: String)
         fun onReload()
         fun onSave(locationId: String?, draft: OwnWarehouseLocationDraft)
         fun onTransition(locationId: String, targetStatus: String, reason: String)
@@ -102,6 +103,11 @@ class OwnWarehouseLocationView(
             10f, MUTED
         ), spaced())
         if (state.loading || state.saving) return card
+        if (location.locationType == "bin") {
+            card.addView(button(context.getString(R.string.own_warehouse_location_manage_bin_stock)) {
+                actions.onManageBinStock(location.id)
+            }, spaced())
+        }
         card.addView(button(context.getString(R.string.own_warehouse_location_history)) {
             pendingHistoryDialogLocationId = location.id
             actions.onLoadHistory(location.id)
