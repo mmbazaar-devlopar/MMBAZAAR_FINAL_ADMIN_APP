@@ -129,6 +129,8 @@ begin
  end loop;
 
  delete from own_business.order_shipment_package_items where package_id=p_package_id;
+ update own_business.order_shipment_packages set version=version+1,
+   updated_by=auth.uid(),updated_at=now() where id=p_package_id;
  for v_item in select value from jsonb_array_elements(v_next) loop
    insert into own_business.order_shipment_package_items(
      package_id,order_id,order_item_id,product_id,product_title_snapshot,
