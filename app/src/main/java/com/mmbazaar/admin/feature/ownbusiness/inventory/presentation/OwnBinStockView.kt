@@ -69,7 +69,7 @@ class OwnBinStockView(
             state.historyLoading -> context.getString(R.string.own_bin_stock_history_loading)
             state.error != null -> context.getString(R.string.own_bin_stock_error, state.error)
             state.notice != null -> state.notice
-            directory?.warehouseStatus != "active" || directory.binStatus != "active" ->
+            directory == null || directory.warehouseStatus != "active" || directory.binStatus != "active" ->
                 context.getString(R.string.own_bin_stock_bin_archived)
             else -> context.getString(R.string.own_bin_stock_aggregate_notice)
         }
@@ -84,7 +84,7 @@ class OwnBinStockView(
         summary.setTextColor(if (overageProducts > 0) ERROR else MUTED)
         content.getChildAt(5)?.isEnabled = !state.loading && !state.saving
         content.getChildAt(6)?.isEnabled = !state.loading && !state.saving &&
-            directory?.warehouseStatus == "active" && directory.binStatus == "active"
+            directory != null && directory.warehouseStatus == "active" && directory.binStatus == "active"
         content.getChildAt(7)?.isEnabled = !state.loading && !state.saving
         rows.removeAllViews()
         directory?.products?.filter { it.binQuantity > 0 || it.allocationOverage > 0 }?.forEach {
@@ -116,10 +116,11 @@ class OwnBinStockView(
         card.addView(button(context.getString(R.string.own_bin_stock_release)) {
             showQuantityDialog(product)
         }, spaced())
-        if (state.directory?.warehouseStatus == "active" && state.directory.binStatus == "active" &&
-            product.allocationOverage == 0 && state.directory.activeBins.isNotEmpty()) {
+        val directory = state.directory
+        if (directory != null && directory.warehouseStatus == "active" && directory.binStatus == "active" &&
+            product.allocationOverage == 0 && directory.activeBins.isNotEmpty()) {
             card.addView(button(context.getString(R.string.own_bin_stock_transfer)) {
-                showTransferDialog(product, state.directory.activeBins)
+                showTransferDialog(product, directory.activeBins)
             }, spaced())
         }
         return card
