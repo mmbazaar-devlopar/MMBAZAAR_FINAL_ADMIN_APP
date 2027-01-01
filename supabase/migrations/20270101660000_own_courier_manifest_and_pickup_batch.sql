@@ -241,10 +241,13 @@ end $$;
 create or replace function private.guard_own_order_shipment_manifest_pickup()
 returns trigger language plpgsql
 set search_path=pg_catalog,public,private,own_business,pg_temp
-as $$
+as $
+declare
+ v_previous_status text:=null;
 begin
+ if tg_op='UPDATE' then v_previous_status:=old.status; end if;
  if new.carrier_type='courier' and new.status='dispatched' and
-   (tg_op='INSERT' or old.status is distinct from 'dispatched') then
+   v_previous_status is distinct from 'dispatched' then
    if not exists(
      select 1 from own_business.courier_manifest_items i
      join own_business.courier_manifests m on m.id=i.manifest_id
