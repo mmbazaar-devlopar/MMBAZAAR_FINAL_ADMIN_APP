@@ -91,6 +91,8 @@ begin
  if not private.own_customer_key_exists(p_source_customer_key) or not private.own_customer_key_exists(p_target_customer_key) then
    raise exception 'Both customer identities must exist in Own order history' using errcode='P0002';
  end if;
+ perform pg_advisory_xact_lock(hashtextextended('own:customer-merge:'||least(p_source_customer_key,p_target_customer_key),0));
+ perform pg_advisory_xact_lock(hashtextextended('own:customer-merge:'||greatest(p_source_customer_key,p_target_customer_key),0));
  v_source:=private.resolve_own_customer_key(p_source_customer_key);
  v_target:=private.resolve_own_customer_key(p_target_customer_key);
  if v_source=v_target then raise exception 'Customer identities already resolve to the same canonical customer' using errcode='22023'; end if;
@@ -139,6 +141,10 @@ begin
  if v_request.requested_by=auth.uid() then raise exception 'Requester cannot approve their own customer merge' using errcode='42501'; end if;
 
  if p_approve then
+   perform pg_advisory_xact_lock(hashtextextended(
+     'own:customer-merge:'||least(v_request.source_customer_key,v_request.target_customer_key),0));
+   perform pg_advisory_xact_lock(hashtextextended(
+     'own:customer-merge:'||greatest(v_request.source_customer_key,v_request.target_customer_key),0));
    if private.resolve_own_customer_key(v_request.source_customer_key)<>v_request.source_customer_key
      or private.resolve_own_customer_key(v_request.target_customer_key)<>v_request.target_customer_key then
      raise exception 'Customer identity changed while merge request was pending' using errcode='40001';
