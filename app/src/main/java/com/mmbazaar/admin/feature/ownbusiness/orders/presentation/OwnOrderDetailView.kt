@@ -1473,10 +1473,19 @@ class OwnOrderDetailView(
             activeCouriers.map { it.name + " • " + it.code }
         )
         val coverageSpinner = android.widget.Spinner(context)
+        val quotePreview = text("", 11f, MUTED)
         fun availableCoverage(): List<OwnCourierCoverage> =
             activeCouriers.getOrNull(courierSpinner.selectedItemPosition)?.coverage?.filter {
                 it.status == "active" && matchesDestination(it)
             }.orEmpty()
+        fun updateQuotePreview() {
+            val selected = availableCoverage().getOrNull(coverageSpinner.selectedItemPosition)
+            quotePreview.text = if (selected == null) "" else context.getString(
+                R.string.own_order_detail_customer_delivery_quote_preview,
+                selected.deliveryFee.toPlainString(), selected.remoteAreaSurcharge.toPlainString(),
+                selected.deliveryFee.add(selected.remoteAreaSurcharge).toPlainString(), selected.currencyCode
+            )
+        }
         fun updateCoverageSelection(preferredId: String = "") {
             val options = availableCoverage()
             coverageSpinner.adapter = android.widget.ArrayAdapter(
@@ -1490,6 +1499,7 @@ class OwnOrderDetailView(
             )
             val selected = options.indexOfFirst { it.id == preferredId }
             if (selected >= 0) coverageSpinner.setSelection(selected)
+            updateQuotePreview()
         }
         val existingCourierIndex = activeCouriers.indexOfFirst { it.id == existing?.courierId }
         if (existingCourierIndex >= 0) courierSpinner.setSelection(existingCourierIndex)
@@ -1526,7 +1536,7 @@ class OwnOrderDetailView(
         panel.addView(text(context.getString(R.string.own_order_detail_courier_destination,
             destinationDistrict.ifBlank { "—" }, destinationArea.ifBlank { "—" }, destinationPostalCode.ifBlank { "—" }), 11f, MUTED))
         listOf(text(context.getString(R.string.own_order_detail_carrier_type), 12f, MUTED), type,
-            courierLabel, courierSpinner, coverageLabel, coverageSpinner, name, contact, tracking, url, note,
+            courierLabel, courierSpinner, coverageLabel, coverageSpinner, quotePreview, name, contact, tracking, url, note,
             consentChannelLabel, consentChannel, consentReference
         ).forEach { panel.addView(it) }
         fun renderCarrierSelection() {
