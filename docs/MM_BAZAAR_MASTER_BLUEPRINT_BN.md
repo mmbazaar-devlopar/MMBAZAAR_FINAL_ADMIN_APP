@@ -2173,6 +2173,8 @@ Agent কোনো planning-only phase তৈরি করবে না। এ�
 14.18 Return-related asynchronous detail refreshes must use the shared request-generation guard; superseded responses must not overwrite the currently selected Own order, including after pickup, transit, exception, receipt or QC actions.
 14.19 Every new Own customer refund requires a maker-checker approval request before actual execution is recorded. The requester cannot approve or reject their own request; the approver cannot execute that same refund. Approval requests reserve the selected actual collection balance so pending and approved requests cannot collectively exceed the unrefunded amount.
 14.20 Approval, rejection and actual execution are separate immutable audit events. Actual refund execution must match the approved return, collection, amount, method, payment channel and reason, and include the actual external transaction reference. The application records an already executed refund; it does not initiate a transfer or infer a refund amount from order totals.
+14.21 Refund approval read models must return at most the newest 100 approval requests per Own order and at most 30 events per approval, with total counts and explicit truncation metadata. Older immutable approval events must remain retained for authorized retrieval.
+14.22 Finance eligibility refreshes use a monotonic request generation. A superseded response or error cannot overwrite the latest selected order's approval, collection or refund state.
 
 ## 15. Finance, accounting & treasury
 15.1 Chart of Accounts and accounting period.  
