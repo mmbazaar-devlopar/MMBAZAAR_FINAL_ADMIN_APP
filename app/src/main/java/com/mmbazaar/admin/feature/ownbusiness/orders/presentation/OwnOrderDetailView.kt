@@ -474,12 +474,11 @@ class OwnOrderDetailView(
                         line(
                             context.getString(R.string.own_order_detail_package_line,
                                 packageItem.packageNumber, packageItem.packageLabel,
-                                packageItem.effectiveTrackingReference.ifBlank { "—" }, packageItem.effectiveStatus),
+                                packageItem.effectiveTrackingReference.ifBlank { "—" }, localizedShipmentStatus(packageItem.effectiveStatus)),
                             listOfNotNull(
-                                packageItem.weightGrams?.let { it.toString() + " g" },
+                                packageItem.weightGrams?.let { context.getString(R.string.own_order_detail_weight_grams, it) },
                                 packageItem.lengthMm?.let {
-                                    it.toString() + "×" + (packageItem.widthMm ?: 0) + "×" +
-                                        (packageItem.heightMm ?: 0) + " mm"
+                                    context.getString(R.string.own_order_detail_dimensions_mm, it, packageItem.widthMm ?: 0, packageItem.heightMm ?: 0)
                                 }
                             ).joinToString(" • ")
                         )
@@ -513,7 +512,7 @@ class OwnOrderDetailView(
                                 context.getString(
                                     R.string.own_order_detail_package_rto_reattempt_status,
                                     reattempt.reattemptNumber, reattempt.trackingReference,
-                                    reattempt.status, reattempt.manifestCode
+                                    localizedReattemptStatus(reattempt.status), reattempt.manifestCode
                                 ) + if (reattempt.pickupConfirmedAt.isNotBlank()) {
                                     "\n" + context.getString(
                                         R.string.own_order_detail_package_rto_reattempt_pickup,
@@ -558,7 +557,7 @@ class OwnOrderDetailView(
                                 content.addView(text(
                                     context.getString(
                                         R.string.own_order_detail_package_rto_reattempt_event,
-                                        event.eventType, event.eventLocation, event.occurredAt, event.description
+                                        localizedShipmentEvent(event.eventType), event.eventLocation, event.occurredAt, event.description
                                     ), 10f, MUTED
                                 ), spaced())
                             }
@@ -566,7 +565,7 @@ class OwnOrderDetailView(
                                 content.addView(text(
                                     context.getString(
                                         R.string.own_order_detail_package_rto_reattempt_attempt,
-                                        attempt.attemptNumber, attempt.outcome, attempt.attemptedAt
+                                        attempt.attemptNumber, localizedDeliveryOutcome(attempt.outcome), attempt.attemptedAt
                                     ) + "\n" + attempt.reason +
                                         attempt.evidenceReference.takeIf(String::isNotBlank)?.let { "\n" + it }.orEmpty(),
                                     10f, MUTED
@@ -597,7 +596,7 @@ class OwnOrderDetailView(
                                 (shipment.quotedRemoteAreaSurcharge ?: java.math.BigDecimal.ZERO).toPlainString() +
                                 " = " + shipment.quotedDeliveryTotal.toPlainString())
                         line(context.getString(R.string.own_order_detail_customer_consent),
-                            shipment.customerConsentChannel + " • " + shipment.customerConsentReference +
+                            localizedConsentChannel(shipment.customerConsentChannel) + " • " + shipment.customerConsentReference +
                                 " • " + shipment.customerConsentedAt)
                     }
                     if (shipment.carrierType == "courier" && shipment.courierCoverageSnapshot.isNotBlank()) {
