@@ -54,26 +54,26 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
 
     init {
         isFillViewport = true
-        body.addView(label("OWN BUSINESS  /  FINANCE & ACCOUNTING", 11f, MUTED, true))
-        body.addView(label("Accounting Control Center", 25f, INK, true))
-        body.addView(label("COA • Accounting Period • Double-entry Journal • Financial Statements", 13f, MUTED))
+        body.addView(label(context.getString(R.string.own_accounting_ui_brand), 11f, MUTED, true))
+        body.addView(label(context.getString(R.string.own_accounting_ui_title), 25f, INK, true))
+        body.addView(label(context.getString(R.string.own_accounting_ui_subtitle), 13f, MUTED))
         body.addView(status, spaced())
-        body.addView(button("Refresh accounting data") { actions.reload() }, spaced())
-        body.addView(label("Chart of Accounts", 19f, INK, true), spaced())
-        body.addView(button("＋ Account তৈরি করুন") { showAccountDialog() }, spaced())
+        body.addView(button(context.getString(R.string.own_accounting_ui_refresh)) { actions.reload() }, spaced())
+        body.addView(label(context.getString(R.string.own_accounting_ui_accounts), 19f, INK, true), spaced())
+        body.addView(button(context.getString(R.string.own_accounting_ui_add_account)) { showAccountDialog() }, spaced())
         body.addView(accountsBox, spaced())
-        body.addView(label("Accounting Periods", 19f, INK, true), spaced())
-        body.addView(button("＋ Accounting period তৈরি করুন") { showPeriodDialog() }, spaced())
+        body.addView(label(context.getString(R.string.own_accounting_ui_periods), 19f, INK, true), spaced())
+        body.addView(button(context.getString(R.string.own_accounting_ui_add_period)) { showPeriodDialog() }, spaced())
         body.addView(periodsBox, spaced())
-        body.addView(label("Journal Entries", 19f, INK, true), spaced())
-        body.addView(button("＋ Balanced Journal তৈরি করুন") { showJournalDialog() }, spaced())
+        body.addView(label(context.getString(R.string.own_accounting_ui_journals), 19f, INK, true), spaced())
+        body.addView(button(context.getString(R.string.own_accounting_ui_add_journal)) { showJournalDialog() }, spaced())
         body.addView(journalsBox, spaced())
-        body.addView(label("Journal Detail", 19f, INK, true), spaced())
+        body.addView(label(context.getString(R.string.own_accounting_ui_journal_detail), 19f, INK, true), spaced())
         body.addView(detailsBox, spaced())
-        body.addView(label("Financial Statements", 19f, INK, true), spaced())
-        body.addView(button("Trial Balance / P&L / Balance Sheet load") { showStatementDateDialog() }, spaced())
+        body.addView(label(context.getString(R.string.own_accounting_ui_statements), 19f, INK, true), spaced())
+        body.addView(button(context.getString(R.string.own_accounting_ui_load_statements)) { showStatementDateDialog() }, spaced())
         body.addView(statementsBox, spaced())
-        body.addView(button("Finance workspace-এ ফিরে যান") { actions.back() }, spaced())
+        body.addView(button(context.getString(R.string.own_accounting_ui_back)) { actions.back() }, spaced())
         addView(body)
     }
 
@@ -81,15 +81,15 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
         accounts = state.accounts
         periods = state.periods
         status.text = when {
-            state.loading -> "Accounting records লোড হচ্ছে…"
-            state.saving -> "Accounting operation সংরক্ষণ হচ্ছে…"
+            state.loading -> context.getString(R.string.own_accounting_ui_loading)
+            state.saving -> context.getString(R.string.own_accounting_ui_saving)
             state.error != null -> state.error
             state.notice != null -> state.notice
             else -> "No default accounts or accounting policy were assumed. Configure the approved chart first."
         }
         status.setTextColor(if (state.error != null) DANGER else MUTED)
         accountsBox.removeAllViews()
-        if (accounts.isEmpty()) accountsBox.addView(label("Chart of Accounts এখনো configure করা হয়নি।", 12f, MUTED))
+        if (accounts.isEmpty()) accountsBox.addView(label(context.getString(R.string.own_accounting_ui_no_accounts), 12f, MUTED))
         accounts.forEach { account ->
             val card = card()
             card.addView(label("${account.code} • ${account.name}", 14f, INK, true))
@@ -97,26 +97,26 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
                 if (account.controlAccount) " • Control account" else "", 11f, MUTED))
             if (account.description.isNotBlank()) card.addView(label(account.description, 11f, MUTED))
             if (account.status == "active") {
-                card.addView(button("General Ledger দেখুন") {
+                card.addView(button(context.getString(R.string.own_accounting_ui_open_ledger)) {
                     showLedgerDateDialog(account)
                 }, spaced())
-                card.addView(button("Account archive করুন") {
+                card.addView(button(context.getString(R.string.own_accounting_ui_archive_account)) {
                     showReasonDialog("Account archive", "Archive reason") { actions.archiveAccount(account.id, it) }
                 }, spaced())
             }
             accountsBox.addView(card, spaced())
         }
         periodsBox.removeAllViews()
-        if (periods.isEmpty()) periodsBox.addView(label("Accounting period configure করা হয়নি।", 12f, MUTED))
+        if (periods.isEmpty()) periodsBox.addView(label(context.getString(R.string.own_accounting_ui_no_periods), 12f, MUTED))
         periods.forEach { period ->
             val card = card()
             card.addView(label("${period.code} • ${period.name}", 14f, INK, true))
             card.addView(label("${period.startsOn} → ${period.endsOn} • ${period.status}", 12f, MUTED))
-            if (period.status == "open") card.addView(button("Period lock করুন") {
+            if (period.status == "open") card.addView(button(context.getString(R.string.own_accounting_ui_lock_period)) {
                 showReasonDialog("Accounting period lock", "Reason (minimum 10 characters)") {
                     actions.lockPeriod(period.id, it)
                 }
-            }, spaced()) else card.addView(button("Controlled reopen request") {
+            }, spaced()) else card.addView(button(context.getString(R.string.own_accounting_ui_reopen_request)) {
                 showReasonDialog("Period reopen request", "Reason (minimum 10 characters)") {
                     actions.requestPeriodReopen(period.id, it)
                 }
@@ -189,21 +189,21 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
             periodsBox.addView(card, spaced())
         }
         journalsBox.removeAllViews()
-        if (state.journals.isEmpty()) journalsBox.addView(label("Journal entry নেই।", 12f, MUTED))
+        if (state.journals.isEmpty()) journalsBox.addView(label(context.getString(R.string.own_accounting_ui_no_journals), 12f, MUTED))
         state.journals.forEach { journal ->
             val card = card()
             card.addView(label("${journal.number} • ${journal.status.uppercase()}", 14f, INK, true))
             card.addView(label("${journal.date} • ${journal.description}", 12f, MUTED))
             card.addView(label("Debit ৳ ${journal.debit.toPlainString()} • Credit ৳ ${journal.credit.toPlainString()}", 12f, MUTED))
-            card.addView(button("Journal detail") { actions.openJournal(journal.id) }, spaced())
+            card.addView(button(context.getString(R.string.own_accounting_ui_journal_detail_action)) { actions.openJournal(journal.id) }, spaced())
             when (journal.status) {
-                "draft" -> card.addView(button("Submit for approval") { actions.submitJournal(journal.id) }, spaced())
+                "draft" -> card.addView(button(context.getString(R.string.own_accounting_ui_submit_approval)) { actions.submitJournal(journal.id) }, spaced())
                 "submitted" -> {
-                    card.addView(button("Approve") { showReasonDialog("Journal approve", "Review reason") { actions.reviewJournal(journal.id, true, it) } }, spaced())
-                    card.addView(button("Reject") { showReasonDialog("Journal reject", "Review reason") { actions.reviewJournal(journal.id, false, it) } }, spaced())
+                    card.addView(button(context.getString(R.string.own_accounting_ui_approve)) { showReasonDialog("Journal approve", "Review reason") { actions.reviewJournal(journal.id, true, it) } }, spaced())
+                    card.addView(button(context.getString(R.string.own_accounting_ui_reject)) { showReasonDialog("Journal reject", "Review reason") { actions.reviewJournal(journal.id, false, it) } }, spaced())
                 }
-                "approved" -> card.addView(button("Post journal") { actions.postJournal(journal.id) }, spaced())
-                "posted" -> card.addView(button("Correction / reversal journal তৈরি করুন") {
+                "approved" -> card.addView(button(context.getString(R.string.own_accounting_ui_post_journal)) { actions.postJournal(journal.id) }, spaced())
+                "posted" -> card.addView(button(context.getString(R.string.own_accounting_ui_create_reversal)) {
                     showReversalDialog(journal)
                 }, spaced())
             }
@@ -357,18 +357,18 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
     }
 
     private fun showAccountDialog() {
-        val code = input("Account code")
-        val name = input("Account name")
+        val code = input(context.getString(R.string.own_accounting_ui_account_code))
+        val name = input(context.getString(R.string.own_accounting_ui_account_name))
         val types = listOf("asset", "liability", "equity", "revenue", "expense")
         val type = spinner(types)
-        val parentNames = listOf("No parent") + accounts.filter { it.status == "active" }.map { "${it.code} • ${it.name}" }
+        val parentNames = listOf(context.getString(R.string.own_accounting_ui_no_parent)) + accounts.filter { it.status == "active" }.map { "${it.code} • ${it.name}" }
         val parent = spinner(parentNames)
-        val control = android.widget.CheckBox(context).apply { text = "Control account" }
-        val description = input("Description")
-        val form = form(listOf(code, name, label("Account type", 12f, MUTED), type, label("Parent account", 12f, MUTED), parent, control, description))
-        AlertDialog.Builder(context).setTitle("Chart of Accounts")
-            .setView(form).setNegativeButton("Cancel", null)
-            .setPositiveButton("Save account") { _, _ ->
+        val control = android.widget.CheckBox(context).apply { text = context.getString(R.string.own_accounting_ui_control_account) }
+        val description = input(context.getString(R.string.own_accounting_ui_description))
+        val form = form(listOf(code, name, label(context.getString(R.string.own_accounting_ui_account_type), 12f, MUTED), type, label(context.getString(R.string.own_accounting_ui_parent_account), 12f, MUTED), parent, control, description))
+        AlertDialog.Builder(context).setTitle(context.getString(R.string.own_accounting_ui_accounts))
+            .setView(form).setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_accounting_ui_save_account)) { _, _ ->
                 val parentAccount = accounts.filter { it.status == "active" }.getOrNull(parent.selectedItemPosition - 1)
                 actions.saveAccount(OwnChartAccountDraft(
                     code = code.text.toString(), name = name.text.toString(),
@@ -379,13 +379,13 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
     }
 
     private fun showPeriodDialog() {
-        val code = input("Period code")
-        val name = input("Period name")
-        val from = input("Start date YYYY-MM-DD")
-        val to = input("End date YYYY-MM-DD")
-        AlertDialog.Builder(context).setTitle("Create accounting period")
+        val code = input(context.getString(R.string.own_accounting_ui_period_code))
+        val name = input(context.getString(R.string.own_accounting_ui_period_name))
+        val from = input(context.getString(R.string.own_accounting_ui_start_date))
+        val to = input(context.getString(R.string.own_accounting_ui_end_date))
+        AlertDialog.Builder(context).setTitle(context.getString(R.string.own_accounting_ui_create_period_title))
             .setView(form(listOf(code, name, from, to))).setNegativeButton("Cancel", null)
-            .setPositiveButton("Create") { _, _ ->
+            .setPositiveButton(context.getString(R.string.own_accounting_ui_create)) { _, _ ->
                 actions.createPeriod(code.text.toString(), name.text.toString(), from.text.toString(), to.text.toString())
             }.show()
     }
@@ -397,22 +397,22 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
         }
         val openPeriods = periods.filter { it.status == "open" }
         val period = spinner(openPeriods.map { "${it.code} • ${it.startsOn}–${it.endsOn}" })
-        val date = input("Journal date YYYY-MM-DD")
-        val description = input("Journal description")
+        val date = input(context.getString(R.string.own_accounting_ui_journal_date))
+        val description = input(context.getString(R.string.own_accounting_ui_journal_description))
         val activeAccounts = accounts.filter { it.status == "active" }
         val debitAccount = spinner(activeAccounts.map { "${it.code} • ${it.name}" })
         val creditAccount = spinner(activeAccounts.map { "${it.code} • ${it.name}" })
-        val amount = input("Balanced amount (৳)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
-        val lineNote = input("Line description (optional)")
+        val amount = input(context.getString(R.string.own_accounting_ui_balanced_amount), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
+        val lineNote = input(context.getString(R.string.own_accounting_ui_line_description))
         val form = form(listOf(
-            label("Accounting period", 12f, MUTED), period, date, description,
-            label("Debit account", 12f, MUTED), debitAccount,
-            label("Credit account", 12f, MUTED), creditAccount, amount, lineNote
+            label(context.getString(R.string.own_accounting_ui_period_label), 12f, MUTED), period, date, description,
+            label(context.getString(R.string.own_accounting_ui_debit_account), 12f, MUTED), debitAccount,
+            label(context.getString(R.string.own_accounting_ui_credit_account), 12f, MUTED), creditAccount, amount, lineNote
         ))
-        AlertDialog.Builder(context).setTitle("Create balanced journal")
+        AlertDialog.Builder(context).setTitle(context.getString(R.string.own_accounting_ui_create_journal_title))
             .setMessage("একই amount-এর একটি debit এবং একটি credit line তৈরি হবে। Account mapping অনুমোদিত policy অনুযায়ী নির্বাচন করুন।")
             .setView(form).setNegativeButton("Cancel", null)
-            .setPositiveButton("Create draft") { _, _ ->
+            .setPositiveButton(context.getString(R.string.own_accounting_ui_create_draft)) { _, _ ->
                 val value = amount.text.toString().toBigDecimalOrNull() ?: BigDecimal.ZERO
                 val periodValue = openPeriods[period.selectedItemPosition]
                 val debit = activeAccounts[debitAccount.selectedItemPosition]
@@ -429,8 +429,8 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
     }
 
     private fun showReversalDialog(journal: OwnJournalSummary) {
-        val date = input("Reversal date YYYY-MM-DD")
-        val reason = input("Reversal reason (minimum 10 characters)")
+        val date = input(context.getString(R.string.own_accounting_ui_reversal_date))
+        val reason = input(context.getString(R.string.own_accounting_ui_reversal_reason))
         AlertDialog.Builder(context).setTitle("Reverse ${journal.number}")
             .setMessage("Original posted journal delete বা edit হবে না। সমপরিমাণ debit/credit swap করে নতুন reversal draft তৈরি হবে।")
             .setView(form(listOf(date, reason))).setNegativeButton("Cancel", null)
@@ -443,16 +443,16 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
         val asOf = input("As-of date YYYY-MM-DD")
         val from = input("P&L start date YYYY-MM-DD")
         val to = input("P&L end date YYYY-MM-DD")
-        AlertDialog.Builder(context).setTitle("Load financial statements")
+        AlertDialog.Builder(context).setTitle(context.getString(R.string.own_accounting_ui_load_statements_title))
             .setView(form(listOf(asOf, from, to))).setNegativeButton("Cancel", null)
-            .setPositiveButton("Load") { _, _ ->
+            .setPositiveButton(context.getString(R.string.own_accounting_ui_load)) { _, _ ->
                 actions.loadStatements(asOf.text.toString(), from.text.toString(), to.text.toString())
             }.show()
     }
 
     private fun showLedgerDateDialog(account: OwnChartAccount) {
-        val from = input("From date YYYY-MM-DD")
-        val to = input("To date YYYY-MM-DD")
+        val from = input(context.getString(R.string.own_accounting_ui_from_date))
+        val to = input(context.getString(R.string.own_accounting_ui_to_date))
         AlertDialog.Builder(context).setTitle("General Ledger • ${account.code}")
             .setView(form(listOf(from, to))).setNegativeButton("Cancel", null)
             .setPositiveButton("Load") { _, _ ->
@@ -464,7 +464,7 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
         val reason = input(hint)
         AlertDialog.Builder(context).setTitle(title).setView(reason)
             .setNegativeButton("Cancel", null)
-            .setPositiveButton("Submit") { _, _ -> submit(reason.text.toString()) }.show()
+            .setPositiveButton(context.getString(R.string.own_accounting_ui_submit)) { _, _ -> submit(reason.text.toString()) }.show()
     }
 
     private fun spinner(values: List<String>) = Spinner(context).apply {
