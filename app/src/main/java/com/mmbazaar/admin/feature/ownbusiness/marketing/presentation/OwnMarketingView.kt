@@ -192,9 +192,6 @@ class OwnMarketingView(
                 "Rights: " + creative.usageRights + " • Source: " + creative.sourceName,
                 11f, MUTED
             ), spaced())
-            if (creative.submittedBy.isNotBlank()) assetCard.addView(text(
-                "Rights submitted by: " + creative.submittedBy + " • " + creative.submittedAt, 10f, MUTED
-            ), spaced())
             if (creative.rightsReference.isNotBlank()) assetCard.addView(text(
                 "Rights evidence: " + creative.rightsReference, 11f, MUTED
             ), spaced())
