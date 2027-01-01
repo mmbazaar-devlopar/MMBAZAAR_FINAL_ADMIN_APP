@@ -169,7 +169,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         body.addView(payableDetail, spaced())
         body.addView(statementImportButton, spaced())
         body.addView(button(context.getString(R.string.own_finance_ui_accounting_open)) { actions.openAccounting() }, spaced())
-        body.addView(button("Inventory Cost Baseline / পণ্যের প্রারম্ভিক মূল্যায়ন") { actions.openCostBaseline() }, spaced())
+        body.addView(button(context.getString(R.string.own_finance_ui_open_cost_baseline)) { actions.openCostBaseline() }, spaced())
         body.addView(addExpenseButton, spaced()); body.addView(button(context.getString(R.string.own_finance_ui_refresh)) { actions.reload() }, spaced())
         val search = EditText(context).apply { hint = context.getString(R.string.own_finance_ui_expense_search_hint); setSingleLine(true) }
         search.addTextChangedListener(object : android.text.TextWatcher {
