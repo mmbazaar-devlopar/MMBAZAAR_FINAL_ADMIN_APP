@@ -1439,6 +1439,100 @@ class SupabaseOwnOrderRepository(
         return fetchOrderShipment(orderId)
     }
 
+    override suspend fun createOwnCourierClaim(
+        orderId: String,
+        shipmentId: String,
+        claimType: String,
+        requestedAmount: BigDecimal,
+        currencyCode: String,
+        reason: String,
+        evidenceAttachmentIds: List<String>
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && shipmentId.isNotBlank())
+        require(claimType in setOf("lost_parcel", "damaged_parcel"))
+        require(requestedAmount > BigDecimal.ZERO && requestedAmount.scale() <= 2)
+        require(currencyCode.matches(Regex("^[A-Z]{3}$")))
+        require(reason.trim().length in 3..2000 && evidenceAttachmentIds.size in 1..10)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_create_own_courier_claim",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_order_id", orderId)
+                    .put("p_shipment_id", shipmentId)
+                    .put("p_claim_type", claimType)
+                    .put("p_requested_amount", requestedAmount.toPlainString())
+                    .put("p_currency_code", currencyCode)
+                    .put("p_reason", reason.trim())
+                    .put("p_evidence_attachment_ids", JSONArray(evidenceAttachmentIds))
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderShipment(orderId)
+    }
+
+    override suspend fun transitionOwnCourierClaim(
+        orderId: String,
+        claimId: String,
+        expectedVersion: Long,
+        targetStatus: String,
+        approvedAmount: BigDecimal?,
+        decisionNote: String
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && claimId.isNotBlank() && expectedVersion > 0L)
+        require(targetStatus in setOf("under_review", "approved", "rejected"))
+        require(decisionNote.trim().length in 3..2000)
+        require(if (targetStatus == "approved") approvedAmount != null && approvedAmount > BigDecimal.ZERO &&
+            approvedAmount.scale() <= 2 else approvedAmount == null)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_transition_own_courier_claim",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_claim_id", claimId)
+                    .put("p_expected_version", expectedVersion)
+                    .put("p_target_status", targetStatus)
+                    .put("p_approved_amount", approvedAmount?.toPlainString() ?: JSONObject.NULL)
+                    .put("p_decision_note", decisionNote.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderShipment(orderId)
+    }
+
+    override suspend fun recordOwnCourierClaimRecovery(
+        orderId: String,
+        claimId: String,
+        expectedVersion: Long,
+        recoveredAmount: BigDecimal,
+        reference: String,
+        reason: String
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && claimId.isNotBlank() && expectedVersion > 0L)
+        require(recoveredAmount > BigDecimal.ZERO && recoveredAmount.scale() <= 2)
+        require(reference.trim().length in 1..200 && reason.trim().length in 3..2000)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_record_own_courier_claim_recovery",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_claim_id", claimId)
+                    .put("p_expected_version", expectedVersion)
+                    .put("p_recovered_amount", recoveredAmount.toPlainString())
+                    .put("p_reference", reference.trim())
+                    .put("p_reason", reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderShipment(orderId)
+    }
+
     override suspend fun recordDeliveryAttempt(
         orderId: String,
         expectedLifecycleVersion: Long,
@@ -1597,7 +1691,73 @@ class SupabaseOwnOrderRepository(
                 )
             }
         }
-        return OwnOrderShipmentSnapshot(fallbackOrderId, shipment, events, attempts, trackingEvents)
+        val claimsJson = payload.optJSONArray("courier_claims") ?: JSONArray()
+        val claims = buildList {
+            for (index in 0 until claimsJson.length()) {
+                val item = claimsJson.optJSONObject(index) ?: continue
+                val row = item.optJSONObject("claim") ?: continue
+                val claimId = row.optString("id").trim()
+                if (claimId.isBlank()) continue
+                val evidenceJson = item.optJSONArray("evidence") ?: JSONArray()
+                val evidence = buildList {
+                    for (evidenceIndex in 0 until evidenceJson.length()) {
+                        val evidenceRow = evidenceJson.optJSONObject(evidenceIndex) ?: continue
+                        val attachmentId = evidenceRow.optString("attachment_id").trim()
+                        if (attachmentId.isBlank()) continue
+                        add(
+                            com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCourierClaimEvidence(
+                                attachmentId = attachmentId,
+                                fileName = evidenceRow.optString("file_name"),
+                                mimeType = evidenceRow.optString("mime_type"),
+                                byteSize = evidenceRow.optLong("byte_size"),
+                                sha256 = evidenceRow.optString("sha256"),
+                                uploadedAt = evidenceRow.optString("uploaded_at")
+                            )
+                        )
+                    }
+                }
+                val claimEventsJson = item.optJSONArray("events") ?: JSONArray()
+                val claimEvents = buildList {
+                    for (eventIndex in 0 until claimEventsJson.length()) {
+                        val event = claimEventsJson.optJSONObject(eventIndex) ?: continue
+                        val eventId = event.optString("event_id").trim()
+                        if (eventId.isBlank()) continue
+                        add(
+                            com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCourierClaimEvent(
+                                eventId = eventId,
+                                eventType = event.optString("event_type"),
+                                reason = event.optString("reason"),
+                                actorId = event.optString("actor_id"),
+                                createdAt = event.optString("created_at")
+                            )
+                        )
+                    }
+                }
+                add(
+                    com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCourierClaim(
+                        id = claimId,
+                        claimCode = row.optString("claim_code"),
+                        orderId = row.optString("order_id"),
+                        shipmentId = row.optString("shipment_id"),
+                        courierId = row.optString("courier_id"),
+                        claimType = row.optString("claim_type"),
+                        status = row.optString("status"),
+                        requestedAmount = BigDecimal(row.optString("requested_amount", "0")),
+                        approvedAmount = row.optString("approved_amount").takeIf { it.isNotBlank() && it != "null" }?.let { BigDecimal(it) },
+                        recoveredAmount = BigDecimal(row.optString("recovered_amount", "0")),
+                        currencyCode = row.optString("currency_code"),
+                        reason = row.optString("reason"),
+                        decisionNote = row.optString("decision_note"),
+                        version = row.optLong("version"),
+                        submittedAt = row.optString("submitted_at"),
+                        updatedAt = row.optString("updated_at"),
+                        evidence = evidence,
+                        events = claimEvents
+                    )
+                )
+            }
+        }
+        return OwnOrderShipmentSnapshot(fallbackOrderId, shipment, events, attempts, trackingEvents, claims)
     }
 
     override suspend fun fetchOrderFulfilment(orderId: String): OwnOrderFulfilmentSnapshot {
