@@ -104,6 +104,9 @@ class OwnOrderIntakeController(
         customerName: String,
         phone: String,
         address: String,
+        deliveryDistrict: String,
+        deliveryArea: String,
+        deliveryPostalCode: String,
         notes: String,
         paymentMethod: String
     ) {
@@ -112,11 +115,16 @@ class OwnOrderIntakeController(
         val name = customerName.trim()
         val normalizedPhone = phone.trim()
         val normalizedAddress = address.trim()
+        val normalizedDistrict = deliveryDistrict.trim()
+        val normalizedArea = deliveryArea.trim()
+        val normalizedPostalCode = deliveryPostalCode.trim()
         val normalizedNotes = notes.trim()
         val method = paymentMethod.trim()
         if (name.length !in 1..150) return fail("গ্রাহকের নাম ১–১৫০ অক্ষরের মধ্যে লিখুন।")
         if (normalizedPhone.length !in 5..32) return fail("সঠিক ফোন নম্বর লিখুন।")
         if (normalizedAddress.length !in 5..1000) return fail("কমপক্ষে ৫ অক্ষরের ঠিকানা লিখুন।")
+        if (normalizedDistrict.length !in 2..100) return fail("ডেলিভারি জেলা ২–১০০ অক্ষরের মধ্যে লিখুন।")
+        if (normalizedArea.length > 120 || normalizedPostalCode.length > 20) return fail("এলাকা বা পোস্টাল কোডের দৈর্ঘ্য সঠিক নয়।")
         if (normalizedNotes.length > 2000) return fail("নোট ২০০০ অক্ষরের বেশি হতে পারবে না।")
         if (method.isBlank() || method.length > 40) return fail("পেমেন্ট মাধ্যম নির্বাচন করুন।")
         if (current.lines.isEmpty()) return fail("অর্ডারে অন্তত একটি Own পণ্য যোগ করুন।")
@@ -126,6 +134,9 @@ class OwnOrderIntakeController(
             previousRequest.customerName == name &&
             previousRequest.phone == normalizedPhone &&
             previousRequest.address == normalizedAddress &&
+            previousRequest.deliveryDistrict == normalizedDistrict &&
+            previousRequest.deliveryArea == normalizedArea &&
+            previousRequest.deliveryPostalCode == normalizedPostalCode &&
             previousRequest.notes == normalizedNotes &&
             previousRequest.paymentMethod == method &&
             previousRequest.items == current.lines
@@ -137,6 +148,9 @@ class OwnOrderIntakeController(
                 customerName = name,
                 phone = normalizedPhone,
                 address = normalizedAddress,
+                deliveryDistrict = normalizedDistrict,
+                deliveryArea = normalizedArea,
+                deliveryPostalCode = normalizedPostalCode,
                 notes = normalizedNotes,
                 paymentMethod = method,
                 items = current.lines.toList()
