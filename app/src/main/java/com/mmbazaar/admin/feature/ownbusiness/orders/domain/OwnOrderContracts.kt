@@ -513,7 +513,8 @@ data class OwnOrderShipmentPackage(
     val receivedBy: String,
     val returnedAt: String,
     val attempts: List<OwnOrderShipmentPackageAttempt> = emptyList(),
-    val items: List<OwnOrderShipmentPackageItem> = emptyList()
+    val items: List<OwnOrderShipmentPackageItem> = emptyList(),
+    val rtoReturnId: String = ""
 )
 
 data class OwnOrderShipmentTrackingEvent(
@@ -838,6 +839,13 @@ interface OwnOrderRepository {
         evidenceReference: String, note: String, reason: String
     ): OwnOrderShipmentSnapshot {
         throw UnsupportedOperationException("Own delivery attempt recording is unavailable")
+    }
+
+    suspend fun createOwnPackageRtoReturn(
+        orderId: String, packageId: String, expectedPackageVersion: Long,
+        reason: String, evidenceReference: String
+    ): String {
+        throw UnsupportedOperationException("Own package RTO return intake is unavailable")
     }
 
     suspend fun setOwnOrderPackageContents(
