@@ -9520,4 +9520,46 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Master Blueprint: pending documentation commit.
   - Progress/handoff: this commit.
 - **Known limitations / deployment notes:** The legacy channel queue is limited to the newest 200 records and does not yet expose cursor-based older-page retrieval. Free-text event reasons remain finance-only in the app and are not exposed in PII-safe export. The migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
-- **Next single task:** Review remaining Own Business delivery/courier backlog after package RTO reconciliation, beginning with courier serviceability and provider performance reporting; use actual courier coverage, delivery outcomes, claim recovery and settlement evidence rather than static courier preference.
+- **Next single task:** Implement the remaining Own customer-service call attempt log for support tickets under Master Blueprint §17.5, with immutable outcomes, follow-up scheduling, bounded history and role-scoped access.
+
+
+## 301. Own customer identity merge conflict resolution and canonical continuity
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / CRM / Customer identity merge.
+- **Blueprint alignment:** Master Blueprint §17.10–§17.11. Conflicts are explicit, merge execution is independently reviewed and alias continuity is retained.
+- **Implemented:**
+  - Changed merge request creation to capture email, display-name and default-address conflict snapshots instead of rejecting all conflicted pairs before a review request can be created.
+  - Added explicit source/target resolution choices for email and display name, plus exact source/target default-address ID selection when both identities have an active default address.
+  - Added a versioned merge-review RPC. A requester cannot approve their own merge; stale merge requests are rejected.
+  - Added append-only customer merge events for submitted, approved-and-merged and rejected outcomes.
+  - Added immutable request transition and alias guards.
+  - Merge execution consolidates source addresses, support tickets, feedback and privacy requests under the canonical target, preserves consent events and order history through existing alias-aware projections, and records CRM audit entries.
+  - Email verification follows the exact selected email value. Phone verification is never upgraded from the source identity during merge.
+  - Updated Kotlin merge request model, repository, controller, review queue and resolution dialog, Activity wiring and bilingual UI resources.
+- **Changed files:**
+  - supabase/migrations/20270101830000_own_customer_identity_merge_conflict_resolution.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/domain/OwnCustomer.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/data/SupabaseOwnCustomerRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/presentation/OwnCustomerController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/customers/presentation/OwnCustomerView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Conflict-aware merge SQL: 8b68e1ed1c820727449f050dd5a87f86241734be
+  - Domain: commit recorded in repository history.
+  - Repository: commit recorded in repository history.
+  - Controller: commit recorded in repository history.
+  - Merge UI: commit recorded in repository history.
+  - Activity wiring: commit recorded in repository history.
+  - English resources: e38f124078df6431cd02ff67685608848b0df669
+  - Bengali resources: 3aad1fe61e3b7b1f0cc64d5398c4fdee0fcde0cc
+  - Merge version guard: d10eea652353090c093bfdd5d3a22dc35b0b5a39
+  - Master Blueprint: pending documentation commit.
+  - Progress/handoff: this commit.
+- **Known limitations / deployment notes:** Conflict choices currently cover email, display name and active default address. Consent events remain immutable and are projected through existing canonical aliases; phone verification is deliberately not upgraded during merge. The migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Implement the remaining Own customer-service call attempt log for support tickets under Master Blueprint §17.5, with immutable outcomes, follow-up scheduling, bounded history and role-scoped access.
