@@ -2643,4 +2643,5 @@ Actor: %4$s</string>
     <string name="own_order_detail_recovery_bin_no_active">No active Bin is available. Accepted stock cannot be received until a Bin is active.</string>
     <string name="own_order_detail_recovery_bin_notice">Only QC-accepted quantity is added to aggregate stock. Every accepted unit must be assigned to an active Bin; rejected quantity is not allocated.</string>
     <string name="own_order_detail_recovery_bin_required">Select an active destination Bin for every line with accepted quantity.</string>
+    <string name="own_order_detail_recovery_bin_label">Destination Bin</string>
 </resources>
