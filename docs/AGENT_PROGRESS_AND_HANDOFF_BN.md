@@ -7418,3 +7418,40 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Progress/handoff: recorded by this documentation update.
 - **Known limitations:** Migration is written but not applied. The first PO detail response exposes only the newest 100 GRNs; cursor pagination remains the next task. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Add keyset cursor pagination for PO receipt history using stable received_at/id ordering, preserve the first-page cap and bounded page size, and reject stale page responses when the selected PO changes. Keep the existing PO detail RPC and receipt/inspection mutations unchanged.
+
+
+## 248. Own Procurement PO receipt-history cursor pagination
+
+- **Updated at:** 2027-01-01 12:07 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Procurement / PO Receipt Traceability.
+- **Blueprint alignment:** Own-owned procurement read contract; immutable GRN/inspection evidence; bounded keyset pagination; selected-record stale-response protection; bilingual full-page detail.
+- **Source-backed continuation:** Batch 247 exposes the newest 100 GRNs in PO detail, ordered by `received_at DESC, id DESC`. This batch uses the same stable tuple as a keyset cursor and only the explicit `goods_receipts.purchase_order_id` relationship. No receipt or inspection mutation contract is changed.
+- **Implemented in this batch:**
+  - Added an authenticated, permission-checked read-only RPC for older GRN pages. The server clamps page size to 1–100, fetches one extra row for `has_more`, and returns the next cursor from the oldest visible row.
+  - Each page retains the existing exact PO-linked receipt items, inspection actor/time/note, and the two persisted GRN lifecycle audit actions. No synthetic audit evidence is generated.
+  - Added a typed page contract and repository mapper, consolidating the existing receipt JSON mapping into one reusable mapper.
+  - Added controller cursor state, 30-row continuation requests, deduplication by GRN ID, stable descending merge order, retry-preserving failure behavior, and request-sequence/selected-PO guards against stale page responses.
+  - Added a Load Older Goods Receipts action with English and Bengali labels. The initial detail remains capped at 100; a continuation probe can return an empty page when exactly 100 rows exist, after which the action is hidden.
+  - Existing PO detail, receipt, inspection, stock, invoice, payable, and financial mutation RPCs remain unchanged.
+- **Changed files:**
+  - `supabase/migrations/20270101350000_own_procurement_po_grn_receipt_history_cursor.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Repository page mapper/RPC: `753175bf7285e1df9849722012af01d4ab504f50`
+  - Domain page contract: `7fae3f9586ade161b7cbdb76ddfedd7c86a2f46b`
+  - Controller pagination state: `ab01a110c90ed3fad51b2e60e3b41699bf44f718`
+  - UI continuation action: `317c61c375ee4fc758394b88a41691033ca6f7a6`
+  - English resources: `faa10e9cc7de09f65531e436525cd27d78d4a8ec`
+  - Bengali resources: `0f9546f0f4efc4f6ac84f5664c8e267ace90132d`
+  - SQL migration: `b1f4bbde6e04f6945f4e212b1869284822cb3c5b`
+  - Progress/handoff: recorded by this documentation update.
+- **UI/action traceability:** Own Business → Procurement → Purchase Order detail → Goods Receipt History → Load Older Goods Receipts. Continuation is read-only and appends unique older GRNs.
+- **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, or runtime operation was performed, as required by `PROJECT_GUIDE.md` CODE ONLY policy. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Next single task:** Inspect the Own Business PO-to-GRN relationship and the current goods-receipt detail contract for a read-only GRN-to-stock-movement provenance view, using only persisted stock ledger references; do not infer stock posting from receipt status or quantity.
