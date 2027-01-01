@@ -67,8 +67,10 @@ begin
    insert into own_business.order_intake_destination_requests(actor_id,idempotency_key,request_fingerprint)
    values(v_actor,p_idempotency_key,v_fingerprint);
  end if;
+ -- The v2 destination request owns idempotency. Use a fresh inner key so
+ -- legacy v1 intake retries cannot collide with or rewrite this destination.
  v_result:=private.admin_create_own_manual_order(
-   p_idempotency_key,p_customer_name,p_phone,p_address,p_notes,p_payment_method,p_items
+   gen_random_uuid(),p_customer_name,p_phone,p_address,p_notes,p_payment_method,p_items
  );
  v_order_id:=v_result->>'order_id';
  if nullif(v_order_id,'') is null then raise exception 'Own manual order creation returned no order ID' using errcode='P0001'; end if;
