@@ -43,6 +43,7 @@ class OwnProcurementView(
         fun openPayable(id: String)
         fun recordPayablePayment(input: OwnSupplierPayablePaymentInput)
         fun loadMorePayableEvents()
+        fun loadMoreRequisitionTimeline()
         fun backToPurchases()
     }
 
@@ -183,6 +184,13 @@ class OwnProcurementView(
                         panel.addView(label(context.getString(R.string.own_procurement_ui_requisition_timeline_note, event.note), 11f, MUTED))
                     }
                 }
+            }
+            if (state.requisitionTimelineLoading) {
+                panel.addView(label(context.getString(R.string.own_procurement_ui_requisition_timeline_loading), 11f, MUTED), spaced())
+            } else if (state.requisitionTimelineHasMore) {
+                panel.addView(button(context.getString(R.string.own_procurement_ui_requisition_timeline_load_more)) {
+                    actions.loadMoreRequisitionTimeline()
+                }, spaced())
             }
             if (requisition.status == "submitted") {
                 panel.addView(button(context.getString(R.string.own_procurement_ui_approve_requisition)) {
