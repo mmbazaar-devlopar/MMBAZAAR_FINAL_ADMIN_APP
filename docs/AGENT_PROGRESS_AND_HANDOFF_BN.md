@@ -9438,3 +9438,43 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Progress/handoff: this commit.
 - **Known limitations / deployment notes:** Export is bounded to 1,000 flattened approval/allocation rows and does not yet provide older-page export continuation. Raw free-text reasons are intentionally omitted from CSV; only their hashes are exported. The migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Inspect the remaining Own Business Finance collection reconciliation and daily cash close requirements in the Master Blueprint and latest handoff; implement the next incomplete source-backed cash reconciliation subfeature without treating order payable or order status as evidence of collection.
+
+
+## 299. Own cash drawer non-zero variance maker-checker approval
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Finance / Physical cash drawer close.
+- **Blueprint alignment:** Master Blueprint §15.15–§15.16. Zero variance closes directly; every non-zero variance requires a reason and independent Finance approval.
+- **Implemented:**
+  - Added cash drawer close status, request ID, requested-by/at, approved-by, decision reason and optimistic version fields.
+  - Existing closed sessions are backfilled as legacy_closed rather than falsely represented as independently approved.
+  - Added immutable close approval events and finance-only approve/reject RPCs. The drawer closer cannot approve or reject their own variance.
+  - Added a variance-aware close RPC: zero variance closes directly; non-zero variance stores expected/count/variance and remains open in pending approval.
+  - Pending variance pauses new cash/cod-cash collection, cash/cod-cash refund and manual cash-in/cash-out writes through database guards. Non-cash channels remain available.
+  - Approval closes the drawer; rejection clears the pending count, records the decision and leaves the drawer open for recount/resubmission.
+  - Extended cash drawer snapshot mapping, repository, controller, Finance UI and Activity wiring. Pending sessions show variance details and independent approve/reject controls; close and cash movement actions are hidden while pending.
+  - Added Bengali and English approval copy.
+- **Changed files:**
+  - supabase/migrations/20270101810000_own_cash_drawer_variance_maker_checker.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpense.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Variance approval schema/RPC: 13b2ea29f85a2cbc2a737cd36e9714a19e1c5b55
+  - Cash drawer domain/repository: 15ed551622a196c3b642f11d9ae2bf07b9c4d34b, d1e159c56137e565cf53a8dbee425ac06b846493
+  - Controller: 1f35f560356bafbf832ef2954bc5b05024aebc98
+  - Finance UI: b6c60bfd00eec99e123b32ccc3120ad488c85d17
+  - Activity wiring: 13bb3c10aa373abec99b6d7af58329dad12402c5
+  - English resources: 3269a0fcbb9a871e8fb5a86f491d769087760c55
+  - Bengali resources: 0a3c2ba68bde58928b6add45eff682a9f1b6bd17
+  - Master Blueprint: pending documentation commit.
+  - Progress/handoff: this commit.
+- **Known limitations / deployment notes:** The policy is maker-checker for every non-zero variance rather than a configurable amount-tier threshold. Legacy closed sessions are marked legacy_closed and are not retroactively approved. The migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Implement the unresolved legacy payment-channel classification workflow for Own collections/refunds. Preserve original transaction values, use reason-bearing append-only classification events, prevent reclassification of already-settled records without a controlled reversal, and keep bank/mobile/courier settlement reconciliation independent.
