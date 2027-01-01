@@ -1066,6 +1066,25 @@ class OwnOrderDetailView(
                         )
                         line(context.getString(R.string.own_order_detail_refund_approval_method), approval.method + " • " + approval.paymentChannel)
                         line(context.getString(R.string.own_order_detail_refund_approval_reason), approval.reason)
+                        approval.itemAllocations.forEach { allocation ->
+                            line(
+                                context.getString(R.string.own_order_detail_refund_item_allocation_line, allocation.acceptedQuantity),
+                                money(allocation.itemRefundAmount) + " − " + money(allocation.discountDeduction) +
+                                    " • " + allocation.reason
+                            )
+                        }
+                        line(
+                            context.getString(R.string.own_order_detail_refund_delivery_amount),
+                            money(approval.deliveryRefundAmount)
+                        )
+                        line(
+                            context.getString(R.string.own_order_detail_refund_fee_amount),
+                            money(approval.feeRefundAmount)
+                        )
+                        line(
+                            context.getString(R.string.own_order_detail_refund_other_adjustment),
+                            money(approval.otherAdjustmentAmount) + " • " + approval.allocationReason
+                        )
                         line(context.getString(R.string.own_order_detail_refund_approval_requester), "…${approval.requestedBy.takeLast(6)}")
                         if (approval.approvedBy.isNotBlank()) {
                             line(context.getString(R.string.own_order_detail_refund_approval_approver), "…${approval.approvedBy.takeLast(6)}")
