@@ -828,6 +828,9 @@ class OwnProductPimView(
                     "${asset.fileName} • ${asset.mimeType} • ${asset.byteSize / 1024} KB • Scan: ${asset.scanStatus}",
                     12f, if (asset.scanStatus == "clean") AdminDesignTokens.Status.success else AdminDesignTokens.light.textSecondary
                 ))
+                card.addView(label("PIM asset ID: " + asset.id, 10f, AdminDesignTokens.light.textTertiary).apply {
+                    setTextIsSelectable(true)
+                })
                 if (asset.scanStatus == "clean" && media.active) {
                     card.addView(button("নিরাপদ preview / download") { actions.onOpenAsset(asset.id) }, spaced())
                 } else {
