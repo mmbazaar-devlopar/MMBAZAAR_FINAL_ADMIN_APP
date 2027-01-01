@@ -2175,6 +2175,8 @@ Agent কোনো planning-only phase তৈরি করবে না। এ�
 14.20 Approval, rejection and actual execution are separate immutable audit events. Actual refund execution must match the approved return, collection, amount, method, payment channel and reason, and include the actual external transaction reference. The application records an already executed refund; it does not initiate a transfer or infer a refund amount from order totals.
 14.21 Refund approval read models must return at most the newest 100 approval requests per Own order and at most 30 events per approval, with total counts and explicit truncation metadata. Older immutable approval events must remain retained for authorized retrieval.
 14.22 Finance eligibility refreshes use a monotonic request generation. A superseded response or error cannot overwrite the latest selected order's approval, collection or refund state.
+14.23 Refund approval requests store a finance-entered allocation breakdown for every QC-accepted return item: accepted quantity snapshot, gross item refund amount, discount deduction and item-level reason. Delivery refund, fee refund and signed other adjustment are explicit separate components with an overall allocation justification.
+14.24 The approved refund amount must exactly equal the sum of item refund amounts less item discount deductions plus delivery, fee and other adjustment components. Every accepted return item must be covered exactly once. No item, discount, delivery or fee amount is inferred from aggregate order totals; actual execution must match the approved total and external transaction reference.
 
 ## 15. Finance, accounting & treasury
 15.1 Chart of Accounts and accounting period.  
