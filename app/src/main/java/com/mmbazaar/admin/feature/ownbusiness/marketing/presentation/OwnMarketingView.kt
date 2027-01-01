@@ -22,6 +22,8 @@ import android.widget.Toast
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCampaign
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCampaignDraft
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCreativeAsset
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCreativeAssetDraft
 import java.math.BigDecimal
 import java.text.ParsePosition
 import java.text.SimpleDateFormat
@@ -39,6 +41,8 @@ class OwnMarketingView(
         fun open(campaignId: String)
         fun save(campaignId: String?, expectedVersion: Long?, draft: OwnMarketingCampaignDraft)
         fun transition(action: String, reason: String)
+        fun saveCreative(campaignId: String, creativeId: String?, expectedVersion: Long?, draft: OwnMarketingCreativeAssetDraft)
+        fun transitionCreative(campaignId: String, creativeId: String, expectedVersion: Long, action: String, reason: String)
         fun clearSelection()
     }
 
@@ -121,11 +125,11 @@ class OwnMarketingView(
             rows.addView(card, spaced())
         }
         detail.removeAllViews()
-        state.selected?.let { renderDetail(it, state.saving, state.canApprove) }
+        state.selected?.let { renderDetail(it, state.saving, state.canApproveCampaign, state.canApproveCreative) }
         if (state.loading) detail.addView(text("Loading campaign detail…", 12f, MUTED))
     }
 
-    private fun renderDetail(campaign: OwnMarketingCampaign, saving: Boolean, canApprove: Boolean) {
+    private fun renderDetail(campaign: OwnMarketingCampaign, saving: Boolean, canApproveCampaign: Boolean, canApproveCreative: Boolean) {
         val card = card()
         card.addView(text(campaign.name, 19f, INK, true), spaced())
         card.addView(text(
@@ -163,6 +167,108 @@ class OwnMarketingView(
             "Approval: " + if (campaign.approvedBy.isBlank()) "pending" else "approved by " + campaign.approvedBy,
             11f, MUTED
         ), spaced())
+        card.addView(text("Creative assets & usage rights", 15f, INK, true), spaced())
+        card.addView(text(
+            "Only clean, active Own Product PIM media assets can be attached. This feature does not upload files.",
+            11f, MUTED
+        ), spaced())
+        card.addView(button("Add creative copy / media reference", !saving) {
+            showCreativeEditor(campaign, null)
+        }, spaced())
+        campaign.creativeAssets.forEach { creative ->
+            val assetCard = card()
+            assetCard.addView(text(creative.title, 14f, INK, true), spaced())
+            assetCard.addView(text(
+                creative.assetType.uppercase() + " • " + creative.status.uppercase() +
+                    " • v" + creative.version,
+                11f, MUTED
+            ), spaced())
+            assetCard.addView(text(
+                "Rights: " + creative.usageRights + " • Source: " + creative.sourceName,
+                11f, MUTED
+            ), spaced())
+            if (creative.rightsReference.isNotBlank()) assetCard.addView(text(
+                "Rights evidence: " + creative.rightsReference, 11f, MUTED
+            ), spaced())
+            if (creative.rightsExpiresAt.isNotBlank()) assetCard.addView(text(
+                "Rights expiry: " + creative.rightsExpiresAt, 11f,
+                if (creative.rightsValid) MUTED else DANGER
+            ), spaced())
+            assetCard.addView(text(
+                "Permitted channels: " + creative.permittedChannels.joinToString(", "),
+                11f, MUTED
+            ), spaced())
+            if (creative.mediaAssetId.isNotBlank()) {
+                assetCard.addView(text(
+                    "PIM asset: " + creative.mediaAssetId + " • " + creative.mediaFileName +
+                        " • " + creative.mediaMimeType + " • scan " + creative.mediaScanStatus,
+                    11f, MUTED
+                ), spaced())
+                assetCard.addView(text(
+                    "SHA-256: " + creative.mediaSha256 + " • Product: " + creative.mediaProductId,
+                    10f, MUTED
+                ), spaced())
+            }
+            if (creative.contentText.isNotBlank()) assetCard.addView(text(creative.contentText, 12f, INK), spaced())
+            if (creative.altText.isNotBlank()) assetCard.addView(text("Alt text: " + creative.altText, 11f, MUTED), spaced())
+            if (!creative.rightsValid) assetCard.addView(text(
+                "Rights are unknown or expired. Approval is blocked.",
+                11f, DANGER, true
+            ), spaced())
+            creative.events.forEach { event ->
+                assetCard.addView(text(
+                    event.eventType + " • " + event.fromStatus + " → " + event.toStatus +
+                        " • " + event.createdAt + " • " + event.reason,
+                    10f, MUTED
+                ), spaced())
+                assetCard.addView(button("View rights audit snapshot") {
+                    val snapshot = TextView(context).apply {
+                        text = "BEFORE\n" + event.beforeStateJson + "\n\nAFTER\n" + event.afterStateJson
+                        textSize = 10f
+                        setTextColor(INK)
+                        setPadding(dp(12), dp(12), dp(12), dp(12))
+                    }
+                    AlertDialog.Builder(context).setTitle("Creative rights audit")
+                        .setView(ScrollView(context).apply { addView(snapshot) })
+                        .setPositiveButton("Close", null).show()
+                }, spaced())
+            }
+            when (creative.status) {
+                "draft", "rejected" -> {
+                    assetCard.addView(button("Edit creative draft", !saving) {
+                        showCreativeEditor(campaign, creative)
+                    }, spaced())
+                    assetCard.addView(button("Submit rights for review", !saving) {
+                        showCreativeReason("Submit creative for rights review") {
+                            actions.transitionCreative(campaign.id, creative.id, creative.version, "submit", it)
+                        }
+                    }, spaced())
+                }
+                "in_review" -> if (canApproveCreative) {
+                    assetCard.addView(button("Approve creative rights", !saving) {
+                        showCreativeReason("Approve creative rights") {
+                            actions.transitionCreative(campaign.id, creative.id, creative.version, "approve", it)
+                        }
+                    }, spaced())
+                    assetCard.addView(button("Reject creative rights", !saving) {
+                        showCreativeReason("Reject creative rights") {
+                            actions.transitionCreative(campaign.id, creative.id, creative.version, "reject", it)
+                        }
+                    }, spaced())
+                }
+                "approved" -> assetCard.addView(button("Archive creative", !saving) {
+                    showCreativeReason("Archive creative asset") {
+                        actions.transitionCreative(campaign.id, creative.id, creative.version, "archive", it)
+                    }
+                }, spaced())
+                "archived" -> assetCard.addView(button("Restore creative as draft", !saving) {
+                    showCreativeReason("Restore creative asset") {
+                        actions.transitionCreative(campaign.id, creative.id, creative.version, "restore", it)
+                    }
+                }, spaced())
+            }
+            card.addView(assetCard, spaced())
+        }
         if (campaign.eventHistoryTruncated) card.addView(text(
             "Showing latest " + campaign.events.size + " of " + campaign.eventTotalCount + " audit events.",
             11f, MUTED
@@ -191,7 +297,7 @@ class OwnMarketingView(
                 showReason("Submit campaign for approval") { actions.transition("submit", it) }
             }, spaced())
         }
-        if (campaign.status == "in_review" && canApprove) {
+        if (campaign.status == "in_review" && canApproveCampaign) {
             card.addView(button("Approve campaign", !saving) {
                 showReason("Approve campaign plan") { actions.transition("approve", it) }
             }, spaced())
@@ -312,6 +418,72 @@ class OwnMarketingView(
                         )
                     }.show()
             }.show()
+    }
+
+    private fun showCreativeEditor(campaign: OwnMarketingCampaign, creative: OwnMarketingCreativeAsset?) {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(8), dp(14), dp(8))
+        }
+        fun field(label: String, value: String = "", multiline: Boolean = false): EditText =
+            EditText(context).apply {
+                hint = label
+                setText(value)
+                setTextColor(INK)
+                setHintTextColor(MUTED)
+                if (multiline) { minLines = 3; gravity = android.view.Gravity.TOP } else singleLine = true
+                background = fieldBackground()
+                setPadding(dp(10), dp(9), dp(10), dp(9))
+            }
+        val assetType = field("copy / image / video / document", creative?.assetType ?: "copy")
+        val title = field("Creative title", creative?.title.orEmpty())
+        val contentText = field("Copy content (copy type only)", creative?.contentText.orEmpty(), true)
+        val mediaAssetId = field("Existing clean Own PIM media asset ID (media types only)", creative?.mediaAssetId.orEmpty())
+        val sourceName = field("Source / creator (copy type only)", creative?.sourceName.orEmpty())
+        val usageRights = field("Rights: owned / licensed / permission_granted / public_domain / unknown",
+            creative?.usageRights ?: "owned")
+        val rightsReference = field("License / permission evidence reference", creative?.rightsReference.orEmpty())
+        val rightsExpiry = field("Rights expiry YYYY-MM-DD (optional)", creative?.rightsExpiresAt.orEmpty())
+        val channels = field("Permitted channels, comma separated", creative?.permittedChannels?.joinToString(", ")
+            ?: campaign.channels.joinToString(", "))
+        val altText = field("Alternative text (required for image)", creative?.altText.orEmpty())
+        listOf(assetType,title,contentText,mediaAssetId,sourceName,usageRights,rightsReference,rightsExpiry,channels,altText)
+            .forEach { panel.addView(it, spaced()) }
+        panel.addView(text(
+            "Media rights and source metadata are copied from the selected Own PIM record. The file must already be malware-scan clean.",
+            11f, MUTED
+        ), spaced())
+        val scroll = ScrollView(context).apply { addView(panel) }
+        AlertDialog.Builder(context).setTitle(if (creative == null) "Add creative asset" else "Edit creative draft")
+            .setView(scroll).setNegativeButton("Cancel", null)
+            .setPositiveButton("Continue") { _, _ ->
+                val reason = field("Reason for this creative revision")
+                AlertDialog.Builder(context).setTitle("Change reason").setView(reason)
+                    .setNegativeButton("Cancel", null)
+                    .setPositiveButton("Save draft") { _, _ ->
+                        actions.saveCreative(
+                            campaign.id, creative?.id, creative?.version,
+                            OwnMarketingCreativeAssetDraft(
+                                assetType.text.toString().trim().lowercase(),
+                                title.text.toString(), contentText.text.toString(),
+                                mediaAssetId.text.toString().trim().takeIf(String::isNotBlank),
+                                sourceName.text.toString(), usageRights.text.toString().trim().lowercase(),
+                                rightsReference.text.toString().trim().takeIf(String::isNotBlank),
+                                rightsExpiry.text.toString().trim().takeIf(String::isNotBlank),
+                                channels.text.toString().split(",").map(String::trim).filter(String::isNotBlank).distinct(),
+                                altText.text.toString(), reason.text.toString()
+                            )
+                        )
+                    }.show()
+            }.show()
+    }
+
+    private fun showCreativeReason(title: String, onConfirm: (String) -> Unit) {
+        val input = EditText(context).apply { hint = "Reason (4–500 characters)"; setTextColor(INK) }
+        AlertDialog.Builder(context).setTitle(title).setView(input)
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Confirm") { _, _ -> onConfirm(input.text.toString()) }
+            .show()
     }
 
     private fun showReason(title: String, onConfirm: (String) -> Unit) {
