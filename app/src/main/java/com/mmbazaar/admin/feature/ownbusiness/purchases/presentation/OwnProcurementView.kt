@@ -164,6 +164,26 @@ class OwnProcurementView(
                     12f, MUTED
                 ))
             }
+            panel.addView(label(context.getString(R.string.own_procurement_ui_requisition_timeline_title), 13f, INK, true), spaced())
+            if (requisition.decisionTimeline.isEmpty()) {
+                panel.addView(label(context.getString(R.string.own_procurement_ui_requisition_timeline_empty), 11f, MUTED))
+            } else {
+                requisition.decisionTimeline.forEach { event ->
+                    panel.addView(label(
+                        context.getString(R.string.own_procurement_ui_requisition_timeline_event, requisitionTimelineLabel(event.eventType), event.occurredAt),
+                        12f, INK, true
+                    ))
+                    if (event.referenceNumber.isNotBlank()) {
+                        panel.addView(label(context.getString(R.string.own_procurement_ui_requisition_timeline_reference, event.referenceNumber), 11f, MUTED))
+                    }
+                    if (event.actorId.isNotBlank()) {
+                        panel.addView(label(context.getString(R.string.own_procurement_ui_requisition_timeline_actor, event.actorId), 10f, MUTED))
+                    }
+                    if (event.note.isNotBlank()) {
+                        panel.addView(label(context.getString(R.string.own_procurement_ui_requisition_timeline_note, event.note), 11f, MUTED))
+                    }
+                }
+            }
             if (requisition.status == "submitted") {
                 panel.addView(button(context.getString(R.string.own_procurement_ui_approve_requisition)) {
                     actions.reviewRequisition(
@@ -894,6 +914,15 @@ class OwnProcurementView(
             item.addView(button(actionLabel) { onOpen(row.id) })
             parent.addView(item, spaced())
         }
+    }
+
+    private fun requisitionTimelineLabel(eventType: String): String = when (eventType) {
+        "submitted" -> context.getString(R.string.own_procurement_ui_requisition_event_submitted)
+        "approved" -> context.getString(R.string.own_procurement_ui_requisition_event_approved)
+        "rejected" -> context.getString(R.string.own_procurement_ui_requisition_event_rejected)
+        "rfq_created" -> context.getString(R.string.own_procurement_ui_requisition_event_rfq_created)
+        "purchase_order_issued" -> context.getString(R.string.own_procurement_ui_requisition_event_po_issued)
+        else -> eventType.replace('_', ' ')
     }
 
     private fun payableEventLabel(eventType: String): String = when (eventType) {
