@@ -89,8 +89,9 @@ begin
    return jsonb_build_object('package_id',p_package_id,'idempotent_replay',true);
  end if;
  select * into v_shipment from own_business.order_shipments where order_id=p_order_id for update;
- if not found or v_shipment.status<>'prepared' or v_shipment.version<>p_expected_shipment_version then
-   raise exception 'Package contents can only change on the current prepared shipment' using errcode='40001';
+ if not found or v_shipment.status<>'prepared' or v_shipment.carrier_type<>'courier' or
+   v_shipment.customer_consented_at is null or v_shipment.version<>p_expected_shipment_version then
+   raise exception 'Package contents can only change on the current prepared, consented courier shipment' using errcode='40001';
  end if;
  if exists(select 1 from own_business.courier_manifest_items where shipment_id=v_shipment.id) then
    raise exception 'Package contents are locked after manifest membership' using errcode='55000';
