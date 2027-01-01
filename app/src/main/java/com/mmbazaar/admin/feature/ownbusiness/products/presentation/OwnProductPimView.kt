@@ -307,6 +307,9 @@ class OwnProductPimView(
         mediaList.removeAllViews()
         valueInputs.clear()
         val snapshot = state.snapshot ?: return
+        definitions.addView(label("Own Product ID: " + state.productId.orEmpty(), 10f, AdminDesignTokens.light.textTertiary).apply {
+            setTextIsSelectable(true)
+        }, spaced())
 
         templateAttributeChoices.removeAllViews()
         val templateDefinitionIds = state.templateDefinitions.map(OwnProductAttributeDefinition::id).toSet()
