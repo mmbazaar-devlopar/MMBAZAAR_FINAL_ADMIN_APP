@@ -25,7 +25,7 @@ class OwnInventoryCostBaselineView(context: Context, private val actions: Action
         )
         fun retryCreate()
         fun submit(id: String, reason: String)
-        fun review(id: String, decision: String, reason: String)
+        fun review(id: String, decision: String, confirmedQuantity: String, confirmedTotalValue: String, reason: String)
     }
 
     private val content = LinearLayout(context).apply {
@@ -87,6 +87,7 @@ class OwnInventoryCostBaselineView(context: Context, private val actions: Action
             "Source: ${item.sourceType} / ${item.sourceReference}\nEvidence: ${item.evidenceReference}\nReason: ${item.reason}",
             12f, AdminDesignTokens.light.textSecondary
         ), spaced())
+        if (item.reviewedQuantity != null || item.reviewedTotalValue != null) card.addView(text("Reconciled quantity: ${item.reviewedQuantity ?: 0} • Reconciled value: ${item.reviewedTotalValue ?: item.totalValue}", 12f, AdminDesignTokens.light.textSecondary), spaced())
         if (item.reviewReason.isNotBlank()) card.addView(text("Review: ${item.reviewReason}", 12f, AdminDesignTokens.light.textSecondary), spaced())
         item.events.forEach { event ->
             card.addView(text(
@@ -100,8 +101,8 @@ class OwnInventoryCostBaselineView(context: Context, private val actions: Action
             }, spaced())
         }
         if (item.status == "submitted") {
-            card.addView(actionButton("Approve") { reasonDialog("Approval reason") { actions.review(item.id, "approved", it) } }, spaced())
-            card.addView(actionButton("Reject") { reasonDialog("Rejection reason") { actions.review(item.id, "rejected", it) } }, spaced())
+            card.addView(actionButton("Approve with quantity/value reconciliation") { showReviewDialog(item, "approved") }, spaced())
+            card.addView(actionButton("Reject") { showReviewDialog(item, "rejected") }, spaced())
         }
         return card
     }
@@ -153,6 +154,17 @@ class OwnInventoryCostBaselineView(context: Context, private val actions: Action
                     inputs[9].text.toString(), inputs[10].text.toString()
                 )
             }
+            .show()
+    }
+
+    private fun showReviewDialog(item: OwnInventoryCostBaseline, decision: String) {
+        val quantity = EditText(context).apply { hint = "Physically reconciled quantity"; setSingleLine(true); setText(item.quantitySnapshot.toString()); inputType = InputType.TYPE_CLASS_NUMBER }
+        val total = EditText(context).apply { hint = "Independently reconciled total value"; setSingleLine(true); setText(item.totalValue.toPlainString()); inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL }
+        val reason = EditText(context).apply { hint = "Review reason (minimum 10 characters)"; minLines = 2; inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE }
+        val form = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(8), dp(18), dp(8)); addView(quantity); addView(total); addView(reason) }
+        AlertDialog.Builder(context).setTitle(if (decision == "approved") "Independent quantity/value reconciliation" else "Reject cost baseline")
+            .setView(form).setNegativeButton("Cancel", null)
+            .setPositiveButton("Continue") { _, _ -> actions.review(item.id, decision, quantity.text.toString(), total.text.toString(), reason.text.toString()) }
             .show()
     }
 
