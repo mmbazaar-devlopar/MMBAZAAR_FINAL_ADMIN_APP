@@ -84,8 +84,10 @@ class OwnOrderAttributionPanel(
                 addView(touchCard, spaced())
             }
         }
-        state.attributionActionMessage?.let { addView(text(it, 11f, SUCCESS), spaced()) }
-        state.attributionActionError?.let { addView(text(it, 11f, DANGER), spaced()) }
+        if (state.attributionActionResultOrderId == orderId) {
+            state.attributionActionMessage?.let { addView(text(it, 11f, SUCCESS), spaced()) }
+            state.attributionActionError?.let { addView(text(it, 11f, DANGER), spaced()) }
+        }
         if (state.attributionActionOrderId == orderId) {
             addView(text(context.getString(R.string.own_order_detail_attribution_saving), 11f, MUTED), spaced())
         }
