@@ -1498,6 +1498,12 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun transitionCreative(
                 campaignId: String, creativeId: String, expectedVersion: Long, action: String, reason: String
             ) = marketingController.transitionCreative(campaignId, creativeId, expectedVersion, action, reason)
+            override fun loadLaunchProductOptions() = marketingController.loadLaunchProductOptions()
+            override fun linkProduct(campaignId: String, productId: String, reason: String) =
+                marketingController.linkProduct(campaignId, productId, reason)
+            override fun refreshLaunchChecklist(
+                campaignId: String, launchProductId: String, expectedVersion: Long, reason: String
+            ) = marketingController.refreshLaunchChecklist(campaignId, launchProductId, expectedVersion, reason)
             override fun clearSelection() = marketingController.clearSelection()
         })
         marketingView = view
