@@ -10,6 +10,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import org.json.JSONObject
 import com.mmbazaar.admin.R
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouse
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseDraft
@@ -21,6 +22,7 @@ class OwnWarehouseView(
 
     interface Actions {
         fun onReload()
+        fun onLoadHistory(warehouseId: String)
         fun onSave(warehouseId: String?, draft: OwnWarehouseDraft)
         fun onTransition(warehouseId: String, targetStatus: String, reason: String)
     }
@@ -34,6 +36,7 @@ class OwnWarehouseView(
     private val coverage = TextView(context)
     private val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private var latestState = OwnWarehouseState()
+    private var pendingHistoryDialogWarehouseId: String? = null
 
     init {
         isFillViewport = true
@@ -66,6 +69,7 @@ class OwnWarehouseView(
         state.warehouses.forEach { warehouse -> rows.addView(warehouseCard(warehouse, state), spaced()) }
         content.getChildAt(5)?.isEnabled = !state.loading && !state.saving
         content.getChildAt(6)?.isEnabled = !state.loading && !state.saving
+        renderHistoryDialog(state)
     }
 
     private fun warehouseCard(warehouse: OwnWarehouse, state: OwnWarehouseState): View {
@@ -93,6 +97,10 @@ class OwnWarehouseView(
             11f, MUTED
         ), spaced())
         if (state.loading || state.saving) return card
+        card.addView(button(context.getString(R.string.own_warehouse_history)) {
+            pendingHistoryDialogWarehouseId = warehouse.id
+            actions.onLoadHistory(warehouse.id)
+        }, spaced())
         if (warehouse.status == "active") {
             card.addView(button(context.getString(R.string.own_warehouse_edit)) { showEditor(warehouse) }, spaced())
             card.addView(button(context.getString(R.string.own_warehouse_archive)) {
@@ -186,6 +194,70 @@ class OwnWarehouseView(
         draft.reason.trim().length !in 3..500 -> context.getString(R.string.own_warehouse_validation_reason)
         else -> null
     }
+
+
+    private fun renderHistoryDialog(state: OwnWarehouseState) {
+        val requestedId = pendingHistoryDialogWarehouseId ?: return
+        if (state.historyWarehouseId != requestedId || state.historyLoading) return
+        pendingHistoryDialogWarehouseId = null
+        val warehouse = state.warehouses.firstOrNull { it.id == requestedId }
+        val title = context.getString(R.string.own_warehouse_history_title, warehouse?.name.orEmpty())
+        val message = when {
+            state.historyError != null -> context.getString(R.string.own_warehouse_history_error, state.historyError)
+            state.history.isEmpty() -> context.getString(R.string.own_warehouse_history_empty)
+            else -> state.history.joinToString("\n\n") { event ->
+                val eventLabel = when (event.eventType) {
+                    "created" -> context.getString(R.string.own_warehouse_event_created)
+                    "updated" -> context.getString(R.string.own_warehouse_event_updated)
+                    "archived" -> context.getString(R.string.own_warehouse_event_archived)
+                    "reactivated" -> context.getString(R.string.own_warehouse_event_reactivated)
+                    else -> event.eventType
+                }
+                val previous = event.previousSnapshot?.let(::snapshotSummary)
+                val next = snapshotSummary(event.nextSnapshot)
+                buildString {
+                    append(eventLabel)
+                    append("\n")
+                    append(context.getString(R.string.own_warehouse_history_actor, event.actorId))
+                    append("\n")
+                    append(context.getString(R.string.own_warehouse_history_time, event.createdAt))
+                    if (previous != null) {
+                        append("\n")
+                        append(context.getString(R.string.own_warehouse_history_before, previous))
+                    }
+                    if (next != null) {
+                        append("\n")
+                        append(context.getString(R.string.own_warehouse_history_after, next))
+                    }
+                    append("\n")
+                    append(context.getString(R.string.own_warehouse_history_reason, event.reason))
+                }
+            }
+        }
+        AlertDialog.Builder(context)
+            .setTitle(title)
+            .setMessage(message)
+            .setPositiveButton(R.string.own_warehouse_cancel, null)
+            .setNeutralButton(if (state.historyError != null) R.string.own_warehouse_history_retry else 0) { _, _ ->
+                actions.onLoadHistory(requestedId)
+                pendingHistoryDialogWarehouseId = requestedId
+            }
+            .show()
+    }
+
+    private fun snapshotSummary(json: String): String? = runCatching {
+        val row = JSONObject(json)
+        listOf(
+            row.optString("warehouse_code"),
+            row.optString("name"),
+            row.optString("address_line1"),
+            row.optString("area"),
+            row.optString("city"),
+            row.optString("district"),
+            row.optString("country_code"),
+            row.optString("status")
+        ).filter(String::isNotBlank).joinToString(" • ")
+    }.getOrNull()
 
     private fun showTransitionDialog(warehouse: OwnWarehouse, target: String) {
         val reason = EditText(context).apply {
