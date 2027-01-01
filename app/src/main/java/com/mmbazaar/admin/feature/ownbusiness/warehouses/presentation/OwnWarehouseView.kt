@@ -41,7 +41,7 @@ class OwnWarehouseView(
 
     init {
         isFillViewport = true
-        content.addView(label("MM BAZAAR  /  OWN BUSINESS", 12f, MUTED))
+        content.addView(label(context.getString(R.string.own_warehouse_brand), 12f, MUTED))
         content.addView(label(context.getString(R.string.own_warehouse_title), 26f, INK, true), spaced())
         content.addView(label(context.getString(R.string.own_warehouse_intro), 13f, MUTED), spaced())
         content.addView(status, spaced())
