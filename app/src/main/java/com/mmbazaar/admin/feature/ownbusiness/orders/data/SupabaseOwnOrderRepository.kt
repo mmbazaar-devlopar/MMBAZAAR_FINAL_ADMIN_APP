@@ -63,6 +63,7 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnRefundCollectionE
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundRecord
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundApproval
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundApprovalEvent
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundApprovalItemAllocation
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundApprovalRequest
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundRequest
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerCollectionRecordRequest
@@ -1187,7 +1188,7 @@ class SupabaseOwnOrderRepository(
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
                 method = "POST",
-                pathAndQuery = "/rest/v1/rpc/admin_request_own_customer_refund_approval",
+                pathAndQuery = "/rest/v1/rpc/admin_request_own_customer_refund_approval_v2",
                 body = JSONObject()
                     .put("p_request_id", request.requestId)
                     .put("p_order_id", orderId)
@@ -1197,6 +1198,20 @@ class SupabaseOwnOrderRepository(
                     .put("p_method", request.method.trim())
                     .put("p_payment_channel", request.paymentChannel)
                     .put("p_reason", request.reason.trim())
+                    .put("p_allocations", JSONArray().apply {
+                        request.itemAllocations.forEach { allocation ->
+                            put(JSONObject()
+                                .put("return_item_id", allocation.returnItemId)
+                                .put("accepted_quantity", allocation.acceptedQuantity)
+                                .put("item_refund_amount", allocation.itemRefundAmount.toPlainString())
+                                .put("discount_deduction", allocation.discountDeduction.toPlainString())
+                                .put("reason", allocation.reason.trim()))
+                        }
+                    })
+                    .put("p_delivery_refund_amount", request.deliveryRefundAmount.toPlainString())
+                    .put("p_fee_refund_amount", request.feeRefundAmount.toPlainString())
+                    .put("p_other_adjustment_amount", request.otherAdjustmentAmount.toPlainString())
+                    .put("p_allocation_reason", request.allocationReason.trim())
                     .toString()
             )
         )
@@ -1284,6 +1299,21 @@ class SupabaseOwnOrderRepository(
                         ))
                     }
                 }
+                val allocationRows = row.optJSONArray("item_allocations") ?: JSONArray()
+                val allocations = buildList {
+                    for (allocationIndex in 0 until allocationRows.length()) {
+                        val allocation = allocationRows.optJSONObject(allocationIndex) ?: continue
+                        val returnItemId = allocation.optString("return_item_id").trim()
+                        if (returnItemId.isBlank()) continue
+                        add(OwnCustomerRefundApprovalItemAllocation(
+                            returnItemId = returnItemId,
+                            acceptedQuantity = allocation.optInt("accepted_quantity"),
+                            itemRefundAmount = decimalOrZero(allocation, "item_refund_amount"),
+                            discountDeduction = decimalOrZero(allocation, "discount_deduction"),
+                            reason = allocation.optString("reason")
+                        ))
+                    }
+                }
                 add(OwnCustomerRefundApproval(
                     approvalRequestId = id,
                     requestId = row.optString("request_id"),
@@ -1301,6 +1331,11 @@ class SupabaseOwnOrderRepository(
                     executedRefundId = row.optString("executed_refund_id").takeIf { it != "null" }.orEmpty(),
                     version = row.optLong("version"),
                     createdAt = row.optString("created_at"),
+                    itemAllocations = allocations,
+                    deliveryRefundAmount = decimalOrZero(row, "delivery_refund_amount"),
+                    feeRefundAmount = decimalOrZero(row, "fee_refund_amount"),
+                    otherAdjustmentAmount = decimalOrZero(row, "other_adjustment_amount"),
+                    allocationReason = row.optString("allocation_reason"),
                     events = events,
                     eventHistoryTruncated = row.optBoolean("event_history_truncated", false),
                     eventTotalCount = row.optInt("event_total_count", events.size)
