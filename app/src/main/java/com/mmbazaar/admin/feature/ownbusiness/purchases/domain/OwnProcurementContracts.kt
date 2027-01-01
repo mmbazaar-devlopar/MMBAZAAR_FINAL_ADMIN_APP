@@ -237,7 +237,10 @@ data class OwnPurchaseOrderLine(
     val postedQuantityTotal: Int = 0,
     val receiptLineCount: Int = 0,
     val missingPostingLineCount: Int = 0,
-    val quantityMismatchLineCount: Int = 0
+    val quantityMismatchLineCount: Int = 0,
+    val sourceReceiptQuantityTotal: Int = 0,
+    val receivedQuantityDelta: Int = 0,
+    val receivedQuantityMatches: Boolean = true
 )
 
 data class OwnPurchaseOrderReceiptHistory(
