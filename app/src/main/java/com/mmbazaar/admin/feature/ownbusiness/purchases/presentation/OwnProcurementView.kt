@@ -40,6 +40,7 @@ class OwnProcurementView(
         fun reviewInvoice(id: String, approve: Boolean, reason: String)
         fun recordInvoiceVariance(id: String, reason: String)
         fun openPayable(id: String)
+        fun recordPayablePayment(input: OwnSupplierPayablePaymentInput)
         fun backToPurchases()
     }
 
@@ -327,6 +328,13 @@ class OwnProcurementView(
                 },
                 12f, if (detail.paymentEventsReconciled) INK else DANGER, true
             ), spaced())
+            if (payable.outstandingAmount > BigDecimal.ZERO && detail.paymentEventsReconciled) {
+                panel.addView(button(context.getString(R.string.own_procurement_ui_payable_record_payment)) {
+                    showPayablePaymentDialog(detail)
+                }, spaced())
+            } else if (payable.outstandingAmount <= BigDecimal.ZERO) {
+                panel.addView(label(context.getString(R.string.own_procurement_ui_payable_fully_paid), 12f, MUTED), spaced())
+            }
             detail.invoiceSnapshotReconciliation?.let { snapshot ->
                 panel.addView(label(context.getString(R.string.own_procurement_ui_invoice_snapshot_reconciliation_title), 14f, INK, true), spaced())
                 panel.addView(label(
@@ -592,6 +600,41 @@ class OwnProcurementView(
             }
         }
         dialog.show()
+    }
+
+    private fun showPayablePaymentDialog(detail: OwnSupplierPayableDetail) {
+        val payable = detail.payable
+        val amount = input(
+            context.getString(R.string.own_procurement_ui_payable_payment_amount),
+            InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+        )
+        val channel = input(context.getString(R.string.own_procurement_ui_payable_payment_channel))
+            .apply { setText("bank_transfer") }
+        val externalReference = input(context.getString(R.string.own_procurement_ui_payable_payment_external_reference))
+        val reason = input(context.getString(R.string.own_procurement_ui_payable_payment_reason))
+        val form = form(listOf(amount, channel, externalReference, reason))
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_procurement_ui_payable_payment_title))
+            .setMessage(context.getString(
+                R.string.own_procurement_ui_payable_payment_notice,
+                payable.outstandingAmount.toPlainString()
+            ))
+            .setView(form)
+            .setNegativeButton(context.getString(R.string.own_procurement_ui_close), null)
+            .setPositiveButton(context.getString(R.string.own_procurement_ui_payable_payment_record)) { _, _ ->
+                val parsedAmount = amount.text.toString().trim().toBigDecimalOrNull() ?: BigDecimal.ZERO
+                actions.recordPayablePayment(OwnSupplierPayablePaymentInput(
+                    requestId = java.util.UUID.randomUUID().toString(),
+                    payableId = payable.id,
+                    amount = parsedAmount,
+                    paymentChannel = channel.text.toString().trim().lowercase(),
+                    expectedPaidAmount = payable.paidAmount,
+                    expectedUpdatedAt = detail.updatedAt,
+                    externalReference = externalReference.text.toString().trim(),
+                    reason = reason.text.toString().trim()
+                ))
+            }
+            .show()
     }
 
     private fun showVendorDialog() {
