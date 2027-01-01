@@ -2862,4 +2862,11 @@ Actor: %4$s</string>
     <string name="own_order_detail_package_rto_reattempt_status">Reattempt %1$d • Tracking %2$s • %3$s • Manifest %4$s</string>
     <string name="own_order_detail_package_rto_reattempt_pickup">Pickup %1$s • %2$s</string>
     <string name="own_courier_manifest_reattempt_item">Order %1$s • Package %2$d • Reattempt %3$d • Tracking %4$s • %5$s • %6$d item lines</string>
+    <string name="own_order_detail_package_rto_reattempt_dispatch">Dispatch reattempt parcel</string>
+    <string name="own_order_detail_package_rto_reattempt_dispatch_reference">Courier dispatch / handover reference</string>
+    <string name="own_order_detail_package_rto_reattempt_tracking">Update reattempt tracking</string>
+    <string name="own_order_detail_package_rto_reattempt_delivery_attempt">Record reattempt delivery outcome</string>
+    <string name="own_order_detail_package_rto_reattempt_delivered">Delivered to %1$s • Proof %2$s</string>
+    <string name="own_order_detail_package_rto_reattempt_event">%1$s • %2$s • %3$s • %4$s</string>
+    <string name="own_order_detail_package_rto_reattempt_attempt">Attempt %1$d • %2$s • %3$s</string>
 </resources>
