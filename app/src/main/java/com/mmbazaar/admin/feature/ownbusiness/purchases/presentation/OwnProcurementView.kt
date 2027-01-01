@@ -24,6 +24,7 @@ class OwnProcurementView(
     interface Actions {
         fun reload()
         fun saveVendor(draft: OwnProcurementVendorDraft)
+        fun transitionVendor(id: String, targetStatus: String, reason: String)
         fun createRequisition(input: OwnProcurementRequisitionInput)
         fun openRequisition(id: String)
         fun createRfq(input: OwnProcurementRfqDraft)
@@ -124,9 +125,32 @@ class OwnProcurementView(
                     context.getString(R.string.own_procurement_ui_vendor_terms, vendor.paymentTermsDays, vendor.leadTimeDays, vendor.minimumOrderValue.toPlainString()),
                     11f, MUTED
                 ))
+                if (vendor.status == "archived") {
+                    card.addView(button(context.getString(R.string.own_procurement_ui_vendor_reactivate)) {
+                        showVendorLifecycleDialog(vendor, "active")
+                    }, spaced())
+                } else {
+                    card.addView(button(context.getString(R.string.own_procurement_ui_vendor_archive)) {
+                        showVendorLifecycleDialog(vendor, "archived")
+                    }, spaced())
+                }
                 vendors.addView(card, spaced())
             }
         }
+    }
+
+    private fun showVendorLifecycleDialog(vendor: OwnProcurementVendor, targetStatus: String) {
+        val reason = input(context.getString(R.string.own_procurement_ui_vendor_lifecycle_reason))
+        val title = if (targetStatus == "archived") {
+            context.getString(R.string.own_procurement_ui_vendor_archive_title)
+        } else context.getString(R.string.own_procurement_ui_vendor_reactivate_title)
+        AlertDialog.Builder(context).setTitle(title).setMessage(
+            context.getString(R.string.own_procurement_ui_vendor_lifecycle_warning, vendor.legalName)
+        ).setView(form(listOf(reason)))
+            .setNegativeButton(context.getString(R.string.own_procurement_ui_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_procurement_ui_save)) { _, _ ->
+                actions.transitionVendor(vendor.id, targetStatus, reason.text.toString().trim())
+            }.show()
     }
 
         state.requisitionDetail?.let { requisition ->
