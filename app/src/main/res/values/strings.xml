@@ -1762,6 +1762,12 @@ SLA: %5$s • Escalation L%6$d • v%7$d
     <string name="own_procurement_ui_description">Vendor, requisition and purchasing workflow</string>
     <string name="own_procurement_ui_refresh">Refresh</string>
     <string name="own_procurement_ui_add_vendor">Add new vendor</string>
+    <string name="own_procurement_ui_vendor_archive">Archive vendor</string>
+    <string name="own_procurement_ui_vendor_reactivate">Reactivate vendor</string>
+    <string name="own_procurement_ui_vendor_archive_title">Archive vendor</string>
+    <string name="own_procurement_ui_vendor_reactivate_title">Reactivate vendor</string>
+    <string name="own_procurement_ui_vendor_lifecycle_reason">Reason (required)</string>
+    <string name="own_procurement_ui_vendor_lifecycle_warning">%1$s will keep all historical purchase orders, invoices and payable references. Archiving prevents new purchase orders; reactivation restores active eligibility.</string>
     <string name="own_procurement_ui_create_requisition">Create purchase requisition</string>
     <string name="own_procurement_ui_overview">Operational overview</string>
     <string name="own_procurement_ui_vendors">Own Business vendors</string>
