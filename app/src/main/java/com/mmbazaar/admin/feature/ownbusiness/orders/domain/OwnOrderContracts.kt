@@ -364,6 +364,14 @@ data class OwnCustomerRefundApprovalEvent(
     val createdAt: String
 )
 
+data class OwnCustomerRefundApprovalItemAllocation(
+    val returnItemId: String,
+    val acceptedQuantity: Int,
+    val itemRefundAmount: BigDecimal,
+    val discountDeduction: BigDecimal,
+    val reason: String
+)
+
 data class OwnCustomerRefundApproval(
     val approvalRequestId: String,
     val requestId: String,
@@ -381,6 +389,11 @@ data class OwnCustomerRefundApproval(
     val executedRefundId: String,
     val version: Long,
     val createdAt: String,
+    val itemAllocations: List<OwnCustomerRefundApprovalItemAllocation> = emptyList(),
+    val deliveryRefundAmount: BigDecimal = BigDecimal.ZERO,
+    val feeRefundAmount: BigDecimal = BigDecimal.ZERO,
+    val otherAdjustmentAmount: BigDecimal = BigDecimal.ZERO,
+    val allocationReason: String = "",
     val events: List<OwnCustomerRefundApprovalEvent>,
     val eventHistoryTruncated: Boolean = false,
     val eventTotalCount: Int = events.size
@@ -393,7 +406,12 @@ data class OwnCustomerRefundApprovalRequest(
     val amount: BigDecimal,
     val method: String,
     val paymentChannel: String,
-    val reason: String
+    val reason: String,
+    val itemAllocations: List<OwnCustomerRefundApprovalItemAllocation>,
+    val deliveryRefundAmount: BigDecimal,
+    val feeRefundAmount: BigDecimal,
+    val otherAdjustmentAmount: BigDecimal,
+    val allocationReason: String
 )
 
 data class OwnOrderRefundEligibilitySnapshot(
