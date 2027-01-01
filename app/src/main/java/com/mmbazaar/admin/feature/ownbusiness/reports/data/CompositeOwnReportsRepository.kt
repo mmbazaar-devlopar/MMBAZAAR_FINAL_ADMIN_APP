@@ -190,7 +190,7 @@ class CompositeOwnReportsRepository(
     }
 
     private suspend fun fetchInventoryMovements(): Loaded<OwnInventoryMovement> =
-        fetchOffsetPages { offset -> inventory.fetchMovementsPage(offset, PAGE_SIZE) }
+        fetchOffsetPages { offset -> inventory.fetchMovementsPage(offset, PAGE_SIZE, query = "", type = "", fromDate = "", toDate = "") }
 
     private suspend fun fetchCollections(): Loaded<OwnCustomerCollection> =
         fetchOffsetPages { offset -> finance.fetchCustomerCollections(offset, PAGE_SIZE) }
