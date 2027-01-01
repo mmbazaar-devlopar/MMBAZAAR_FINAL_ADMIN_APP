@@ -122,6 +122,15 @@ data class OwnKnowledgeArticleEvent(
     val createdAt: String
 )
 
+data class OwnKnowledgeArticlePublishedSnapshot(
+    val version: Long,
+    val title: String,
+    val summary: String,
+    val category: String,
+    val bodyMarkdown: String,
+    val tags: List<String>
+)
+
 data class OwnKnowledgeArticle(
     val id: String,
     val articleType: String,
@@ -142,6 +151,7 @@ data class OwnKnowledgeArticle(
     val createdAt: String,
     val updatedAt: String,
     val publishedAt: String,
+    val publishedSnapshot: OwnKnowledgeArticlePublishedSnapshot? = null,
     val revisionCount: Int = 0,
     val events: List<OwnKnowledgeArticleEvent> = emptyList(),
     val revisions: List<OwnKnowledgeArticleRevision> = emptyList(),
