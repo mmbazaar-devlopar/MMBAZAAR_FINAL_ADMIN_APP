@@ -62,6 +62,7 @@ class OwnOrderDetailView(
             orderId: String, outcome: String, recipientName: String, receiverPhone: String,
             evidenceReference: String, note: String, reason: String
         )
+        fun recordTrackingEvent(orderId: String, eventType: String, location: String, description: String)
         fun cancelOrder(orderId: String, reason: String)
         fun receiveStockRecovery(
             orderId: String, source: String, reason: String, evidenceReference: String,
@@ -370,6 +371,11 @@ class OwnOrderDetailView(
                     event.reason.takeIf(String::isNotBlank)?.let { context.getString(R.string.own_order_detail_event_reason_suffix, it) }.orEmpty(),
                 11f, MUTED
             ), spaced())
+        }
+        if (shipment != null && shipment.status in setOf("prepared", "dispatched")) {
+            content.addView(button(context.getString(R.string.own_order_detail_record_tracking_event)) {
+                requestTrackingEvent()
+            }.apply { isEnabled = !shipmentBusy }, spaced())
         }
         if (detail.shipment.trackingEvents.isNotEmpty()) {
             content.addView(text(context.getString(R.string.own_order_detail_tracking_timeline), 13f, INK), spaced())
@@ -1132,6 +1138,46 @@ class OwnOrderDetailView(
                 }
             }
             .show()
+    }
+
+    private fun requestTrackingEvent() {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+        }
+        val types = listOf(
+            "label_created", "pickup_scheduled", "picked_up", "in_transit",
+            "out_for_delivery", "delivery_failed", "delivery_exception", "delivered",
+            "returned_to_origin", "other"
+        )
+        val type = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+        }
+        val location = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_tracking_location_hint)
+            minHeight = dp(48)
+        }
+        val description = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_tracking_description_hint)
+            minLines = 2
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        }
+        listOf(type, location, description).forEach { panel.addView(it) }
+        AlertDialog.Builder(context)
+            .setTitle(R.string.own_order_detail_record_tracking_event)
+            .setView(panel)
+            .setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.common_save) { _, _ ->
+                val detailText = description.text?.toString().orEmpty().trim()
+                if (detailText.isBlank()) {
+                    description.error = context.getString(R.string.own_order_detail_tracking_description_required)
+                    return@setPositiveButton
+                }
+                actions.recordTrackingEvent(
+                    orderId, type.selectedItem?.toString().orEmpty(),
+                    location.text?.toString().orEmpty(), detailText
+                )
+            }.show()
     }
 
     private fun requestShipmentDraft(detail: OwnOrderDetail) {
