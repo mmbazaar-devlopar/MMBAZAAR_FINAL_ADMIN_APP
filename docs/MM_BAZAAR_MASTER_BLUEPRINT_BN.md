@@ -2177,6 +2177,8 @@ Agent কোনো planning-only phase তৈরি করবে না। এ�
 14.22 Finance eligibility refreshes use a monotonic request generation. A superseded response or error cannot overwrite the latest selected order's approval, collection or refund state.
 14.23 Refund approval requests store a finance-entered allocation breakdown for every QC-accepted return item: accepted quantity snapshot, gross item refund amount, discount deduction and item-level reason. Delivery refund, fee refund and signed other adjustment are explicit separate components with an overall allocation justification.
 14.24 The approved refund amount must exactly equal the sum of item refund amounts less item discount deductions plus delivery, fee and other adjustment components. Every accepted return item must be covered exactly once. No item, discount, delivery or fee amount is inferred from aggregate order totals; actual execution must match the approved total and external transaction reference.
+14.25 Refund approval audit CSV export is finance-only, order-scoped, date-filterable and bounded to 1,000 rows. Its fixed column set excludes customer name, phone, email, address, raw staff IDs and free-text reasons; actor references are pseudonymous and reason integrity is represented by hashes. Every export writes an immutable actor/order/filter/row-count/purpose audit record.
+14.26 Export truncation must be disclosed by the server response. The export projection may include approval state, return/collection references, allocation amounts and accepted quantities, but must not expose unrelated order PII or mutate refund approval/execution ledgers.
 
 ## 15. Finance, accounting & treasury
 15.1 Chart of Accounts and accounting period.  
