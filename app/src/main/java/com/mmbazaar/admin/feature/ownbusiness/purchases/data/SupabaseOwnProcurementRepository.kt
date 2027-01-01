@@ -221,13 +221,26 @@ class SupabaseOwnProcurementRepository(
                 ))
             }
         }
+        val sourceRfq = row.optJSONObject("source_rfq_reference")?.let { source ->
+            val rfqId = source.optString("rfq_id").trim()
+            val rfqNumber = source.optString("rfq_number").trim()
+            val quotationId = source.optString("quotation_id").trim()
+            if (rfqId.isBlank() || rfqNumber.isBlank() || quotationId.isBlank()) null else
+                OwnPurchaseOrderSourceRfqReference(
+                    rfqId = rfqId,
+                    rfqNumber = rfqNumber,
+                    quotationId = quotationId,
+                    awardedAt = source.optString("awarded_at"),
+                    awardedBy = source.optString("awarded_by")
+                )
+        }
         return OwnPurchaseOrderDetail(
             id = row.optString("id"), purchaseOrderNumber = row.optString("po_no"),
             status = row.optString("status"), vendorId = row.optString("vendor_id"),
             vendorName = row.optString("vendor_name_snapshot"),
             subtotal = decimal(row, "subtotal"), freightCost = decimal(row, "freight_cost"),
             handlingCost = decimal(row, "handling_cost"), otherCost = decimal(row, "other_cost"),
-            items = lines
+            items = lines, sourceRfqReference = sourceRfq
         )
     }
 
