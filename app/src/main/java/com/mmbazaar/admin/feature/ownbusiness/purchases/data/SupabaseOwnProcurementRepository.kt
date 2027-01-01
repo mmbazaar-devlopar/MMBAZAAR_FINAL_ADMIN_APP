@@ -224,7 +224,10 @@ class SupabaseOwnProcurementRepository(
                     postedQuantityTotal = reconciliation.optInt("posted_quantity_total"),
                     receiptLineCount = reconciliation.optInt("receipt_line_count"),
                     missingPostingLineCount = reconciliation.optInt("missing_posting_line_count"),
-                    quantityMismatchLineCount = reconciliation.optInt("quantity_mismatch_line_count")
+                    quantityMismatchLineCount = reconciliation.optInt("quantity_mismatch_line_count"),
+                    sourceReceiptQuantityTotal = reconciliation.optInt("receipt_quantity_total"),
+                    receivedQuantityDelta = reconciliation.optInt("received_quantity_delta"),
+                    receivedQuantityMatches = reconciliation.optBoolean("received_quantity_matches", true)
                 ))
             }
         }
