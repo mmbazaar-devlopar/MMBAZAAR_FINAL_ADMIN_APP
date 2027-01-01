@@ -161,7 +161,7 @@ class OwnOrderDetailView(
             transactionReference: String, reason: String
         )
         fun exportRefundApprovalAudit(
-            orderId: String, from: String?, to: String?, reason: String, onReady: (String) -> Unit
+            orderId: String, from: String?, to: String?, reason: String
         )
         fun recordCustomerCollection(
             orderId: String, amount: String, paymentChannel: String, method: String,
@@ -1661,17 +1661,9 @@ class OwnOrderDetailView(
                         from.text?.toString()?.trim()?.takeIf(String::isNotBlank),
                         to.text?.toString()?.trim()?.takeIf(String::isNotBlank),
                         reasonText
-                    ) { csv -> showRefundAuditExport(csv) }
+                    )
                 }
             }.show()
-    }
-
-    private fun showRefundAuditExport(csv: String) {
-        AlertDialog.Builder(context)
-            .setMessage(context.getString(R.string.own_order_detail_refund_export_ready))
-            .setPositiveButton(context.getString(R.string.common_ok), null)
-            .show()
-        actions.saveRefundApprovalAuditCsv(csv)
     }
 
     private fun requestApprovedCustomerRefund(approval: OwnCustomerRefundApproval) {
