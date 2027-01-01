@@ -736,6 +736,29 @@ class OwnOrdersController(
         }
     }
 
+    fun createPackageRtoReattempt(
+        orderId: String,
+        packageId: String,
+        expectedPackageVersion: Long,
+        trackingReference: String,
+        routeCode: String,
+        pickupScheduledAt: String,
+        notes: String,
+        reason: String
+    ) {
+        val detail = mutableState.value.orderDetails[orderId] ?: return
+        val packageItem = detail.shipment.packages.firstOrNull { it.packageId == packageId } ?: return
+        if (packageItem.status != "returned_to_origin" || packageItem.rtoReturnId.isNotBlank() ||
+            packageItem.reattempts.any { it.status in setOf("prepared", "pickup_confirmed") }) return
+        runShipmentAction(orderId) {
+            repository.createOwnPackageRtoReattempt(
+                orderId, packageId, expectedPackageVersion, trackingReference,
+                routeCode, pickupScheduledAt, notes, reason
+            )
+            repository.fetchOrderShipment(orderId)
+        }
+    }
+
     fun setShipmentPackageContents(
         orderId: String,
         packageId: String,
