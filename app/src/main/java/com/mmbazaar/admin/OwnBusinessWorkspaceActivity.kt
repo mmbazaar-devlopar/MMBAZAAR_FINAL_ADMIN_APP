@@ -40,6 +40,7 @@ import com.mmbazaar.admin.feature.ownbusiness.marketing.presentation.OwnMarketin
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCampaignDraft
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCreativeAssetDraft
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicyDraft
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnReferralAttributionDraft
 import com.mmbazaar.admin.feature.ownbusiness.marketing.presentation.OwnOfferPolicyController
 import com.mmbazaar.admin.feature.ownbusiness.marketing.presentation.OwnOfferPolicyView
 import com.mmbazaar.admin.integration.ownbusiness.cost.OwnCouponMarginEstimator
@@ -1541,6 +1542,10 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 code: String, channel: String,
                 items: List<com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCouponPreviewLine>
             ) = offerPolicyController.previewCoupon(code, channel, items)
+            override fun previewReferralLoyalty(policyId: String, customerKey: String) =
+                offerPolicyController.previewReferralLoyalty(policyId, customerKey)
+            override fun recordReferralAttribution(draft: OwnReferralAttributionDraft) =
+                offerPolicyController.recordReferralAttribution(draft)
             override fun clearSelection() = offerPolicyController.clearSelection()
         })
         view.attachOfferPolicySection(policyView)
