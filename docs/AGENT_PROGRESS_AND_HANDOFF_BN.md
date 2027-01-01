@@ -9746,33 +9746,33 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 
 ## Batch 304 — Own Business Marketing campaign planning & UTM attribution
 
-- **Blueprint scope:** §18.1 campaign planning calendar, owner, budget proposal and approval; §18.2 channel/source/UTM attribution metadata.
+- **Blueprint scope:** §§18.1–18.2 campaign calendar, owner, non-binding budget proposal, independent approval and channel/source/UTM metadata.
 - **Completed:**
-  - Added `20270101880000_own_marketing_campaign_planning_approval.sql` against the existing `OwnMarketingContracts`, `SupabaseOwnMarketingRepository`, `OwnMarketingController` and `OwnMarketingView` contracts. Existing Android campaign UI and Own workspace navigation were reused rather than introducing a parallel feature implementation.
-  - Added Own campaign persistence for objective, description, channels, audience, owner, planned budget, campaign dates, landing-page reference and UTM source/medium/campaign/term/content.
-  - Added server-side draft save, paginated campaign search, detail history and version-guarded transitions: draft/rejected → in_review → approved/rejected → scheduled → completed/cancelled.
-  - Added request-ID idempotency, optimistic version checks and append-only campaign events with bounded detail history.
-  - Added independent maker-checker review. Approval/rejection requires the finance authorization predicate and rejects both the original creator and the submitter as reviewer.
-  - Added a screen contract for `own.marketing.campaigns`, so the existing route is represented in the screen-contract registry used by authorized navigation.
-  - Kept budget as a non-binding proposal only. No spending, coupon, discount, loyalty, external ad publication or ROI calculation was introduced.
-  - Removed the duplicate interim campaign Kotlin files created while reconciling the existing feature contracts; the original marketing domain/repository/controller/view remain the single source of truth.
+  - Reused the existing campaign Android domain, Supabase repository, controller, view, application wiring, workspace drawer and route. No parallel Kotlin feature implementation remains.
+  - Refined the existing `20270101880000_own_marketing_campaign_planning.sql` migration to retain exact numeric budget values without assuming a universal two-decimal currency scale.
+  - Added explicit `submitted_by` / `submitted_at` evidence and cleared it when a rejected campaign is revised. Approval and rejection now require finance authorization and reject the original creator, last editor/submitter and recorded submitter as reviewer.
+  - Retained the existing campaign lifecycle: draft/rejected → in_review → approved/rejected → scheduled → completed/cancelled; version checks, request idempotency, UTM metadata and append-only before/after audit events remain part of the existing workflow.
+  - Added the `own.marketing.campaigns` screen contract for the existing Own Business route.
+  - Kept budget as planned metadata only. No spending, coupon, discount, loyalty, external ad publication or ROI calculation was introduced.
+  - Removed the duplicate interim Kotlin files and duplicate migration created during source-contract reconciliation; the original marketing feature and migration are the single source of truth.
 - **Changed files:**
-  - `supabase/migrations/20270101880000_own_marketing_campaign_planning_approval.sql` (new)
+  - `supabase/migrations/20270101880000_own_marketing_campaign_planning.sql`
   - `app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt`
-  - Removed duplicate interim files:
+  - Removed duplicate interim Kotlin files:
     - `feature/ownbusiness/marketing/domain/OwnMarketingCampaign.kt`
     - `feature/ownbusiness/marketing/data/SupabaseOwnMarketingCampaignRepository.kt`
     - `feature/ownbusiness/marketing/presentation/OwnMarketingCampaignController.kt`
     - `feature/ownbusiness/marketing/presentation/OwnMarketingCampaignView.kt`
+  - Removed duplicate migration: `20270101880000_own_marketing_campaign_planning_approval.sql`
 - **Commit SHAs:**
-  - Migration and refinements: `166041944101c10f567916462d6bdda74e59c8da`, `0dc48ecd81c21ab6c5a1480c9dd831290350e8a0`, `1140755a76ec7679669b120040ea2fe29ca030c2`
+  - Existing campaign migration refinements: `b33e7af2d2b1a174a232bf6f2358488e5cf9f467`, `945f232d2fe9e48b2dbbd7cf53badfda8b4a1ba3`
   - Screen contract: `c07d5fda17c00391ffbe12a6745e783beeb8eb4f`
-  - Duplicate interim cleanup: `1181e0c881b02538be2e39fcfde7076c5971dac0`, `6c552e42492ed39c9c955611eb15400b4e7d2c81`, `9a3361739e6a8759b43fb8211fc0d2d15a33abf9`, `83ebba7a2291b4311871025ac42cf56b819511e7`
+  - Duplicate interim cleanup: `1181e0c881b02538be2e39fcfde7076c5971dac0`, `6c552e42492ed39c9c955611eb15400b4e7d2c81`, `9a3361739e6a8759b43fb8211fc0d2d15a33abf9`, `83ebba7a2291b4311871025ac42cf56b819511e7`, `5f0878c6d8bca744236a2fc3eb63e4d2c8ceeb70`
 - **Known limitations / deployment notes:**
-  - Migration is written but not applied. Existing campaign UI/RPC calls remain unavailable in a deployed database until the migration is applied through the approved deployment workflow.
+  - The existing campaign migration is written but not applied. Campaign RPC calls remain unavailable in a deployed database until the migration is applied through the approved deployment workflow.
   - Campaign owner is assigned to the creating authenticated user; reassignment is not part of this slice.
-  - UTM values and a tracking URL are planned metadata. No analytics provider, click/conversion ingestion or attribution report was added.
-  - Budget currency and amount are stored as a proposed value only. No business currency/rounding policy or approval threshold was invented.
+  - UTM values and the generated tracking URL are planned metadata. No analytics provider, click/conversion ingestion or attribution report was added.
+  - Budget is a proposed value only. No business currency/rounding policy or approval threshold was invented.
   - No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
 
 ## Next handoff
