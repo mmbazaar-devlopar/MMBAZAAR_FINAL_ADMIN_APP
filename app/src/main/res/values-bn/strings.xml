@@ -825,6 +825,16 @@
     <string name="own_order_detail_refund_export_privacy">শুধু Finance ব্যবহারকারীদের জন্য, সর্বোচ্চ ১,০০০ সারি। কাস্টমারের নাম, ফোন, ঠিকানা, কর্মীদের আসল ID ও free-text কারণ বাদ থাকবে। Audit integrity-এর জন্য reason hash ও pseudonymous actor reference থাকবে।</string>
     <string name="own_order_detail_refund_export_reason_required">৩–৫০০ অক্ষরের এক্সপোর্টের উদ্দেশ্য দিন।</string>
     <string name="own_order_detail_refund_export_ready">রিফান্ড অনুমোদন অডিট CSV সংরক্ষণের জন্য প্রস্তুত।</string>
+    <string name="own_customer_call_attempt_history">নথিভুক্ত ফোন কলের চেষ্টা: %1$d</string>
+    <string name="own_customer_call_attempt_history_truncated">সর্বশেষ ৫০টি চেষ্টা দেখানো হচ্ছে। পুরোনো immutable call record সংরক্ষিত আছে।</string>
+    <string name="own_customer_call_attempt_add">ফোন কলের চেষ্টা নথিভুক্ত করুন</string>
+    <string name="own_customer_call_attempt_duration">কলের সময় সেকেন্ডে (০–৩৬০০)</string>
+    <string name="own_customer_call_attempt_follow_up_input">Follow-up timestamp ISO-8601 ফরম্যাটে (callback requested হলে আবশ্যক)</string>
+    <string name="own_customer_call_attempt_follow_up">পরবর্তী যোগাযোগ: %1$s</string>
+    <string name="own_customer_call_attempt_note">কলের ফলাফলের নোট (৪–২,০০০ অক্ষর)</string>
+    <string name="own_customer_call_attempt_policy">এটি একটি immutable ফোন যোগাযোগের চেষ্টা নথিভুক্ত করে। callback_requested হলে ভবিষ্যতের ISO-8601 follow-up সময় দিন। এই কাজ কোনো customer message পাঠায় না।</string>
+    <string name="own_customer_call_attempt_save">কলের চেষ্টা সংরক্ষণ করুন</string>
+    <string name="own_customer_call_attempt_validation">সঠিক outcome, ০–৩,৬০০ সেকেন্ডের সময়, callback অনুরোধে ভবিষ্যতের follow-up timestamp এবং ৪–২,০০০ অক্ষরের নোট দিন।</string>
     <string name="own_customer_merge_conflicts">চিহ্নিত দ্বন্দ্ব: %1$s</string>
     <string name="own_customer_merge_keep_email_from">কোন গ্রাহকের ইমেইল রাখবেন</string>
     <string name="own_customer_merge_keep_display_name_from">কোন গ্রাহকের প্রদর্শিত নাম রাখবেন</string>
