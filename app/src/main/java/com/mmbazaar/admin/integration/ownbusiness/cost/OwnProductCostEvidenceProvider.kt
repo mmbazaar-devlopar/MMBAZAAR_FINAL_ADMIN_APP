@@ -26,5 +26,7 @@ data class OwnProductCostEvidenceSnapshot(
 
 /** Explicit Own Business read-only integration contract; it cannot mutate Purchases or Inventory. */
 interface OwnProductCostEvidenceProvider {
-    suspend fun fetchCostEvidence(productIds: List<String>): List<OwnProductCostEvidenceSnapshot>
+    suspend fun fetchCostEvidence(productIds: List<String>): List<OwnProductCostEvidenceSnapshot> {
+        throw UnsupportedOperationException("Own product cost evidence is unavailable")
+    }
 }
