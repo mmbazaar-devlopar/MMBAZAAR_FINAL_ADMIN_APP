@@ -7108,3 +7108,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/action traceability:** Own Business → Procurement → RFQ detail → Compare Quotations → Award Quotation. Existing Android action and typed RPC contract are preserved; the server-side award function is the final lifecycle and authorization boundary.
 - **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Inspect quotation award's rejection handling for other submitted quotations from vendors that became archived/on-hold; preserve those quotation records and their vendor eligibility context instead of silently treating the vendor lifecycle transition as a normal commercial rejection.
+
+
+## 237. Own Procurement quotation award competitor eligibility context
+
+- **Updated at:** 2027-01-01 09:25 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Procurement / Quotation Award Rejection Context.
+- **Blueprint alignment:** Preserve immutable commercial quotation snapshots and vendor identity references; distinguish vendor lifecycle ineligibility from ordinary commercial non-selection; retain append-only procurement audit evidence and server-side authorization.
+- **Source-backed gap:** Batch 236 revalidated the selected quotation's vendor lifecycle before issuing a purchase order, but then changed every other submitted quotation to `rejected` without recording whether its vendor was still eligible. An archived/on-hold vendor's quotation was therefore indistinguishable in audit history from an active vendor's commercially unselected quotation.
+- **Implemented in this batch:**
+  - Added a follow-up migration replacing the existing private quotation-award function while preserving the public RPC signature and Android repository contract.
+  - Keeps RFQ-first locking and selected vendor lifecycle revalidation; each competing submitted quotation is processed in stable quotation-ID order.
+  - Locks each competing vendor row before reading its lifecycle status, serializing the captured eligibility context with archive/reactivation.
+  - Preserves each quotation row and all submitted commercial terms; only the existing lifecycle status transitions to `rejected`.
+  - Adds an append-only audit event per competing quotation with RFQ ID, awarded quotation ID, vendor ID, lifecycle status at award, and explicit reason: `vendor_ineligible_at_award` or `commercially_not_selected`.
+  - Keeps the awarded quotation, PO snapshot creation, RFQ awarded transition, and existing permission boundary unchanged.
+- **Changed files:**
+  - `supabase/migrations/20270101260000_own_procurement_award_competitor_eligibility_context.sql`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - SQL migration: `1b6ee4d00f6be8f96a581ab2048856e66ecc87c0`
+  - Progress handoff: recorded by this documentation commit.
+- **UI/action traceability:** Own Business → Procurement → RFQ detail → Compare Quotations → Award Quotation. Existing Android action and typed RPC contract are unchanged; each non-winning submitted quotation now receives a server-side audit explanation.
+- **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy. Status remains CODE_WRITTEN_NOT_TESTED. UI currently continues to present the existing rejected status; reason detail is retained in procurement audit history rather than changing the public quotation status contract.
+- **Next single task:** Inspect Own Procurement RFQ detail and quotation-history read contracts for audit visibility, then expose the new per-quotation award rejection reason and vendor lifecycle snapshot through a bounded, permission-checked history/read contract without changing immutable quotation terms or the Android award RPC signature.
