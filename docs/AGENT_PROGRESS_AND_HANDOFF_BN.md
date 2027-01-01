@@ -9478,3 +9478,46 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Progress/handoff: this commit.
 - **Known limitations / deployment notes:** The policy is maker-checker for every non-zero variance rather than a configurable amount-tier threshold. Legacy closed sessions are marked legacy_closed and are not retroactively approved. The migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Implement the unresolved legacy payment-channel classification workflow for Own collections/refunds. Preserve original transaction values, use reason-bearing append-only classification events, prevent reclassification of already-settled records without a controlled reversal, and keep bank/mobile/courier settlement reconciliation independent.
+
+
+## 300. Own legacy payment-channel classification event path
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Finance / Legacy collection and refund classification.
+- **Blueprint alignment:** Master Blueprint §15.17–§15.18. Original collection/refund ledger rows remain immutable; effective channel changes only through append-only reason-bearing events.
+- **Implemented:**
+  - Added a unified legacy channel classification event ledger for collection and refund records whose original payment_channel is null.
+  - Added effective-channel resolver that preserves original non-null channels and otherwise uses the latest classification/reversal event.
+  - Added finance-only list, classify and reverse RPCs with request idempotency, per-record advisory serialization, reason validation and immutable events.
+  - Classification is blocked for settled collections, records in closed cash-drawer windows and while any non-zero cash drawer close approval is pending. A different channel requires a separate reversal event first.
+  - Updated cash drawer expected-cash calculations to use effective cash/cod-cash collection and refund channels; unclassified collections and refunds remain separately visible in the legacy queue.
+  - Updated collection settlement eligibility and settlement allocation validation to use effective cod-courier/bank/mobile-wallet channels without changing original collection rows or settlement ledger entries.
+  - Added Kotlin legacy record/event models, repository adapters, finance controller queue/classify/reverse actions, and Finance UI review cards with reason-bearing classify/reverse dialogs.
+  - Added Bengali and English copy explaining append-only classification and locked-record rules.
+- **Changed files:**
+  - supabase/migrations/20270101820000_own_legacy_payment_channel_classification.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpense.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Classification SQL: c0dae3ed966b88f5111573e0990efd7872f39840
+  - Classification domain: c5a61e28709adf7bfaf6f22edc0783fee9d66970
+  - Repository: c0a438acb1a5f5a1ef87c5dd6fc919ce0c30a01c
+  - Controller: 245c9d621cc1bed01911e96d7404773fe671fac5
+  - Controller import: d0e162f52c3495d2133364b0939bdc4180feba8f
+  - Finance UI: 4b9a0d7eaa6138672d7f772b2fc2a41f00cc79b7, ef973e6468ee8c1c40533db278f0492ba57c6643
+  - Activity wiring: d1e52ceb94e803f93d90720f085693a82e472b0f
+  - English resources: 95d8d90cd9d0773656632d6f226c6be5cae22e5f
+  - Bengali resources: a64f88f8267ab49b6994881d3fbc2201f1dafd29
+  - Per-record concurrency: 73cd7a9a1baf7bd917eb5a6d45196304f36cfaba
+  - Master Blueprint: pending documentation commit.
+  - Progress/handoff: this commit.
+- **Known limitations / deployment notes:** The legacy channel queue is limited to the newest 200 records and does not yet expose cursor-based older-page retrieval. Free-text event reasons remain finance-only in the app and are not exposed in PII-safe export. The migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Review remaining Own Business delivery/courier backlog after package RTO reconciliation, beginning with courier serviceability and provider performance reporting; use actual courier coverage, delivery outcomes, claim recovery and settlement evidence rather than static courier preference.
