@@ -295,6 +295,7 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
             }
             append("\nPotential referrer reward: ").append(result.optString("referrer_reward_amount", "0"))
             append("\nPotential referee reward: ").append(result.optString("referee_reward_amount", "0"))
+            append("\nCurrent contact verification: ").append(result.optBoolean("contact_verification_current"))
             append("\nExecution: ").append(result.optString("execution_status"))
         } else {
             append("\nEarn basis: ").append(result.optString("earn_basis"))
@@ -303,6 +304,8 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
             append("\nEligible orders: ").append(result.optInt("eligible_order_count"))
             append(" • excluded: ").append(result.optInt("excluded_order_count"))
             append("\nEstimated points: ").append(result.optLong("estimated_points"))
+            append("\nMinimum redemption points: ").append(result.optString("minimum_redemption_points"))
+            append(" • Expiry days: ").append(result.optString("points_expiry_days"))
             append("\nRedemption: ").append(result.optString("redemption_status"))
             append("\nExecution: ").append(result.optString("execution_status"))
             val orders = result.optJSONArray("orders") ?: JSONArray()
