@@ -161,6 +161,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             requireNotNull(app.ownProcurementRepository),
             requireNotNull(app.ownProductRepository),
             requireNotNull(app.ownWarehouseDestinationDirectory),
+            requireNotNull(app.ownActiveBinDirectory),
             scope
         )
     }
@@ -861,8 +862,9 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun inspectReceipt(
                 id: String,
                 lines: List<com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnProcurementInspectionLineInput>,
+                binId: String?,
                 note: String
-            ) = procurementController.inspectReceipt(id, lines, note)
+            ) = procurementController.inspectReceipt(id, lines, binId, note)
             override fun openInvoice(id: String) = procurementController.loadSupplierInvoiceDetail(id)
             override fun reviewInvoice(id: String, approve: Boolean, reason: String) =
                 procurementController.reviewInvoice(id, approve, reason)
