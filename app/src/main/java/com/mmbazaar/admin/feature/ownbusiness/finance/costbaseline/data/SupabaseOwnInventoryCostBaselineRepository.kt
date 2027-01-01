@@ -60,6 +60,8 @@ class SupabaseOwnInventoryCostBaselineRepository(
                     createdBy = row.optString("created_by"),
                     submittedBy = row.optString("submitted_by"),
                     reviewedBy = row.optString("reviewed_by"),
+                    reviewedQuantity = if (row.isNull("reviewed_quantity")) null else row.optLong("reviewed_quantity"),
+                    reviewedTotalValue = if (row.isNull("reviewed_total_value")) null else decimal(row, "reviewed_total_value"),
                     reviewReason = row.optString("review_reason"),
                     createdAt = row.optString("created_at"),
                     submittedAt = row.optString("submitted_at"),
@@ -115,10 +117,13 @@ class SupabaseOwnInventoryCostBaselineRepository(
             JSONObject().put("p_baseline_id", id).put("p_reason", reason))
     }
 
-    override suspend fun review(id: String, decision: String, reason: String) {
+    override suspend fun review(id: String, decision: String, confirmedQuantity: Long, confirmedTotalValue: BigDecimal, reason: String) {
         require(decision in setOf("approved", "rejected"))
         call("/rest/v1/rpc/admin_review_own_inventory_cost_baseline",
-            JSONObject().put("p_baseline_id", id).put("p_decision", decision).put("p_reason", reason))
+            JSONObject().put("p_baseline_id", id).put("p_decision", decision)
+                .put("p_confirmed_quantity", confirmedQuantity)
+                .put("p_confirmed_total_value", confirmedTotalValue.toPlainString())
+                .put("p_reason", reason))
     }
 
     private suspend fun call(path: String, body: JSONObject): String {
