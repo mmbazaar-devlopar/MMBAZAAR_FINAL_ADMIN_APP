@@ -1405,7 +1405,25 @@ class SupabaseOwnOrderRepository(
             )
         )
         if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
-        return mapShipmentSnapshot(JSONObject(response.body), orderId)
+        val snapshot = mapShipmentSnapshot(JSONObject(response.body), orderId)
+        val disclosureResponse = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_shipment_customer_disclosure",
+                body = JSONObject().put("p_order_id", orderId).toString()
+            )
+        )
+        if (disclosureResponse.statusCode !in 200..299) throw SupabaseHttpException(disclosureResponse.statusCode)
+        val disclosure = JSONObject(disclosureResponse.body)
+        val shipment = snapshot.shipment?.copy(
+            quotedDeliveryFee = disclosure.optString("quoted_delivery_fee").takeIf { it.isNotBlank() && it != "null" }?.let { BigDecimal(it) },
+            quotedRemoteAreaSurcharge = disclosure.optString("quoted_remote_area_surcharge").takeIf { it.isNotBlank() && it != "null" }?.let { BigDecimal(it) },
+            quotedDeliveryTotal = disclosure.optString("quoted_delivery_total").takeIf { it.isNotBlank() && it != "null" }?.let { BigDecimal(it) },
+            customerConsentChannel = disclosure.optString("customer_consent_channel").takeIf { it != "null" }.orEmpty(),
+            customerConsentReference = disclosure.optString("customer_consent_reference").takeIf { it != "null" }.orEmpty(),
+            customerConsentedAt = disclosure.optString("customer_consented_at").takeIf { it != "null" }.orEmpty()
+        )
+        return snapshot.copy(shipment = shipment)
     }
 
     override suspend fun saveOrderShipment(
@@ -1419,10 +1437,11 @@ class SupabaseOwnOrderRepository(
         require(draft.carrierName.trim().length in 1..120)
         require(draft.carrierContact.length <= 80 && draft.trackingReference.length <= 160)
         require(draft.trackingUrl.length <= 500 && draft.dispatchNote.length <= 2000)
+        require(if (draft.carrierType == "courier") draft.customerConsentChannel in setOf("phone", "sms", "whatsapp", "in_person", "other") && draft.customerConsentReference.trim().length in 1..200 else draft.customerConsentChannel.isBlank() && draft.customerConsentReference.isBlank())
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
                 method = "POST",
-                pathAndQuery = "/rest/v1/rpc/admin_save_own_order_shipment_with_courier",
+                pathAndQuery = "/rest/v1/rpc/admin_save_own_order_shipment_with_customer_consent",
                 body = JSONObject()
                     .put("p_order_id", orderId)
                     .put("p_expected_lifecycle_version", expectedLifecycleVersion)
@@ -1435,11 +1454,13 @@ class SupabaseOwnOrderRepository(
                     .put("p_tracking_reference", draft.trackingReference.trim())
                     .put("p_tracking_url", draft.trackingUrl.trim())
                     .put("p_dispatch_note", draft.dispatchNote.trim())
+                    .put("p_customer_consent_channel", draft.customerConsentChannel)
+                    .put("p_customer_consent_reference", draft.customerConsentReference.trim())
                     .toString()
             )
         )
         if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
-        return mapShipmentSnapshot(JSONObject(response.body), orderId)
+        return fetchOrderShipment(orderId)
     }
 
     override suspend fun recordOwnShipmentTrackingEvent(
