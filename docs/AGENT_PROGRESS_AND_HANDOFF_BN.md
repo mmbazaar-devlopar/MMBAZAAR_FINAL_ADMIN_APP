@@ -11,6 +11,7 @@
 - এক coherent vertical-slice batch-এ কাজ; স্বাধীন read/write parallel, একই path-এর write sequential।
 - একই session-এ অপরিবর্তিত source বারবার পড়া, tiny commits, duplicate search ও interim status spam এড়াতে হবে।
 - ১০০× অগ্রগতি লক্ষ্য হিসেবে সর্বোচ্চ throughput optimize করতে হবে; বাস্তবসম্মত নয় এমন multiplier guarantee নয়। Security, Blueprint scope ও CODE ONLY restriction অপরিবর্তিত।
+- সর্বশেষ নির্দেশ: আগের coding throughput-এর তুলনায় ১০× দ্রুত code delivery target; বড় coherent patch, parallel independent reads/writes, কম tool round-trip ও write-once discipline বাধ্যতামূলক। এটি লক্ষ্য, wall-clock guarantee নয়; quality/security/CODE ONLY restriction অপরিবর্তিত।
 
 ## 1. বর্তমান baseline
 
