@@ -874,6 +874,7 @@
     <string name="own_order_detail_dispatch">Dispatch করুন</string>
     <string name="own_order_detail_assign_shipment_title">Shipment assignment</string>
     <string name="own_order_detail_update_shipment_title">Shipment assignment হালনাগাদ</string>
+    <string name="own_order_detail_return_evidence_history_truncated">সাম্প্রতিক return evidence link দেখানো হচ্ছে। মোট %1$dটি evidence link নথিভুক্ত; পুরোনো link audit ledger-এ সংরক্ষিত আছে।</string>
     <string name="own_order_detail_return_private_evidence">বিদ্যমান ব্যক্তিগত অর্ডার প্রমাণ যুক্ত করুন (সর্বোচ্চ ১০টি ফাইল)</string>
     <string name="own_order_detail_return_no_private_evidence">কোনো আপলোড করা অর্ডার প্রমাণ নেই। এই return-এর সঙ্গে যুক্ত করার আগে order evidence অংশে ফাইল আপলোড করুন।</string>
     <string name="own_order_detail_return_evidence_attachment">ব্যক্তিগত প্রমাণ</string>
