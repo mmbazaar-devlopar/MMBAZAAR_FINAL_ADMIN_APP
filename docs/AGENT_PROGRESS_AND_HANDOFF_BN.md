@@ -7168,3 +7168,39 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/action traceability:** Own Business → Procurement → Recent RFQs → RFQ detail. Each rejected competitor quotation now exposes the recorded vendor status and reason from the immutable audit projection. Existing RFQ create/record/award actions retain their current permissions and RPC contracts.
 - **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed, as required by `PROJECT_GUIDE.md` CODE ONLY policy. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Next single task:** Inspect the RFQ comparison projection and award history contract for whether the selected quotation's purchase-order linkage and award actor/time are exposed consistently alongside competitor rejection context; add a bounded, permission-checked award summary without altering immutable quotation terms or PO snapshots.
+
+
+## 239. Own Procurement RFQ quotation award summary read model
+
+- **Updated at:** 2027-01-01 09:25 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Procurement / RFQ Award Summary.
+- **Blueprint alignment:** Own Business Procurement RFQ → quotation comparison → award → purchase order traceability; immutable procurement audit evidence; purchase-order vendor snapshot; permission-checked bounded read model.
+- **Source-backed gap:** Batch 238 exposed bounded rejection context, but the RFQ detail projection did not expose the winning quotation's purchase-order linkage, vendor snapshot, award actor, or award timestamp. The award RPC already writes an immutable `awarded` procurement audit event with the PO ID, vendor ID, and vendor lifecycle status; the PO stores its vendor-name snapshot and PO number.
+- **Implemented in this batch:**
+  - Added a forward-only Supabase migration replacing the existing private RFQ detail read function while preserving its public RPC signature, permission check, invited-vendor payload, approved-line payload, and bounded rejection projection.
+  - Added a single-row `quotation_award_summary` projection scoped to the requested RFQ and selected quotation's immutable `awarded` audit event.
+  - Joined the audit event to the awarded quotation and its purchase order to expose PO ID/number, vendor ID/name snapshot, vendor lifecycle status at award, audit actor ID, and award timestamp.
+  - Added typed `OwnQuotationAwardSummary` domain contract and backward-compatible optional field on `OwnPurchaseRfqDetail`.
+  - Mapped the optional award summary in the existing authenticated Supabase repository without changing the Android RPC request contract.
+  - Displayed PO/vendor snapshot, actor, timestamp, and vendor status in RFQ detail with English and Bengali strings.
+  - Preserved immutable quotation terms, existing PO snapshots, existing award/rejection audit events, and Supplier/Reseller isolation.
+- **Changed files:**
+  - `supabase/migrations/20270101280000_own_procurement_rfq_award_summary_read_model.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - SQL migration: `e491004a8392c1fae7dc542a5dbd0b0db67b2c29`
+  - Domain contract: `2b6aeff9b41ffa29aa2e4cd2b9d64b7c8e18d785`
+  - Repository mapping: `da6c97e99137c16d635218a224a3bff5aa7a612d`
+  - RFQ detail UI: `2b59f7667492eaec4c0d9f5e9c49d7d4304d3ab0`
+  - English strings: `172eabbd033eed747124efc16e8e58091891b086`
+  - Bengali strings: `4678d68f79781d88f5c1a8fe3ad99c6dfb58b1eb`
+  - Progress/handoff: recorded by this documentation commit.
+- **UI/action traceability:** Own Business → Procurement → Recent RFQs → RFQ detail. Award summary is read-only and appears only when an awarded quotation and linked PO audit evidence exist. Existing award and quotation actions retain their current permission and RPC contracts.
+- **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, or runtime operation was performed, as required by `PROJECT_GUIDE.md` CODE ONLY policy. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Next single task:** Inspect Own Purchase Order detail's existing read contract and navigation for source RFQ/quotation provenance; add a bounded, permission-checked read-only source reference to the PO detail without changing PO snapshots, payable state, or the award RPC.
