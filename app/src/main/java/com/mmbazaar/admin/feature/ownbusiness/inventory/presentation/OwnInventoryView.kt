@@ -67,7 +67,7 @@ class OwnInventoryView(
 
     init {
         isFillViewport = true
-        content.addView(label("MM BAZAAR  /  OWN BUSINESS", 12f, MUTED))
+        content.addView(label(context.getString(R.string.own_inventory_brand), 12f, MUTED))
         content.addView(label(context.getString(R.string.own_inventory_title), 27f, INK, true))
         content.addView(status, matchWidth())
         content.addView(exportNotice, spaced())
@@ -354,7 +354,7 @@ class OwnInventoryView(
             .setTitle(context.getString(R.string.own_inventory_export_title))
             .setMessage(context.getString(R.string.own_inventory_export_message))
             .setView(reason)
-            .setNegativeButton("বাতিল", null)
+            .setNegativeButton(R.string.common_cancel, null)
             .setPositiveButton(context.getString(R.string.own_inventory_export_create)) { _, _ ->
                 actions.onExportMovements(reason.text.toString().trim())
             }
