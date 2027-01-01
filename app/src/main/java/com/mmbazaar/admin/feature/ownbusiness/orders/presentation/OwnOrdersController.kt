@@ -718,6 +718,29 @@ class OwnOrdersController(
         }
     }
 
+    fun recordPackageDeliveryAttempt(
+        orderId: String,
+        packageId: String,
+        expectedPackageVersion: Long,
+        outcome: String,
+        recipientName: String,
+        receiverPhone: String,
+        evidenceReference: String,
+        note: String,
+        reason: String
+    ) {
+        val detail = mutableState.value.orderDetails[orderId] ?: return
+        val shipment = detail.shipment.shipment ?: return
+        if (shipment.status !in setOf("dispatched", "partially_delivered")) return
+        runShipmentAction(orderId) {
+            repository.recordOwnPackageDeliveryAttempt(
+                orderId, detail.lifecycle.version, shipment.version,
+                packageId, expectedPackageVersion, outcome, recipientName,
+                receiverPhone, evidenceReference, note, reason
+            )
+        }
+    }
+
     fun recordPackageTrackingEvent(
         orderId: String,
         packageId: String,
