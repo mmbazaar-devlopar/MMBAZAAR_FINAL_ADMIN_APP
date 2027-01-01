@@ -2122,6 +2122,10 @@ Agent কোনো planning-only phase তৈরি করবে না। এ�
 13.30 Before courier dispatch, record the configured delivery fee and remote-area surcharge as an explicit customer disclosure quote, together with the disclosure channel, confirmation reference, timestamp and actor. The quote must match the immutable shipment coverage snapshot.
 13.31 Customer delivery disclosure is evidence only until a separate approved pricing/payment policy is defined. Do not silently add courier charges to order payable, overwrite existing delivery charge, alter paid totals or fabricate a payment collection. Courier dispatch is blocked without recorded customer consent.
 13.32 Disclosure evidence and quoted amounts become immutable after dispatch. Manual-carrier shipments remain unaffected by courier-specific disclosure requirements.
+13.33 Courier pickup manifests group prepared, customer-consented shipments for one active courier and retain immutable shipment, destination, courier coverage and customer disclosure snapshots with route and scheduled pickup metadata.
+13.34 Manifest creation does not mark shipments picked up or dispatched. A separate reason-bearing pickup confirmation with a courier handover/receipt reference closes the manifest; courier dispatch is blocked until the shipment belongs to a pickup-confirmed manifest.
+13.35 Shipment dispatch remains a separate action and must continue to enforce existing order lifecycle, stock-consumption, bin-ledger and proof requirements.
+
 
 
 
