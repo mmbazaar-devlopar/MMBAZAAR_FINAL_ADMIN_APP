@@ -2119,6 +2119,10 @@ Agent কোনো planning-only phase তৈরি করবে না। এ�
 13.27 Manual Own order intake must capture structured destination alongside the delivery address. Legacy orders without a structured district may continue with manual carrier handling but must not be assigned an Own courier until a valid destination is recorded.
 13.28 Legacy Own order destination corrections require order-management permission, optimistic destination version, mandatory reason and immutable before/after audit event. The amendment must not rewrite the original free-form address, items, price snapshots or lifecycle status.
 13.29 Destination amendments are blocked after courier assignment or dispatch. A courier shipment must be prepared only against a matching active district/area/postal coverage record; manual carrier handling remains a separate path.
+13.30 Before courier dispatch, record the configured delivery fee and remote-area surcharge as an explicit customer disclosure quote, together with the disclosure channel, confirmation reference, timestamp and actor. The quote must match the immutable shipment coverage snapshot.
+13.31 Customer delivery disclosure is evidence only until a separate approved pricing/payment policy is defined. Do not silently add courier charges to order payable, overwrite existing delivery charge, alter paid totals or fabricate a payment collection. Courier dispatch is blocked without recorded customer consent.
+13.32 Disclosure evidence and quoted amounts become immutable after dispatch. Manual-carrier shipments remain unaffected by courier-specific disclosure requirements.
+
 
 
 
