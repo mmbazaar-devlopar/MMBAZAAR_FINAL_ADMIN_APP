@@ -122,36 +122,25 @@ begin
  return v_id;
 end $$;
 
-create or replace function private.admin_get_own_order_detail(p_order_id text)
+create or replace function private.admin_get_own_order_attribution_touches(p_order_id text)
 returns jsonb language plpgsql stable security definer
 set search_path=pg_catalog,public,private,own_business,pg_temp
 as $$
-declare v_order own_business.orders%rowtype;v_result jsonb;
+declare v_order own_business.orders%rowtype;v_result jsonb;v_item_count integer;
 begin
  if not private.can_manage_orders() then raise exception 'Order management permission required' using errcode='42501'; end if;
  if nullif(btrim(coalesce(p_order_id,'')),'') is null then raise exception 'Order ID is required' using errcode='22023'; end if;
  select o.* into v_order from own_business.orders o where o.id=p_order_id;
- if not found then raise exception 'Own Business order not found' using errcode='P0002'; end if;
- if not exists(select 1 from own_business.order_items oi where oi.order_id=v_order.id)
+ if not found or jsonb_typeof(v_order.items)<>'array' or jsonb_array_length(v_order.items)=0 then
+   raise exception 'Canonical Own order not found' using errcode='P0002';
+ end if;
+ select count(*)::integer into v_item_count from own_business.order_items oi where oi.order_id=v_order.id;
+ if v_item_count<>jsonb_array_length(v_order.items)
    or exists(select 1 from own_business.order_items oi where oi.order_id=v_order.id and oi.source_owner<>'own') then
-   raise exception 'Mixed, incomplete or unclassified orders are not available in Own detail' using errcode='23514';
+   raise exception 'Mixed, incomplete or unclassified orders cannot receive Own attribution' using errcode='23514';
  end if;
  select jsonb_build_object(
-   'order_id',v_order.id,'customer_name',v_order.customer_name,'phone',v_order.phone,
-   'address',v_order.address,'notes',v_order.notes,'status',v_order.status,
-   'payment_method',v_order.payment_method,'source',v_order.source,'order_source',v_order.order_source,
-   'created_at',v_order.created_at,'updated_at',v_order.updated_at,'subtotal',v_order.subtotal,
-   'discount',v_order.discount,'tax',v_order.tax,'delivery_charge',v_order.delivery_charge,
-   'payable_amount',v_order.payable_amount,'total_amount',v_order.total_amount,
    'items',coalesce((select jsonb_agg(jsonb_build_object(
-     'order_item_id',oi.id,'item_index',oi.item_index,'product_id',oi.product_id,
-     'product_title',oi.product_title_snapshot,'quantity',oi.quantity_snapshot,
-     'unit_price',oi.unit_price_snapshot,'line_total',round(oi.unit_price_snapshot*oi.quantity_snapshot,2),
-     'snapshot',oi.item_snapshot) order by oi.item_index)
-     from own_business.order_items oi where oi.order_id=v_order.id),'[]'::jsonb),
-   'lifecycle',private.admin_get_own_order_lifecycle(v_order.id),
-   'stock',private.admin_get_own_order_stock_reservations(v_order.id),
-   'attribution_touches',coalesce((select jsonb_agg(jsonb_build_object(
      'id',a.id,'campaign_id',a.campaign_id,'channel',a.channel,'source',a.source,'medium',a.medium,
      'utm_source',a.utm_source,'utm_medium',a.utm_medium,'utm_campaign',a.utm_campaign,
      'utm_term',a.utm_term,'utm_content',a.utm_content,'landing_page_url',a.landing_page_url,
@@ -160,17 +149,25 @@ begin
      order by a.captured_at desc,a.id desc)
      from (select a.* from own_business.order_attribution_touches a
        where a.order_id=v_order.id order by a.captured_at desc,a.id desc limit 50) a),'[]'::jsonb),
-   'attribution_touch_count',(select count(*)::integer from own_business.order_attribution_touches a where a.order_id=v_order.id),
-   'attribution_history_truncated',(select count(*)>50 from own_business.order_attribution_touches a where a.order_id=v_order.id)
+   'total_count',(select count(*)::integer from own_business.order_attribution_touches a where a.order_id=v_order.id),
+   'history_truncated',(select count(*)>50 from own_business.order_attribution_touches a where a.order_id=v_order.id)
  ) into v_result;
  return v_result;
 end $$;
 
+create or replace function public.admin_get_own_order_attribution_touches(p_order_id text)
+returns jsonb language sql stable security invoker
+set search_path=pg_catalog,public,private,own_business,pg_temp
+as $$ select private.admin_get_own_order_attribution_touches($1) $$;
+
+revoke all on function private.admin_get_own_order_attribution_touches(text) from public,anon,authenticated;
+grant execute on function private.admin_get_own_order_attribution_touches(text) to authenticated;
+revoke all on function public.admin_get_own_order_attribution_touches(text) from public,anon;
+grant execute on function public.admin_get_own_order_attribution_touches(text) to authenticated;
+
 revoke all on function private.admin_record_own_order_attribution_touch(uuid,text,uuid,text,text,text,text,text,text,text,text,text,text,text),
- private.admin_get_own_order_detail(text)
  from public,anon,authenticated;
 grant execute on function private.admin_record_own_order_attribution_touch(uuid,text,uuid,text,text,text,text,text,text,text,text,text,text,text),
- private.admin_get_own_order_detail(text)
  to authenticated;
 
 create or replace function public.admin_record_own_order_attribution_touch(
