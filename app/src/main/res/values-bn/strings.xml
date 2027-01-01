@@ -2746,4 +2746,19 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_order_detail_claim_validation">প্রমাণ নির্বাচন করুন এবং সঠিক ধনাত্মক পরিমাণ ও ক্লেইমের কারণ দিন।</string>
     <string name="own_order_detail_claim_decision_validation">সিদ্ধান্তের কারণ এবং দাবিকৃত পরিমাণের বেশি নয় এমন অনুমোদিত পরিমাণ দিন।</string>
     <string name="own_order_detail_claim_recovery_validation">অনুমোদিত বকেয়ার মধ্যে আদায়ের পরিমাণ, রসিদ রেফারেন্স ও কারণ দিন।</string>
+
+    <string name="own_courier_performance">কুরিয়ার পারফরম্যান্স স্কোরকার্ড</string>
+    <string name="own_courier_performance_loading">রেকর্ডকৃত কুরিয়ার পারফরম্যান্স লোড হচ্ছে…</string>
+    <string name="own_courier_performance_error">পারফরম্যান্স রিপোর্ট ত্রুটি: %1$s</string>
+    <string name="own_courier_performance_period">সময়কাল: %1$s • তৈরি: %2$s</string>
+    <string name="own_courier_performance_finance_hidden">Finance permission না থাকায় আর্থিক মেট্রিক লুকানো হয়েছে।</string>
+    <string name="own_courier_performance_shipments">%1$dটি শিপমেন্ট • %2$dটি dispatched • %3$dটি delivered • %4$dটি RTO</string>
+    <string name="own_courier_performance_delivery_success">ডেলিভারি সফলতা: %1$s%% (%2$dটি terminal shipment)</string>
+    <string name="own_courier_performance_sla">সংরক্ষিত সর্বোচ্চ SLA-এর মধ্যে: %1$s%% (%2$d / %3$d মূল্যায়নযোগ্য)</string>
+    <string name="own_courier_performance_average_hours">গড় dispatch থেকে delivery: %1$s ঘণ্টা</string>
+    <string name="own_courier_performance_attempts">%1$dটি চেষ্টা • %2$dটি ব্যর্থ • %3$dটি tracking event</string>
+    <string name="own_courier_performance_data_gaps">তথ্যের ঘাটতি: %1$dটি SLA snapshot নেই • %2$dটি delivery timestamp নেই</string>
+    <string name="own_courier_performance_claims">কুরিয়ার ক্লেইম: %1$dটি</string>
+    <string name="own_courier_performance_finance">COD batch: %1$dটি • ফি পার্থক্য: %2$s • রেমিট্যান্স পার্থক্য: %3$s • অনুমোদিত ক্লেইম: %4$s • আদায়: %5$s</string>
+    <string name="own_courier_performance_coverage">কভারেজ: %1$s %2$s • %3$dটি শিপমেন্ট • %4$s</string>
 </resources>
