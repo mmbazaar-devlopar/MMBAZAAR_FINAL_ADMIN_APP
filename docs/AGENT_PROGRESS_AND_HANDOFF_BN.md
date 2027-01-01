@@ -9358,3 +9358,45 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Progress/handoff: this commit.
 - **Known limitations / deployment notes:** The approval UI is bounded to the newest 100 requests and 30 events per request; cursor-based older-page navigation is not yet exposed. The migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Implement Own return refund amount calculation and allocation breakdown per Master Blueprint §14.7 using accepted QC quantities and immutable order-item price/discount snapshots; expose item, discount, delivery and fee components with a finance-reviewed reason. Do not infer from aggregate order total, auto-execute a refund, or change the payment ledger.
+
+
+## 297. Own refund amount allocation breakdown
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Returns & QC / Refund calculation and approval.
+- **Blueprint alignment:** Master Blueprint §14.23–§14.24. Every refund approval includes an explicit item/discount/delivery/fee/other breakdown; the total is validated against the exact approved amount.
+- **Implemented:**
+  - Added immutable per-return-item refund allocation snapshots linked to a refund approval: accepted QC quantity, manually entered item refund amount, discount deduction and item-level reason.
+  - Added separate delivery refund, fee refund, signed other adjustment and overall allocation justification fields to the approval header.
+  - Added a new approval-request RPC version that requires one allocation for every QC-accepted return item, rejects duplicate/missing lines and mismatched accepted quantities, validates nonnegative item/discount/delivery/fee components and requires the final computed sum to exactly equal the requested approval amount.
+  - Replaced the approval read projection to include item allocations and all non-item components.
+  - Froze the added breakdown header fields in the approval transition trigger and retained immutable item allocation rows.
+  - Updated Kotlin models, repository serialization/mapping, controller retry fingerprint and Order Detail form. Finance operator enters each item amount and discount deduction, delivery/fee and any other adjustment; the client calculates the explicit sum for approval. No amount is auto-inferred from order totals.
+  - Approval card displays the full breakdown for review before actual execution.
+  - Added English and Bengali field labels, policy explanation and validation copy.
+- **Changed files:**
+  - supabase/migrations/20270101790000_own_refund_manual_breakdown_allocations.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Allocation schema/RPC: 6f3f5c43a3ec8ed453406a65151328ede7f20c59
+  - Allocation header immutability refinement: 7b396056411451bcfd3c0a5dc7743caad6825139
+  - Domain: e21c058e52ca9c5f3f0b4d5bef17aa49a92ec8ab
+  - Repository: cb6fb809edbe1aac302bcf643adc814a6ec5540b
+  - Controller: 87b51bcb36a1b3cfbb2ea37b77bc0cef30b8d07e
+  - Detail UI: 2fd56b0c17b35a91bf4c12af1cf016bd92af2140, 5da458032e273e56cc3dd2c447eb8a7c0040f3c8
+  - Activity wiring: 943bc88dfe2faa8ec268523ab736b72de351950a
+  - English resources: 6ce66255a62646baf8abd9f9fa394e4045be37e9
+  - Bengali resources: 87404988fec0b8640d021d2a6ad1407c6ab5d71a
+  - Master Blueprint: pending documentation commit.
+  - Progress/handoff: this commit.
+- **Known limitations / deployment notes:** This is an explicit manual breakdown and arithmetic validation, not an automatic price/discount policy engine. Finance must enter item amount, discount deduction, delivery and fee components with reasons. No price or discount is inferred from aggregate order totals. The migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Add a bounded Own refund approval allocation/event audit export projection with role-scoped columns and PII-safe CSV export; keep approval, item allocation and actual refund records immutable and do not expose customer phone/address by default.
