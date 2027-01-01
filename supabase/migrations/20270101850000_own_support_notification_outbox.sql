@@ -212,6 +212,29 @@ declare v_rows jsonb;
 begin
  if auth.role()<>'service_role' then raise exception 'Notification worker service role required' using errcode='42501'; end if;
  if p_limit not between 1 and 100 then raise exception 'Invalid notification worker batch size' using errcode='22023'; end if;
+ with revoked as (
+   update own_business.support_notification_outbox o
+   set status='dead_letter',last_error_code='consent_revoked',updated_at=now()
+   where o.status in ('queued','failed')
+     and not exists(
+       select 1 from own_business.customer_consent_events ce
+       where private.resolve_own_customer_key(ce.customer_key)=private.resolve_own_customer_key(o.customer_key)
+         and ce.channel=o.channel
+       order by ce.created_at desc,ce.id desc limit 1
+     )
+   returning o.id
+ )
+ insert into own_business.support_notification_events(outbox_id,event_type,reason,payload)
+ select id,'dead_letter','Current customer consent is missing; delivery was blocked.',
+   jsonb_build_object('error_code','consent_revoked') from revoked;
+ update own_business.support_notification_outbox o
+ set status='dead_letter',last_error_code='consent_revoked',updated_at=now()
+ where o.status in ('queued','failed')
+   and not exists(
+     select 1 from own_business.customer_consent_events ce
+     where private.resolve_own_customer_key(ce.customer_key)=private.resolve_own_customer_key(o.customer_key)
+       and ce.channel=o.channel
+   );
  with due as (
    select o.id from own_business.support_notification_outbox o
    where o.status in ('queued','failed') and o.next_attempt_at<=now() and o.attempts<o.max_attempts
