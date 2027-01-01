@@ -32,6 +32,8 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderLifecycleEve
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnManualOrderRequest
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnManualOrderResult
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderDetail
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderAttributionTouch
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderAttributionTouchDraft
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderDetailLine
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderFulfilmentSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderFulfilmentItem
@@ -893,6 +895,33 @@ class SupabaseOwnOrderRepository(
                 )
             }
         }
+        val attributionResponse = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_order_attribution_touches",
+                body = JSONObject().put("p_order_id", orderId).toString()
+            )
+        )
+        if (attributionResponse.statusCode !in 200..299) throw SupabaseHttpException(attributionResponse.statusCode)
+        val attributionPayload = JSONObject(attributionResponse.body)
+        val attributionRows = attributionPayload.optJSONArray("items") ?: JSONArray()
+        val attributionTouches = buildList {
+            for (index in 0 until attributionRows.length()) {
+                val row = attributionRows.optJSONObject(index) ?: continue
+                fun safeString(key: String) = row.optString(key).takeIf { it.isNotBlank() && it != "null" }.orEmpty()
+                add(OwnOrderAttributionTouch(
+                    id = row.optString("id"), campaignId = safeString("campaign_id"),
+                    channel = row.optString("channel"), source = row.optString("source"),
+                    medium = row.optString("medium"), utmSource = row.optString("utm_source"),
+                    utmMedium = row.optString("utm_medium"), utmCampaign = row.optString("utm_campaign"),
+                    utmTerm = row.optString("utm_term"), utmContent = row.optString("utm_content"),
+                    landingPageUrl = row.optString("landing_page_url"),
+                    evidenceReference = row.optString("evidence_reference"),
+                    attributionMethod = row.optString("attribution_method"), reason = row.optString("reason"),
+                    capturedBy = row.optString("captured_by"), capturedAt = row.optString("captured_at")
+                ))
+            }
+        }
         val lifecycleJson = payload.optJSONObject("lifecycle") ?: JSONObject()
         val stockJson = payload.optJSONObject("stock") ?: JSONObject()
         return OwnOrderDetail(
@@ -930,8 +959,46 @@ class SupabaseOwnOrderRepository(
             shipment = fetchOrderShipment(orderId),
             cancellation = fetchOrderCancellation(orderId),
             stockRecovery = fetchOwnOrderStockRecovery(orderId),
-            customerReturns = fetchOwnOrderReturns(orderId)
+            customerReturns = fetchOwnOrderReturns(orderId),
+            attributionTouches = attributionTouches,
+            attributionTouchCount = attributionPayload.optInt("total_count", attributionTouches.size),
+            attributionHistoryTruncated = attributionPayload.optBoolean("history_truncated")
         )
+    }
+
+    override suspend fun recordOwnOrderAttributionTouch(
+        orderId: String, draft: OwnOrderAttributionTouchDraft
+    ): String {
+        require(orderId.isNotBlank() && draft.requestId.isNotBlank())
+        require(draft.channel in setOf("website","app","social","messaging","offline"))
+        require(draft.source.trim().length in 1..100 && draft.medium.trim().length in 1..100)
+        require(draft.reason.trim().length in 4..500)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_record_own_order_attribution_touch",
+                body = JSONObject()
+                    .put("p_request_id", draft.requestId)
+                    .put("p_order_id", orderId.trim())
+                    .put("p_campaign_id", draft.campaignId?.takeIf(String::isNotBlank) ?: JSONObject.NULL)
+                    .put("p_channel", draft.channel)
+                    .put("p_source", draft.source.trim())
+                    .put("p_medium", draft.medium.trim())
+                    .put("p_utm_source", draft.utmSource.trim())
+                    .put("p_utm_medium", draft.utmMedium.trim())
+                    .put("p_utm_campaign", draft.utmCampaign.trim())
+                    .put("p_utm_term", draft.utmTerm.trim())
+                    .put("p_utm_content", draft.utmContent.trim())
+                    .put("p_landing_page_url", draft.landingPageUrl.trim())
+                    .put("p_evidence_reference", draft.evidenceReference.trim())
+                    .put("p_reason", draft.reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val id = response.body.trim().trim('"')
+        require(id.isNotBlank()) { "Attribution touch was saved without an identifier." }
+        return id
     }
 
     override suspend fun recordOwnCustomerCollection(
