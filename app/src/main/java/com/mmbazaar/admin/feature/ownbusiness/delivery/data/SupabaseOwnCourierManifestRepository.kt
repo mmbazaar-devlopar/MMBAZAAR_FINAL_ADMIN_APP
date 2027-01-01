@@ -95,6 +95,7 @@ class SupabaseOwnCourierManifestRepository(
         }
         val reattemptPayload = execute("/rest/v1/rpc/admin_list_own_package_rto_reattempt_manifests", JSONObject())
         val reattemptRows = reattemptPayload.optJSONArray("manifests") ?: JSONArray()
+        val manifestHistoryHasMore = reattemptPayload.optBoolean("has_more", false)
         val reattemptManifests = buildList {
             for (index in 0 until reattemptRows.length()) {
                 val row = reattemptRows.optJSONObject(index) ?: continue
@@ -138,7 +139,9 @@ class SupabaseOwnCourierManifestRepository(
                         pickupConfirmedAt = row.optString("pickup_confirmed_at").takeIf { it != "null" }.orEmpty(),
                         pickupConfirmationReference = row.optString("pickup_confirmation_reference").takeIf { it != "null" }.orEmpty(),
                         items = emptyList(),
-                        packageReattempts = packageReattempts
+                        packageReattempts = packageReattempts,
+                        historyTruncated = row.optBoolean("history_truncated", false) || manifestHistoryHasMore,
+                        packageReattemptTotalCount = row.optInt("package_reattempt_total_count", packageReattempts.size)
                     )
                 )
             }
