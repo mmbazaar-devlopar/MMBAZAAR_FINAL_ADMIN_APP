@@ -267,8 +267,21 @@ class OwnProcurementController(
             mutableState.value = mutableState.value.copy(error = "Payable snapshot পরিবর্তিত হয়েছে। নতুন detail refresh করে আবার চেষ্টা করুন।")
             return
         }
-        if (input.reason.isBlank()) {
-            mutableState.value = mutableState.value.copy(error = "Payment record-এর Finance reason বাধ্যতামূলক।")
+        if (input.amount <= java.math.BigDecimal.ZERO || input.amount > current.payable.outstandingAmount) {
+            mutableState.value = mutableState.value.copy(error = "Payment amount শূন্যের বেশি এবং বর্তমান outstanding-এর মধ্যে হতে হবে।")
+            return
+        }
+        val channel = input.paymentChannel.trim().lowercase()
+        if (channel !in setOf("cash", "bank", "mobile_wallet", "card", "other")) {
+            mutableState.value = mutableState.value.copy(error = "Payment channel cash, bank, mobile_wallet, card অথবা other হতে হবে।")
+            return
+        }
+        if (channel in setOf("bank", "mobile_wallet", "card") && input.externalReference.isBlank()) {
+            mutableState.value = mutableState.value.copy(error = "Bank, mobile wallet ও card payment-এর external reference বাধ্যতামূলক।")
+            return
+        }
+        if (input.requestId.isBlank() || input.reason.isBlank()) {
+            mutableState.value = mutableState.value.copy(error = "Payment request ID ও Finance reason বাধ্যতামূলক।")
             return
         }
         mutableState.value = mutableState.value.copy(saving = true, error = null, success = null)
