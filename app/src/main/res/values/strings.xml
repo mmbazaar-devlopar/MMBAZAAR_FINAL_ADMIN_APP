@@ -464,7 +464,9 @@
     <string name="own_nav_create_order">Create new order</string>
     <string name="own_nav_customers">Customer list</string>
     <string name="own_nav_knowledge_base">Knowledge Base &amp; SOP</string>
+    <string name="own_nav_marketing">Marketing &amp; campaign calendar</string>
     <string name="route.own.knowledge_base">Knowledge Base &amp; SOP</string>
+    <string name="route.own.marketing">Marketing &amp; campaigns</string>
     <string name="own_nav_finance_section">FINANCE</string>
     <string name="own_nav_finance">Finance &amp; expenses</string>
     <string name="own_nav_settings">Settings &amp; Control Center</string>
@@ -479,6 +481,7 @@
     <string name="own_notice_order_detail">Own Business canonical order detail • #%1$s</string>
     <string name="own_notice_customers">Customers from Own Business orders only</string>
     <string name="own_notice_knowledge_base">Own Business internal FAQ, knowledge articles and SOP search</string>
+    <string name="own_notice_marketing">Own Business campaign planning, approval and UTM tracking</string>
     <string name="own_notice_finance">Own Business Finance &amp; Expenses</string>
     <string name="own_dashboard_financial_status">Financial position</string>
     <string name="own_dashboard_financial_subtitle">Actual collections and separate expense ledgers</string>
