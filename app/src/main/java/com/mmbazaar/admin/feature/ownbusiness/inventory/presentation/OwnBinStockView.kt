@@ -260,7 +260,12 @@ class OwnBinStockView(
                     "transfer" -> context.getString(R.string.own_bin_stock_event_transfer)
                     else -> event.eventType
                 }
+                val locations = listOfNotNull(
+                    event.fromBinLabel?.let { "From: $it" },
+                    event.toBinLabel?.let { "To: $it" }
+                ).joinToString("\n")
                 type + " • " + event.productTitle + " • " + event.quantity +
+                    (if (locations.isBlank()) "" else "\n$locations") +
                     "\n" + event.createdAt + "\n" + event.reason
             }
         }
