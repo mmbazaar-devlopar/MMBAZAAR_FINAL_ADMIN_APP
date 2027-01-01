@@ -1790,6 +1790,7 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_po_title">Purchase Order %1$s • %2$s</string>
     <string name="own_procurement_ui_vendor_subtotal">Vendor: %1$s • Subtotal ৳ %2$s</string>
     <string name="own_procurement_ui_po_source_rfq">উৎস RFQ: %1$s • কোটেশন: %2$s • পুরস্কৃত: %3$s</string>
+    <string name="own_procurement_ui_po_source_requisition">উৎস Requisition: %1$s • অবস্থা: %2$s • তৈরি: %3$s</string>
     <string name="own_procurement_ui_goods_receive">Goods receive / GRN তৈরি করুন</string>
     <string name="own_procurement_ui_register_invoice">Supplier invoice register করুন</string>
     <string name="own_procurement_ui_grn_title">GRN %1$s • %2$s</string>
