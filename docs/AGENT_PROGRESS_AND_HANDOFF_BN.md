@@ -10598,3 +10598,29 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None. No order lifecycle, fulfilment, QC, shipment, reservation or stock policy was changed.
 - **Next agent task:** Continue Own Order Detail shipment/courier/return/refund/stock recovery localization in separate coherent sub-batches. Preserve package-level delivery evidence, courier quote snapshots, claim decisions, customer return state transitions, refund approval and stock receipt/QC rules. Do not run build/test/check/audit/verification.
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
+
+
+## 93. Own Order Detail shipment package, reattempt and courier coverage localization
+
+- **Updated at:** 2027-01-02 10:40 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E08 Own Orders → Shipment Packages / Courier Evidence
+- **Implemented:**
+  - Localized package weight/dimension units and courier coverage snapshot summary, including delivery fee, remote-area surcharge, COD fee/percentage and SLA range.
+  - Localized known shipment events, delivery outcomes, RTO reattempt states and customer-consent channels.
+  - Localized package effective status before rendering while preserving tracking references and evidence metadata.
+  - Preserved package-level delivery attempt, RTO, reattempt, courier quote snapshot and customer consent data contracts.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Order Detail UI: 68097826c6402f6e0d4745a35f9034bbd0d1f24c
+  - English resources: 84911664b165e7426c14efe73adfbb23ad218ac0
+  - Bengali resources: 673811c0903f3b3c2a9c122af3d15c366e0f6976
+  - Progress handoff: pending
+- **Remaining work:** Courier claim, customer return logistics, refund approval, stock recovery, delivery proof/attachment and audit dialogs still need localization.
+- **Blockers / approvals:** None. No package state transition, courier SLA/fee snapshot, COD fee, RTO or delivery evidence rule was changed.
+- **Next agent task:** Localize Own Order Detail courier claims, customer return logistics, refund approval and stock recovery flows. Preserve finance approval authority, evidence references, return logistics transitions, stock receipt/QC and inventory ledger invariants. Do not run build/test/check/audit/verification.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
