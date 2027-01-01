@@ -19,6 +19,7 @@ import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnActiveBinOptio
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderLifecycleSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderDetail
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderAttributionTouchDraft
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderFulfilmentSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentDraft
@@ -105,6 +106,9 @@ data class OwnOrdersState(
     val detailLoadingOrderId: String? = null,
     val orderDetails: Map<String, OwnOrderDetail> = emptyMap(),
     val orderDetailErrors: Map<String, String> = emptyMap(),
+    val attributionActionOrderId: String? = null,
+    val attributionActionMessage: String? = null,
+    val attributionActionError: String? = null,
     val fulfilmentActionOrderId: String? = null,
     val fulfilmentActionMessage: String? = null,
     val fulfilmentActionError: String? = null,
@@ -281,6 +285,37 @@ class OwnOrdersController(
                     detailLoadingOrderId = null,
                     orderDetailErrors = current.orderDetailErrors +
                         (orderId to (failure.message ?: "অর্ডারের বিস্তারিত লোড করা যায়নি।"))
+                )
+            }
+        }
+    }
+
+    fun recordOrderAttributionTouch(
+        orderId: String, draft: OwnOrderAttributionTouchDraft
+    ) {
+        if (orderId.isBlank() || mutableState.value.attributionActionOrderId != null) return
+        mutableState.value = mutableState.value.copy(
+            attributionActionOrderId = orderId,
+            attributionActionMessage = null,
+            attributionActionError = null
+        )
+        scope.launch {
+            try {
+                repository.recordOwnOrderAttributionTouch(orderId, draft)
+                val current = mutableState.value
+                mutableState.value = current.copy(
+                    attributionActionOrderId = null,
+                    attributionActionMessage = "Manual attribution touch recorded.",
+                    attributionActionError = null
+                )
+                loadOrderDetail(orderId)
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(attributionActionOrderId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    attributionActionOrderId = null,
+                    attributionActionError = failure.message ?: "Attribution touch could not be recorded."
                 )
             }
         }
