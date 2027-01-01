@@ -10074,3 +10074,37 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Next single task:** Add an auditable Finance-controlled Own inventory opening-balance and landed-cost baseline approval workflow. It must capture source evidence and per-unit cost components, preserve the existing purchase/adjustment ledgers, distinguish direct acquisition from freight/duty/handling allocations, and keep margin use blocked until independent approval and quantity/value reconciliation are recorded.
 
+
+## 312. Own Business Finance — Inventory opening cost baseline and independent reconciliation (Blueprint §6.2, §12.2 / P1)
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / Finance + Inventory cost provenance.
+- **Blueprint alignment:** Opening inventory valuation, direct acquisition cost, freight/duty/handling allocation, evidence provenance, Finance maker-checker and margin eligibility.
+- **Implemented in this batch:**
+  - Added an Own-only inventory cost baseline registry with immutable request identity, product/quantity snapshot, valuation date, direct acquisition total, separately recorded freight/duty/handling totals, derived total value and unit cost, source type/reference, evidence reference and reason.
+  - Added draft → submitted → independently approved/rejected → superseded lifecycle, Finance authorization, maker-checker separation, optimistic row locking, idempotent create request IDs and append-only lifecycle event history.
+  - Draft creation locks the Own product and requires the submitted quantity snapshot to match current Own stock. Approval re-locks the product and repeats the quantity reconciliation; stale quantity cannot be approved.
+  - Approval now requires the independent reviewer to re-enter the reconciled quantity and total value. Both must exactly match the submitted snapshot/value. Reviewer identity cannot equal the creator or submitter.
+  - Added a dedicated Finance screen with baseline creation, source/evidence capture, submission, independent approval/rejection, reviewer reconciliation inputs and immutable history display. The screen is reached from Own Finance and remains Own-only.
+  - Extended the existing read-only Own product cost evidence RPC: only an approved baseline matching current stock and having no subsequent purchase or inventory-adjustment movement can return verified unit cost and margin eligibility. Otherwise the result remains unverified/stale. Legacy purchase_price and weighted purchase average remain evidence-only.
+  - No stock, purchase, adjustment, journal, order price, payment or ledger record is mutated. No accounting valuation method or overhead allocation policy was selected.
+- **Changed/created files:**
+  - supabase/migrations/20270101950000_own_inventory_cost_baseline_approval.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/costbaseline/domain/OwnInventoryCostBaselineContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/costbaseline/data/SupabaseOwnInventoryCostBaselineRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/costbaseline/presentation/OwnInventoryCostBaselineController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/costbaseline/presentation/OwnInventoryCostBaselineView.kt
+  - app/src/main/java/com/mmbazaar/admin/AdminApplication.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** migration and evidence read model 11d3aab7cf067bc9e8103e6dd525967e08f305c9, reconciliation and supersede-event correction 59eee15f54725aceb44449575cd41317cf8fff6d, read-model history fields cfef6f8ad1b58b9792c07da5b1ed0f75bc0d64b9; Kotlin domain/repository/controller/view and application wiring 5b8b3f89a52f22a87b4cc71f050dfbd23240c0f2, 4c82c0f2453d55ca2d93d37b7af8718460ec35d3, e8331c70d760320f31872fbee69d0d1fe8c38c7e, c7bcebb37b4a9fa53c78276301fbc93030426a06, cc5641c5d8d41671736a7d25cbbd50e52a9a628a; UI/activity wiring and reconciliation 4336ee925135b8dc3c938414398c6089fff5ba35, 6ef70a333e6ddb91f3800eac7771276e79466ac7, 5fceaecf4065101c1f106681cc832b17b8c6842c, 8a998e9e9d7901eca8724070e8ee2dda48147641, 7074979599409cf45a612c87c038a4c16dd0e33b, 561a21dc8c1334fcda7def5f072e6e735c82b445, 4a67e2d96d032dc32e8aa9b679271f0bd63321fb; progress/handoff: this commit.
+- **Known limitations / deployment notes:**
+  - Migration is written but not applied. The new Finance screen and cost evidence extension require migration deployment before use.
+  - Evidence is captured as a document/storage reference string; this batch does not upload or manage evidence binaries.
+  - The quantity snapshot is reconciled against current Own product stock at draft creation and approval. This does not rewrite the stock ledger or backfill historical movements.
+  - A subsequent purchase/adjustment or any current-stock mismatch makes the baseline stale for margin use. A fresh baseline must be prepared and independently approved.
+  - The workflow records a cost baseline; it does not post an opening journal, choose FIFO/weighted-average valuation for the inventory ledger, or infer freight/duty/handling allocation across multiple products.
+  - No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Connect the approved, current Own product cost evidence to the existing read-only coupon quote preview so it can show evidence-backed estimated cost and margin impact per eligible cart line. Keep margin unavailable for stale, missing, mixed-scope or unapproved cost evidence; do not alter order prices, apply discounts, consume budgets/usage caps or post journals.
