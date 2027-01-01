@@ -134,6 +134,7 @@ data class OwnKnowledgeArticle(
     val tags: List<String>,
     val status: String,
     val version: Long,
+    val contentVersion: Long,
     val publishedVersion: Long?,
     val createdBy: String,
     val updatedBy: String,
