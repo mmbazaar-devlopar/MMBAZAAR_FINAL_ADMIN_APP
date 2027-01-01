@@ -1372,7 +1372,19 @@ class OwnOrderDetailView(
 
     private fun requestShipmentDraft(detail: OwnOrderDetail) {
         val existing = detail.shipment.shipment
-        val activeCouriers = courierDirectory().filter { it.status == "active" }
+        val destinationDistrict = detail.deliveryDistrict.trim()
+        val destinationArea = detail.deliveryArea.trim()
+        val destinationPostalCode = detail.deliveryPostalCode.trim()
+        fun matchesDestination(coverage: OwnCourierCoverage): Boolean =
+            destinationDistrict.isNotBlank() &&
+                coverage.district.trim().equals(destinationDistrict, ignoreCase = true) &&
+                (coverage.area.isBlank() || coverage.area.trim().equals(destinationArea, ignoreCase = true)) &&
+                (coverage.postalCode.isBlank() || coverage.postalCode.trim() == destinationPostalCode)
+        val activeCouriers = courierDirectory().filter { courier ->
+            courier.status == "active" && courier.coverage.any {
+                it.status == "active" && matchesDestination(it)
+            }
+        }
         val panel = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(8), dp(4), dp(8), dp(4))
@@ -1390,7 +1402,9 @@ class OwnOrderDetailView(
         )
         val coverageSpinner = android.widget.Spinner(context)
         fun availableCoverage(): List<OwnCourierCoverage> =
-            activeCouriers.getOrNull(courierSpinner.selectedItemPosition)?.coverage?.filter { it.status == "active" }.orEmpty()
+            activeCouriers.getOrNull(courierSpinner.selectedItemPosition)?.coverage?.filter {
+                it.status == "active" && matchesDestination(it)
+            }.orEmpty()
         fun updateCoverageSelection(preferredId: String = "") {
             val options = availableCoverage()
             coverageSpinner.adapter = android.widget.ArrayAdapter(
@@ -1418,6 +1432,8 @@ class OwnOrderDetailView(
         val tracking = field(context.getString(R.string.own_order_detail_tracking_reference), existing?.trackingReference.orEmpty())
         val url = field(context.getString(R.string.own_order_detail_tracking_url), existing?.trackingUrl.orEmpty())
         val note = field(context.getString(R.string.own_order_detail_dispatch_note), existing?.dispatchNote.orEmpty())
+        panel.addView(text(context.getString(R.string.own_order_detail_courier_destination,
+            destinationDistrict.ifBlank { "—" }, destinationArea.ifBlank { "—" }, destinationPostalCode.ifBlank { "—" }), 11f, MUTED))
         listOf(text(context.getString(R.string.own_order_detail_carrier_type), 12f, MUTED), type,
             courierLabel, courierSpinner, coverageLabel, coverageSpinner, name, contact, tracking, url, note
         ).forEach { panel.addView(it) }
@@ -1473,7 +1489,7 @@ class OwnOrderDetailView(
                 val coverage = availableCoverage().getOrNull(coverageSpinner.selectedItemPosition)
                 if (isCourier && (courier == null || coverage == null)) {
                     AlertDialog.Builder(context)
-                        .setMessage(R.string.own_order_detail_courier_coverage_required)
+                        .setMessage(if (destinationDistrict.isBlank()) R.string.own_order_detail_courier_destination_required else R.string.own_order_detail_courier_coverage_required)
                         .setPositiveButton(R.string.common_ok, null).show()
                     return@setPositiveButton
                 }
