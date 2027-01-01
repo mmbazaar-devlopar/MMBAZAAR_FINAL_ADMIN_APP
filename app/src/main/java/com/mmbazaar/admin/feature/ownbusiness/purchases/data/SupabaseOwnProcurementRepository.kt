@@ -234,13 +234,25 @@ class SupabaseOwnProcurementRepository(
                     awardedBy = source.optString("awarded_by")
                 )
         }
+        val sourceRequisition = row.optJSONObject("source_requisition_reference")?.let { source ->
+            val requisitionId = source.optString("requisition_id").trim()
+            val requisitionNumber = source.optString("requisition_number").trim()
+            if (requisitionId.isBlank() || requisitionNumber.isBlank()) null else
+                OwnPurchaseOrderSourceRequisitionReference(
+                    requisitionId = requisitionId,
+                    requisitionNumber = requisitionNumber,
+                    status = source.optString("status"),
+                    createdAt = source.optString("created_at")
+                )
+        }
         return OwnPurchaseOrderDetail(
             id = row.optString("id"), purchaseOrderNumber = row.optString("po_no"),
             status = row.optString("status"), vendorId = row.optString("vendor_id"),
             vendorName = row.optString("vendor_name_snapshot"),
             subtotal = decimal(row, "subtotal"), freightCost = decimal(row, "freight_cost"),
             handlingCost = decimal(row, "handling_cost"), otherCost = decimal(row, "other_cost"),
-            items = lines, sourceRfqReference = sourceRfq
+            items = lines, sourceRfqReference = sourceRfq,
+            sourceRequisitionReference = sourceRequisition
         )
     }
 
