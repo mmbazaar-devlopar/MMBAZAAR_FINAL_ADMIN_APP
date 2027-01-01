@@ -53,6 +53,15 @@ class OwnCustomerView(
         fun addTicketMessage(id: String, visibility: String, body: String, templateId: String?, channel: String)
         fun retrySupportNotification(outboxId: String, reason: String)
         fun loadSupportNotificationQueue()
+        fun createSupportTicketSatisfactionSurvey(ticketId: String, templateId: String, channel: String)
+        fun createSupportTicketRootCause(
+            ticketId: String, surveyId: String?, code: String, severity: String,
+            description: String, owner: String?, dueAt: String?
+        )
+        fun updateSupportTicketRootCause(
+            ticketId: String, rootCauseId: String, expectedVersion: Long, status: String,
+            owner: String?, dueAt: String?, resolutionNote: String
+        )
         fun escalateTicket(id: String, reason: String)
         fun loadFeedback()
         fun recordFeedback(customerKey: String, rating: Int, comment: String, source: String, orderId: String, productId: String)
@@ -245,6 +254,44 @@ class OwnCustomerView(
                         }.orEmpty() + "\n" + attempt.note,
                     11f, MUTED
                 ))
+            }
+            detail.surveys.forEach { survey ->
+                card.addView(label(
+                    context.getString(
+                        R.string.own_customer_survey_summary,
+                        survey.status.uppercase(), survey.rating?.toString() ?: "—",
+                        survey.reasonCode.ifBlank { "—" }, survey.channel.uppercase()
+                    ) + if (survey.comment.isNotBlank()) "\n" + survey.comment else "",
+                    11f, MUTED
+                ))
+            }
+            if (detail.ticket.status in setOf("resolved", "closed") &&
+                detail.surveys.none { it.status in setOf("queued", "sent", "answered") }) {
+                card.addView(button(context.getString(R.string.own_customer_survey_invite)) {
+                    showSatisfactionSurveyDialog(detail.ticket.id)
+                }, spaced())
+            }
+            card.addView(button(context.getString(R.string.own_customer_root_cause_add)) {
+                val surveyId = detail.surveys.firstOrNull { it.status == "answered" }?.id
+                showRootCauseDialog(detail.ticket.id, surveyId)
+            }, spaced())
+            detail.rootCauses.forEach { root ->
+                val rootCard = card()
+                rootCard.addView(label(
+                    "${root.rootCauseCode.uppercase()} • ${root.severity.uppercase()} • ${root.status.uppercase()}",
+                    12f, INK, true
+                ))
+                rootCard.addView(label(
+                    root.description + root.dueAt.takeIf(String::isNotBlank)?.let { "\nDue: " + it }.orEmpty() +
+                        root.resolutionNote.takeIf(String::isNotBlank)?.let { "\n" + it }.orEmpty(),
+                    11f, MUTED
+                ))
+                if (root.status !in setOf("resolved", "cancelled")) {
+                    rootCard.addView(button(context.getString(R.string.own_customer_root_cause_update)) {
+                        showRootCauseUpdateDialog(detail.ticket.id, root)
+                    }, spaced())
+                }
+                card.addView(rootCard, spaced())
             }
             card.addView(button(context.getString(R.string.own_customer_call_attempt_add)) {
                 showCallAttemptDialog(detail.ticket.id)
@@ -621,6 +668,105 @@ class OwnCustomerView(
                         )
                     }.show()
             }.setNegativeButton("Cancel", null).show()
+    }
+
+    private fun showSatisfactionSurveyDialog(ticketId: String) {
+        val templates = state.responseTemplates.filter {
+            it.status == "approved" && it.body.contains("{{survey_token}}")
+        }
+        if (templates.isEmpty()) {
+            AlertDialog.Builder(context)
+                .setMessage(context.getString(R.string.own_customer_survey_template_required))
+                .setPositiveButton(context.getString(R.string.common_ok), null).show()
+            return
+        }
+        val templateSpinner = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(
+                context, android.R.layout.simple_spinner_dropdown_item, templates.map { it.title }
+            )
+        }
+        val channels = listOf("email", "sms", "whatsapp", "push")
+        val channelSpinner = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels)
+        }
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(label(context.getString(R.string.own_customer_survey_template), 12f, MUTED), spaced())
+            addView(templateSpinner, spaced())
+            addView(label(context.getString(R.string.own_customer_notification_channel), 12f, MUTED), spaced())
+            addView(channelSpinner, spaced())
+        }
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_customer_survey_invite))
+            .setMessage(context.getString(R.string.own_customer_survey_policy))
+            .setView(panel)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_customer_notification_enqueue)) { _, _ ->
+                val template = templates.getOrNull(templateSpinner.selectedItemPosition) ?: return@setPositiveButton
+                actions.createSupportTicketSatisfactionSurvey(
+                    ticketId, template.id, channelSpinner.selectedItem?.toString().orEmpty()
+                )
+            }.show()
+    }
+
+    private fun showRootCauseDialog(ticketId: String, surveyId: String?) {
+        val codes = listOf("delivery", "product_quality", "communication", "billing", "return_refund", "process", "training", "other")
+        val severities = listOf("low", "medium", "high", "critical")
+        val code = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, codes)
+        }
+        val severity = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, severities)
+        }
+        val description = input(context.getString(R.string.own_customer_root_cause_description))
+        description.minLines = 2
+        val owner = input(context.getString(R.string.own_customer_root_cause_owner_id_optional))
+        val due = input(context.getString(R.string.own_customer_root_cause_due_at_optional))
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(code, spaced()); addView(severity, spaced())
+            addView(description, spaced()); addView(owner, spaced()); addView(due, spaced())
+        }
+        AlertDialog.Builder(context).setTitle(context.getString(R.string.own_customer_root_cause_add))
+            .setView(panel).setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.common_save)) { _, _ ->
+                if (description.text.toString().trim().length !in 4..2000) {
+                    AlertDialog.Builder(context).setMessage(context.getString(R.string.own_customer_root_cause_validation))
+                        .setPositiveButton(context.getString(R.string.common_ok), null).show()
+                } else actions.createSupportTicketRootCause(
+                    ticketId, surveyId, code.selectedItem.toString(), severity.selectedItem.toString(),
+                    description.text.toString().trim(), owner.text.toString().trim().ifBlank { null },
+                    due.text.toString().trim().ifBlank { null }
+                )
+            }.show()
+    }
+
+    private fun showRootCauseUpdateDialog(ticketId: String, root: OwnSupportTicketRootCause) {
+        val statuses = listOf("open", "in_progress", "resolved", "cancelled")
+        val status = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, statuses)
+            setSelection(statuses.indexOf(root.status).coerceAtLeast(0))
+        }
+        val owner = input(context.getString(R.string.own_customer_root_cause_owner_id_optional, root.actionOwner))
+        val due = input(context.getString(R.string.own_customer_root_cause_due_at_optional, root.dueAt))
+        val note = input(context.getString(R.string.own_customer_root_cause_resolution_note))
+        note.minLines = 2
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(status, spaced()); addView(owner, spaced()); addView(due, spaced()); addView(note, spaced())
+        }
+        AlertDialog.Builder(context).setTitle(context.getString(R.string.own_customer_root_cause_update))
+            .setView(panel).setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.common_save)) { _, _ ->
+                if (note.text.toString().trim().length !in 4..2000) {
+                    AlertDialog.Builder(context).setMessage(context.getString(R.string.own_customer_root_cause_validation))
+                        .setPositiveButton(context.getString(R.string.common_ok), null).show()
+                } else actions.updateSupportTicketRootCause(
+                    ticketId, root.id, root.version, status.selectedItem.toString(),
+                    owner.text.toString().trim().ifBlank { null },
+                    due.text.toString().trim().ifBlank { null }, note.text.toString().trim()
+                )
+            }.show()
     }
 
     private fun showCallAttemptDialog(ticketId: String) {
