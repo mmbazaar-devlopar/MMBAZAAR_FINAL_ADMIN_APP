@@ -42,6 +42,7 @@ import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCreat
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicyDraft
 import com.mmbazaar.admin.feature.ownbusiness.marketing.presentation.OwnOfferPolicyController
 import com.mmbazaar.admin.feature.ownbusiness.marketing.presentation.OwnOfferPolicyView
+import com.mmbazaar.admin.integration.ownbusiness.cost.OwnCouponMarginEstimator
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceController
 import com.mmbazaar.admin.feature.ownbusiness.finance.data.SharedPreferencesOwnStatementImportRetryStore
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceView
@@ -224,7 +225,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private val offerPolicyController by lazy {
         OwnOfferPolicyController(
             requireNotNull(app.ownOfferPolicyRepository), scope,
-            AdminAccessPolicy.allows(authenticatedPrincipal(), AdminAction.MANAGE_FINANCE)
+            AdminAccessPolicy.allows(authenticatedPrincipal(), AdminAction.MANAGE_FINANCE),
+            OwnCouponMarginEstimator(requireNotNull(app.ownPurchaseRepository))
         )
     }
     private val accountingController by lazy {
