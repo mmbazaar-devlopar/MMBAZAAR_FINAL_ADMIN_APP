@@ -2737,7 +2737,7 @@ Blueprint-এ থাকা অন্য feature-ও বাধ্যতামূ�
 
 ### 87.14 Next-agent execution queue
 
-1. **বর্তমান task — Own Business Purchase/Procurement continuation:** প্রথম procurement backend batch এখন আছে (Section 88); পরবর্তী agent RFQ/quotation comparison, invoice variance review/approval ও payable posting contract, vendor/PO/GRN detail read models, এবং Android screen/controller/navigation integration সম্পন্ন করবে। Existing simple purchase ledger screen/RPC duplicate করবে না।
+1. **বর্তমান task — Own Business Purchase/Procurement continuation [IN_PROGRESS → Batch 232 completed]:** প্রথম procurement backend batch এখন আছে (Section 88); পরবর্তী agent RFQ/quotation comparison, invoice variance review/approval ও payable posting contract, vendor/PO/GRN detail read models, এবং Android screen/controller/navigation integration সম্পন্ন করবে। Existing simple purchase ledger screen/RPC duplicate করবে না।
 2. পরবর্তী task — Own Business Customer/CRM এবং Support-এর পূর্ণাঙ্গ profile/timeline/ticket/consent flow।
 3. পরবর্তী task — Own Business Finance/Accounting: existing expense, cash drawer, statement, collection ও COD workflows-এর সঙ্গে ledger/COA/journal/receivable/payable/close integration।
 4. পরবর্তী task — Own OMS remaining queue/SLA/bulk/assignment/search/filter এবং delivery/return/replacement gap পূরণ।
@@ -6965,3 +6965,29 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
 - **Known limitations:** The migration has not been applied. The pre-existing payable detail RPC still returns its legacy event array; the screen now uses the dedicated bounded page RPC for history display, but that legacy payload remains an avoidable server response cost to remove in a later compatible detail-projection change. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy.
 - **Next single task:** Update the payable detail projection to omit the unbounded legacy `events` array while retaining full-history reconciliation aggregates, after confirming no other Android caller depends on that JSON field. Preserve the existing public RPC signature and all source snapshot/reconciliation fields.
+
+
+## 232. Own Supplier Payable bounded detail projection
+
+- **Updated at:** 2027-01-01 09:17 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business / Procurement / Supplier Payable Read Model Efficiency.
+- **Blueprint alignment:** Own Business Procurement and Finance-owned payable read model; immutable payable/payment records, full-history reconciliation, Finance authorization, feature-owned repository contract and bounded cursor-based event history.
+- **Source-backed change:** The payable detail RPC still aggregated every immutable event into an unbounded `events` JSON array even though Batch 231 moved the Android history screen to the dedicated cursor-paginated event-page RPC. The Android detail mapper was the only in-scope consumer found in the payable detail contract; the UI/controller already read event history from the paginated state and did not consume `OwnSupplierPayableDetail.events`.
+- **Implemented in this batch:**
+  - Added `20270101210000_own_supplier_payable_bounded_detail_projection.sql` to redefine the existing private detail RPC without the legacy `events` array.
+  - Preserved the public RPC signature, Finance authorization, payable snapshot fields, full-history payment-event aggregate (total/count/delta/reconciled) and invoice snapshot reconciliation fields.
+  - Kept immutable event history available through the existing deterministic cursor-paginated event-page RPC; no event row is dropped or mutated.
+  - Removed the unused unbounded event list from `OwnSupplierPayableDetail` and its repository mapping. No other payable UI/controller caller consumed that property.
+- **Changed files:**
+  - `supabase/migrations/20270101210000_own_supplier_payable_bounded_detail_projection.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - SQL migration: `83a4218345256ae6360dce779c0740598d394b70`
+  - Domain contract: `9e08e26b1b8f948e1d7b46abc6a0001125f015a4`
+  - Repository mapping: `e4a0ffb8bff88b8d5199db34cf96a59c34769509`
+  - Handoff update: recorded by this documentation commit.
+- **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Continue Own Business Procurement retrofit by inspecting the existing vendor lifecycle and permission/read contracts, then implement the missing vendor archive/reactivate flow without changing approved invoice/payable snapshots or deleting historical vendor references.
