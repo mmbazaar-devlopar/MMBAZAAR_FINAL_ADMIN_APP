@@ -8619,3 +8619,42 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Known limitations:** The amendment flow does not rewrite or infer a full address and does not support corrections after courier assignment/dispatch. Those cases require a dedicated shipment correction or cancellation workflow.
 - **Blockers / approvals:** None for pre-assignment destination correction. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Next single task:** Implement the courier delivery-fee/customer disclosure workflow so selected coverage delivery fee and remote surcharge are explicitly quoted and approved before dispatch, while preserving existing order totals, payment collection and settlement ledgers. Do not silently overwrite paid amounts or infer remote-area charges.
+
+
+## 280. Courier delivery-fee disclosure and customer consent
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Delivery & Courier / Customer fee disclosure and dispatch gate.
+- **Blueprint alignment:** Implements Master Blueprint §13.30–§13.32. Courier delivery fee and remote-area surcharge are disclosed from the saved coverage snapshot; they are not silently added to order totals.
+- **Implemented:**
+  - Added shipment fields for quoted delivery fee, remote-area surcharge, disclosed total, customer consent channel/reference, consent timestamp and actor.
+  - Added a database guard that requires customer disclosure evidence before a courier shipment can enter dispatched/delivered/RTO states and makes disclosure fields immutable after dispatch.
+  - Added a dedicated save RPC that prepares the courier shipment, captures the exact coverage-snapshot quote and records the operator-entered customer consent channel/reference.
+  - Added a separate read RPC for disclosure evidence; Kotlin shipment models and repository now retrieve the quote and consent details.
+  - Shipment preparation UI previews delivery fee + remote surcharge + total before consent, displays COD and SLA terms, requires a consent channel and confirmation reference, and shows saved disclosure evidence in order detail.
+  - Manual carrier shipments remain unaffected.
+  - No order payable amount, delivery charge, paid amount, collection, settlement or accounting ledger is changed by this disclosure feature.
+- **Changed files:**
+  - `supabase/migrations/20270101650000_own_courier_delivery_fee_customer_disclosure.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Disclosure schema, guard and RPCs: `6b190c9098870213cfca511c294832c8ba0cc291` (final migration revision)
+  - Shipment disclosure contracts: `0ff20ebedd2567d15bb67250ed342623c24d3f55`
+  - Shipment disclosure repository: `5a3fb98d9ba1fba791c40002d4945faff866e03a`
+  - Customer consent UI: `2d6006c01f94b66a0b16be2f70fcaf2aea615f6f`
+  - Quote preview: `28e52379e43bf8a17310604973ec8e08ca8c7f45`
+  - Quote selection refresh: `54a163f67ca512c5b62e11d6d7d606b6d59413a5`
+  - English resources: `0cd1de362ca1a4d1dbf8d5df752a4f6fd372b22c` and `fec4bdb5f0212486253785edd1fe8fc09ea1383c`
+  - Bengali resources: `bda83d030e579d979634414e64dfb5fd2d71f0fa` and `e4509544bb8f327fa7179da8e15025a4629edabd`
+  - Master Blueprint: `103138140d76c367720cf0042440b476750dde79`
+  - Progress/handoff: recorded by this update.
+- **Policy boundary:** The disclosure total is a quote only. Whether courier fees become a customer receivable or alter the order payable requires an approved pricing/payment policy and a separate ledger workflow.
+- **Blockers / approvals:** None for quote capture and dispatch gating. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Next single task:** Implement courier manifest and pickup batch operations for prepared Own courier shipments, with immutable manifest membership snapshots, provider/route/date metadata, reason-bearing create/close events and dispatch linkage. Do not mark a shipment picked up or dispatched solely because it was added to a manifest.
