@@ -3074,4 +3074,63 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="settings_definition_reseller_orders_intake_validation">এই setting-এর validation contract সংশ্লিষ্ট feature এখনো নিবন্ধন করেনি।</string>
     <string name="settings_definition_reseller_settlement_payout_validation">এই setting-এর validation contract সংশ্লিষ্ট feature এখনো নিবন্ধন করেনি।</string>
     <string name="settings_definition_reseller_notifications_templates_validation">এই setting-এর validation contract সংশ্লিষ্ট feature এখনো নিবন্ধন করেনি।</string>
+    <string name="common_continue">চালিয়ে যান</string>
+    <string name="own_cost_baseline_retry">একই সংরক্ষণ অনুরোধ আবার চেষ্টা করুন</string>
+    <string name="own_cost_baseline_brand">OWN BUSINESS • FINANCE</string>
+    <string name="own_cost_baseline_title">ইনভেন্টরি প্রারম্ভিক মূল্যায়ন</string>
+    <string name="own_cost_baseline_description">প্রারম্ভিক স্টকের মূল্যায়নে পণ্য অধিগ্রহণ, পরিবহন, শুল্ক ও হ্যান্ডলিংয়ের প্রমাণ আলাদাভাবে সংরক্ষিত হয়। অনুমোদন স্টক পরিবর্তন করে না বা জার্নাল পোস্ট করে না।</string>
+    <string name="own_cost_baseline_back">Finance-এ ফিরে যান</string>
+    <string name="own_cost_baseline_create">প্রারম্ভিক মূল্যায়ন তৈরি করুন</string>
+    <string name="own_cost_baseline_refresh">রিফ্রেশ</string>
+    <string name="own_cost_baseline_loading">প্রারম্ভিক মূল্যায়নের ইতিহাস লোড হচ্ছে…</string>
+    <string name="own_cost_baseline_error">সমস্যা: %1$s</string>
+    <string name="own_cost_baseline_empty">এখনো কোনো প্রারম্ভিক মূল্যায়ন রেকর্ড নেই।</string>
+    <string name="own_cost_baseline_status_format">অবস্থা: %1$s • পরিমাণ: %2$s • তারিখ: %3$s • Snapshot: %4$s</string>
+    <string name="own_cost_baseline_values_format">সরাসরি অধিগ্রহণ: %1$s
+পরিবহন: %2$s
+শুল্ক: %3$s
+হ্যান্ডলিং: %4$s
+মোট মূল্য: %5$s
+প্রতি ইউনিট মূল্য: %6$s</string>
+    <string name="own_cost_baseline_source_format">উৎস: %1$s / %2$s
+প্রমাণ: %3$s
+কারণ: %4$s</string>
+    <string name="own_cost_baseline_reconciled_format">সমন্বিত পরিমাণ: %1$s • সমন্বিত মূল্য: %2$s</string>
+    <string name="own_cost_baseline_review_format">পর্যালোচনা: %1$s</string>
+    <string name="own_cost_baseline_event_format">%1$s • %2$s
+%3$s</string>
+    <string name="own_cost_baseline_submit">স্বতন্ত্র অনুমোদনের জন্য জমা দিন</string>
+    <string name="own_cost_baseline_submission_reason">জমা দেওয়ার কারণ</string>
+    <string name="own_cost_baseline_approve">পরিমাণ ও মূল্য সমন্বয়সহ অনুমোদন</string>
+    <string name="own_cost_baseline_reject">প্রত্যাখ্যান</string>
+    <string name="own_cost_baseline_product_id">Own পণ্যের ID</string>
+    <string name="own_cost_baseline_opening_quantity">প্রারম্ভিক পরিমাণ (বর্তমান স্টকের সঙ্গে মিলতে হবে)</string>
+    <string name="own_cost_baseline_valuation_date">মূল্যায়নের তারিখ (YYYY-MM-DD)</string>
+    <string name="own_cost_baseline_direct_total">সরাসরি অধিগ্রহণের মোট মূল্য</string>
+    <string name="own_cost_baseline_freight_total">পরিবহনের মোট খরচ</string>
+    <string name="own_cost_baseline_duty_total">শুল্কের মোট খরচ</string>
+    <string name="own_cost_baseline_handling_total">হ্যান্ডলিংয়ের মোট খরচ</string>
+    <string name="own_cost_baseline_source_type">উৎসের ধরন: physical_count / purchase_invoice / opening_statement / other</string>
+    <string name="own_cost_baseline_source_reference">উৎস রেফারেন্স</string>
+    <string name="own_cost_baseline_evidence_reference">প্রমাণপত্রের রেফারেন্স</string>
+    <string name="own_cost_baseline_reason">কারণ (কমপক্ষে ১০ অক্ষর)</string>
+    <string name="own_cost_baseline_create_title">Own inventory প্রারম্ভিক মূল্যায়ন তৈরি করুন</string>
+    <string name="own_cost_baseline_save_draft">খসড়া সংরক্ষণ করুন</string>
+    <string name="own_cost_baseline_review_quantity">শারীরিকভাবে সমন্বিত পরিমাণ</string>
+    <string name="own_cost_baseline_review_total">স্বতন্ত্রভাবে সমন্বিত মোট মূল্য</string>
+    <string name="own_cost_baseline_review_reason">পর্যালোচনার কারণ (কমপক্ষে ১০ অক্ষর)</string>
+    <string name="own_cost_baseline_review_approve_title">স্বতন্ত্র পরিমাণ/মূল্য সমন্বয়</string>
+    <string name="own_cost_baseline_review_reject_title">প্রারম্ভিক মূল্যায়ন প্রত্যাখ্যান</string>
+    <string name="own_cost_baseline_status_draft">খসড়া</string>
+    <string name="own_cost_baseline_status_submitted">জমা দেওয়া হয়েছে</string>
+    <string name="own_cost_baseline_status_approved">অনুমোদিত</string>
+    <string name="own_cost_baseline_status_rejected">প্রত্যাখ্যাত</string>
+    <string name="own_cost_baseline_source_physical_count">শারীরিক গণনা</string>
+    <string name="own_cost_baseline_source_purchase_invoice">ক্রয় চালান</string>
+    <string name="own_cost_baseline_source_opening_statement">প্রারম্ভিক বিবরণী</string>
+    <string name="own_cost_baseline_source_other">অন্যান্য</string>
+    <string name="own_cost_baseline_event_created">তৈরি</string>
+    <string name="own_cost_baseline_event_submitted">জমা</string>
+    <string name="own_cost_baseline_event_approved">অনুমোদিত</string>
+    <string name="own_cost_baseline_event_rejected">প্রত্যাখ্যাত</string>
 </resources>
