@@ -9996,3 +9996,47 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Next single task:** Inspect the canonical Own order pricing/discount snapshot and order-write RPC contracts, then implement a read-only promotion eligibility and margin-impact preview for approved Own coupon policies. Do not change order totals, consume usage caps, issue codes, activate promotions or infer missing discount/stacking economics. Preserve Own-only ownership and maker-checker boundaries.
 
+
+
+## 310. Own Business Marketing — Read-only coupon eligibility and quote preview (Blueprint §18.3, §11.5–11.8 / P2)
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / Marketing, Growth & Retention.
+- **Blueprint alignment:** Approved coupon rules, eligibility, usage caps, budget and stacking constraints; canonical Own order/product price snapshots.
+- **Implemented in this batch:**
+  - Added authenticated, read-only `admin_preview_own_coupon_policy` RPC for approved Own coupon policies and a cart of canonical Own product IDs/quantities.
+  - The server rejects malformed/duplicate cart lines and inactive, missing or non-Own products; it calculates subtotal from current active Own product selling prices, never from client-supplied prices.
+  - Added fixed-amount and percentage discount estimate with per-order cap, minimum-order and allowed-channel checks. Free-shipping is explicitly not priced because this cart preview does not include a verified delivery quote.
+  - Added explicit preview-only outputs: no order mutation, no coupon issuance, no usage reservation, no usage-cap consumption and no budget consumption.
+  - Added Android repository/controller integration and a quote-preview panel in Own Marketing. It accepts coupon code, channel and an Own product cart JSON, then displays subtotal, estimated discount, payable-before-delivery, eligibility blockers and untracked usage/budget status.
+  - Tightened server-side coupon policy save validation for discount value, percentage upper bound, positive budget/per-order cap, minimum order and allowed channel set.
+  - Margin impact is deliberately marked unavailable: canonical order-item snapshots contain selling price and quantity, but do not carry a verified landed-cost snapshot. The legacy product purchase-price field is not substituted for an approved landed-cost basis.
+- **Changed files:**
+  - `supabase/migrations/20270101930000_own_coupon_read_only_quote_preview.sql`
+  - `supabase/migrations/20270101920000_own_marketing_offer_policy_registry.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/domain/OwnOfferPolicyContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/data/SupabaseOwnOfferPolicyRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/presentation/OwnOfferPolicyController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/presentation/OwnOfferPolicyView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Read-only quote RPC: `e006abd499b22c8d462241125b7656923d862770`
+  - Preview domain contract: `a78673bcb8528c89ced57c9c72a898b60060a64c`
+  - Repository adapter: `85df2cdeacad99294ba753e77c385efab456082f`
+  - Controller state/action: `2632f023531e9dfee617ab20f7377dbbcaf0e636`
+  - Preview UI: `0bc2c05b7caf7d712f80b832ab289dd3021cbe6d`
+  - Activity action wiring: `128986289a47c4752090cf97914d1e315131967f`
+  - Coupon validation hardening: `65d6539335c05d79d0d14cbac548692114d76116`, `bc1b131bfdd74b44924754bace1ef22a1f22484b`
+  - Preview result formatting: `fcb5a53ca3ee5e1b7769972f5eb9aa8e8a53bf0c`
+  - Progress/handoff: this commit.
+- **Known limitations / deployment notes:**
+  - Both offer-policy and preview migrations are written but not applied. This UI requires migrations `20270101920000` and `20270101930000` after the existing marketing migrations.
+  - Usage caps and total budget consumption cannot be confirmed because no coupon redemption/budget-consumption ledger exists. The preview explicitly reports those states as not evaluated.
+  - Customer-group targeting other than all customers is blocked because no authorized customer-segment membership contract is connected to this preview.
+  - Free shipping is not estimated because delivery quote/serviceability is not part of the cart input.
+  - Margin impact is unavailable until Finance/Purchases exposes a verified, versioned landed-cost snapshot contract. No order total, discount, stock, payment or ledger was changed.
+  - No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Next single task:** Implement a verified Own landed-cost snapshot read contract for product/variant and quote context, using the existing Purchases/Inventory cost ownership and provenance. Keep it read-only and do not infer cost from the legacy `purchase_price` field or modify order prices. After that, connect the snapshot to promotion margin preview.
+
