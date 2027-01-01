@@ -8260,7 +8260,7 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Migration: `4d77512b491c73efe5d816e19efbb763f76a3356`
   - Domain model: `4c8d63fd51a73a79a7dd6580a6dc37341a002e1a`
   - Repository mapping: `7296ecf4f68d33b7f5288f7a8d2c97c48967a70f`
-  - History UI: `e9112e557ea9e4ecbf60f12699c5df38d627ca06`
+  - History UI: `32896be138053e2e8c50ebe3402513121a2a2a99` (location-label rendering update; supersedes the no-content commit)
   - Progress/handoff: recorded by this update.
 - **UI/action traceability:** Own Warehouse Directory → selected Bin → Bin Stock Allocation → Movement History → event now displays source/destination warehouse and Bin labels when applicable.
 - **Remaining work:** Stock-related audit/read surfaces outside the selected-Bin history may still need a consolidated cross-Bin ledger view. Existing aggregate inventory movement history remains its own product stock adjustment/purchase projection.
