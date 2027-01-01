@@ -236,12 +236,16 @@ begin
    raise exception 'Archive active child locations before archiving this parent' using errcode='55000';
  end if;
  if p_target_status='active' then
-   if not exists(select 1 from own_business.warehouses w where w.id=v_row.warehouse_id and w.status='active') then
+   perform 1 from own_business.warehouses w
+     where w.id=v_row.warehouse_id and w.status='active' for share;
+   if not found then
      raise exception 'Reactivate the warehouse before its locations' using errcode='55000';
    end if;
-   if v_row.parent_id is not null and not exists(
-     select 1 from own_business.warehouse_locations p where p.id=v_row.parent_id and p.status='active'
-   ) then raise exception 'Reactivate the parent location first' using errcode='55000'; end if;
+   if v_row.parent_id is not null then
+     perform 1 from own_business.warehouse_locations p
+       where p.id=v_row.parent_id and p.status='active' for share;
+     if not found then raise exception 'Reactivate the parent location first' using errcode='55000'; end if;
+   end if;
  end if;
  v_previous:=private.own_warehouse_location_snapshot(v_row);
  update own_business.warehouse_locations set status=p_target_status,version=v_row.version+1,
