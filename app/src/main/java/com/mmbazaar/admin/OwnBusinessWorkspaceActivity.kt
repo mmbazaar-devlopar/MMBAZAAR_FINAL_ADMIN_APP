@@ -1374,6 +1374,11 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 description: String, orderId: String, slaTargetAt: String?
             ) = customerController.createSupportTicket(customerKey, category, priority, subject, description, orderId, slaTargetAt)
             override fun openTicket(id: String) = customerController.openTicket(id)
+            override fun recordSupportTicketCallAttempt(
+                ticketId: String, outcome: String, durationSeconds: Int, followUpAt: String?, note: String
+            ) = customerController.recordSupportTicketCallAttempt(
+                ticketId, outcome, durationSeconds, followUpAt, note
+            )
             override fun updateTicket(id: String, status: String, assignedTo: String?, slaTargetAt: String?, reason: String) =
                 customerController.updateSupportTicket(id, status, assignedTo, slaTargetAt, reason)
             override fun createPrivacyRequest(customerKey: String, type: String, reason: String) =
