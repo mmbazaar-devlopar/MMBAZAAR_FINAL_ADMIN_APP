@@ -591,6 +591,14 @@ data class OwnOrderDetailLine(
     val lineTotal: BigDecimal
 )
 
+data class OwnOrderDestinationEvent(
+    val previousSnapshot: String,
+    val nextSnapshot: String,
+    val reason: String,
+    val actorId: String,
+    val createdAt: String
+)
+
 data class OwnOrderDetail(
     val orderId: String,
     val customerName: String,
@@ -600,6 +608,7 @@ data class OwnOrderDetail(
     val deliveryArea: String = "",
     val deliveryPostalCode: String = "",
     val deliveryDestinationVersion: Long = 1L,
+    val destinationEvents: List<OwnOrderDestinationEvent> = emptyList(),
     val notes: String,
     val status: String,
     val paymentMethod: String,
