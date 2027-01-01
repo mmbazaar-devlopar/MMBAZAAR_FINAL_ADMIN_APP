@@ -912,7 +912,7 @@ class OwnProcurementView(
             addView(note, spaced())
         }
         AlertDialog.Builder(context).setTitle(context.getString(R.string.own_procurement_ui_grn_dialog_title))
-            .setView(form).setNegativeButton("বাতিল", null)
+            .setView(form).setNegativeButton(context.getString(R.string.own_procurement_ui_cancel), null)
             .setPositiveButton(context.getString(R.string.own_procurement_ui_receipt_save)) { _, _ ->
                 val lines = fields.mapNotNull { (line, field) ->
                     val qty = field.text.toString().toIntOrNull() ?: 0
@@ -966,7 +966,7 @@ class OwnProcurementView(
             }
         }
         AlertDialog.Builder(context).setTitle(context.getString(R.string.own_procurement_ui_record_quotation_title))
-            .setView(form).setNegativeButton("বাতিল", null)
+            .setView(form).setNegativeButton(context.getString(R.string.own_procurement_ui_cancel), null)
             .setPositiveButton(context.getString(R.string.own_procurement_ui_quotation_save)) { _, _ ->
                 val lines = lineFields.mapNotNull { (line, quantity, cost) ->
                     val qty = quantity.text.toString().toIntOrNull() ?: 0
@@ -1010,7 +1010,7 @@ class OwnProcurementView(
             }
         }
         AlertDialog.Builder(context).setTitle(context.getString(R.string.own_procurement_ui_supplier_invoice_title))
-            .setView(form).setNegativeButton("বাতিল", null)
+            .setView(form).setNegativeButton(context.getString(R.string.own_procurement_ui_cancel), null)
             .setPositiveButton(context.getString(R.string.own_procurement_ui_three_way_match_save)) { _, _ ->
                 val lines = quantities.mapNotNull { (line, field) ->
                     val qty = field.text.toString().toIntOrNull() ?: 0
@@ -1181,8 +1181,8 @@ class OwnProcurementView(
         val note = input(context.getString(R.string.own_procurement_ui_notes_optional))
         val form = form(listOf(legal, display, contact, phone, email, address, terms, lead, minimum, note))
         AlertDialog.Builder(context).setTitle(context.getString(R.string.own_procurement_ui_new_vendor_title))
-            .setView(form).setNegativeButton("বাতিল", null)
-            .setPositiveButton("সংরক্ষণ") { _, _ ->
+            .setView(form).setNegativeButton(context.getString(R.string.own_procurement_ui_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_procurement_ui_save), null) { _, _ ->
                 actions.saveVendor(OwnProcurementVendorDraft(
                     legalName = legal.text.toString(),
                     displayName = display.text.toString(),
@@ -1231,7 +1231,7 @@ class OwnProcurementView(
             addView(priority, spaced())
         }
         AlertDialog.Builder(context).setTitle(context.getString(R.string.own_procurement_ui_requisition_dialog_title))
-            .setView(form).setNegativeButton("বাতিল", null)
+            .setView(form).setNegativeButton(context.getString(R.string.own_procurement_ui_cancel), null)
             .setPositiveButton(context.getString(R.string.own_procurement_ui_submit)) { _, _ ->
                 val count = quantity.text.toString().toIntOrNull() ?: 0
                 actions.createRequisition(OwnProcurementRequisitionInput(
