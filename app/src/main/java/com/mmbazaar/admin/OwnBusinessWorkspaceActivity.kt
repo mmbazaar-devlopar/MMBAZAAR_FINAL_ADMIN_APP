@@ -1442,6 +1442,13 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 financeController.closeCashDrawer(countedCash, varianceReason)
             override fun decideCashDrawerClose(decision: String, reason: String) =
                 financeController.decideCashDrawerClose(decision, reason)
+            override fun loadLegacyPaymentChannelQueue() = financeController.loadLegacyPaymentChannelQueue()
+            override fun classifyLegacyPaymentChannel(
+                record: com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnLegacyPaymentChannelRecord,
+                paymentChannel: String,
+                reason: String,
+                reverse: Boolean
+            ) = financeController.classifyLegacyPaymentChannel(record, paymentChannel, reason, reverse)
             override fun recordCashMovement(eventType: String, amount: String, reason: String) =
                 financeController.recordCashMovement(eventType, amount, reason)
             override fun openStatementImport() = showStatementImport()
