@@ -261,8 +261,8 @@ class OwnBinStockView(
                     else -> event.eventType
                 }
                 val locations = listOfNotNull(
-                    event.fromBinLabel?.let { "From: $it" },
-                    event.toBinLabel?.let { "To: $it" }
+                    event.fromBinLabel?.let { context.getString(R.string.own_bin_stock_history_from, it) },
+                    event.toBinLabel?.let { context.getString(R.string.own_bin_stock_history_to, it) }
                 ).joinToString("\n")
                 type + " • " + event.productTitle + " • " + event.quantity +
                     (if (locations.isBlank()) "" else "\n$locations") +
