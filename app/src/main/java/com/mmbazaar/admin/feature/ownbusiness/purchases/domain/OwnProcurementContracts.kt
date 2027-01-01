@@ -242,7 +242,18 @@ data class OwnPurchaseRequisitionDetail(
     val requisitionNumber: String,
     val status: String,
     val reason: String,
-    val items: List<OwnPurchaseRequisitionLine>
+    val items: List<OwnPurchaseRequisitionLine>,
+    val decisionTimeline: List<OwnRequisitionTimelineEvent> = emptyList()
+)
+
+data class OwnRequisitionTimelineEvent(
+    val eventId: String,
+    val eventType: String,
+    val actorId: String,
+    val occurredAt: String,
+    val note: String,
+    val referenceId: String?,
+    val referenceNumber: String
 )
 
 data class OwnPurchaseRequisitionLine(
