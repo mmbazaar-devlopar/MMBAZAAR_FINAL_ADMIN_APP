@@ -3257,4 +3257,5 @@ Reason: %4$s</string>
     <string name="own_inventory_brand">MM BAZAAR / OWN BUSINESS</string>
     <string name="own_bin_stock_history_from">From: %1$s</string>
     <string name="own_bin_stock_history_to">To: %1$s</string>
+    <string name="own_warehouse_brand">MM BAZAAR / OWN BUSINESS</string>
 </resources>
