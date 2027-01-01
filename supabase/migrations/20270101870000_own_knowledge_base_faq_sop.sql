@@ -288,6 +288,11 @@ declare v_result jsonb;
 begin
  if not private.can_manage_orders() then raise exception 'Own knowledge base permission required' using errcode='42501'; end if;
  select to_jsonb(a)||jsonb_build_object(
+   'published_snapshot',(select jsonb_build_object(
+     'version_no',v.version_no,'title',v.title,'summary',v.summary,'category',v.category,
+     'body_markdown',v.body_markdown,'tags',to_jsonb(v.tags))
+     from own_business.knowledge_article_versions v
+     where v.article_id=a.id and v.version_no=a.published_version),
    'events',coalesce((select jsonb_agg(jsonb_build_object(
      'event_type',e.event_type,'from_status',e.from_status,'to_status',e.to_status,
      'version_no',e.version_no,'reason',e.reason,'actor_id',e.actor_id,'created_at',e.created_at)
