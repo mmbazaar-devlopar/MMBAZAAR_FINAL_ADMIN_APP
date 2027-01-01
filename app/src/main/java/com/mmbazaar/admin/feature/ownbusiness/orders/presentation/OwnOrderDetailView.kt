@@ -162,6 +162,25 @@ class OwnOrderDetailView(
             line(context.getString(R.string.own_order_detail_customer), detail.customerName)
             line(context.getString(R.string.own_order_detail_phone), detail.phone)
             line(context.getString(R.string.own_order_detail_address), detail.address)
+            line(context.getString(R.string.own_order_detail_structured_destination),
+                listOf(detail.deliveryDistrict, detail.deliveryArea, detail.deliveryPostalCode)
+                    .filter(String::isNotBlank).joinToString(" • ").ifBlank { "—" })
+            detail.destinationEvents.forEach { event ->
+                val previous = runCatching { org.json.JSONObject(event.previousSnapshot) }.getOrNull()
+                val next = runCatching { org.json.JSONObject(event.nextSnapshot) }.getOrNull()
+                val previousLabel = listOf(
+                    previous?.optString("delivery_district").orEmpty(),
+                    previous?.optString("delivery_area").orEmpty(),
+                    previous?.optString("delivery_postal_code").orEmpty()
+                ).filter(String::isNotBlank).joinToString(" • ").ifBlank { "—" }
+                val nextLabel = listOf(
+                    next?.optString("delivery_district").orEmpty(),
+                    next?.optString("delivery_area").orEmpty(),
+                    next?.optString("delivery_postal_code").orEmpty()
+                ).filter(String::isNotBlank).joinToString(" • ").ifBlank { "—" }
+                line(context.getString(R.string.own_order_detail_destination_audit, event.createdAt),
+                    previousLabel + " → " + nextLabel + "\n" + event.reason)
+            }
             if (detail.notes.isNotBlank()) line(context.getString(R.string.own_order_detail_note), detail.notes)
             line(context.getString(R.string.own_order_detail_created_at), detail.createdAt)
             line(context.getString(R.string.own_order_detail_updated_at), detail.updatedAt)
