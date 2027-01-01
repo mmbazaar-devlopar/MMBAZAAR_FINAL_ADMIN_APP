@@ -10,6 +10,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import com.mmbazaar.admin.R
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductVariant
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductVariantHistoryEntry
@@ -43,44 +44,44 @@ class OwnProductVariantView(
         background = cardBackground()
         visibility = View.GONE
     }
-    private val sku = field("SKU *")
-    private val barcode = field("Barcode / EAN / UPC")
-    private val option1Name = field("Option 1 (যেমন Size)")
-    private val option1Value = field("Value (যেমন XL)")
-    private val option2Name = field("Option 2 (যেমন Colour)")
-    private val option2Value = field("Value (যেমন Black)")
-    private val option3Name = field("Option 3 (যেমন Model)")
-    private val option3Value = field("Value")
-    private val unit = field("Unit (piece, pair, set)")
-    private val price = field("Price override (optional)", decimal = true)
-    private val weight = field("Weight in grams (optional)", decimal = true)
-    private val length = field("Length in cm (optional)", decimal = true)
-    private val width = field("Width in cm (optional)", decimal = true)
-    private val height = field("Height in cm (optional)", decimal = true)
+    private val sku = field(context.getString(R.string.own_variant_sku))
+    private val barcode = field(context.getString(R.string.own_variant_barcode))
+    private val option1Name = field(context.getString(R.string.own_variant_option1_name))
+    private val option1Value = field(context.getString(R.string.own_variant_option_value_xl))
+    private val option2Name = field(context.getString(R.string.own_variant_option2_name))
+    private val option2Value = field(context.getString(R.string.own_variant_option_value_black))
+    private val option3Name = field(context.getString(R.string.own_variant_option3_name))
+    private val option3Value = field(context.getString(R.string.own_variant_value))
+    private val unit = field(context.getString(R.string.own_variant_unit))
+    private val price = field(context.getString(R.string.own_variant_price_override), decimal = true)
+    private val weight = field(context.getString(R.string.own_variant_weight), decimal = true)
+    private val length = field(context.getString(R.string.own_variant_length), decimal = true)
+    private val width = field(context.getString(R.string.own_variant_width), decimal = true)
+    private val height = field(context.getString(R.string.own_variant_height), decimal = true)
     private lateinit var saveButton: Button
     private var editing: OwnProductVariant? = null
     private var productId: String = ""
 
     init {
         isFillViewport = true
-        content.addView(button("← পণ্য তালিকায় ফিরুন") { actions.onBack() }, spaced())
-        content.addView(label("OWN BUSINESS  /  PRODUCT VARIANTS", 11f, AdminDesignTokens.light.textSecondary))
-        content.addView(label("SKU ও ভ্যারিয়েন্ট", 26f, AdminDesignTokens.light.textPrimary, true), spaced())
+        content.addView(button(context.getString(R.string.own_variant_back)) { actions.onBack() }, spaced())
+        content.addView(label(context.getString(R.string.own_variant_brand), 11f, AdminDesignTokens.light.textSecondary))
+        content.addView(label(context.getString(R.string.own_variant_title), 26f, AdminDesignTokens.light.textPrimary, true), spaced())
         content.addView(label(productTitle, 16f, AdminDesignTokens.light.textSecondary), spaced())
         content.addView(status, spaced())
-        content.addView(button("রিফ্রেশ") { if (productId.isNotBlank()) actions.onReload() }, spaced())
-        content.addView(button("নতুন ভ্যারিয়েন্ট যোগ করুন") { beginCreate() }, spaced())
+        content.addView(button(context.getString(R.string.own_variant_refresh)) { if (productId.isNotBlank()) actions.onReload() }, spaced())
+        content.addView(button(context.getString(R.string.own_variant_add)) { beginCreate() }, spaced())
         content.addView(list, spaced())
-        content.addView(label("পরিবর্তনের ইতিহাস", 19f, AdminDesignTokens.light.textPrimary, true), spaced())
+        content.addView(label(context.getString(R.string.own_variant_history), 19f, AdminDesignTokens.light.textPrimary, true), spaced())
         content.addView(historyList, spaced())
-        editor.addView(label("ভ্যারিয়েন্ট তথ্য", 18f, AdminDesignTokens.light.textPrimary, true))
+        editor.addView(label(context.getString(R.string.own_variant_editor_title), 18f, AdminDesignTokens.light.textPrimary, true))
         listOf(
             sku, barcode, option1Name, option1Value, option2Name, option2Value,
             option3Name, option3Value, unit, price, weight, length, width, height
         ).forEach { editor.addView(it, spaced()) }
-        saveButton = button("সংরক্ষণ করুন") { save() }
+        saveButton = button(context.getString(R.string.own_variant_save)) { save() }
         editor.addView(saveButton, spaced())
-        editor.addView(button("বাতিল") { editor.visibility = View.GONE; editing = null }, spaced())
+        editor.addView(button(context.getString(R.string.common_cancel)) { editor.visibility = View.GONE; editing = null }, spaced())
         content.addView(editor, spaced())
         addView(content)
     }
@@ -91,14 +92,14 @@ class OwnProductVariantView(
 
     fun render(state: OwnProductVariantState) {
         status.text = when {
-            state.isLoading -> "ভ্যারিয়েন্ট লোড হচ্ছে…"
-            state.permissionDenied -> "এই ভ্যারিয়েন্ট পরিচালনার অনুমতি নেই।"
+            state.isLoading -> context.getString(R.string.own_variant_loading)
+            state.permissionDenied -> context.getString(R.string.own_variant_permission_denied)
             state.error != null -> state.error
-            state.success == OwnProductVariantMessage.SAVE_SUCCEEDED -> "ভ্যারিয়েন্ট সংরক্ষণ হয়েছে।"
-            state.success == OwnProductVariantMessage.VERSION_CONFLICT -> "অন্য ব্যবহারকারী তথ্য পরিবর্তন করেছেন। রিফ্রেশ করে সর্বশেষ সংস্করণ সম্পাদনা করুন।"
-            state.success == OwnProductVariantMessage.PERMISSION_DENIED -> "এই কাজের অনুমতি নেই।"
-            state.variants.isEmpty() -> "এখনো কোনো SKU/ভ্যারিয়েন্ট নেই। প্রথম ভ্যারিয়েন্ট যোগ করুন।"
-            else -> "${state.variants.size}টি ভ্যারিয়েন্ট • সক্রিয় ${state.activeCount} • নিষ্ক্রিয় ${state.inactiveCount}"
+            state.success == OwnProductVariantMessage.SAVE_SUCCEEDED -> context.getString(R.string.own_variant_saved)
+            state.success == OwnProductVariantMessage.VERSION_CONFLICT -> context.getString(R.string.own_variant_version_conflict)
+            state.success == OwnProductVariantMessage.PERMISSION_DENIED -> context.getString(R.string.own_variant_action_denied)
+            state.variants.isEmpty() -> context.getString(R.string.own_variant_empty)
+            else -> context.getString(R.string.own_variant_count, state.variants.size, state.activeCount, state.inactiveCount)
         }
         status.setTextColor(
             if (state.error != null || state.permissionDenied ||
@@ -115,7 +116,7 @@ class OwnProductVariantView(
                 background = cardBackground()
             }
             card.addView(label(variant.sku, 17f, AdminDesignTokens.light.textPrimary, true))
-            card.addView(label("Barcode: ${variant.barcode ?: "নেই"}", 13f, AdminDesignTokens.light.textSecondary))
+            card.addView(label(context.getString(R.string.own_variant_barcode_value, variant.barcode ?: context.getString(R.string.own_variant_not_provided)), 13f, AdminDesignTokens.light.textSecondary))
             if (variant.optionValues.isNotEmpty()) {
                 card.addView(label(
                     variant.optionValues.entries.joinToString("  •  ") { "${it.key}: ${it.value}" },
@@ -124,37 +125,37 @@ class OwnProductVariantView(
             }
             card.addView(label(
                 buildString {
-                    append(if (variant.isActive) "সক্রিয়" else "নিষ্ক্রিয়")
-                    append("  •  একক: ${variant.unit}")
-                    variant.priceOverride?.let { append("  •  মূল্য: ৳${it.toPlainString()}") }
+                    append(context.getString(if (variant.isActive) R.string.own_variant_active else R.string.own_variant_inactive))
+                    append(context.getString(R.string.own_variant_unit_value, variant.unit))
+                    variant.priceOverride?.let { append(context.getString(R.string.own_variant_price_value, it.toPlainString())) }
                 },
                 13f,
                 if (variant.isActive) AdminDesignTokens.Status.success else AdminDesignTokens.Status.error
             ))
             val dimensions = listOfNotNull(
-                variant.weightGrams?.let { "ওজন ${it.toPlainString()}g" },
-                variant.lengthCm?.let { "L ${it.toPlainString()}cm" },
-                variant.widthCm?.let { "W ${it.toPlainString()}cm" },
-                variant.heightCm?.let { "H ${it.toPlainString()}cm" }
+                variant.weightGrams?.let { context.getString(R.string.own_variant_weight_value, it.toPlainString()) },
+                variant.lengthCm?.let { context.getString(R.string.own_variant_length_value, it.toPlainString()) },
+                variant.widthCm?.let { context.getString(R.string.own_variant_width_value, it.toPlainString()) },
+                variant.heightCm?.let { context.getString(R.string.own_variant_height_value, it.toPlainString()) }
             )
             if (dimensions.isNotEmpty()) card.addView(label(dimensions.joinToString(" • "), 12f, AdminDesignTokens.light.textTertiary))
-            card.addView(button("সম্পাদনা") { beginEdit(variant) }, spaced())
-            card.addView(button(if (variant.isActive) "নিষ্ক্রিয় করুন" else "সক্রিয় করুন") {
+            card.addView(button(context.getString(R.string.own_variant_edit)) { beginEdit(variant) }, spaced())
+            card.addView(button(context.getString(if (variant.isActive) R.string.own_variant_deactivate else R.string.own_variant_activate)) {
                 actions.onSave(variant.copy(isActive = !variant.isActive))
             }, spaced())
             list.addView(card, spaced())
         }
         if (state.isLoading) {
-            list.addView(label("তথ্য আনার অনুরোধ চলছে।", 13f, AdminDesignTokens.light.textSecondary))
+            list.addView(label(context.getString(R.string.own_variant_request_loading), 13f, AdminDesignTokens.light.textSecondary))
         }
         historyList.removeAllViews()
         when {
             state.isLoadingHistory ->
-                historyList.addView(label("পরিবর্তনের ইতিহাস লোড হচ্ছে…", 13f, AdminDesignTokens.light.textSecondary))
+                historyList.addView(label(context.getString(R.string.own_variant_history_loading), 13f, AdminDesignTokens.light.textSecondary))
             state.historyError != null ->
                 historyList.addView(label(state.historyError, 13f, AdminDesignTokens.Status.error))
             state.history.isEmpty() ->
-                historyList.addView(label("এখনো কোনো পরিবর্তনের ইতিহাস নেই।", 13f, AdminDesignTokens.light.textSecondary))
+                historyList.addView(label(context.getString(R.string.own_variant_history_empty), 13f, AdminDesignTokens.light.textSecondary))
             else -> state.history.take(30).forEach { entry ->
                 historyList.addView(historyCard(entry), spaced())
             }
@@ -168,21 +169,21 @@ class OwnProductVariantView(
             background = cardBackground()
         }
         val eventLabel = when (entry.eventType) {
-            "created" -> "তৈরি"
-            "activated" -> "সক্রিয় করা হয়েছে"
-            "deactivated" -> "নিষ্ক্রিয় করা হয়েছে"
-            else -> "তথ্য পরিবর্তন"
+            "created" -> context.getString(R.string.own_variant_event_created)
+            "activated" -> context.getString(R.string.own_variant_event_activated)
+            "deactivated" -> context.getString(R.string.own_variant_event_deactivated)
+            else -> context.getString(R.string.own_variant_event_updated)
         }
-        card.addView(label("$eventLabel • Version ${entry.version}", 14f, AdminDesignTokens.light.textPrimary, true))
+        card.addView(label(context.getString(R.string.own_variant_event_version, eventLabel, entry.version), 14f, AdminDesignTokens.light.textPrimary, true))
         card.addView(label(entry.occurredAt.replace("T", " ").take(19), 12f, AdminDesignTokens.light.textTertiary))
         val oldSku = entry.beforeState?.get("sku")
         val newSku = entry.afterState["sku"]
         if (oldSku != null || newSku != null) {
-            card.addView(label("SKU: ${oldSku ?: "নতুন"} → ${newSku ?: "অজানা"}", 12f, AdminDesignTokens.light.textSecondary))
+            card.addView(label(context.getString(R.string.own_variant_sku_change, oldSku ?: context.getString(R.string.own_variant_new), newSku ?: context.getString(R.string.own_variant_unknown)), 12f, AdminDesignTokens.light.textSecondary))
         }
         val options = entry.afterState["option_values"]
         if (!options.isNullOrBlank() && options != "{}") {
-            card.addView(label("Options: $options", 12f, AdminDesignTokens.light.textSecondary))
+            card.addView(label(context.getString(R.string.own_variant_options_value, options), 12f, AdminDesignTokens.light.textSecondary))
         }
         return card
     }
@@ -225,9 +226,9 @@ class OwnProductVariantView(
                 .forEach { (nameField, valueField) ->
                     val name = nameField.text.toString().trim()
                     val value = valueField.text.toString().trim()
-                    require(name.isEmpty() == value.isEmpty()) { "Option name এবং value দুটোই দিতে হবে।" }
+                    require(name.isEmpty() == value.isEmpty()) { context.getString(R.string.own_variant_validation_option_pair) }
                     if (name.isNotEmpty()) {
-                        require(name !in options) { "একই option name একাধিকবার দেওয়া যাবে না।" }
+                        require(name !in options) { context.getString(R.string.own_variant_validation_option_duplicate) }
                         options[name] = value
                     }
                 }
@@ -235,7 +236,7 @@ class OwnProductVariantView(
                 val raw = field.text.toString().trim()
                 if (raw.isEmpty()) return null
                 return raw.toBigDecimalOrNull()
-                    ?: throw IllegalArgumentException("সংখ্যার ঘরে সঠিক মান লিখুন।")
+                    ?: throw IllegalArgumentException(context.getString(R.string.own_variant_validation_number))
             }
             val draft = editing
             OwnProductVariant(
@@ -254,7 +255,7 @@ class OwnProductVariantView(
                 version = draft?.version ?: 0
             ).let(OwnProductVariantPolicy::normalize)
         } catch (failure: IllegalArgumentException) {
-            status.text = failure.message ?: "তথ্য সঠিক নয়।"
+            status.text = failure.message ?: context.getString(R.string.own_variant_validation_invalid)
             status.setTextColor(AdminDesignTokens.Status.error)
             return
         }
