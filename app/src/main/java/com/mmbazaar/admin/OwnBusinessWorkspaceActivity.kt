@@ -42,6 +42,7 @@ import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCreat
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicyDraft
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnReferralAttributionDraft
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCustomerContactVerificationDraft
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnRepeatPurchaseReminderDraft
 import com.mmbazaar.admin.feature.ownbusiness.marketing.presentation.OwnOfferPolicyController
 import com.mmbazaar.admin.feature.ownbusiness.marketing.presentation.OwnOfferPolicyView
 import com.mmbazaar.admin.integration.ownbusiness.cost.OwnCouponMarginEstimator
@@ -1549,6 +1550,14 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 offerPolicyController.recordCustomerContactVerification(draft)
             override fun recordReferralAttribution(draft: OwnReferralAttributionDraft) =
                 offerPolicyController.recordReferralAttribution(draft)
+            override fun reloadRepeatPurchasePolicies() = offerPolicyController.loadRepeatPurchasePolicies()
+            override fun selectRepeatPurchasePolicy(policyId: String) = offerPolicyController.selectRepeatPurchasePolicy(policyId)
+            override fun saveRepeatPurchasePolicy(policyId: String?, expectedVersion: Long?, draft: OwnRepeatPurchaseReminderDraft) =
+                offerPolicyController.saveRepeatPurchasePolicy(policyId, expectedVersion, draft)
+            override fun transitionRepeatPurchasePolicy(action: String, reason: String) =
+                offerPolicyController.transitionRepeatPurchasePolicy(action, reason)
+            override fun previewRepeatPurchaseReminder(policyId: String, customerKey: String, channel: String) =
+                offerPolicyController.previewRepeatPurchaseReminder(policyId, customerKey, channel)
             override fun clearSelection() = offerPolicyController.clearSelection()
         })
         view.attachOfferPolicySection(policyView)
