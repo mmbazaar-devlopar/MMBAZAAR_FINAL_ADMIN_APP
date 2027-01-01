@@ -189,7 +189,15 @@ data class OwnPurchaseOrderDetail(
     val handlingCost: BigDecimal,
     val otherCost: BigDecimal,
     val items: List<OwnPurchaseOrderLine>,
-    val sourceRfqReference: OwnPurchaseOrderSourceRfqReference? = null
+    val sourceRfqReference: OwnPurchaseOrderSourceRfqReference? = null,
+    val sourceRequisitionReference: OwnPurchaseOrderSourceRequisitionReference? = null
+)
+
+data class OwnPurchaseOrderSourceRequisitionReference(
+    val requisitionId: String,
+    val requisitionNumber: String,
+    val status: String,
+    val createdAt: String
 )
 
 data class OwnPurchaseOrderSourceRfqReference(
