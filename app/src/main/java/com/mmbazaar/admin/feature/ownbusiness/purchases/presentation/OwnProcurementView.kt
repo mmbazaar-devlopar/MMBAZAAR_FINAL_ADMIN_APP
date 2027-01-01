@@ -376,14 +376,49 @@ class OwnProcurementView(
             panel.addView(button(context.getString(R.string.own_procurement_ui_register_invoice)) { showInvoiceRegisterDialog(po) }, spaced())
             details.addView(panel, spaced())
         }
+        if (state.goodsReceiptDetailLoading) {
+            details.addView(label(context.getString(R.string.own_procurement_ui_grn_detail_loading), 12f, MUTED), spaced())
+        }
         state.goodsReceiptDetail?.let { grn ->
             val panel = card()
             panel.addView(label(context.getString(R.string.own_procurement_ui_grn_title, grn.grnNumber, procurementStatusLabel(grn.status)), 15f, INK, true))
+            panel.addView(label(context.getString(R.string.own_procurement_ui_grn_inventory_provenance_title), 14f, INK, true), spaced())
             grn.items.forEach { line ->
                 panel.addView(label(
                     context.getString(R.string.own_procurement_ui_grn_line, line.productTitle, line.receivedQuantity, line.acceptedQuantity, line.rejectedQuantity, procurementStatusLabel(line.inspectionStatus)),
                     12f, MUTED
-                ))
+                ), spaced())
+                line.inventoryPosting?.let { posting ->
+                    panel.addView(label(
+                        context.getString(
+                            R.string.own_procurement_ui_grn_inventory_posted,
+                            posting.ledgerEntryId,
+                            posting.quantity,
+                            posting.unitCost.toPlainString(),
+                            posting.totalCost?.toPlainString() ?: context.getString(R.string.own_procurement_ui_not_available)
+                        ), 12f, INK, true
+                    ))
+                    if (posting.quantity != line.acceptedQuantity) {
+                        panel.addView(label(context.getString(R.string.own_procurement_ui_grn_inventory_quantity_mismatch), 11f, DANGER, true))
+                    }
+                    if (posting.vendorName.isNotBlank()) {
+                        panel.addView(label(context.getString(R.string.own_procurement_ui_grn_inventory_vendor, posting.vendorName), 11f, MUTED))
+                    }
+                    if (posting.invoiceReference.isNotBlank()) {
+                        panel.addView(label(context.getString(R.string.own_procurement_ui_grn_inventory_invoice, posting.invoiceReference), 11f, MUTED))
+                    }
+                    panel.addView(label(context.getString(R.string.own_procurement_ui_grn_inventory_created, posting.createdAt, posting.createdBy), 11f, MUTED))
+                } ?: run {
+                    val message = if (line.acceptedQuantity > 0) {
+                        R.string.own_procurement_ui_grn_inventory_missing
+                    } else {
+                        R.string.own_procurement_ui_grn_inventory_no_accepted_quantity
+                    }
+                    panel.addView(label(context.getString(message), 11f, if (line.acceptedQuantity > 0) DANGER else MUTED, line.acceptedQuantity > 0))
+                }
+                if (line.inspectionNote.isNotBlank()) {
+                    panel.addView(label(context.getString(R.string.own_procurement_ui_grn_inspection_note, line.inspectionNote), 11f, MUTED))
+                }
             }
             if (grn.status == "inspection_pending") {
                 panel.addView(button(context.getString(R.string.own_procurement_ui_complete_inspection)) { showInspectionDialog(grn) }, spaced())
