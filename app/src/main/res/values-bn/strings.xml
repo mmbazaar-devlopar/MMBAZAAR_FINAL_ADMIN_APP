@@ -2761,4 +2761,10 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_courier_performance_claims">কুরিয়ার ক্লেইম: %1$dটি</string>
     <string name="own_courier_performance_finance">COD batch: %1$dটি • ফি পার্থক্য: %2$s • রেমিট্যান্স পার্থক্য: %3$s • অনুমোদিত ক্লেইম: %4$s • আদায়: %5$s</string>
     <string name="own_courier_performance_coverage">কভারেজ: %1$s %2$s • %3$dটি শিপমেন্ট • %4$s</string>
+
+    <string name="own_order_intake_delivery_district">ডেলিভারি জেলা / শহর</string>
+    <string name="own_order_intake_delivery_area">ডেলিভারি এলাকা / লোকালিটি (ঐচ্ছিক)</string>
+    <string name="own_order_intake_delivery_postal_code">ডেলিভারি পোস্টাল কোড (ঐচ্ছিক)</string>
+    <string name="own_order_detail_courier_destination">গন্তব্য: %1$s • %2$s • %3$s</string>
+    <string name="own_order_detail_courier_destination_required">এই অর্ডারে structured delivery district নেই। সাধারণ ঠিকানা থেকে কুরিয়ার সার্ভিসযোগ্যতা অনুমান করা যাবে না। কুরিয়ার বাছাইয়ের আগে অর্ডারের গন্তব্য আপডেট করুন।</string>
 </resources>
