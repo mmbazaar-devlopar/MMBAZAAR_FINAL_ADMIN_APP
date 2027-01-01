@@ -465,6 +465,7 @@
     <string name="own_nav_create_order">নতুন অর্ডার তৈরি</string>
     <string name="own_nav_customers">গ্রাহক তালিকা</string>
     <string name="own_nav_knowledge_base">Knowledge Base ও SOP</string>
+    <string name="route.own.knowledge_base">Knowledge Base ও SOP</string>
     <string name="own_nav_finance_section">FINANCE</string>
     <string name="own_nav_finance">ফাইন্যান্স ও খরচ</string>
     <string name="own_nav_settings">Settings &amp; Control Center</string>
