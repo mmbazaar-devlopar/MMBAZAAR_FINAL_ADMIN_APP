@@ -105,6 +105,18 @@ class OwnOrderDetailView(
             trackingReference: String, routeCode: String, pickupScheduledAt: String,
             notes: String, reason: String
         )
+        fun recordPackageRtoReattemptTrackingEvent(
+            orderId: String, reattemptId: String, expectedVersion: Long,
+            eventType: String, location: String, description: String, occurredAt: String
+        )
+        fun dispatchPackageRtoReattempt(
+            orderId: String, reattemptId: String, expectedVersion: Long,
+            dispatchReference: String, reason: String
+        )
+        fun recordPackageRtoReattemptAttempt(
+            orderId: String, reattemptId: String, expectedVersion: Long, outcome: String,
+            recipientName: String, receiverPhone: String, evidenceReference: String, note: String, reason: String
+        )
         fun cancelOrder(orderId: String, reason: String)
         fun receiveStockRecovery(
             orderId: String, source: String, reason: String, evidenceReference: String,
@@ -464,8 +476,49 @@ class OwnOrderDetailView(
                                         reattempt.pickupConfirmationReference, reattempt.pickupConfirmedAt
                                     )
                                 } else "",
-                                11f, if (reattempt.status == "pickup_confirmed") SUCCESS else MUTED
+                                11f, if (reattempt.status in setOf("pickup_confirmed", "dispatched", "delivered")) SUCCESS else MUTED
                             ), spaced())
+                            if (reattempt.status == "pickup_confirmed") {
+                                content.addView(button(context.getString(R.string.own_order_detail_package_rto_reattempt_dispatch)) {
+                                    requestPackageRtoReattemptDispatch(reattempt)
+                                }.apply { isEnabled = !shipmentBusy }, spaced())
+                            }
+                            if (reattempt.status in setOf("pickup_confirmed", "dispatched")) {
+                                content.addView(button(context.getString(R.string.own_order_detail_package_rto_reattempt_tracking)) {
+                                    requestPackageRtoReattemptTrackingEvent(reattempt)
+                                }.apply { isEnabled = !shipmentBusy }, spaced())
+                            }
+                            if (reattempt.status == "dispatched") {
+                                content.addView(button(context.getString(R.string.own_order_detail_package_rto_reattempt_delivery_attempt)) {
+                                    requestPackageRtoReattemptDeliveryAttempt(reattempt)
+                                }.apply { isEnabled = !shipmentBusy }, spaced())
+                            }
+                            if (reattempt.status == "delivered") {
+                                content.addView(text(
+                                    context.getString(
+                                        R.string.own_order_detail_package_rto_reattempt_delivered,
+                                        reattempt.receivedBy, reattempt.deliveryProofReference
+                                    ), 11f, SUCCESS
+                                ), spaced())
+                            }
+                            reattempt.trackingEvents.forEach { event ->
+                                content.addView(text(
+                                    context.getString(
+                                        R.string.own_order_detail_package_rto_reattempt_event,
+                                        event.eventType, event.eventLocation, event.occurredAt, event.description
+                                    ), 10f, MUTED
+                                ), spaced())
+                            }
+                            reattempt.attempts.forEach { attempt ->
+                                content.addView(text(
+                                    context.getString(
+                                        R.string.own_order_detail_package_rto_reattempt_attempt,
+                                        attempt.attemptNumber, attempt.outcome, attempt.attemptedAt
+                                    ) + "\n" + attempt.reason +
+                                        attempt.evidenceReference.takeIf(String::isNotBlank)?.let { "\n" + it }.orEmpty(),
+                                    10f, MUTED
+                                ), spaced())
+                            }
                         }
                         packageItem.attempts.forEach { attempt ->
                             content.addView(text(
@@ -1430,6 +1483,113 @@ class OwnOrderDetailView(
                 } else actions.createPackageRtoReattempt(
                     orderId, packageItem.packageId, packageItem.version,
                     trackingValue, routeValue, pickupValue, notes.text.toString(), reasonValue
+                )
+            }.show()
+    }
+
+    private fun requestPackageRtoReattemptDispatch(
+        reattempt: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnPackageRtoReattempt
+    ) {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(4))
+        }
+        val reference = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_package_rto_reattempt_dispatch_reference)
+        }
+        val reason = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_package_rto_reattempt_reason)
+            minLines = 2
+        }
+        panel.addView(reference)
+        panel.addView(reason)
+        AlertDialog.Builder(context).setTitle(R.string.own_order_detail_package_rto_reattempt_dispatch)
+            .setView(panel).setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.common_save) { _, _ ->
+                val referenceValue = reference.text.toString().trim()
+                val reasonValue = reason.text.toString().trim()
+                if (referenceValue.isBlank() || reasonValue.length !in 3..2000) {
+                    AlertDialog.Builder(context).setMessage(R.string.own_order_detail_package_rto_reattempt_validation)
+                        .setPositiveButton(R.string.common_ok, null).show()
+                } else actions.dispatchPackageRtoReattempt(
+                    orderId, reattempt.reattemptId, reattempt.version, referenceValue, reasonValue
+                )
+            }.show()
+    }
+
+    private fun requestPackageRtoReattemptTrackingEvent(
+        reattempt: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnPackageRtoReattempt
+    ) {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(4))
+        }
+        val eventType = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(
+                context, android.R.layout.simple_spinner_dropdown_item,
+                listOf("in_transit", "out_for_delivery", "delivery_failed", "delivery_exception",
+                    "delivered", "returned_to_origin", "other")
+            )
+        }
+        val location = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_tracking_location_hint)
+        }
+        val description = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_tracking_description_hint)
+            minLines = 2
+        }
+        listOf(eventType, location, description).forEach { panel.addView(it) }
+        AlertDialog.Builder(context).setTitle(R.string.own_order_detail_package_rto_reattempt_tracking)
+            .setView(panel).setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.common_save) { _, _ ->
+                val descriptionValue = description.text.toString().trim()
+                if (descriptionValue.isBlank()) {
+                    description.error = context.getString(R.string.own_order_detail_tracking_description_required)
+                } else actions.recordPackageRtoReattemptTrackingEvent(
+                    orderId, reattempt.reattemptId, reattempt.version,
+                    eventType.selectedItem?.toString().orEmpty(), location.text.toString(),
+                    descriptionValue, java.time.Instant.now().toString()
+                )
+            }.show()
+    }
+
+    private fun requestPackageRtoReattemptDeliveryAttempt(
+        reattempt: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnPackageRtoReattempt
+    ) {
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(4))
+        }
+        val outcome = android.widget.Spinner(context).apply {
+            adapter = android.widget.ArrayAdapter(
+                context, android.R.layout.simple_spinner_dropdown_item,
+                listOf("delivered", "failed", "recipient_unavailable", "address_issue", "refused", "return_to_origin")
+            )
+        }
+        fun field(hint: Int) = EditText(context).apply { this.hint = context.getString(hint) }
+        val recipient = field(R.string.own_order_detail_package_attempt_recipient)
+        val phone = field(R.string.own_order_detail_package_attempt_phone).apply {
+            inputType = android.text.InputType.TYPE_CLASS_PHONE
+        }
+        val evidence = field(R.string.own_order_detail_package_attempt_evidence_hint)
+        val note = field(R.string.own_order_detail_package_attempt_note)
+        val reason = field(R.string.own_order_detail_package_attempt_reason).apply { minLines = 2 }
+        listOf(outcome, recipient, phone, evidence, note, reason).forEach { panel.addView(it, spaced()) }
+        AlertDialog.Builder(context).setTitle(R.string.own_order_detail_package_rto_reattempt_delivery_attempt)
+            .setView(ScrollView(context).apply { addView(panel) })
+            .setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.common_save) { _, _ ->
+                val selected = outcome.selectedItem?.toString().orEmpty()
+                val recipientValue = recipient.text.toString().trim()
+                val evidenceValue = evidence.text.toString().trim()
+                val reasonValue = reason.text.toString().trim()
+                if (reasonValue.isBlank() ||
+                    (selected == "delivered" && (recipientValue.isBlank() || evidenceValue.isBlank()))) {
+                    AlertDialog.Builder(context).setMessage(R.string.own_order_detail_package_attempt_validation)
+                        .setPositiveButton(R.string.common_ok, null).show()
+                } else actions.recordPackageRtoReattemptAttempt(
+                    orderId, reattempt.reattemptId, reattempt.version, selected,
+                    recipientValue, phone.text.toString(), evidenceValue, note.text.toString(), reasonValue
                 )
             }.show()
     }
