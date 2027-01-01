@@ -2721,4 +2721,5 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_order_detail_tracking_location_hint">বর্তমান অবস্থান (ঐচ্ছিক)</string>
     <string name="own_order_detail_tracking_description_hint">ট্র্যাকিং আপডেটের বিবরণ</string>
     <string name="own_order_detail_tracking_description_required">ট্র্যাকিং আপডেটের বিবরণ লিখুন।</string>
+    <string name="own_finance_ui_cod_expected_fee_variance">চুক্তি অনুযায়ী COD ফি: %1$s • প্রকৃত ফি পার্থক্য: %2$s</string>
 </resources>
