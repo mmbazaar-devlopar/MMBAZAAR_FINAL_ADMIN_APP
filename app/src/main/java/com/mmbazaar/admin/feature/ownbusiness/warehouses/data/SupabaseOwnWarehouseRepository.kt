@@ -5,6 +5,7 @@ import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRestGateway
 import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouse
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseDraft
+import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseEvent
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseRepository
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseSnapshot
 import org.json.JSONArray
@@ -39,6 +40,41 @@ class SupabaseOwnWarehouseRepository(
             totalCount = root.optInt("total_count", warehouses.size),
             truncated = root.optBoolean("truncated", false)
         )
+    }
+
+    override suspend fun loadHistory(warehouseId: String, limit: Int): List<OwnWarehouseEvent> {
+        require(UUID.fromString(warehouseId).toString() == warehouseId.lowercase())
+        require(limit in 1..100)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = HISTORY_RPC,
+                body = JSONObject()
+                    .put("p_warehouse_id", warehouseId)
+                    .put("p_limit", limit)
+                    .toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+        val rows = JSONObject(response.body).optJSONArray("events") ?: JSONArray()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val eventId = row.optString("event_id").trim()
+                if (eventId.isBlank()) continue
+                add(
+                    OwnWarehouseEvent(
+                        eventId = eventId,
+                        eventType = row.optString("event_type"),
+                        previousSnapshot = row.optJSONObject("previous_snapshot")?.toString(),
+                        nextSnapshot = row.optJSONObject("next_snapshot")?.toString().orEmpty(),
+                        reason = row.optString("reason"),
+                        actorId = row.optString("actor_id"),
+                        createdAt = row.optString("created_at")
+                    )
+                )
+            }
+        }
     }
 
     override suspend fun save(
@@ -149,5 +185,6 @@ class SupabaseOwnWarehouseRepository(
         const val LIST_RPC = "/rest/v1/rpc/admin_list_own_warehouses"
         const val SAVE_RPC = "/rest/v1/rpc/admin_save_own_warehouse"
         const val TRANSITION_RPC = "/rest/v1/rpc/admin_transition_own_warehouse"
+        const val HISTORY_RPC = "/rest/v1/rpc/admin_get_own_warehouse_history"
     }
 }
