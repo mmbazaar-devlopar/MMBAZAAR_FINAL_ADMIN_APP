@@ -68,7 +68,8 @@ Deno.serve(async (request: Request) => {
     return reply({ error: "Courier tracking event fields are invalid" }, 400);
   }
 
-  const secret = Deno.env.get("OWN_COURIER_WEBHOOK_SECRET_" + courierCode) || "";
+  const secretSuffix = courierCode.replace(/[^A-Z0-9]/g, "_");
+  const secret = Deno.env.get("OWN_COURIER_WEBHOOK_SECRET_" + secretSuffix) || "";
   if (secret.length < 32) {
     return reply({ error: "Courier webhook signing secret is not configured" }, 503);
   }
