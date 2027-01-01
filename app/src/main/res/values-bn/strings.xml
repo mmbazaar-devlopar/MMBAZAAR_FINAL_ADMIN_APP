@@ -2426,4 +2426,15 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_order_detail_label_ordered_picked">অর্ডার: %1$d • পিক করা হয়েছে: %2$d</string>
     <string name="own_procurement_ui_po_receipt_history_load_more">পুরোনো পণ্য গ্রহণের ইতিহাস দেখুন</string>
     <string name="own_procurement_ui_po_receipt_history_loading_more">পুরোনো পণ্য গ্রহণের ইতিহাস লোড হচ্ছে…</string>
+
+    <string name="own_procurement_ui_grn_detail_loading">Goods Receipt ও Inventory evidence লোড হচ্ছে…</string>
+    <string name="own_procurement_ui_grn_inventory_provenance_title">ইনভেন্টরি লেজার সূত্র</string>
+    <string name="own_procurement_ui_grn_inventory_posted">লেজার এন্ট্রি %1$s • পোস্টকৃত পরিমাণ %2$d • একক খরচ ৳ %3$s • মোট ৳ %4$s</string>
+    <string name="own_procurement_ui_grn_inventory_missing">Accepted quantity আছে, কিন্তু সংযুক্ত Inventory Ledger entry পাওয়া যায়নি। Reconciliation প্রয়োজন।</string>
+    <string name="own_procurement_ui_grn_inventory_no_accepted_quantity">কোনো accepted quantity নেই; তাই Inventory posting প্রত্যাশিত নয়।</string>
+    <string name="own_procurement_ui_grn_inventory_quantity_mismatch">Ledger quantity এবং GRN-এর accepted quantity মিলছে না। Reconciliation evidence পর্যালোচনা করুন।</string>
+    <string name="own_procurement_ui_grn_inventory_vendor">Ledger-এ সংরক্ষিত Vendor: %1$s</string>
+    <string name="own_procurement_ui_grn_inventory_invoice">Ledger Invoice Reference: %1$s</string>
+    <string name="own_procurement_ui_grn_inventory_created">Ledger তৈরি: %1$s • Actor: %2$s</string>
+    <string name="own_procurement_ui_grn_inspection_note">Inspection নোট: %1$s</string>
 </resources>
