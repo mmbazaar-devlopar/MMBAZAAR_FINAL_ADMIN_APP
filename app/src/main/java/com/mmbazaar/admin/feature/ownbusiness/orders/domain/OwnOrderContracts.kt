@@ -443,7 +443,11 @@ data class OwnOrderShipment(
     val deliveredAt: String,
     val deliveryProofReference: String,
     val receivedBy: String,
-    val deliveryProofAttachmentId: String = ""
+    val deliveryProofAttachmentId: String = "",
+    val courierId: String = "",
+    val courierCoverageId: String = "",
+    val courierSnapshot: String = "",
+    val courierCoverageSnapshot: String = ""
 )
 
 data class OwnOrderShipmentEvent(
@@ -481,7 +485,9 @@ data class OwnOrderShipmentDraft(
     val carrierContact: String,
     val trackingReference: String,
     val trackingUrl: String,
-    val dispatchNote: String
+    val dispatchNote: String,
+    val courierId: String? = null,
+    val courierCoverageId: String? = null
 )
 
 data class OwnOrderFulfilmentItem(
