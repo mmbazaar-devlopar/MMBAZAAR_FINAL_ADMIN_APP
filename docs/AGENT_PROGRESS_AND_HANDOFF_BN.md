@@ -7693,3 +7693,34 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Commit SHA:** migration `80e65a293d0fd47090ab81c712583a91a1f8c012`; progress/handoff commit recorded by this update.
 - **Known limitations:** The migration is written but not applied. No EXPLAIN/query-plan execution, database query, build, compile, test, lint, audit, check, verification, CI/workflow, APK build or runtime operation was performed, as required by `PROJECT_GUIDE.md` CODE ONLY policy. The index choice is based on static query-predicate and migration-definition review, not measured production plans. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Next single task:** Continue Own Business procurement integrity from the Master Blueprint and latest main-branch code; inspect the next incomplete P0/P1 procurement capability and implement one bounded, read-only or workflow-safe feature batch. Do not begin Supplier or Reseller work before the Own Business completion gate.
+
+## 257. Own Business PO expected inbound visibility
+
+- **Updated at:** 2027-01-01 12:49 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Procurement, Blueprint Section 6.4 and 6.7.
+- **Blueprint alignment:** Purchase Order captures a promised/expected delivery date and expected inbound tracking. This batch exposes the existing PO expected date as read-only context; it does not create an appointment or alter delivery policy.
+- **Implemented:**
+  - Extended `OwnPurchaseOrderDetail` with nullable `expectedAt`, preserving a default for existing call sites.
+  - Mapped the existing `expected_at` field returned by the authenticated PO detail RPC into the typed domain contract.
+  - Displayed the expected inbound timestamp on the PO detail screen only when the source field is present and nonblank.
+  - Added separate English and Bengali resource strings.
+  - No schema, RPC signature, PO status, delivery appointment, supplier communication, receipt, inventory, payable or accounting record was changed.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Domain contract: `7ea637f21b1db89f76635258a4ee3471b44d3f07`
+  - Repository mapping: `259907e604f5082a925a3208b94e7b1660b8ab7d`
+  - PO detail UI: `29b7589849d9756e1a996e44192fe7f9599a57aa`
+  - English resources: `36ae837450d0c80c21c8beba9ae0a0a4f561d306`
+  - Bengali resources: `b8df0b699cef11f54aebc632111027cd0e395fc5`
+  - Progress/handoff: this documentation update.
+- **UI/action traceability:** Own Business → Procurement → Purchase Order detail → Expected inbound date. Read-only; no new mutation action.
+- **Known limitations:** This code assumes the existing PO detail RPC returns the persisted `expected_at` field via `to_jsonb(po)`, as the current SQL read model does. No build, compile, test, lint, audit, check, verification, database query, CI/workflow, migration execution, APK build or runtime operation was performed under `PROJECT_GUIDE.md` CODE ONLY policy. Status remains `CODE_WRITTEN_NOT_TESTED`; no runtime or production-readiness claim is made.
+- **Next single task:** Inspect the existing Own Purchase Order lifecycle and audit schema for source-backed PO revision history. Add a read-only, permission-checked, paginated PO change timeline only if the existing audit records provide stable event identity, actor, timestamp, action and reason. Do not invent cancellation eligibility or revision policy; record those as business-rule blockers if absent.
+
