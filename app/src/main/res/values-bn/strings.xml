@@ -2444,4 +2444,5 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_po_receipt_no_posting_expected">Accepted quantity শূন্য হওয়ায় inventory posting প্রত্যাশিত নয়।</string>
     <string name="own_procurement_ui_po_item_reconciliation">গৃহীত: %1$d • লেজারে পোস্ট: %2$d • বাতিল: %3$d • GRN লাইন: %4$d</string>
     <string name="own_procurement_ui_po_item_reconciliation_warning">সমন্বয় সতর্কতা: %1$dটি গৃহীত লাইনে Ledger link নেই; %2$dটি লাইনে Posted quantity অমিল।</string>
+    <string name="own_procurement_ui_po_item_received_quantity_check">PO-তে প্রাপ্ত: %1$d • GRN-এ মোট প্রাপ্ত: %2$d • পার্থক্য: %3$d</string>
 </resources>
