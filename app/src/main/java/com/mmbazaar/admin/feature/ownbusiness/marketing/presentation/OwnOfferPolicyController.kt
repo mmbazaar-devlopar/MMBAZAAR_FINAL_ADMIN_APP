@@ -87,7 +87,7 @@ class OwnOfferPolicyController(
 
     fun open(policyId: String) {
         val request = ++generation
-        mutable.value = mutable.value.copy(loading = true, error = null)
+        mutable.value = mutable.value.copy(loading = true, error = null, qualificationPreview = null)
         scope.launch {
             try {
                 val policy = repository.get(policyId)
