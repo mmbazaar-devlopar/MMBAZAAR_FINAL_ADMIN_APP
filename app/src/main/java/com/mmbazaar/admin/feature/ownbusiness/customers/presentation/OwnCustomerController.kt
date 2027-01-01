@@ -177,9 +177,9 @@ class OwnCustomerController(
         }
 
     fun reviewCustomerMerge(
-        id: String, approve: Boolean, reason: String, resolutionJson: String = "{}"
+        id: String, expectedVersion: Long, approve: Boolean, reason: String, resolutionJson: String = "{}"
     ) = mutateCrm("Customer merge review সম্পন্ন হয়েছে।") {
-        repository.reviewCustomerMerge(id, approve, reason, resolutionJson)
+        repository.reviewCustomerMerge(id, expectedVersion, approve, reason, resolutionJson)
         id
     }
 
