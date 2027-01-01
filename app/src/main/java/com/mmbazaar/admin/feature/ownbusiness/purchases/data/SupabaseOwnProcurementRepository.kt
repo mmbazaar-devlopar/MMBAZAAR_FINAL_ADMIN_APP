@@ -105,7 +105,7 @@ class SupabaseOwnProcurementRepository(
         } }
         return callScalar(ISSUE_PO_RPC, JSONObject()
             .put("p_requisition_id", input.requisitionId).put("p_vendor_id", input.vendorId)
-            .put("p_items", items).put("p_expected_at", input.expectedAt)
+            .put("p_items", items).put("p_warehouse_id", input.warehouseId).put("p_expected_at", input.expectedAt)
             .put("p_freight_cost", input.freightCost).put("p_handling_cost", input.handlingCost)
             .put("p_other_cost", input.otherCost).put("p_notes", input.notes.trim()))
     }
@@ -189,9 +189,10 @@ class SupabaseOwnProcurementRepository(
         }
     }
 
-    override suspend fun awardQuotation(quotationId: String, notes: String): String =
+    override suspend fun awardQuotation(quotationId: String, warehouseId: String, notes: String): String =
         callScalar(AWARD_QUOTATION_RPC, JSONObject()
-            .put("p_quotation_id", quotationId).put("p_notes", notes.trim()))
+            .put("p_quotation_id", quotationId).put("p_warehouse_id", warehouseId)
+            .put("p_notes", notes.trim()))
 
     override suspend fun reviewSupplierInvoice(invoiceId: String, approve: Boolean, reason: String) {
         callJson(REVIEW_INVOICE_RPC, JSONObject().put("p_invoice_id", invoiceId)
@@ -255,6 +256,29 @@ class SupabaseOwnProcurementRepository(
                     createdAt = source.optString("created_at")
                 )
         }
+
+        val deliveryAddressSnapshot = row.optJSONObject("delivery_address_snapshot")?.let { address ->
+            val warehouseId = address.optString("warehouse_id").trim()
+            val warehouseCode = address.optString("warehouse_code").trim()
+            val warehouseName = address.optString("warehouse_name").trim()
+            if (warehouseId.isBlank() || warehouseCode.isBlank() || warehouseName.isBlank()) null else
+                OwnPurchaseOrderDeliveryAddressSnapshot(
+                    warehouseId = warehouseId,
+                    warehouseCode = warehouseCode,
+                    warehouseName = warehouseName,
+                    addressLine1 = address.optString("address_line1"),
+                    addressLine2 = address.optString("address_line2"),
+                    area = address.optString("area"),
+                    city = address.optString("city"),
+                    district = address.optString("district"),
+                    postalCode = address.optString("postal_code"),
+                    countryCode = address.optString("country_code"),
+                    receivingContactName = address.optString("receiving_contact_name"),
+                    receivingContactPhone = address.optString("receiving_contact_phone"),
+                    warehouseVersion = address.optLong("warehouse_version"),
+                    capturedAt = address.optString("captured_at")
+                )
+        }
         val receiptHistory = mapReceiptHistory(row.optJSONArray("receipt_history"))
         val receivedQuantitySummaryJson = row.optJSONObject("received_quantity_reconciliation_summary") ?: JSONObject()
         val receivedQuantitySummary = OwnPurchaseOrderReceivedQuantityReconciliationSummary(
@@ -287,7 +311,8 @@ class SupabaseOwnProcurementRepository(
             receiptHistory = receiptHistory,
             inventoryProvenanceSummary = provenanceSummary,
             receivedQuantityReconciliationSummary = receivedQuantitySummary,
-            expectedAt = row.optString("expected_at").trim().takeIf(String::isNotBlank)
+            expectedAt = row.optString("expected_at").trim().takeIf(String::isNotBlank),
+            deliveryAddressSnapshot = deliveryAddressSnapshot
         )
     }
 
