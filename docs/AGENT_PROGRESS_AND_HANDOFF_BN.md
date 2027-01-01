@@ -10624,3 +10624,24 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None. No package state transition, courier SLA/fee snapshot, COD fee, RTO or delivery evidence rule was changed.
 - **Next agent task:** Localize Own Order Detail courier claims, customer return logistics, refund approval and stock recovery flows. Preserve finance approval authority, evidence references, return logistics transitions, stock receipt/QC and inventory ledger invariants. Do not run build/test/check/audit/verification.
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
+
+
+## 94. Own courier coverage snapshot formatting completion
+
+- **Updated at:** 2027-01-02 10:55 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E08 Own Orders → Courier Quote / Coverage Snapshot
+- **Implemented:**
+  - Replaced the remaining concatenated English courier coverage snapshot summary with a resource-backed format string already added in Batch 93.
+  - Delivery fee, currency, remote-area surcharge, COD fixed/percentage fee and min/max SLA remain bound to the exact immutable snapshot fields.
+  - Preserved courier quote snapshot contents and all customer consent/dispatch guards.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Order Detail UI: a88f9c034fd8e90bb6b547271c2954962c034bd9
+  - Progress handoff: pending
+- **Remaining work:** Courier claims, return logistics, refund approvals, stock recovery, attachments and audit/dialog copy remain.
+- **Blockers / approvals:** None. No quote calculation, COD fee or SLA value changed.
+- **Next agent task:** Continue Own Order Detail courier claims, customer return logistics, refund approval and stock recovery localization. Do not run build/test/check/audit/verification.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
