@@ -99,6 +99,7 @@ interface OwnProcurementRepository {
     suspend fun fetchRfqDetail(id: String): OwnPurchaseRfqDetail
     suspend fun fetchSupplierPayables(status: String = "all", offset: Int = 0, limit: Int = 50): List<OwnSupplierPayable>
     suspend fun fetchSupplierPayableDetail(id: String): OwnSupplierPayableDetail
+    suspend fun fetchSupplierPayableEventPage(payableId: String, beforeCreatedAt: String? = null, beforeId: String? = null, limit: Int = 30): OwnSupplierPayableEventPage
     suspend fun recordSupplierPayablePayment(input: OwnSupplierPayablePaymentInput): String
 }
 
@@ -339,6 +340,13 @@ data class OwnSupplierPayableDetail(
     val paymentEventDelta: BigDecimal,
     val paymentEventsReconciled: Boolean,
     val invoiceSnapshotReconciliation: OwnSupplierInvoiceSnapshotReconciliation?
+)
+
+data class OwnSupplierPayableEventPage(
+    val events: List<OwnSupplierPayableEvent>,
+    val hasMore: Boolean,
+    val nextCreatedAt: String?,
+    val nextId: String?
 )
 
 data class OwnSupplierPayablePaymentInput(
