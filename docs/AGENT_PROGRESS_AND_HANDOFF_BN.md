@@ -10364,3 +10364,29 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None. No warehouse hierarchy, bin placement, stock ownership or archival policy changed.
 - **Next agent task:** Localize Own Product Catalogue and Product Variant screens. Migrate remaining hard-coded UI copy and known product lifecycle/status labels into default English and Bengali resources. Preserve SKU/product identity, attribute/variant constraints, product status transitions, media ownership and all permission contracts. Do not run build/test/check/audit/verification.
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
+
+
+## 84. Own Product Catalogue localization
+
+- **Updated at:** 2027-01-02 06:35 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E03 Own Product & Catalogue → Product Catalogue
+- **Implemented:**
+  - Migrated the remaining catalogue brand header and product-card actions for SKU/variant and PIM/media management into string resources.
+  - Added English and Bengali translations for image fetch, size-limit and invalid-image errors surfaced by the catalogue image loader.
+  - Existing search/filter labels, product status, price presentation, pagination and empty/loading states remain resource-backed.
+  - Preserved product identity, variant/PIM navigation, image URL restrictions, 8 MB client image bound and product repository behavior.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductCatalogView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Catalogue UI: 3d1eed85aee4db21ff5af33cd094f51f82ac4794
+  - English resources: 48f23bd8d2b0dc6cd40c6a84e7a3019056f23cfc
+  - Bengali resources: 2c80842531308bc4417c0a49aa3df96c95535fa1
+  - Progress handoff: pending
+- **Remaining work:** Own Product Variant and PIM/media screens still contain hard-coded UI copy. Other Own Business modules remain.
+- **Blockers / approvals:** None. No SKU policy, product identity, price, stock or media approval rule was changed.
+- **Next agent task:** Localize Own Product Variant screen, including form labels, loading/error/empty states, variant status, option/measurement summaries and history events. Preserve SKU uniqueness, attribute values, variant identity and product permission contracts. Do not run build/test/check/audit/verification.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
