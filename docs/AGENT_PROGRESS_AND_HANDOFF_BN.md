@@ -10441,3 +10441,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None. No PIM schema, import mode, media rights or merge safety policy was changed.
 - **Next agent task:** Localize the remaining Own PIM render panels, including dictionary/definition cards, completeness/impact summaries, CSV column mapping and identity resolution, job state/row errors, compensation safety, duplicate/merge preview and audit history. Keep CSV machine identifiers, import state codes, compensation semantics and merge safety blockers unchanged. Do not run build/test/check/audit/verification.
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
+
+
+## 87. Own PIM dictionary, completeness and bulk result panels localization
+
+- **Updated at:** 2027-01-02 08:00 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E03 Own Product & Catalogue → PIM Dictionary / Completeness
+- **Implemented:**
+  - Localized attribute definition cards, required-attribute indicators, category template attribute choices, empty dictionary/template states and type-specific value hints.
+  - Localized bulk update result summaries, per-product error rows, product ID labels and template impact preview counts.
+  - Kept attribute keys/IDs, data type codes, required flags, category bindings, allowed values and bulk update action payloads unchanged.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductPimView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - PIM UI: fc20defe1015c1ea51091dc93356c00a09589346
+  - English resources: f7284fe181d09f33b7a4a3bb1f2a0d4df1788118
+  - Bengali resources: 427fdf27db4538260529e156b5a4776c3bc56fbd
+  - Progress handoff: pending
+- **Remaining work:** CSV mapping/identity, import job and row errors, compensation safety, duplicate/merge preview and merge audit panels still contain hard-coded copy.
+- **Blockers / approvals:** None. No PIM attribute schema, completeness calculation, bulk edit policy or server-side validation was changed.
+- **Next agent task:** Localize Own PIM CSV import mapping, identity resolution, import job/row errors and job history. Keep CSV field names and machine mapping identifiers unchanged. Do not run build/test/check/audit/verification.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
