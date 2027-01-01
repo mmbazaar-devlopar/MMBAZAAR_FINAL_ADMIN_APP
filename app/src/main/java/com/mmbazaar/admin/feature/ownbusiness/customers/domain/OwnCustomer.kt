@@ -59,12 +59,24 @@ data class OwnSupportTicketCallAttempt(
     val durationSeconds: Int, val followUpAt: String, val note: String,
     val actorId: String, val attemptedAt: String
 )
+data class OwnSupportTicketSatisfactionSurvey(
+    val id: String, val channel: String, val status: String, val rating: Int?,
+    val reasonCode: String, val comment: String, val expiresAt: String,
+    val createdAt: String, val sentAt: String, val respondedAt: String
+)
+data class OwnSupportTicketRootCause(
+    val id: String, val surveyId: String, val rootCauseCode: String, val severity: String,
+    val description: String, val actionOwner: String, val dueAt: String, val status: String,
+    val resolutionNote: String, val version: Long, val createdAt: String, val updatedAt: String
+)
 data class OwnSupportTicketDetail(
     val ticket: OwnSupportTicket, val events: List<OwnSupportTicketEvent>,
     val messages: List<OwnSupportTicketMessage> = emptyList(), val slaState: String = "not_configured",
     val callAttempts: List<OwnSupportTicketCallAttempt> = emptyList(),
     val callAttemptsTotalCount: Int = callAttempts.size,
-    val callAttemptsTruncated: Boolean = false
+    val callAttemptsTruncated: Boolean = false,
+    val surveys: List<OwnSupportTicketSatisfactionSurvey> = emptyList(),
+    val rootCauses: List<OwnSupportTicketRootCause> = emptyList()
 )
 data class OwnCustomerPrivacyRequest(
     val id: String, val requestNumber: String, val customerKey: String,
@@ -94,6 +106,15 @@ interface OwnCustomerRepository {
     ): String
     suspend fun fetchSupportNotificationQueue(status: String = "all"): List<OwnSupportNotificationQueueItem>
     suspend fun retrySupportNotification(outboxId: String, reason: String)
+    suspend fun createSupportTicketSatisfactionSurvey(ticketId: String, templateId: String, channel: String): String
+    suspend fun createSupportTicketRootCause(
+        ticketId: String, surveyId: String?, rootCauseCode: String, severity: String,
+        description: String, actionOwner: String?, dueAt: String?
+    ): String
+    suspend fun updateSupportTicketRootCause(
+        rootCauseId: String, expectedVersion: Long, status: String, actionOwner: String?,
+        dueAt: String?, resolutionNote: String
+    )
     suspend fun escalateSupportTicket(id: String, reason: String)
     suspend fun addSupportTicketMessage(id: String, visibility: String, body: String, templateId: String?): String
     suspend fun createResponseTemplate(code: String, title: String, category: String, locale: String, body: String): String
