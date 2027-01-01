@@ -6,6 +6,9 @@ import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCampaign
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCampaignDraft
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCampaignEvent
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCreativeAsset
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCreativeAssetDraft
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCreativeEvent
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingCampaignPage
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnMarketingRepository
 import org.json.JSONArray
@@ -71,11 +74,96 @@ class SupabaseOwnMarketingRepository(
         return getCampaign(campaignId)
     }
 
+    override suspend fun saveCreativeAsset(
+        campaignId: String, creativeId: String?, expectedVersion: Long?, draft: OwnMarketingCreativeAssetDraft
+    ): OwnMarketingCampaign {
+        val channels = JSONArray().apply {
+            draft.permittedChannels.map(String::trim).filter(String::isNotBlank).distinct().forEach { put(it) }
+        }
+        val payload = JSONObject()
+            .put("p_request_id", UUID.randomUUID().toString())
+            .put("p_creative_id", creativeId?.takeIf(String::isNotBlank) ?: JSONObject.NULL)
+            .put("p_expected_version", expectedVersion ?: JSONObject.NULL)
+            .put("p_campaign_id", campaignId)
+            .put("p_asset_type", draft.assetType.trim().lowercase())
+            .put("p_title", draft.title.trim()).put("p_content_text", draft.contentText)
+            .put("p_media_asset_id", draft.mediaAssetId?.takeIf(String::isNotBlank) ?: JSONObject.NULL)
+            .put("p_source_name", draft.sourceName.trim())
+            .put("p_usage_rights", draft.usageRights.trim())
+            .put("p_rights_reference", draft.rightsReference?.takeIf(String::isNotBlank) ?: JSONObject.NULL)
+            .put("p_rights_expires_at", draft.rightsExpiresAt?.takeIf(String::isNotBlank) ?: JSONObject.NULL)
+            .put("p_permitted_channels", channels).put("p_alt_text", draft.altText.trim())
+            .put("p_reason", draft.reason.trim())
+        rpc("/rest/v1/rpc/admin_save_own_marketing_creative", payload)
+        return getCampaign(campaignId)
+    }
+
+    override suspend fun transitionCreativeAsset(
+        campaignId: String, creativeId: String, expectedVersion: Long, action: String, reason: String
+    ): OwnMarketingCampaign {
+        rpc("/rest/v1/rpc/admin_transition_own_marketing_creative", JSONObject()
+            .put("p_creative_id", creativeId).put("p_expected_version", expectedVersion)
+            .put("p_action", action).put("p_reason", reason.trim()))
+        return getCampaign(campaignId)
+    }
+
+    private fun mapCreativeAsset(row: JSONObject): OwnMarketingCreativeAsset {
+        fun safeString(key: String): String = row.optString(key).takeIf { it.isNotBlank() && it != "null" }.orEmpty()
+        fun stringList(source: JSONArray?): List<String> = buildList {
+            if (source != null) for (i in 0 until source.length()) {
+                source.optString(i).trim().takeIf(String::isNotBlank)?.let(::add)
+            }
+        }
+        val eventRows = row.optJSONArray("events") ?: JSONArray()
+        val events = buildList {
+            for (i in 0 until eventRows.length()) {
+                val event = eventRows.optJSONObject(i) ?: continue
+                add(OwnMarketingCreativeEvent(
+                    eventType = event.optString("event_type"),
+                    fromStatus = event.optString("from_status"),
+                    toStatus = event.optString("to_status"),
+                    version = event.optLong("version"),
+                    reason = event.optString("reason"),
+                    actorId = event.optString("actor_id"),
+                    createdAt = event.optString("created_at"),
+                    beforeStateJson = event.optJSONObject("before_state")?.toString() ?: "{}",
+                    afterStateJson = event.optJSONObject("after_state")?.toString() ?: "{}"
+                ))
+            }
+        }
+        return OwnMarketingCreativeAsset(
+            id = row.optString("id"), campaignId = row.optString("campaign_id"),
+            assetType = row.optString("asset_type"), title = row.optString("title"),
+            contentText = row.optString("content_text"), mediaAssetId = safeString("media_asset_id"),
+            sourceName = row.optString("source_name"), sourceUrl = row.optString("source_url"),
+            usageRights = row.optString("usage_rights"), rightsReference = safeString("rights_reference"),
+            rightsExpiresAt = safeString("rights_expires_at"),
+            permittedChannels = stringList(row.optJSONArray("permitted_channels")),
+            altText = row.optString("alt_text"), status = row.optString("status"),
+            version = row.optLong("version", 1), createdBy = row.optString("created_by"),
+            updatedBy = row.optString("updated_by"), approvedBy = safeString("approved_by"),
+            createdAt = row.optString("created_at"), updatedAt = row.optString("updated_at"),
+            approvedAt = safeString("approved_at"), mediaFileName = safeString("media_file_name"),
+            mediaMimeType = safeString("media_mime_type"), mediaByteSize = row.optLong("media_byte_size"),
+            mediaSha256 = safeString("media_sha256"), mediaScanStatus = safeString("media_scan_status"),
+            mediaProductId = safeString("media_product_id"), rightsValid = row.optBoolean("rights_valid"),
+            events = events, eventTotalCount = row.optInt("event_total_count", events.size),
+            eventHistoryTruncated = row.optBoolean("event_history_truncated"),
+            creativeAssets = creativeAssets
+        )
+    }
+
     private fun mapCampaign(row: JSONObject): OwnMarketingCampaign {
         val channelsJson = row.optJSONArray("channels") ?: JSONArray()
         val channels = buildList {
             for (index in 0 until channelsJson.length()) {
                 channelsJson.optString(index).trim().takeIf(String::isNotBlank)?.let(::add)
+            }
+        }
+        val creativeRows = row.optJSONArray("creatives") ?: JSONArray()
+        val creativeAssets = buildList {
+            for (i in 0 until creativeRows.length()) {
+                creativeRows.optJSONObject(i)?.let { add(mapCreativeAsset(it)) }
             }
         }
         val eventRows = row.optJSONArray("events") ?: JSONArray()
