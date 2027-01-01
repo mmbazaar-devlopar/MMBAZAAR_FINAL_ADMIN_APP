@@ -1,6 +1,8 @@
 package com.mmbazaar.admin.feature.ownbusiness.purchases.domain
 
 import java.math.BigDecimal
+import com.mmbazaar.admin.integration.ownbusiness.cost.OwnProductCostEvidenceProvider
+import com.mmbazaar.admin.integration.ownbusiness.cost.OwnProductCostEvidenceSnapshot
 
 data class OwnPurchaseRequest(
     val productId: String,
@@ -57,36 +59,13 @@ data class OwnPurchaseRecord(
     val createdAt: String
 )
 
-data class OwnProductCostEvidence(
-    val productId: String,
-    val productTitle: String,
-    val isActive: Boolean,
-    val currentStock: Int,
-    val sellingPrice: BigDecimal,
-    val legacyPurchasePriceReference: BigDecimal,
-    val purchaseCount: Int,
-    val purchasedQuantity: Long,
-    val purchaseCostTotal: BigDecimal,
-    val ledgerWeightedPurchaseUnitCost: BigDecimal?,
-    val grnLinkedPurchaseCount: Int,
-    val unlinkedPurchaseCount: Int,
-    val adjustmentCount: Int,
-    val latestAdjustmentAt: String,
-    val openingBalanceVerified: Boolean,
-    val costStatus: String,
-    val landedCostStatus: String,
-    val verifiedUnitCost: BigDecimal?,
-    val marginEligible: Boolean
-)
+typealias OwnProductCostEvidence = OwnProductCostEvidenceSnapshot
 
 /** The server may have committed the purchase even though the client did not receive a usable result. */
 class OwnPurchaseOutcomeUnknownException(cause: Throwable? = null) :
     Exception("Purchase outcome is unknown; reconcile the ledger before retrying.", cause)
 
-interface OwnPurchaseRepository {
+interface OwnPurchaseRepository : OwnProductCostEvidenceProvider {
     suspend fun recordPurchase(request: OwnPurchaseRequest): String
     suspend fun fetchHistory(offset: Int = 0, limit: Int = 100): List<OwnPurchaseRecord>
-    suspend fun fetchCostEvidence(productIds: List<String>): List<OwnProductCostEvidence> {
-        throw UnsupportedOperationException("Own product cost evidence is unavailable")
-    }
 }
