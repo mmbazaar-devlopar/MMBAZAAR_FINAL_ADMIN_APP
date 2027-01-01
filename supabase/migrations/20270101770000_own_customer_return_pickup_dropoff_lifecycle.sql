@@ -129,6 +129,41 @@ create trigger own_customer_return_logistics_transition_guard before update or d
 on own_business.customer_return_logistics_requests for each row
 execute function private.prevent_own_customer_return_logistics_transition();
 
+create or replace function private.guard_own_customer_return_item_logistics_reservation()
+returns trigger language plpgsql
+set search_path=pg_catalog,public,private,own_business,pg_temp
+as $
+declare
+ v_order_item own_business.order_items%rowtype;
+ v_returned integer;
+ v_reserved integer;
+ v_excluded_request uuid;
+begin
+ v_excluded_request:=nullif(current_setting('app.own_return_logistics_request_id',true),'')::uuid;
+ select * into v_order_item from own_business.order_items
+ where id=new.order_item_id and order_id=new.order_id for update;
+ if not found then
+   raise exception 'Customer return line does not belong to this Own order' using errcode='P0002';
+ end if;
+ select coalesce(sum(ri.returned_quantity),0)::integer into v_returned
+ from own_business.customer_return_items ri where ri.order_item_id=new.order_item_id;
+ select coalesce(sum(li.quantity),0)::integer into v_reserved
+ from own_business.customer_return_logistics_items li
+ join own_business.customer_return_logistics_requests lr on lr.id=li.logistics_request_id
+ where li.order_item_id=new.order_item_id
+   and lr.status not in ('received','cancelled')
+   and (v_excluded_request is null or lr.id<>v_excluded_request);
+ if v_returned+v_reserved+new.returned_quantity>v_order_item.quantity_snapshot then
+   raise exception 'Customer return quantity conflicts with active pickup/drop-off reservations' using errcode='22023';
+ end if;
+ return new;
+end $;
+
+drop trigger if exists own_customer_return_logistics_quantity_guard on own_business.customer_return_items;
+create trigger own_customer_return_logistics_quantity_guard
+before insert on own_business.customer_return_items
+for each row execute function private.guard_own_customer_return_item_logistics_reservation();
+
 create or replace function private.admin_create_own_customer_return_logistics_request(
  p_order_id text,p_request_id uuid,p_method text,p_reason text,p_items jsonb
 ) returns jsonb language plpgsql security definer
@@ -312,11 +347,13 @@ begin
      raise exception 'Return receipt would exceed the remaining order-item return quantity' using errcode='22023';
    end if;
 
+   perform set_config('app.own_return_logistics_request_id',v_request.id::text,true);
    v_snapshot:=private.admin_create_own_customer_return(
      p_order_id,v_request.receipt_request_id,
      'Customer return logistics receipt: '||v_request.reason,
      v_receipt,v_items
    );
+   perform set_config('app.own_return_logistics_request_id','',true);
    select r.id into v_return_id from own_business.customer_returns r
    where r.order_id=p_order_id and r.request_id=v_request.receipt_request_id
      and r.created_by=auth.uid();
