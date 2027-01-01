@@ -2640,4 +2640,8 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_order_detail_bin_product_quantity">%1$s • reserved quantity: %2$d</string>
     <string name="own_order_detail_bin_select">Source Bin নির্বাচন করুন</string>
     <string name="own_order_detail_dispatch_requires_bin_consumption">Dispatch-এর আগে প্রতিটি reserved পণ্যের bin-aware stock consumption সম্পন্ন করুন। Bin history ছাড়া পুরোনো stock consumption হলে manual reconciliation প্রয়োজন।</string>
+    <string name="own_order_detail_recovery_bin_select">Accepted stock-এর destination Bin নির্বাচন করুন</string>
+    <string name="own_order_detail_recovery_bin_no_active">কোনো সক্রিয় Bin নেই। Bin সক্রিয় না হওয়া পর্যন্ত accepted stock গ্রহণ করা যাবে না।</string>
+    <string name="own_order_detail_recovery_bin_notice">শুধু QC-accepted quantity aggregate stock-এ যোগ হয়। প্রতিটি accepted unit সক্রিয় Bin-এ allocate করতে হবে; rejected quantity allocate হবে না।</string>
+    <string name="own_order_detail_recovery_bin_required">Accepted quantity আছে এমন প্রতিটি লাইনের জন্য সক্রিয় destination Bin নির্বাচন করুন।</string>
 </resources>
