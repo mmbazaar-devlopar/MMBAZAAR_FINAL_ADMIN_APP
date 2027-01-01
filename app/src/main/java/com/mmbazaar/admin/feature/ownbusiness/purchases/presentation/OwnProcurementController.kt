@@ -251,6 +251,47 @@ class OwnProcurementController(
         }
     }
 
+    fun recordSupplierPayablePayment(input: OwnSupplierPayablePaymentInput) {
+        if (mutableState.value.loading || mutableState.value.saving) return
+        val current = mutableState.value.supplierPayableDetail
+        if (current == null || current.payable.id != input.payableId) {
+            mutableState.value = mutableState.value.copy(error = "Payment-এর আগে সঠিক Supplier Payable detail refresh করুন।")
+            return
+        }
+        if (!current.paymentEventsReconciled) {
+            mutableState.value = mutableState.value.copy(error = "Payment event reconciliation mismatch থাকায় নতুন payment বন্ধ রাখা হয়েছে।")
+            return
+        }
+        if (current.payable.paidAmount != input.expectedPaidAmount ||
+            current.updatedAt != input.expectedUpdatedAt) {
+            mutableState.value = mutableState.value.copy(error = "Payable snapshot পরিবর্তিত হয়েছে। নতুন detail refresh করে আবার চেষ্টা করুন।")
+            return
+        }
+        if (input.reason.isBlank()) {
+            mutableState.value = mutableState.value.copy(error = "Payment record-এর Finance reason বাধ্যতামূলক।")
+            return
+        }
+        mutableState.value = mutableState.value.copy(saving = true, error = null, success = null)
+        scope.launch {
+            try {
+                repository.recordSupplierPayablePayment(input)
+                mutableState.value = mutableState.value.copy(saving = false, success = "Supplier payment record সংরক্ষিত হয়েছে।")
+                loadSupplierPayableDetail(input.payableId)
+                loadSupplierPayables()
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(saving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    saving = false,
+                    payableDetailPermissionDenied = failure is SupabaseHttpException && failure.statusCode in 401..403,
+                    error = failure.message ?: "Supplier payment record সংরক্ষণ করা যায়নি।"
+                )
+                loadSupplierPayableDetail(input.payableId)
+            }
+        }
+    }
+
     fun loadSupplierPayableDetail(id: String) {
         if (id.isBlank()) return
         val requestSequence = ++payableDetailRequestSequence
