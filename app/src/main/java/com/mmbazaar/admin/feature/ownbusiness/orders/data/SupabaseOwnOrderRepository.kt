@@ -1491,7 +1491,8 @@ class SupabaseOwnOrderRepository(
                         receivedBy = row.optString("received_by"),
                         returnedAt = row.optString("returned_at").takeIf { it != "null" }.orEmpty(),
                         attempts = attempts,
-                        items = packageItems
+                        items = packageItems,
+                        rtoReturnId = row.optString("rto_return_id").takeIf { it != "null" }.orEmpty()
                     )
                 )
             }
@@ -1567,7 +1568,2129 @@ class SupabaseOwnOrderRepository(
         return fetchOrderShipment(orderId)
     }
 
+    override suspend fun createOwnPackageRtoReturn(
+        orderId: String,
+        packageId: String,
+        expectedPackageVersion: Long,
+        reason: String,
+        evidenceReference: String
+    ): String {
+        require(orderId.isNotBlank() && packageId.isNotBlank() && expectedPackageVersion > 0L)
+        require(reason.trim().length in 3..2000 && evidenceReference.trim().length in 1..500)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_create_own_package_rto_return",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_order_id", orderId)
+                    .put("p_package_id", packageId)
+                    .put("p_expected_package_version", expectedPackageVersion)
+                    .put("p_reason", reason.trim())
+                    .put("p_evidence_reference", evidenceReference.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return JSONObject(response.body).optString("return_id")
+    }
+
     override suspend fun setOwnOrderPackageContents(
+        orderId: String,
+        expectedShipmentVersion: Long,
+        packageId: String,
+        items: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentPackageContentDraft>,
+        reason: String
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && packageId.isNotBlank() && expectedShipmentVersion > 0L)
+        require(items.isNotEmpty() && items.size <= 50 && reason.trim().length in 3..2000)
+        require(items.all { it.orderItemId.isNotBlank() && it.quantity > 0 } &&
+            items.map { it.orderItemId }.distinct().size == items.size)
+        val rows = JSONArray()
+        items.forEach { rows.put(JSONObject().put("order_item_id", it.orderItemId).put("quantity", it.quantity)) }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_set_own_order_package_contents",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_order_id", orderId)
+                    .put("p_expected_shipment_version", expectedShipmentVersion)
+                    .put("p_package_id", packageId)
+                    .put("p_items", rows)
+                    .put("p_reason", reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderShipment(orderId)
+    }
+
+    override suspend fun recordOwnPackageDeliveryAttempt(
+        orderId: String,
+        expectedLifecycleVersion: Long,
+        expectedShipmentVersion: Long,
+        packageId: String,
+        expectedPackageVersion: Long,
+        outcome: String,
+        recipientName: String,
+        receiverPhone: String,
+        evidenceReference: String,
+        note: String,
+        reason: String
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && packageId.isNotBlank() &&
+            expectedLifecycleVersion > 0L && expectedShipmentVersion > 0L && expectedPackageVersion > 0L)
+        require(outcome in setOf("delivered", "failed", "recipient_unavailable", "address_issue", "refused", "return_to_origin"))
+        require(recipientName.trim().length <= 150 && receiverPhone.trim().length <= 32 &&
+            evidenceReference.trim().length <= 500 && note.trim().length <= 2000 && reason.trim().length in 1..2000)
+        require(outcome != "delivered" || (recipientName.trim().isNotBlank() && evidenceReference.trim().isNotBlank()))
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_record_own_package_delivery_attempt",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_order_id", orderId)
+                    .put("p_expected_lifecycle_version", expectedLifecycleVersion)
+                    .put("p_expected_shipment_version", expectedShipmentVersion)
+                    .put("p_package_id", packageId)
+                    .put("p_expected_package_version", expectedPackageVersion)
+                    .put("p_outcome", outcome)
+                    .put("p_recipient_name", recipientName.trim())
+                    .put("p_receiver_phone", receiverPhone.trim())
+                    .put("p_evidence_reference", evidenceReference.trim())
+                    .put("p_note", note.trim())
+                    .put("p_reason", reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderShipment(orderId)
+    }
+
+    override suspend fun recordOwnPackageTrackingEvent(
+        orderId: String,
+        packageId: String,
+        expectedPackageVersion: Long,
+        eventType: String,
+        eventLocation: String,
+        description: String,
+        occurredAt: String
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && packageId.isNotBlank() && expectedPackageVersion > 0L)
+        require(eventType in setOf(
+            "label_created", "pickup_scheduled", "picked_up", "in_transit", "out_for_delivery",
+            "delivery_failed", "delivery_exception", "delivered", "returned_to_origin", "other"
+        ))
+        require(eventLocation.trim().length <= 180 && description.trim().length in 1..2000 && occurredAt.isNotBlank())
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_record_own_package_tracking_event",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_order_id", orderId)
+                    .put("p_package_id", packageId)
+                    .put("p_expected_package_version", expectedPackageVersion)
+                    .put("p_event_type", eventType)
+                    .put("p_event_location", eventLocation.trim())
+                    .put("p_description", description.trim())
+                    .put("p_occurred_at", occurredAt)
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderShipment(orderId)
+    }
+
+    override suspend fun addOwnShipmentPackages(
+        orderId: String,
+        expectedShipmentVersion: Long,
+        packages: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentPackageDraft>,
+        reason: String
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && expectedShipmentVersion > 0L)
+        require(packages.isNotEmpty() && packages.size <= 19 && reason.trim().length in 3..2000)
+        require(packages.all {
+            it.packageLabel.trim().length in 1..120 && it.trackingReference.trim().length <= 160 &&
+                listOfNotNull(it.weightGrams,it.lengthMm,it.widthMm,it.heightMm).all { value -> value > 0 }
+        })
+        val rows = JSONArray()
+        packages.forEach { item ->
+            rows.put(
+                JSONObject()
+                    .put("package_label", item.packageLabel.trim())
+                    .put("tracking_reference", item.trackingReference.trim())
+                    .put("weight_grams", item.weightGrams ?: JSONObject.NULL)
+                    .put("length_mm", item.lengthMm ?: JSONObject.NULL)
+                    .put("width_mm", item.widthMm ?: JSONObject.NULL)
+                    .put("height_mm", item.heightMm ?: JSONObject.NULL)
+            )
+        }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_add_own_order_shipment_packages",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_order_id", orderId)
+                    .put("p_expected_shipment_version", expectedShipmentVersion)
+                    .put("p_packages", rows)
+                    .put("p_reason", reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderShipment(orderId)
+    }
+
+    override suspend fun recordOwnShipmentTrackingEvent(
+        orderId: String,
+        expectedShipmentVersion: Long,
+        eventType: String,
+        eventLocation: String,
+        description: String
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && expectedShipmentVersion > 0L)
+        require(eventType in setOf(
+            "label_created", "pickup_scheduled", "picked_up", "in_transit", "out_for_delivery",
+            "delivery_failed", "delivery_exception", "delivered", "returned_to_origin", "other"
+        ))
+        require(eventLocation.length <= 180 && description.trim().length in 1..2000)
+        val occurredAt = java.text.SimpleDateFormat(
+            "yyyy-MM-dd'T'HH:mm:ssXXX", java.util.Locale.US
+        ).format(java.util.Date())
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_record_own_shipment_tracking_event",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_order_id", orderId)
+                    .put("p_expected_shipment_version", expectedShipmentVersion)
+                    .put("p_event_type", eventType)
+                    .put("p_event_location", eventLocation.trim())
+                    .put("p_description", description.trim())
+                    .put("p_occurred_at", occurredAt)
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderShipment(orderId)
+    }
+
+    override suspend fun updateOwnOrderDeliveryDestination(
+        orderId: String,
+        expectedVersion: Long,
+        district: String,
+        area: String,
+        postalCode: String,
+        reason: String
+    ): OwnOrderDetail {
+        require(orderId.isNotBlank() && expectedVersion > 0L)
+        require(district.trim().length in 2..100 && area.trim().length <= 120 &&
+            postalCode.trim().length <= 20 && reason.trim().length in 3..1000)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_update_own_order_delivery_destination",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_order_id", orderId)
+                    .put("p_expected_destination_version", expectedVersion)
+                    .put("p_delivery_district", district.trim())
+                    .put("p_delivery_area", area.trim())
+                    .put("p_delivery_postal_code", postalCode.trim())
+                    .put("p_reason", reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderDetail(orderId)
+    }
+
+    override suspend fun createOwnCourierClaim(
+        orderId: String,
+        shipmentId: String,
+        claimType: String,
+        requestedAmount: BigDecimal,
+        currencyCode: String,
+        reason: String,
+        evidenceAttachmentIds: List<String>
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && shipmentId.isNotBlank())
+        require(claimType in setOf("lost_parcel", "damaged_parcel"))
+        require(requestedAmount > BigDecimal.ZERO && requestedAmount.scale() <= 2)
+        require(currencyCode.matches(Regex("^[A-Z]{3}$")))
+        require(reason.trim().length in 3..2000 && evidenceAttachmentIds.size in 1..10)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_create_own_courier_claim",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_order_id", orderId)
+                    .put("p_shipment_id", shipmentId)
+                    .put("p_claim_type", claimType)
+                    .put("p_requested_amount", requestedAmount.toPlainString())
+                    .put("p_currency_code", currencyCode)
+                    .put("p_reason", reason.trim())
+                    .put("p_evidence_attachment_ids", JSONArray(evidenceAttachmentIds))
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderShipment(orderId)
+    }
+
+    override suspend fun transitionOwnCourierClaim(
+        orderId: String,
+        claimId: String,
+        expectedVersion: Long,
+        targetStatus: String,
+        approvedAmount: BigDecimal?,
+        decisionNote: String
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && claimId.isNotBlank() && expectedVersion > 0L)
+        require(targetStatus in setOf("under_review", "approved", "rejected"))
+        require(decisionNote.trim().length in 3..2000)
+        require(if (targetStatus == "approved") approvedAmount != null && approvedAmount > BigDecimal.ZERO &&
+            approvedAmount.scale() <= 2 else approvedAmount == null)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_transition_own_courier_claim",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_claim_id", claimId)
+                    .put("p_expected_version", expectedVersion)
+                    .put("p_target_status", targetStatus)
+                    .put("p_approved_amount", approvedAmount?.toPlainString() ?: JSONObject.NULL)
+                    .put("p_decision_note", decisionNote.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderShipment(orderId)
+    }
+
+    override suspend fun recordOwnCourierClaimRecovery(
+        orderId: String,
+        claimId: String,
+        expectedVersion: Long,
+        recoveredAmount: BigDecimal,
+        reference: String,
+        reason: String
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && claimId.isNotBlank() && expectedVersion > 0L)
+        require(recoveredAmount > BigDecimal.ZERO && recoveredAmount.scale() <= 2)
+        require(reference.trim().length in 1..200 && reason.trim().length in 3..2000)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_record_own_courier_claim_recovery",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_claim_id", claimId)
+                    .put("p_expected_version", expectedVersion)
+                    .put("p_recovered_amount", recoveredAmount.toPlainString())
+                    .put("p_reference", reference.trim())
+                    .put("p_reason", reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderShipment(orderId)
+    }
+
+    override suspend fun recordDeliveryAttempt(
+        orderId: String,
+        expectedLifecycleVersion: Long,
+        expectedShipmentVersion: Long,
+        outcome: String,
+        recipientName: String,
+        receiverPhone: String,
+        evidenceReference: String,
+        note: String,
+        reason: String
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && expectedLifecycleVersion >= 0 && expectedShipmentVersion >= 1)
+        require(outcome in setOf(
+            "delivered", "failed", "recipient_unavailable",
+            "address_issue", "refused", "return_to_origin"
+        ))
+        require(reason.isNotBlank() && reason.length <= 2000)
+        require(recipientName.length <= 150 && receiverPhone.length <= 32)
+        require(evidenceReference.length <= 500 && note.length <= 2000)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_record_own_delivery_attempt_with_attachment",
+                body = JSONObject()
+                    .put("p_order_id", orderId)
+                    .put("p_expected_lifecycle_version", expectedLifecycleVersion)
+                    .put("p_expected_shipment_version", expectedShipmentVersion)
+                    .put("p_outcome", outcome)
+                    .put("p_recipient_name", recipientName.trim())
+                    .put("p_receiver_phone", receiverPhone.trim())
+                    .put("p_evidence_reference", evidenceReference.trim())
+                    .put("p_attachment_id", runCatching { java.util.UUID.fromString(evidenceReference.trim().removePrefix("attachment:")).toString() }.getOrNull() ?: JSONObject.NULL)
+                    .put("p_note", note.trim())
+                    .put("p_reason", reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val snapshot = JSONObject(response.body).optJSONObject("shipment_snapshot") ?: JSONObject()
+        return mapShipmentSnapshot(snapshot, orderId)
+    }
+
+    override suspend fun dispatchOwnOrderShipment(
+        orderId: String,
+        expectedLifecycleVersion: Long,
+        expectedShipmentVersion: Long,
+        reason: String,
+        evidenceReference: String
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && expectedLifecycleVersion >= 0 && expectedShipmentVersion >= 1)
+        require(reason.isNotBlank() && reason.length <= 2000 && evidenceReference.length <= 500)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_dispatch_own_order_shipment",
+                body = JSONObject()
+                    .put("p_order_id", orderId)
+                    .put("p_expected_lifecycle_version", expectedLifecycleVersion)
+                    .put("p_expected_shipment_version", expectedShipmentVersion)
+                    .put("p_dispatch_reason", reason.trim())
+                    .put("p_evidence_reference", evidenceReference.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return mapShipmentSnapshot(JSONObject(response.body), orderId)
+    }
+
+    private fun mapShipmentSnapshot(
+        payload: JSONObject,
+        fallbackOrderId: String
+    ): OwnOrderShipmentSnapshot {
+        val row = payload.optJSONObject("shipment")
+        val shipment = row?.let {
+            val id = it.optString("shipment_id").trim()
+            if (id.isBlank()) null else OwnOrderShipment(
+                shipmentId = id,
+                orderId = it.optString("order_id", fallbackOrderId),
+                carrierType = it.optString("carrier_type").trim(),
+                carrierName = it.optString("carrier_name").trim(),
+                carrierContact = it.optString("carrier_contact").trim(),
+                trackingReference = it.optString("tracking_reference").trim(),
+                trackingUrl = it.optString("tracking_url").trim(),
+                dispatchNote = it.optString("dispatch_note").trim(),
+                dispatchEvidenceReference = it.optString("dispatch_evidence_reference").trim(),
+                status = it.optString("status").trim(),
+                version = it.optLong("version", 0L).coerceAtLeast(0L),
+                dispatchedAt = it.optString("dispatched_at").trim(),
+                deliveredAt = it.optString("delivered_at").trim(),
+                deliveryProofReference = it.optString("delivery_proof_reference").trim(),
+                receivedBy = it.optString("received_by").trim(),
+                deliveryProofAttachmentId = it.optString("delivery_proof_attachment_id").takeIf { value -> value.isNotBlank() && value != "null" }.orEmpty(),
+                courierId = it.optString("courier_id").takeIf { value -> value.isNotBlank() && value != "null" }.orEmpty(),
+                courierCoverageId = it.optString("courier_coverage_id").takeIf { value -> value.isNotBlank() && value != "null" }.orEmpty(),
+                courierSnapshot = it.optJSONObject("courier_snapshot")?.toString().orEmpty(),
+                courierCoverageSnapshot = it.optJSONObject("courier_coverage_snapshot")?.toString().orEmpty()
+            )
+        }
+        val eventsJson = payload.optJSONArray("events") ?: JSONArray()
+        val events = buildList {
+            for (index in 0 until eventsJson.length()) {
+                val event = eventsJson.optJSONObject(index) ?: continue
+                val id = event.optString("event_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    OwnOrderShipmentEvent(
+                        eventId = id,
+                        eventType = event.optString("event_type").trim(),
+                        actorId = event.optString("actor_id").trim(),
+                        reason = event.optString("reason").trim(),
+                        createdAt = event.optString("created_at").trim()
+                    )
+                )
+            }
+        }
+        val attemptsJson = payload.optJSONArray("attempts") ?: JSONArray()
+        val attempts = buildList {
+            for (index in 0 until attemptsJson.length()) {
+                val attempt = attemptsJson.optJSONObject(index) ?: continue
+                val id = attempt.optString("attempt_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    OwnOrderDeliveryAttempt(
+                        attemptId = id,
+                        attemptNumber = attempt.optInt("attempt_number", 0).coerceAtLeast(0),
+                        outcome = attempt.optString("outcome").trim(),
+                        recipientName = attempt.optString("recipient_name").trim(),
+                        receiverPhone = attempt.optString("receiver_phone").trim(),
+                        evidenceReference = attempt.optString("evidence_reference").trim(),
+                        note = attempt.optString("note").trim(),
+                        reason = attempt.optString("reason").trim(),
+                        actorId = attempt.optString("actor_id").trim(),
+                        attemptedAt = attempt.optString("attempted_at").trim(),
+                        evidenceAttachmentId = attempt.optString("evidence_attachment_id").takeIf { value -> value.isNotBlank() && value != "null" }.orEmpty()
+                    )
+                )
+            }
+        }
+        val trackingJson = payload.optJSONArray("tracking_events") ?: JSONArray()
+        val trackingEvents = buildList {
+            for (index in 0 until trackingJson.length()) {
+                val event = trackingJson.optJSONObject(index) ?: continue
+                val id = event.optString("event_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentTrackingEvent(
+                        eventId = id,
+                        source = event.optString("source").trim(),
+                        providerEventId = event.optString("provider_event_id").trim(),
+                        eventType = event.optString("event_type").trim(),
+                        eventLocation = event.optString("event_location").trim(),
+                        description = event.optString("description").trim(),
+                        occurredAt = event.optString("occurred_at").trim(),
+                        recordedAt = event.optString("recorded_at").trim()
+                    )
+                )
+            }
+        }
+        val claimsJson = payload.optJSONArray("courier_claims") ?: JSONArray()
+        val claims = buildList {
+            for (index in 0 until claimsJson.length()) {
+                val item = claimsJson.optJSONObject(index) ?: continue
+                val row = item.optJSONObject("claim") ?: continue
+                val claimId = row.optString("id").trim()
+                if (claimId.isBlank()) continue
+                val evidenceJson = item.optJSONArray("evidence") ?: JSONArray()
+                val evidence = buildList {
+                    for (evidenceIndex in 0 until evidenceJson.length()) {
+                        val evidenceRow = evidenceJson.optJSONObject(evidenceIndex) ?: continue
+                        val attachmentId = evidenceRow.optString("attachment_id").trim()
+                        if (attachmentId.isBlank()) continue
+                        add(
+                            com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCourierClaimEvidence(
+                                attachmentId = attachmentId,
+                                fileName = evidenceRow.optString("file_name"),
+                                mimeType = evidenceRow.optString("mime_type"),
+                                byteSize = evidenceRow.optLong("byte_size"),
+                                sha256 = evidenceRow.optString("sha256"),
+                                uploadedAt = evidenceRow.optString("uploaded_at")
+                            )
+                        )
+                    }
+                }
+                val claimEventsJson = item.optJSONArray("events") ?: JSONArray()
+                val claimEvents = buildList {
+                    for (eventIndex in 0 until claimEventsJson.length()) {
+                        val event = claimEventsJson.optJSONObject(eventIndex) ?: continue
+                        val eventId = event.optString("event_id").trim()
+                        if (eventId.isBlank()) continue
+                        add(
+                            com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCourierClaimEvent(
+                                eventId = eventId,
+                                eventType = event.optString("event_type"),
+                                reason = event.optString("reason"),
+                                actorId = event.optString("actor_id"),
+                                createdAt = event.optString("created_at")
+                            )
+                        )
+                    }
+                }
+                add(
+                    com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCourierClaim(
+                        id = claimId,
+                        claimCode = row.optString("claim_code"),
+                        orderId = row.optString("order_id"),
+                        shipmentId = row.optString("shipment_id"),
+                        courierId = row.optString("courier_id"),
+                        claimType = row.optString("claim_type"),
+                        status = row.optString("status"),
+                        requestedAmount = BigDecimal(row.optString("requested_amount", "0")),
+                        approvedAmount = row.optString("approved_amount").takeIf { it.isNotBlank() && it != "null" }?.let { BigDecimal(it) },
+                        recoveredAmount = BigDecimal(row.optString("recovered_amount", "0")),
+                        currencyCode = row.optString("currency_code"),
+                        reason = row.optString("reason"),
+                        decisionNote = row.optString("decision_note"),
+                        version = row.optLong("version"),
+                        submittedAt = row.optString("submitted_at"),
+                        updatedAt = row.optString("updated_at"),
+                        evidence = evidence,
+                        events = claimEvents
+                    )
+                )
+            }
+        }
+        return OwnOrderShipmentSnapshot(fallbackOrderId, shipment, events, attempts, trackingEvents, claims)
+    }
+
+    override suspend fun fetchOrderFulfilment(orderId: String): OwnOrderFulfilmentSnapshot {
+        require(orderId.isNotBlank()) { "অর্ডার নির্বাচন করুন।" }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_order_fulfilment",
+                body = JSONObject().put("p_order_id", orderId).toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return mapFulfilmentSnapshot(JSONObject(response.body), orderId)
+    }
+
+    override suspend fun startOrderPicking(orderId: String): OwnOrderFulfilmentSnapshot =
+        executeFulfilmentRpc(
+            "/rest/v1/rpc/admin_start_own_order_picking",
+            JSONObject().put("p_order_id", orderId),
+            orderId
+        )
+
+    override suspend fun updatePickedQuantity(
+        orderId: String,
+        orderItemId: String,
+        quantity: Int,
+        expectedVersion: Long,
+        reason: String
+    ): OwnOrderFulfilmentSnapshot {
+        require(quantity >= 0 && expectedVersion >= 0 && reason.length <= 2000)
+        return executeFulfilmentRpc(
+            "/rest/v1/rpc/admin_update_own_order_picked_quantity",
+            JSONObject()
+                .put("p_order_id", orderId)
+                .put("p_order_item_id", orderItemId)
+                .put("p_picked_quantity", quantity)
+                .put("p_expected_version", expectedVersion)
+                .put("p_reason", reason.trim()),
+            orderId
+        )
+    }
+
+    override suspend fun updatePackCheck(
+        orderId: String,
+        checkKey: String,
+        checked: Boolean,
+        expectedVersion: Long,
+        note: String
+    ): OwnOrderFulfilmentSnapshot {
+        require(expectedVersion >= 0 && note.length <= 1000)
+        return executeFulfilmentRpc(
+            "/rest/v1/rpc/admin_update_own_order_pack_check",
+            JSONObject()
+                .put("p_order_id", orderId)
+                .put("p_check_key", checkKey)
+                .put("p_checked", checked)
+                .put("p_expected_version", expectedVersion)
+                .put("p_note", note.trim()),
+            orderId
+        )
+    }
+
+    override suspend fun recordOrderQc(
+        orderId: String,
+        passed: Boolean,
+        expectedVersion: Long,
+        reason: String
+    ): OwnOrderFulfilmentSnapshot {
+        require(expectedVersion >= 0 && reason.isNotBlank() && reason.length <= 2000)
+        return executeFulfilmentRpc(
+            "/rest/v1/rpc/admin_record_own_order_qc",
+            JSONObject()
+                .put("p_order_id", orderId)
+                .put("p_passed", passed)
+                .put("p_expected_version", expectedVersion)
+                .put("p_reason", reason.trim()),
+            orderId
+        )
+    }
+
+    override suspend fun completeOrderPacking(
+        orderId: String,
+        expectedLifecycleVersion: Long,
+        expectedFulfilmentVersion: Long,
+        reason: String
+    ): OwnOrderFulfilmentSnapshot {
+        require(expectedLifecycleVersion >= 0 && expectedFulfilmentVersion >= 0)
+        require(reason.isNotBlank() && reason.length <= 2000)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_complete_own_order_packing",
+                body = JSONObject()
+                    .put("p_order_id", orderId)
+                    .put("p_expected_lifecycle_version", expectedLifecycleVersion)
+                    .put("p_expected_fulfilment_version", expectedFulfilmentVersion)
+                    .put("p_reason", reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val payload = JSONObject(response.body).optJSONObject("fulfilment") ?: JSONObject()
+        return mapFulfilmentSnapshot(payload, orderId)
+    }
+
+    private suspend fun executeFulfilmentRpc(
+        path: String,
+        body: JSONObject,
+        orderId: String
+    ): OwnOrderFulfilmentSnapshot {
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(method = "POST", pathAndQuery = path, body = body.toString())
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return mapFulfilmentSnapshot(JSONObject(response.body), orderId)
+    }
+
+    private fun mapFulfilmentSnapshot(
+        payload: JSONObject,
+        fallbackOrderId: String
+    ): OwnOrderFulfilmentSnapshot {
+        val itemsJson = payload.optJSONArray("items") ?: JSONArray()
+        val items = buildList {
+            for (index in 0 until itemsJson.length()) {
+                val row = itemsJson.optJSONObject(index) ?: continue
+                val itemId = row.optString("order_item_id").trim()
+                if (itemId.isBlank()) continue
+                add(
+                    OwnOrderFulfilmentItem(
+                        orderItemId = itemId,
+                        productId = row.optString("product_id").trim(),
+                        productTitle = row.optString("product_title").trim(),
+                        expectedQuantity = row.optInt("expected_quantity", 0).coerceAtLeast(0),
+                        pickedQuantity = row.optInt("picked_quantity", 0).coerceAtLeast(0),
+                        qcStatus = row.optString("qc_status").trim(),
+                        qcNote = row.optString("qc_note").trim(),
+                        pickedAt = row.optString("picked_at").trim(),
+                        qcAt = row.optString("qc_at").trim()
+                    )
+                )
+            }
+        }
+        val checksJson = payload.optJSONArray("checks") ?: JSONArray()
+        val checks = buildList {
+            for (index in 0 until checksJson.length()) {
+                val row = checksJson.optJSONObject(index) ?: continue
+                val key = row.optString("check_key").trim()
+                if (key.isBlank()) continue
+                add(
+                    OwnOrderPackCheck(
+                        checkKey = key,
+                        label = row.optString("label").trim(),
+                        required = row.optBoolean("required", true),
+                        checked = row.optBoolean("checked", false),
+                        note = row.optString("note").trim(),
+                        checkedAt = row.optString("checked_at").trim()
+                    )
+                )
+            }
+        }
+        val eventsJson = payload.optJSONArray("events") ?: JSONArray()
+        val events = buildList {
+            for (index in 0 until eventsJson.length()) {
+                val row = eventsJson.optJSONObject(index) ?: continue
+                val eventId = row.optString("event_id").trim()
+                if (eventId.isBlank()) continue
+                add(
+                    OwnOrderFulfilmentEvent(
+                        eventId = eventId,
+                        eventType = row.optString("event_type").trim(),
+                        orderItemId = row.optString("order_item_id").trim(),
+                        checkKey = row.optString("check_key").trim(),
+                        actorId = row.optString("actor_id").trim(),
+                        reason = row.optString("reason").trim(),
+                        createdAt = row.optString("created_at").trim()
+                    )
+                )
+            }
+        }
+        return OwnOrderFulfilmentSnapshot(
+            orderId = payload.optString("order_id", fallbackOrderId),
+            phase = payload.optString("phase", "not_started").trim(),
+            version = payload.optLong("version", 0L).coerceAtLeast(0L),
+            items = items,
+            checks = checks,
+            events = events
+        )
+    }
+
+    private fun decimalOrZero(row: JSONObject, key: String): BigDecimal {
+        val value = row.opt(key)
+        return if (value == null || value == JSONObject.NULL) BigDecimal.ZERO
+        else runCatching { BigDecimal(value.toString()) }.getOrDefault(BigDecimal.ZERO)
+    }
+
+    override suspend fun fetchOrderLifecycle(orderId: String): OwnOrderLifecycleSnapshot {
+        require(orderId.isNotBlank()) { "অর্ডার নির্বাচন করুন।" }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_order_lifecycle",
+                body = JSONObject().put("p_order_id", orderId).toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return mapLifecycleSnapshot(JSONObject(response.body), orderId)
+    }
+
+    override suspend fun transitionOrderStatus(
+        orderId: String,
+        expectedStatus: String,
+        expectedVersion: Long,
+        nextStatus: String,
+        reason: String
+    ): OwnOrderLifecycleSnapshot {
+        require(orderId.isNotBlank() && expectedStatus.isNotBlank() && nextStatus.isNotBlank()) {
+            "অর্ডার ও status নির্বাচন করুন।"
+        }
+        require(expectedVersion >= 0) { "Lifecycle version invalid." }
+        require(reason.isNotBlank() && reason.length <= 2000) { "Status পরিবর্তনের কারণ লিখুন।" }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_transition_own_order_status",
+                body = JSONObject()
+                    .put("p_order_id", orderId)
+                    .put("p_expected_status", expectedStatus)
+                    .put("p_expected_version", expectedVersion)
+                    .put("p_next_status", nextStatus)
+                    .put("p_reason", reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderLifecycle(orderId)
+    }
+
+    private fun mapLifecycleSnapshot(
+        payload: JSONObject,
+        fallbackOrderId: String
+    ): OwnOrderLifecycleSnapshot {
+        val eventsJson = payload.optJSONArray("events") ?: JSONArray()
+        val events = buildList {
+            for (index in 0 until eventsJson.length()) {
+                val row = eventsJson.optJSONObject(index) ?: continue
+                val id = row.optString("event_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    OwnOrderLifecycleEvent(
+                        eventId = id,
+                        fromStatus = row.optString("from_status").trim(),
+                        toStatus = row.optString("to_status").trim(),
+                        eventType = row.optString("event_type").trim(),
+                        version = row.optLong("version", 0L).coerceAtLeast(0L),
+                        reason = row.optString("reason").trim(),
+                        actorId = row.optString("actor_id").trim(),
+                        createdAt = row.optString("created_at").trim()
+                    )
+                )
+            }
+        }
+        return OwnOrderLifecycleSnapshot(
+            orderId = payload.optString("order_id", fallbackOrderId),
+            status = payload.optString("status").trim(),
+            version = payload.optLong("version", 0L).coerceAtLeast(0L),
+            canTransition = payload.optBoolean("can_transition", false),
+            events = events
+        )
+    }
+
+    override suspend fun fetchOrderStockSnapshot(orderId: String): OwnOrderStockSnapshot {
+        require(orderId.isNotBlank()) { "অর্ডার নির্বাচন করুন।" }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_order_stock_reservations",
+                body = JSONObject().put("p_order_id", orderId).toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val payload = JSONObject(response.body)
+        return OwnOrderStockSnapshot(
+            orderId = payload.optString("order_id", orderId),
+            reservations = mapReservations(payload.optJSONArray("reservations")),
+            events = mapReservationEvents(payload.optJSONArray("events")),
+            stock = mapStockAvailability(payload.optJSONArray("stock_projection"))
+        )
+    }
+
+    private fun mapReservations(rows: JSONArray?): List<OwnOrderStockReservation> {
+        if (rows == null) return emptyList()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("reservation_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    OwnOrderStockReservation(
+                        reservationId = id,
+                        productId = row.optString("product_id").trim(),
+                        productTitle = row.optString("product_title").trim(),
+                        quantity = row.optInt("quantity", 0).coerceAtLeast(0),
+                        status = row.optString("status").trim(),
+                        expiresAt = row.optString("expires_at").trim(),
+                        createdAt = row.optString("created_at").trim()
+                    )
+                )
+            }
+        }
+    }
+
+    private fun mapReservationEvents(rows: JSONArray?): List<OwnOrderStockEvent> {
+        if (rows == null) return emptyList()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("event_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    OwnOrderStockEvent(
+                        eventId = id,
+                        reservationId = row.optString("reservation_id").trim(),
+                        eventType = row.optString("event_type").trim(),
+                        quantity = row.optInt("quantity", 0).coerceAtLeast(0),
+                        actorId = row.optString("actor_id").trim(),
+                        reason = row.optString("reason").trim(),
+                        createdAt = row.optString("created_at").trim()
+                    )
+                )
+            }
+        }
+    }
+
+    private fun mapStockAvailability(rows: JSONArray?): List<OwnOrderStockAvailability> {
+        if (rows == null) return emptyList()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("product_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    OwnOrderStockAvailability(
+                        productId = id,
+                        productTitle = row.optString("product_title").trim(),
+                        onHand = row.optInt("on_hand", 0).coerceAtLeast(0),
+                        reserved = row.optInt("reserved", 0).coerceAtLeast(0),
+                        available = row.optInt("available", 0).coerceAtLeast(0)
+                    )
+                )
+            }
+        }
+    }
+
+    override suspend fun reserveOrderStock(
+        orderId: String,
+        ttlMinutes: Int
+    ): OwnOrderStockOperationResult {
+        require(orderId.isNotBlank()) { "অর্ডার নির্বাচন করুন।" }
+        require(ttlMinutes in 5..1440) { "Reservation TTL ৫ মিনিট থেকে ২৪ ঘণ্টার মধ্যে হতে হবে।" }
+        return executeStockOperation(
+            path = "/rest/v1/rpc/admin_reserve_own_order_stock",
+            body = JSONObject().put("p_order_id", orderId).put("p_ttl_minutes", ttlMinutes)
+        )
+    }
+
+    override suspend fun releaseOrderStock(
+        orderId: String,
+        reason: String
+    ): OwnOrderStockOperationResult {
+        require(orderId.isNotBlank()) { "অর্ডার নির্বাচন করুন।" }
+        require(reason.isNotBlank() && reason.length <= 2000) { "রিলিজের কারণ লিখুন।" }
+        return executeStockOperation(
+            path = "/rest/v1/rpc/admin_release_own_order_stock",
+            body = JSONObject().put("p_order_id", orderId).put("p_reason", reason.trim())
+        )
+    }
+
+    override suspend fun consumeOrderStock(
+        orderId: String,
+        assignments: List<OwnOrderBinAssignment>
+    ): OwnOrderStockOperationResult {
+        require(orderId.isNotBlank() && assignments.isNotEmpty())
+        val rows = JSONArray()
+        assignments.forEach { assignment ->
+            require(assignment.productId.isNotBlank() && assignment.quantity > 0)
+            require(UUID.fromString(assignment.binId).toString() == assignment.binId.lowercase())
+            rows.put(JSONObject()
+                .put("product_id", assignment.productId)
+                .put("bin_id", assignment.binId)
+                .put("quantity", assignment.quantity))
+        }
+        return executeStockOperation(
+            path = "/rest/v1/rpc/admin_consume_own_order_stock_with_bins",
+            body = JSONObject().put("p_order_id", orderId).put("p_bin_assignments", rows)
+        )
+    }
+
+    private suspend fun executeStockOperation(
+        path: String,
+        body: JSONObject
+    ): OwnOrderStockOperationResult {
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = path,
+                body = body.toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val payload = JSONObject(response.body)
+        val status = payload.optString("status").trim().ifBlank {
+            if (path.endsWith("release_own_order_stock")) "released" else "completed"
+        }
+        val affected = when {
+            payload.has("reservation_count") -> payload.optInt("reservation_count", 0)
+            payload.has("released_count") -> payload.optInt("released_count", 0)
+            payload.has("product_count") -> payload.optInt("product_count", 0)
+            else -> 0
+        }
+        return OwnOrderStockOperationResult(
+            status = status,
+            affectedCount = affected,
+            message = when (status) {
+                "already_reserved" -> "এই অর্ডারের সক্রিয় reservation আগে থেকেই আছে।"
+                "reserved" -> "স্টক reservation তৈরি হয়েছে।"
+                "released" -> "${affected}টি reservation release হয়েছে।"
+                "consumed" -> "${affected}টি পণ্যের reserved stock inventory থেকে কাটা হয়েছে।"
+                else -> "Own Business stock operation সম্পন্ন হয়েছে।"
+            }
+        )
+    }
+
+    private fun mapItems(items: JSONArray?): List<OwnOrderItem> {
+        if (items == null) return emptyList()
+        return buildList {
+            for (index in 0 until items.length()) {
+                val item = items.optJSONObject(index) ?: continue
+                val title = item.optString("title").trim()
+                val quantity = item.optInt("qty", 0).coerceAtLeast(0)
+                if (title.isBlank() && quantity == 0) continue
+                add(
+                    OwnOrderItem(
+                        title = title.ifBlank { "নামহীন পণ্য" },
+                        quantity = quantity,
+                        selectedSize = item.optString("selectedSize").trim(),
+                        selectedColor = item.optString("selectedColor").trim()
+                    )
+                )
+            }
+        }
+    }
+
+    private fun mapCourierInfo(info: JSONObject?): Map<String, String> {
+        if (info == null) return emptyMap()
+        val result = linkedMapOf<String, String>()
+        val keys = info.keys()
+        while (keys.hasNext()) {
+            val key = keys.next()
+            val value = info.opt(key)
+            if (value == null || value == JSONObject.NULL) continue
+            val text = if (value is JSONObject || value is JSONArray) value.toString() else value.toString().trim()
+            if (text.isNotBlank()) result[key] = text
+        }
+        return result
+    }
+
+    private fun mapStatusHistory(history: JSONArray?): List<OwnOrderStatusEvent> {
+        if (history == null) return emptyList()
+        return buildList {
+            for (index in 0 until history.length()) {
+                val event = history.optJSONObject(index) ?: continue
+                val status = event.optString("status").trim()
+                if (status.isBlank()) continue
+                add(OwnOrderStatusEvent(status = status, at = event.optString("at").trim()))
+            }
+        }
+    }
+
+    private fun itemCount(items: JSONArray?): Int {
+        if (items == null) return 0
+        var total = 0
+        for (index in 0 until items.length()) {
+            val item = items.optJSONObject(index) ?: continue
+            total += item.optInt("qty", 0).coerceAtLeast(0)
+        }
+        return total
+    }
+
+    private fun decimalRequired(row: JSONObject, key: String): BigDecimal {
+        val raw = row.opt(key)
+        require(raw != null && raw != JSONObject.NULL) {
+            "Order response is missing required $key."
+        }
+        return try {
+            BigDecimal(raw.toString())
+        } catch (failure: NumberFormatException) {
+            throw IllegalArgumentException("Order response contains an invalid $key.", failure)
+        }
+    }
+
+    private companion object {
+        const val ORDERS_RPC = "/rest/v1/rpc/admin_get_own_orders?select=*"
+        const val SEARCH_ORDERS_RPC = "/rest/v1/rpc/admin_search_own_orders?select=*"
+        const val ORDER_OPERATIONS_RPC = "/rest/v1/rpc/admin_get_own_order_operations"
+        const val UPDATE_ORDER_OPERATIONS_RPC = "/rest/v1/rpc/admin_update_own_order_operations"
+        const val ADD_ORDER_INTERNAL_NOTE_RPC = "/rest/v1/rpc/admin_add_own_order_internal_note"
+        const val ORDER_SLA_RPC = "/rest/v1/rpc/admin_get_own_order_sla"
+        const val SET_ORDER_SLA_RPC = "/rest/v1/rpc/admin_set_own_order_sla"
+        const val ESCALATE_ORDER_SLA_RPC = "/rest/v1/rpc/admin_escalate_own_order_sla"
+        const val RESOLVE_ORDER_SLA_RPC = "/rest/v1/rpc/admin_resolve_own_order_sla"
+        const val ORDER_SLA_QUEUE_RPC = "/rest/v1/rpc/admin_get_own_order_sla_queue"
+        const val PREVIEW_ORDER_BULK_OPERATION_RPC = "/rest/v1/rpc/admin_preview_own_order_bulk_operation"
+        const val APPLY_ORDER_BULK_OPERATION_RPC = "/rest/v1/rpc/admin_apply_own_order_bulk_operation"
+        const val GET_ORDER_BULK_OPERATION_RPC = "/rest/v1/rpc/admin_get_own_order_bulk_operation"
+        const val LIST_ORDER_BULK_OPERATION_HISTORY_RPC = "/rest/v1/rpc/admin_list_own_order_bulk_operations"
+        const val EXPORT_ORDER_BULK_OPERATION_RPC = "/rest/v1/rpc/admin_export_own_order_bulk_operation"
+        const val DELIVERY_EXCEPTION_QUEUE_RPC = "/rest/v1/rpc/admin_list_own_delivery_exceptions"
+        const val PREPARE_ORDER_ATTACHMENT_RPC = "/rest/v1/rpc/admin_prepare_own_order_attachment"
+        const val COMPLETE_ORDER_ATTACHMENT_RPC = "/rest/v1/rpc/admin_complete_own_order_attachment"
+        const val LIST_ORDER_ATTACHMENTS_RPC = "/rest/v1/rpc/admin_list_own_order_attachments"
+        const val GET_ORDER_ATTACHMENT_DOWNLOAD_RPC = "/rest/v1/rpc/admin_get_own_order_attachment_download"
+        const val RECORD_ORDER_ATTACHMENT_DOWNLOAD_RPC = "/rest/v1/rpc/admin_record_own_order_attachment_download"
+        const val EXPORT_OWN_ORDERS_RPC = "/rest/v1/rpc/admin_export_own_orders"
+        const val SEARCH_ORDERS_V2_RPC = "/rest/v1/rpc/admin_search_own_orders_v2?select=*"
+        const val LIST_OWN_ORDER_SAVED_VIEWS_RPC = "/rest/v1/rpc/admin_list_own_order_saved_views"
+        const val SAVE_OWN_ORDER_SAVED_VIEW_RPC = "/rest/v1/rpc/admin_save_own_order_saved_view"
+        const val DELETE_OWN_ORDER_SAVED_VIEW_RPC = "/rest/v1/rpc/admin_delete_own_order_saved_view"
+        const val PAGE_SIZE = 500
+    }
+}
+        orderId: String,
+        expectedLifecycleVersion: Long,
+        expectedShipmentVersion: Long,
+        packageId: String,
+        expectedPackageVersion: Long,
+        outcome: String,
+        recipientName: String,
+        receiverPhone: String,
+        evidenceReference: String,
+        note: String,
+        reason: String
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && packageId.isNotBlank() &&
+            expectedLifecycleVersion > 0L && expectedShipmentVersion > 0L && expectedPackageVersion > 0L)
+        require(outcome in setOf("delivered", "failed", "recipient_unavailable", "address_issue", "refused", "return_to_origin"))
+        require(recipientName.trim().length <= 150 && receiverPhone.trim().length <= 32 &&
+            evidenceReference.trim().length <= 500 && note.trim().length <= 2000 && reason.trim().length in 1..2000)
+        require(outcome != "delivered" || (recipientName.trim().isNotBlank() && evidenceReference.trim().isNotBlank()))
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_record_own_package_delivery_attempt",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_order_id", orderId)
+                    .put("p_expected_lifecycle_version", expectedLifecycleVersion)
+                    .put("p_expected_shipment_version", expectedShipmentVersion)
+                    .put("p_package_id", packageId)
+                    .put("p_expected_package_version", expectedPackageVersion)
+                    .put("p_outcome", outcome)
+                    .put("p_recipient_name", recipientName.trim())
+                    .put("p_receiver_phone", receiverPhone.trim())
+                    .put("p_evidence_reference", evidenceReference.trim())
+                    .put("p_note", note.trim())
+                    .put("p_reason", reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderShipment(orderId)
+    }
+
+    override suspend fun recordOwnPackageTrackingEvent(
+        orderId: String,
+        packageId: String,
+        expectedPackageVersion: Long,
+        eventType: String,
+        eventLocation: String,
+        description: String,
+        occurredAt: String
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && packageId.isNotBlank() && expectedPackageVersion > 0L)
+        require(eventType in setOf(
+            "label_created", "pickup_scheduled", "picked_up", "in_transit", "out_for_delivery",
+            "delivery_failed", "delivery_exception", "delivered", "returned_to_origin", "other"
+        ))
+        require(eventLocation.trim().length <= 180 && description.trim().length in 1..2000 && occurredAt.isNotBlank())
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_record_own_package_tracking_event",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_order_id", orderId)
+                    .put("p_package_id", packageId)
+                    .put("p_expected_package_version", expectedPackageVersion)
+                    .put("p_event_type", eventType)
+                    .put("p_event_location", eventLocation.trim())
+                    .put("p_description", description.trim())
+                    .put("p_occurred_at", occurredAt)
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderShipment(orderId)
+    }
+
+    override suspend fun addOwnShipmentPackages(
+        orderId: String,
+        expectedShipmentVersion: Long,
+        packages: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentPackageDraft>,
+        reason: String
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && expectedShipmentVersion > 0L)
+        require(packages.isNotEmpty() && packages.size <= 19 && reason.trim().length in 3..2000)
+        require(packages.all {
+            it.packageLabel.trim().length in 1..120 && it.trackingReference.trim().length <= 160 &&
+                listOfNotNull(it.weightGrams,it.lengthMm,it.widthMm,it.heightMm).all { value -> value > 0 }
+        })
+        val rows = JSONArray()
+        packages.forEach { item ->
+            rows.put(
+                JSONObject()
+                    .put("package_label", item.packageLabel.trim())
+                    .put("tracking_reference", item.trackingReference.trim())
+                    .put("weight_grams", item.weightGrams ?: JSONObject.NULL)
+                    .put("length_mm", item.lengthMm ?: JSONObject.NULL)
+                    .put("width_mm", item.widthMm ?: JSONObject.NULL)
+                    .put("height_mm", item.heightMm ?: JSONObject.NULL)
+            )
+        }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_add_own_order_shipment_packages",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_order_id", orderId)
+                    .put("p_expected_shipment_version", expectedShipmentVersion)
+                    .put("p_packages", rows)
+                    .put("p_reason", reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderShipment(orderId)
+    }
+
+    override suspend fun recordOwnShipmentTrackingEvent(
+        orderId: String,
+        expectedShipmentVersion: Long,
+        eventType: String,
+        eventLocation: String,
+        description: String
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && expectedShipmentVersion > 0L)
+        require(eventType in setOf(
+            "label_created", "pickup_scheduled", "picked_up", "in_transit", "out_for_delivery",
+            "delivery_failed", "delivery_exception", "delivered", "returned_to_origin", "other"
+        ))
+        require(eventLocation.length <= 180 && description.trim().length in 1..2000)
+        val occurredAt = java.text.SimpleDateFormat(
+            "yyyy-MM-dd'T'HH:mm:ssXXX", java.util.Locale.US
+        ).format(java.util.Date())
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_record_own_shipment_tracking_event",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_order_id", orderId)
+                    .put("p_expected_shipment_version", expectedShipmentVersion)
+                    .put("p_event_type", eventType)
+                    .put("p_event_location", eventLocation.trim())
+                    .put("p_description", description.trim())
+                    .put("p_occurred_at", occurredAt)
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderShipment(orderId)
+    }
+
+    override suspend fun updateOwnOrderDeliveryDestination(
+        orderId: String,
+        expectedVersion: Long,
+        district: String,
+        area: String,
+        postalCode: String,
+        reason: String
+    ): OwnOrderDetail {
+        require(orderId.isNotBlank() && expectedVersion > 0L)
+        require(district.trim().length in 2..100 && area.trim().length <= 120 &&
+            postalCode.trim().length <= 20 && reason.trim().length in 3..1000)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_update_own_order_delivery_destination",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_order_id", orderId)
+                    .put("p_expected_destination_version", expectedVersion)
+                    .put("p_delivery_district", district.trim())
+                    .put("p_delivery_area", area.trim())
+                    .put("p_delivery_postal_code", postalCode.trim())
+                    .put("p_reason", reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderDetail(orderId)
+    }
+
+    override suspend fun createOwnCourierClaim(
+        orderId: String,
+        shipmentId: String,
+        claimType: String,
+        requestedAmount: BigDecimal,
+        currencyCode: String,
+        reason: String,
+        evidenceAttachmentIds: List<String>
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && shipmentId.isNotBlank())
+        require(claimType in setOf("lost_parcel", "damaged_parcel"))
+        require(requestedAmount > BigDecimal.ZERO && requestedAmount.scale() <= 2)
+        require(currencyCode.matches(Regex("^[A-Z]{3}$")))
+        require(reason.trim().length in 3..2000 && evidenceAttachmentIds.size in 1..10)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_create_own_courier_claim",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_order_id", orderId)
+                    .put("p_shipment_id", shipmentId)
+                    .put("p_claim_type", claimType)
+                    .put("p_requested_amount", requestedAmount.toPlainString())
+                    .put("p_currency_code", currencyCode)
+                    .put("p_reason", reason.trim())
+                    .put("p_evidence_attachment_ids", JSONArray(evidenceAttachmentIds))
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderShipment(orderId)
+    }
+
+    override suspend fun transitionOwnCourierClaim(
+        orderId: String,
+        claimId: String,
+        expectedVersion: Long,
+        targetStatus: String,
+        approvedAmount: BigDecimal?,
+        decisionNote: String
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && claimId.isNotBlank() && expectedVersion > 0L)
+        require(targetStatus in setOf("under_review", "approved", "rejected"))
+        require(decisionNote.trim().length in 3..2000)
+        require(if (targetStatus == "approved") approvedAmount != null && approvedAmount > BigDecimal.ZERO &&
+            approvedAmount.scale() <= 2 else approvedAmount == null)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_transition_own_courier_claim",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_claim_id", claimId)
+                    .put("p_expected_version", expectedVersion)
+                    .put("p_target_status", targetStatus)
+                    .put("p_approved_amount", approvedAmount?.toPlainString() ?: JSONObject.NULL)
+                    .put("p_decision_note", decisionNote.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderShipment(orderId)
+    }
+
+    override suspend fun recordOwnCourierClaimRecovery(
+        orderId: String,
+        claimId: String,
+        expectedVersion: Long,
+        recoveredAmount: BigDecimal,
+        reference: String,
+        reason: String
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && claimId.isNotBlank() && expectedVersion > 0L)
+        require(recoveredAmount > BigDecimal.ZERO && recoveredAmount.scale() <= 2)
+        require(reference.trim().length in 1..200 && reason.trim().length in 3..2000)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_record_own_courier_claim_recovery",
+                body = JSONObject()
+                    .put("p_request_id", java.util.UUID.randomUUID().toString())
+                    .put("p_claim_id", claimId)
+                    .put("p_expected_version", expectedVersion)
+                    .put("p_recovered_amount", recoveredAmount.toPlainString())
+                    .put("p_reference", reference.trim())
+                    .put("p_reason", reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderShipment(orderId)
+    }
+
+    override suspend fun recordDeliveryAttempt(
+        orderId: String,
+        expectedLifecycleVersion: Long,
+        expectedShipmentVersion: Long,
+        outcome: String,
+        recipientName: String,
+        receiverPhone: String,
+        evidenceReference: String,
+        note: String,
+        reason: String
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && expectedLifecycleVersion >= 0 && expectedShipmentVersion >= 1)
+        require(outcome in setOf(
+            "delivered", "failed", "recipient_unavailable",
+            "address_issue", "refused", "return_to_origin"
+        ))
+        require(reason.isNotBlank() && reason.length <= 2000)
+        require(recipientName.length <= 150 && receiverPhone.length <= 32)
+        require(evidenceReference.length <= 500 && note.length <= 2000)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_record_own_delivery_attempt_with_attachment",
+                body = JSONObject()
+                    .put("p_order_id", orderId)
+                    .put("p_expected_lifecycle_version", expectedLifecycleVersion)
+                    .put("p_expected_shipment_version", expectedShipmentVersion)
+                    .put("p_outcome", outcome)
+                    .put("p_recipient_name", recipientName.trim())
+                    .put("p_receiver_phone", receiverPhone.trim())
+                    .put("p_evidence_reference", evidenceReference.trim())
+                    .put("p_attachment_id", runCatching { java.util.UUID.fromString(evidenceReference.trim().removePrefix("attachment:")).toString() }.getOrNull() ?: JSONObject.NULL)
+                    .put("p_note", note.trim())
+                    .put("p_reason", reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val snapshot = JSONObject(response.body).optJSONObject("shipment_snapshot") ?: JSONObject()
+        return mapShipmentSnapshot(snapshot, orderId)
+    }
+
+    override suspend fun dispatchOwnOrderShipment(
+        orderId: String,
+        expectedLifecycleVersion: Long,
+        expectedShipmentVersion: Long,
+        reason: String,
+        evidenceReference: String
+    ): OwnOrderShipmentSnapshot {
+        require(orderId.isNotBlank() && expectedLifecycleVersion >= 0 && expectedShipmentVersion >= 1)
+        require(reason.isNotBlank() && reason.length <= 2000 && evidenceReference.length <= 500)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_dispatch_own_order_shipment",
+                body = JSONObject()
+                    .put("p_order_id", orderId)
+                    .put("p_expected_lifecycle_version", expectedLifecycleVersion)
+                    .put("p_expected_shipment_version", expectedShipmentVersion)
+                    .put("p_dispatch_reason", reason.trim())
+                    .put("p_evidence_reference", evidenceReference.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return mapShipmentSnapshot(JSONObject(response.body), orderId)
+    }
+
+    private fun mapShipmentSnapshot(
+        payload: JSONObject,
+        fallbackOrderId: String
+    ): OwnOrderShipmentSnapshot {
+        val row = payload.optJSONObject("shipment")
+        val shipment = row?.let {
+            val id = it.optString("shipment_id").trim()
+            if (id.isBlank()) null else OwnOrderShipment(
+                shipmentId = id,
+                orderId = it.optString("order_id", fallbackOrderId),
+                carrierType = it.optString("carrier_type").trim(),
+                carrierName = it.optString("carrier_name").trim(),
+                carrierContact = it.optString("carrier_contact").trim(),
+                trackingReference = it.optString("tracking_reference").trim(),
+                trackingUrl = it.optString("tracking_url").trim(),
+                dispatchNote = it.optString("dispatch_note").trim(),
+                dispatchEvidenceReference = it.optString("dispatch_evidence_reference").trim(),
+                status = it.optString("status").trim(),
+                version = it.optLong("version", 0L).coerceAtLeast(0L),
+                dispatchedAt = it.optString("dispatched_at").trim(),
+                deliveredAt = it.optString("delivered_at").trim(),
+                deliveryProofReference = it.optString("delivery_proof_reference").trim(),
+                receivedBy = it.optString("received_by").trim(),
+                deliveryProofAttachmentId = it.optString("delivery_proof_attachment_id").takeIf { value -> value.isNotBlank() && value != "null" }.orEmpty(),
+                courierId = it.optString("courier_id").takeIf { value -> value.isNotBlank() && value != "null" }.orEmpty(),
+                courierCoverageId = it.optString("courier_coverage_id").takeIf { value -> value.isNotBlank() && value != "null" }.orEmpty(),
+                courierSnapshot = it.optJSONObject("courier_snapshot")?.toString().orEmpty(),
+                courierCoverageSnapshot = it.optJSONObject("courier_coverage_snapshot")?.toString().orEmpty()
+            )
+        }
+        val eventsJson = payload.optJSONArray("events") ?: JSONArray()
+        val events = buildList {
+            for (index in 0 until eventsJson.length()) {
+                val event = eventsJson.optJSONObject(index) ?: continue
+                val id = event.optString("event_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    OwnOrderShipmentEvent(
+                        eventId = id,
+                        eventType = event.optString("event_type").trim(),
+                        actorId = event.optString("actor_id").trim(),
+                        reason = event.optString("reason").trim(),
+                        createdAt = event.optString("created_at").trim()
+                    )
+                )
+            }
+        }
+        val attemptsJson = payload.optJSONArray("attempts") ?: JSONArray()
+        val attempts = buildList {
+            for (index in 0 until attemptsJson.length()) {
+                val attempt = attemptsJson.optJSONObject(index) ?: continue
+                val id = attempt.optString("attempt_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    OwnOrderDeliveryAttempt(
+                        attemptId = id,
+                        attemptNumber = attempt.optInt("attempt_number", 0).coerceAtLeast(0),
+                        outcome = attempt.optString("outcome").trim(),
+                        recipientName = attempt.optString("recipient_name").trim(),
+                        receiverPhone = attempt.optString("receiver_phone").trim(),
+                        evidenceReference = attempt.optString("evidence_reference").trim(),
+                        note = attempt.optString("note").trim(),
+                        reason = attempt.optString("reason").trim(),
+                        actorId = attempt.optString("actor_id").trim(),
+                        attemptedAt = attempt.optString("attempted_at").trim(),
+                        evidenceAttachmentId = attempt.optString("evidence_attachment_id").takeIf { value -> value.isNotBlank() && value != "null" }.orEmpty()
+                    )
+                )
+            }
+        }
+        val trackingJson = payload.optJSONArray("tracking_events") ?: JSONArray()
+        val trackingEvents = buildList {
+            for (index in 0 until trackingJson.length()) {
+                val event = trackingJson.optJSONObject(index) ?: continue
+                val id = event.optString("event_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentTrackingEvent(
+                        eventId = id,
+                        source = event.optString("source").trim(),
+                        providerEventId = event.optString("provider_event_id").trim(),
+                        eventType = event.optString("event_type").trim(),
+                        eventLocation = event.optString("event_location").trim(),
+                        description = event.optString("description").trim(),
+                        occurredAt = event.optString("occurred_at").trim(),
+                        recordedAt = event.optString("recorded_at").trim()
+                    )
+                )
+            }
+        }
+        val claimsJson = payload.optJSONArray("courier_claims") ?: JSONArray()
+        val claims = buildList {
+            for (index in 0 until claimsJson.length()) {
+                val item = claimsJson.optJSONObject(index) ?: continue
+                val row = item.optJSONObject("claim") ?: continue
+                val claimId = row.optString("id").trim()
+                if (claimId.isBlank()) continue
+                val evidenceJson = item.optJSONArray("evidence") ?: JSONArray()
+                val evidence = buildList {
+                    for (evidenceIndex in 0 until evidenceJson.length()) {
+                        val evidenceRow = evidenceJson.optJSONObject(evidenceIndex) ?: continue
+                        val attachmentId = evidenceRow.optString("attachment_id").trim()
+                        if (attachmentId.isBlank()) continue
+                        add(
+                            com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCourierClaimEvidence(
+                                attachmentId = attachmentId,
+                                fileName = evidenceRow.optString("file_name"),
+                                mimeType = evidenceRow.optString("mime_type"),
+                                byteSize = evidenceRow.optLong("byte_size"),
+                                sha256 = evidenceRow.optString("sha256"),
+                                uploadedAt = evidenceRow.optString("uploaded_at")
+                            )
+                        )
+                    }
+                }
+                val claimEventsJson = item.optJSONArray("events") ?: JSONArray()
+                val claimEvents = buildList {
+                    for (eventIndex in 0 until claimEventsJson.length()) {
+                        val event = claimEventsJson.optJSONObject(eventIndex) ?: continue
+                        val eventId = event.optString("event_id").trim()
+                        if (eventId.isBlank()) continue
+                        add(
+                            com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCourierClaimEvent(
+                                eventId = eventId,
+                                eventType = event.optString("event_type"),
+                                reason = event.optString("reason"),
+                                actorId = event.optString("actor_id"),
+                                createdAt = event.optString("created_at")
+                            )
+                        )
+                    }
+                }
+                add(
+                    com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCourierClaim(
+                        id = claimId,
+                        claimCode = row.optString("claim_code"),
+                        orderId = row.optString("order_id"),
+                        shipmentId = row.optString("shipment_id"),
+                        courierId = row.optString("courier_id"),
+                        claimType = row.optString("claim_type"),
+                        status = row.optString("status"),
+                        requestedAmount = BigDecimal(row.optString("requested_amount", "0")),
+                        approvedAmount = row.optString("approved_amount").takeIf { it.isNotBlank() && it != "null" }?.let { BigDecimal(it) },
+                        recoveredAmount = BigDecimal(row.optString("recovered_amount", "0")),
+                        currencyCode = row.optString("currency_code"),
+                        reason = row.optString("reason"),
+                        decisionNote = row.optString("decision_note"),
+                        version = row.optLong("version"),
+                        submittedAt = row.optString("submitted_at"),
+                        updatedAt = row.optString("updated_at"),
+                        evidence = evidence,
+                        events = claimEvents
+                    )
+                )
+            }
+        }
+        return OwnOrderShipmentSnapshot(fallbackOrderId, shipment, events, attempts, trackingEvents, claims)
+    }
+
+    override suspend fun fetchOrderFulfilment(orderId: String): OwnOrderFulfilmentSnapshot {
+        require(orderId.isNotBlank()) { "অর্ডার নির্বাচন করুন।" }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_order_fulfilment",
+                body = JSONObject().put("p_order_id", orderId).toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return mapFulfilmentSnapshot(JSONObject(response.body), orderId)
+    }
+
+    override suspend fun startOrderPicking(orderId: String): OwnOrderFulfilmentSnapshot =
+        executeFulfilmentRpc(
+            "/rest/v1/rpc/admin_start_own_order_picking",
+            JSONObject().put("p_order_id", orderId),
+            orderId
+        )
+
+    override suspend fun updatePickedQuantity(
+        orderId: String,
+        orderItemId: String,
+        quantity: Int,
+        expectedVersion: Long,
+        reason: String
+    ): OwnOrderFulfilmentSnapshot {
+        require(quantity >= 0 && expectedVersion >= 0 && reason.length <= 2000)
+        return executeFulfilmentRpc(
+            "/rest/v1/rpc/admin_update_own_order_picked_quantity",
+            JSONObject()
+                .put("p_order_id", orderId)
+                .put("p_order_item_id", orderItemId)
+                .put("p_picked_quantity", quantity)
+                .put("p_expected_version", expectedVersion)
+                .put("p_reason", reason.trim()),
+            orderId
+        )
+    }
+
+    override suspend fun updatePackCheck(
+        orderId: String,
+        checkKey: String,
+        checked: Boolean,
+        expectedVersion: Long,
+        note: String
+    ): OwnOrderFulfilmentSnapshot {
+        require(expectedVersion >= 0 && note.length <= 1000)
+        return executeFulfilmentRpc(
+            "/rest/v1/rpc/admin_update_own_order_pack_check",
+            JSONObject()
+                .put("p_order_id", orderId)
+                .put("p_check_key", checkKey)
+                .put("p_checked", checked)
+                .put("p_expected_version", expectedVersion)
+                .put("p_note", note.trim()),
+            orderId
+        )
+    }
+
+    override suspend fun recordOrderQc(
+        orderId: String,
+        passed: Boolean,
+        expectedVersion: Long,
+        reason: String
+    ): OwnOrderFulfilmentSnapshot {
+        require(expectedVersion >= 0 && reason.isNotBlank() && reason.length <= 2000)
+        return executeFulfilmentRpc(
+            "/rest/v1/rpc/admin_record_own_order_qc",
+            JSONObject()
+                .put("p_order_id", orderId)
+                .put("p_passed", passed)
+                .put("p_expected_version", expectedVersion)
+                .put("p_reason", reason.trim()),
+            orderId
+        )
+    }
+
+    override suspend fun completeOrderPacking(
+        orderId: String,
+        expectedLifecycleVersion: Long,
+        expectedFulfilmentVersion: Long,
+        reason: String
+    ): OwnOrderFulfilmentSnapshot {
+        require(expectedLifecycleVersion >= 0 && expectedFulfilmentVersion >= 0)
+        require(reason.isNotBlank() && reason.length <= 2000)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_complete_own_order_packing",
+                body = JSONObject()
+                    .put("p_order_id", orderId)
+                    .put("p_expected_lifecycle_version", expectedLifecycleVersion)
+                    .put("p_expected_fulfilment_version", expectedFulfilmentVersion)
+                    .put("p_reason", reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val payload = JSONObject(response.body).optJSONObject("fulfilment") ?: JSONObject()
+        return mapFulfilmentSnapshot(payload, orderId)
+    }
+
+    private suspend fun executeFulfilmentRpc(
+        path: String,
+        body: JSONObject,
+        orderId: String
+    ): OwnOrderFulfilmentSnapshot {
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(method = "POST", pathAndQuery = path, body = body.toString())
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return mapFulfilmentSnapshot(JSONObject(response.body), orderId)
+    }
+
+    private fun mapFulfilmentSnapshot(
+        payload: JSONObject,
+        fallbackOrderId: String
+    ): OwnOrderFulfilmentSnapshot {
+        val itemsJson = payload.optJSONArray("items") ?: JSONArray()
+        val items = buildList {
+            for (index in 0 until itemsJson.length()) {
+                val row = itemsJson.optJSONObject(index) ?: continue
+                val itemId = row.optString("order_item_id").trim()
+                if (itemId.isBlank()) continue
+                add(
+                    OwnOrderFulfilmentItem(
+                        orderItemId = itemId,
+                        productId = row.optString("product_id").trim(),
+                        productTitle = row.optString("product_title").trim(),
+                        expectedQuantity = row.optInt("expected_quantity", 0).coerceAtLeast(0),
+                        pickedQuantity = row.optInt("picked_quantity", 0).coerceAtLeast(0),
+                        qcStatus = row.optString("qc_status").trim(),
+                        qcNote = row.optString("qc_note").trim(),
+                        pickedAt = row.optString("picked_at").trim(),
+                        qcAt = row.optString("qc_at").trim()
+                    )
+                )
+            }
+        }
+        val checksJson = payload.optJSONArray("checks") ?: JSONArray()
+        val checks = buildList {
+            for (index in 0 until checksJson.length()) {
+                val row = checksJson.optJSONObject(index) ?: continue
+                val key = row.optString("check_key").trim()
+                if (key.isBlank()) continue
+                add(
+                    OwnOrderPackCheck(
+                        checkKey = key,
+                        label = row.optString("label").trim(),
+                        required = row.optBoolean("required", true),
+                        checked = row.optBoolean("checked", false),
+                        note = row.optString("note").trim(),
+                        checkedAt = row.optString("checked_at").trim()
+                    )
+                )
+            }
+        }
+        val eventsJson = payload.optJSONArray("events") ?: JSONArray()
+        val events = buildList {
+            for (index in 0 until eventsJson.length()) {
+                val row = eventsJson.optJSONObject(index) ?: continue
+                val eventId = row.optString("event_id").trim()
+                if (eventId.isBlank()) continue
+                add(
+                    OwnOrderFulfilmentEvent(
+                        eventId = eventId,
+                        eventType = row.optString("event_type").trim(),
+                        orderItemId = row.optString("order_item_id").trim(),
+                        checkKey = row.optString("check_key").trim(),
+                        actorId = row.optString("actor_id").trim(),
+                        reason = row.optString("reason").trim(),
+                        createdAt = row.optString("created_at").trim()
+                    )
+                )
+            }
+        }
+        return OwnOrderFulfilmentSnapshot(
+            orderId = payload.optString("order_id", fallbackOrderId),
+            phase = payload.optString("phase", "not_started").trim(),
+            version = payload.optLong("version", 0L).coerceAtLeast(0L),
+            items = items,
+            checks = checks,
+            events = events
+        )
+    }
+
+    private fun decimalOrZero(row: JSONObject, key: String): BigDecimal {
+        val value = row.opt(key)
+        return if (value == null || value == JSONObject.NULL) BigDecimal.ZERO
+        else runCatching { BigDecimal(value.toString()) }.getOrDefault(BigDecimal.ZERO)
+    }
+
+    override suspend fun fetchOrderLifecycle(orderId: String): OwnOrderLifecycleSnapshot {
+        require(orderId.isNotBlank()) { "অর্ডার নির্বাচন করুন।" }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_order_lifecycle",
+                body = JSONObject().put("p_order_id", orderId).toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return mapLifecycleSnapshot(JSONObject(response.body), orderId)
+    }
+
+    override suspend fun transitionOrderStatus(
+        orderId: String,
+        expectedStatus: String,
+        expectedVersion: Long,
+        nextStatus: String,
+        reason: String
+    ): OwnOrderLifecycleSnapshot {
+        require(orderId.isNotBlank() && expectedStatus.isNotBlank() && nextStatus.isNotBlank()) {
+            "অর্ডার ও status নির্বাচন করুন।"
+        }
+        require(expectedVersion >= 0) { "Lifecycle version invalid." }
+        require(reason.isNotBlank() && reason.length <= 2000) { "Status পরিবর্তনের কারণ লিখুন।" }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_transition_own_order_status",
+                body = JSONObject()
+                    .put("p_order_id", orderId)
+                    .put("p_expected_status", expectedStatus)
+                    .put("p_expected_version", expectedVersion)
+                    .put("p_next_status", nextStatus)
+                    .put("p_reason", reason.trim())
+                    .toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        return fetchOrderLifecycle(orderId)
+    }
+
+    private fun mapLifecycleSnapshot(
+        payload: JSONObject,
+        fallbackOrderId: String
+    ): OwnOrderLifecycleSnapshot {
+        val eventsJson = payload.optJSONArray("events") ?: JSONArray()
+        val events = buildList {
+            for (index in 0 until eventsJson.length()) {
+                val row = eventsJson.optJSONObject(index) ?: continue
+                val id = row.optString("event_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    OwnOrderLifecycleEvent(
+                        eventId = id,
+                        fromStatus = row.optString("from_status").trim(),
+                        toStatus = row.optString("to_status").trim(),
+                        eventType = row.optString("event_type").trim(),
+                        version = row.optLong("version", 0L).coerceAtLeast(0L),
+                        reason = row.optString("reason").trim(),
+                        actorId = row.optString("actor_id").trim(),
+                        createdAt = row.optString("created_at").trim()
+                    )
+                )
+            }
+        }
+        return OwnOrderLifecycleSnapshot(
+            orderId = payload.optString("order_id", fallbackOrderId),
+            status = payload.optString("status").trim(),
+            version = payload.optLong("version", 0L).coerceAtLeast(0L),
+            canTransition = payload.optBoolean("can_transition", false),
+            events = events
+        )
+    }
+
+    override suspend fun fetchOrderStockSnapshot(orderId: String): OwnOrderStockSnapshot {
+        require(orderId.isNotBlank()) { "অর্ডার নির্বাচন করুন।" }
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_order_stock_reservations",
+                body = JSONObject().put("p_order_id", orderId).toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val payload = JSONObject(response.body)
+        return OwnOrderStockSnapshot(
+            orderId = payload.optString("order_id", orderId),
+            reservations = mapReservations(payload.optJSONArray("reservations")),
+            events = mapReservationEvents(payload.optJSONArray("events")),
+            stock = mapStockAvailability(payload.optJSONArray("stock_projection"))
+        )
+    }
+
+    private fun mapReservations(rows: JSONArray?): List<OwnOrderStockReservation> {
+        if (rows == null) return emptyList()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("reservation_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    OwnOrderStockReservation(
+                        reservationId = id,
+                        productId = row.optString("product_id").trim(),
+                        productTitle = row.optString("product_title").trim(),
+                        quantity = row.optInt("quantity", 0).coerceAtLeast(0),
+                        status = row.optString("status").trim(),
+                        expiresAt = row.optString("expires_at").trim(),
+                        createdAt = row.optString("created_at").trim()
+                    )
+                )
+            }
+        }
+    }
+
+    private fun mapReservationEvents(rows: JSONArray?): List<OwnOrderStockEvent> {
+        if (rows == null) return emptyList()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("event_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    OwnOrderStockEvent(
+                        eventId = id,
+                        reservationId = row.optString("reservation_id").trim(),
+                        eventType = row.optString("event_type").trim(),
+                        quantity = row.optInt("quantity", 0).coerceAtLeast(0),
+                        actorId = row.optString("actor_id").trim(),
+                        reason = row.optString("reason").trim(),
+                        createdAt = row.optString("created_at").trim()
+                    )
+                )
+            }
+        }
+    }
+
+    private fun mapStockAvailability(rows: JSONArray?): List<OwnOrderStockAvailability> {
+        if (rows == null) return emptyList()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("product_id").trim()
+                if (id.isBlank()) continue
+                add(
+                    OwnOrderStockAvailability(
+                        productId = id,
+                        productTitle = row.optString("product_title").trim(),
+                        onHand = row.optInt("on_hand", 0).coerceAtLeast(0),
+                        reserved = row.optInt("reserved", 0).coerceAtLeast(0),
+                        available = row.optInt("available", 0).coerceAtLeast(0)
+                    )
+                )
+            }
+        }
+    }
+
+    override suspend fun reserveOrderStock(
+        orderId: String,
+        ttlMinutes: Int
+    ): OwnOrderStockOperationResult {
+        require(orderId.isNotBlank()) { "অর্ডার নির্বাচন করুন।" }
+        require(ttlMinutes in 5..1440) { "Reservation TTL ৫ মিনিট থেকে ২৪ ঘণ্টার মধ্যে হতে হবে।" }
+        return executeStockOperation(
+            path = "/rest/v1/rpc/admin_reserve_own_order_stock",
+            body = JSONObject().put("p_order_id", orderId).put("p_ttl_minutes", ttlMinutes)
+        )
+    }
+
+    override suspend fun releaseOrderStock(
+        orderId: String,
+        reason: String
+    ): OwnOrderStockOperationResult {
+        require(orderId.isNotBlank()) { "অর্ডার নির্বাচন করুন।" }
+        require(reason.isNotBlank() && reason.length <= 2000) { "রিলিজের কারণ লিখুন।" }
+        return executeStockOperation(
+            path = "/rest/v1/rpc/admin_release_own_order_stock",
+            body = JSONObject().put("p_order_id", orderId).put("p_reason", reason.trim())
+        )
+    }
+
+    override suspend fun consumeOrderStock(
+        orderId: String,
+        assignments: List<OwnOrderBinAssignment>
+    ): OwnOrderStockOperationResult {
+        require(orderId.isNotBlank() && assignments.isNotEmpty())
+        val rows = JSONArray()
+        assignments.forEach { assignment ->
+            require(assignment.productId.isNotBlank() && assignment.quantity > 0)
+            require(UUID.fromString(assignment.binId).toString() == assignment.binId.lowercase())
+            rows.put(JSONObject()
+                .put("product_id", assignment.productId)
+                .put("bin_id", assignment.binId)
+                .put("quantity", assignment.quantity))
+        }
+        return executeStockOperation(
+            path = "/rest/v1/rpc/admin_consume_own_order_stock_with_bins",
+            body = JSONObject().put("p_order_id", orderId).put("p_bin_assignments", rows)
+        )
+    }
+
+    private suspend fun executeStockOperation(
+        path: String,
+        body: JSONObject
+    ): OwnOrderStockOperationResult {
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = path,
+                body = body.toString()
+            )
+        )
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val payload = JSONObject(response.body)
+        val status = payload.optString("status").trim().ifBlank {
+            if (path.endsWith("release_own_order_stock")) "released" else "completed"
+        }
+        val affected = when {
+            payload.has("reservation_count") -> payload.optInt("reservation_count", 0)
+            payload.has("released_count") -> payload.optInt("released_count", 0)
+            payload.has("product_count") -> payload.optInt("product_count", 0)
+            else -> 0
+        }
+        return OwnOrderStockOperationResult(
+            status = status,
+            affectedCount = affected,
+            message = when (status) {
+                "already_reserved" -> "এই অর্ডারের সক্রিয় reservation আগে থেকেই আছে।"
+                "reserved" -> "স্টক reservation তৈরি হয়েছে।"
+                "released" -> "${affected}টি reservation release হয়েছে।"
+                "consumed" -> "${affected}টি পণ্যের reserved stock inventory থেকে কাটা হয়েছে।"
+                else -> "Own Business stock operation সম্পন্ন হয়েছে।"
+            }
+        )
+    }
+
+    private fun mapItems(items: JSONArray?): List<OwnOrderItem> {
+        if (items == null) return emptyList()
+        return buildList {
+            for (index in 0 until items.length()) {
+                val item = items.optJSONObject(index) ?: continue
+                val title = item.optString("title").trim()
+                val quantity = item.optInt("qty", 0).coerceAtLeast(0)
+                if (title.isBlank() && quantity == 0) continue
+                add(
+                    OwnOrderItem(
+                        title = title.ifBlank { "নামহীন পণ্য" },
+                        quantity = quantity,
+                        selectedSize = item.optString("selectedSize").trim(),
+                        selectedColor = item.optString("selectedColor").trim()
+                    )
+                )
+            }
+        }
+    }
+
+    private fun mapCourierInfo(info: JSONObject?): Map<String, String> {
+        if (info == null) return emptyMap()
+        val result = linkedMapOf<String, String>()
+        val keys = info.keys()
+        while (keys.hasNext()) {
+            val key = keys.next()
+            val value = info.opt(key)
+            if (value == null || value == JSONObject.NULL) continue
+            val text = if (value is JSONObject || value is JSONArray) value.toString() else value.toString().trim()
+            if (text.isNotBlank()) result[key] = text
+        }
+        return result
+    }
+
+    private fun mapStatusHistory(history: JSONArray?): List<OwnOrderStatusEvent> {
+        if (history == null) return emptyList()
+        return buildList {
+            for (index in 0 until history.length()) {
+                val event = history.optJSONObject(index) ?: continue
+                val status = event.optString("status").trim()
+                if (status.isBlank()) continue
+                add(OwnOrderStatusEvent(status = status, at = event.optString("at").trim()))
+            }
+        }
+    }
+
+    private fun itemCount(items: JSONArray?): Int {
+        if (items == null) return 0
+        var total = 0
+        for (index in 0 until items.length()) {
+            val item = items.optJSONObject(index) ?: continue
+            total += item.optInt("qty", 0).coerceAtLeast(0)
+        }
+        return total
+    }
+
+    private fun decimalRequired(row: JSONObject, key: String): BigDecimal {
+        val raw = row.opt(key)
+        require(raw != null && raw != JSONObject.NULL) {
+            "Order response is missing required $key."
+        }
+        return try {
+            BigDecimal(raw.toString())
+        } catch (failure: NumberFormatException) {
+            throw IllegalArgumentException("Order response contains an invalid $key.", failure)
+        }
+    }
+
+    private companion object {
+        const val ORDERS_RPC = "/rest/v1/rpc/admin_get_own_orders?select=*"
+        const val SEARCH_ORDERS_RPC = "/rest/v1/rpc/admin_search_own_orders?select=*"
+        const val ORDER_OPERATIONS_RPC = "/rest/v1/rpc/admin_get_own_order_operations"
+        const val UPDATE_ORDER_OPERATIONS_RPC = "/rest/v1/rpc/admin_update_own_order_operations"
+        const val ADD_ORDER_INTERNAL_NOTE_RPC = "/rest/v1/rpc/admin_add_own_order_internal_note"
+        const val ORDER_SLA_RPC = "/rest/v1/rpc/admin_get_own_order_sla"
+        const val SET_ORDER_SLA_RPC = "/rest/v1/rpc/admin_set_own_order_sla"
+        const val ESCALATE_ORDER_SLA_RPC = "/rest/v1/rpc/admin_escalate_own_order_sla"
+        const val RESOLVE_ORDER_SLA_RPC = "/rest/v1/rpc/admin_resolve_own_order_sla"
+        const val ORDER_SLA_QUEUE_RPC = "/rest/v1/rpc/admin_get_own_order_sla_queue"
+        const val PREVIEW_ORDER_BULK_OPERATION_RPC = "/rest/v1/rpc/admin_preview_own_order_bulk_operation"
+        const val APPLY_ORDER_BULK_OPERATION_RPC = "/rest/v1/rpc/admin_apply_own_order_bulk_operation"
+        const val GET_ORDER_BULK_OPERATION_RPC = "/rest/v1/rpc/admin_get_own_order_bulk_operation"
+        const val LIST_ORDER_BULK_OPERATION_HISTORY_RPC = "/rest/v1/rpc/admin_list_own_order_bulk_operations"
+        const val EXPORT_ORDER_BULK_OPERATION_RPC = "/rest/v1/rpc/admin_export_own_order_bulk_operation"
+        const val DELIVERY_EXCEPTION_QUEUE_RPC = "/rest/v1/rpc/admin_list_own_delivery_exceptions"
+        const val PREPARE_ORDER_ATTACHMENT_RPC = "/rest/v1/rpc/admin_prepare_own_order_attachment"
+        const val COMPLETE_ORDER_ATTACHMENT_RPC = "/rest/v1/rpc/admin_complete_own_order_attachment"
+        const val LIST_ORDER_ATTACHMENTS_RPC = "/rest/v1/rpc/admin_list_own_order_attachments"
+        const val GET_ORDER_ATTACHMENT_DOWNLOAD_RPC = "/rest/v1/rpc/admin_get_own_order_attachment_download"
+        const val RECORD_ORDER_ATTACHMENT_DOWNLOAD_RPC = "/rest/v1/rpc/admin_record_own_order_attachment_download"
+        const val EXPORT_OWN_ORDERS_RPC = "/rest/v1/rpc/admin_export_own_orders"
+        const val SEARCH_ORDERS_V2_RPC = "/rest/v1/rpc/admin_search_own_orders_v2?select=*"
+        const val LIST_OWN_ORDER_SAVED_VIEWS_RPC = "/rest/v1/rpc/admin_list_own_order_saved_views"
+        const val SAVE_OWN_ORDER_SAVED_VIEW_RPC = "/rest/v1/rpc/admin_save_own_order_saved_view"
+        const val DELETE_OWN_ORDER_SAVED_VIEW_RPC = "/rest/v1/rpc/admin_delete_own_order_saved_view"
+        const val PAGE_SIZE = 500
+    }
+}
         orderId: String,
         expectedShipmentVersion: Long,
         packageId: String,
