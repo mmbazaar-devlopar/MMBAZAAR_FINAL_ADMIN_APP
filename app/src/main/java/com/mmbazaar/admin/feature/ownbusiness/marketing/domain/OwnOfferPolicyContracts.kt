@@ -1,6 +1,7 @@
 package com.mmbazaar.admin.feature.ownbusiness.marketing.domain
 
 import org.json.JSONObject
+import java.math.BigDecimal
 
 data class OwnOfferPolicyDraft(
     val kind: String,
@@ -45,9 +46,29 @@ data class OwnOfferPolicyPage(
     val hasMore: Boolean
 )
 
+data class OwnCouponPreviewLine(val productId: String, val quantity: Int)
+
+data class OwnCouponPreview(
+    val eligible: Boolean,
+    val policyName: String,
+    val code: String,
+    val channel: String,
+    val itemCount: Int,
+    val subtotal: BigDecimal,
+    val discountType: String,
+    val discountAmount: BigDecimal,
+    val payableBeforeDelivery: BigDecimal,
+    val blockedReasons: List<String>,
+    val usageCapStatus: String,
+    val budgetConsumptionStatus: String,
+    val marginStatus: String,
+    val marginNote: String
+)
+
 interface OwnOfferPolicyRepository {
     suspend fun search(kind: String, query: String, offset: Int, limit: Int): OwnOfferPolicyPage
     suspend fun get(policyId: String): OwnOfferPolicy
     suspend fun save(policyId: String?, expectedVersion: Long?, draft: OwnOfferPolicyDraft): OwnOfferPolicy
     suspend fun transition(policyId: String, expectedVersion: Long, action: String, reason: String): OwnOfferPolicy
+    suspend fun previewCoupon(code: String, channel: String, items: List<OwnCouponPreviewLine>): OwnCouponPreview
 }
