@@ -6783,3 +6783,39 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Known limitations:** Stale evidence detection currently keys off the server error text containing “stale” or “mismatched”; the existing SQL exception remains the source of truth. Refresh re-reads the invoice detail and persisted PO/GRN evidence but does not automatically classify or approve a variance. No migration or runtime action was performed.
 - **Validation:** No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy.
 - **Next single task:** Inspect the existing supplier invoice matching/status transition RPC and detail projection to confirm that a refreshed stale invoice can enter the established Finance variance-review path without bypassing the explicit reason-bearing override; add only the missing typed/UI transition if a concrete gap exists.
+
+
+## 226. Own Supplier Invoice refreshed evidence → explicit Finance variance transition
+
+- **Updated at:** 2027-01-01 05:57 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Procurement / Supplier Invoice Variance Review.
+- **Blueprint alignment:** Finance-only invoice review; approval-time PO/GRN evidence revalidation; explicit reason-bearing variance authorization; immutable audit trail; no automatic payable, stock or accounting mutation.
+- **Inspected gap:** A refreshed detail could show changed PO/GRN evidence while the invoice lifecycle status remained `matched`. The approval RPC correctly blocked approval, but the client exposed only approve/dispute and had no explicit, audited transition into the existing `variance` review state. Dispute is not a substitute for variance review.
+- **Implemented in this batch:**
+  - Extended the existing Finance-authorized invoice review RPC with a `variance` decision. It locks/re-reads the same PO, GRN and invoice-line evidence used by approval and only permits `matched → variance` when current persisted evidence is actually mismatched.
+  - Requires a non-empty Finance reason; records actor, reason, previous status, evidence recheck result and mismatch-line count in procurement audit.
+  - Prevents a variance transition when current evidence is matched or the invoice is not currently `matched`. Existing approve/dispute paths and explicit variance-to-approval reason requirement remain intact.
+  - Added a dedicated repository/controller/view action. The UI exposes Record Variance only for a matched invoice whose refreshed evidence contains at least one non-matched line; the existing dispute and approval actions remain separate.
+  - Added English and Bengali action labels. No payable snapshot, PO, GRN, stock, payment or accounting journal was modified.
+- **Changed files:**
+  - `supabase/migrations/20270101170000_own_supplier_invoice_explicit_variance_transition.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Domain contract: `5043053a5205810d55c0649449cc473f01c63465`
+  - Controller variance action: `5ea7d9755bf095cbaf34349a72737758eb5d0740`
+  - View variance action: `7c6fdcdf991788510518760eddaad0d1d4c76631`
+  - Repository RPC mapping: `883aafd2be5eb5f3d987963225a39204b945f555`
+  - Workspace action wiring: `028f38042e680a1380c68f53cc8c77f2c91cb757`
+  - English resources: `3a8f3947b0d0a710737fabee82cf3f66beaa1898`
+  - Bengali resources: `ab34aff4ede8b69cda458c41fa38b78daeaa8af1`
+  - Additive SQL migration: `28e92befb5ac9ed284324c3a614b7e5b250467da`
+- **Known limitations:** The migration has not been applied. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy.
+- **Next single task:** Inspect the approved invoice payable-creation transaction and its immutable invoice/payable linkage for a missing idempotency or duplicate-prevention guarantee. Add only a concrete, source-backed gap; do not post journals or mutate existing payable snapshots.
