@@ -309,7 +309,12 @@ data class OwnPurchaseOrderReceiptLine(
     val inspectionNote: String,
     val inspectedBy: String,
     val inspectedAt: String,
-    val inventoryPosting: OwnGoodsReceiptInventoryPosting? = null
+    val inventoryPosting: OwnGoodsReceiptInventoryPosting? = null,
+    val destinationBinId: String = "",
+    val destinationBinName: String = "",
+    val destinationBinCode: String = "",
+    val destinationWarehouseName: String = "",
+    val destinationWarehouseCode: String = ""
 )
 
 data class OwnPurchaseOrderReceiptAuditEvent(
