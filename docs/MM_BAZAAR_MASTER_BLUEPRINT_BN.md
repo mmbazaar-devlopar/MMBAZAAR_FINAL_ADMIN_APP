@@ -2165,6 +2165,8 @@ Agent কোনো planning-only phase তৈরি করবে না। এ�
 14.10 Warranty/repair case and supplier responsibility where applicable.  
 14.11 Return reason analytics and root-cause action.  
 14.12 Commission, stock, tax and accounting adjustment must reconcile.
+14.13 Customer return cases may link up to 10 already uploaded private Own order evidence attachments. Each attachment must be available, checksum-registered and owned by the same canonical Own order; a return cannot link evidence from another order or business application.
+14.14 Return-evidence links and link batches are append-only, actor/reason/time attributable and request-idempotent. Original private attachment bytes remain in the existing private storage bucket; preview/download uses the existing authenticated attachment flow and records download audit. Evidence linkage must not mutate QC, inventory, collection or refund ledgers.
 
 ## 15. Finance, accounting & treasury
 15.1 Chart of Accounts and accounting period.  
