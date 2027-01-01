@@ -376,7 +376,7 @@ class OwnInventoryView(
         val binPicker = TextView(context).apply {
             text = context.getString(R.string.own_inventory_adjustment_bin_select)
             textSize = 14f
-            setTextColor(AdminDesignTokens.light.textPrimary)
+            setTextColor(Color.DKGRAY)
             setPadding(dp(12), dp(13), dp(12), dp(13))
             setBackground(cardBackground())
             setOnClickListener {
