@@ -7767,3 +7767,31 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - supabase/migrations/20270101420000_own_procurement_po_received_quantity_summary.sql
 - **Validation:** Static source review only. No build, compile, test, lint, audit, check, verification, database query, migration execution, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED for the project overall; this batch is blocked and contains documentation only.
 - **Next single task:** Trace the authoritative Own Business warehouse/delivery address from the Master Blueprint and existing settings/schema; only then implement the immutable PO issuance snapshot and expose it in PO detail. Keep the work isolated from Supplier/Reseller data and do not change PO revision, cancellation, receiving or financial policy.
+
+
+
+## 260. Own Business warehouse/address source-of-truth review
+
+- **Updated at:** 2027-01-01 13:29 +06:00 (Asia/Dhaka)
+- **Status:** BLOCKED_BY_BUSINESS_RULE
+- **Phase/Epic:** Phase B — Own Business only / Warehouse & Inventory / Purchase Order delivery destination.
+- **Blueprint alignment:** Master Blueprint Sections 6.4 and 7.1, plus E05 — a Purchase Order must retain its delivery address; warehouse/location/bin setup is an Own Business capability. Delivery destination must be sourced from an Own-owned operational address record, not borrowed from another business or inferred from unrelated profile data.
+- **Source review:**
+  - The Master Blueprint explicitly requires a delivery address on each Purchase Order and describes multiple warehouses, zones, aisles, shelves, bins and location labels.
+  - The existing Own Business profile contract stores a single `business_address` alongside display/legal name and support contacts. Its owning settings RPC treats it as business identity/contact data; it is not a warehouse/location record and has no destination-selection semantics.
+  - The scoped settings contract only owns language, timezone and theme preferences; it contains no warehouse or delivery-address setting.
+  - The current Own procurement PO input and issuance repository contract contain requisition/vendor/line, expected date, cost and notes fields only. No delivery-address input or authoritative destination ID is supplied.
+  - The current Own PO detail contract has no delivery-address snapshot. Existing PO source references and GRN/stock provenance do not establish a warehouse destination.
+  - The current main-branch migration tree contains no Own warehouse/location/bin master contract. Vendor addresses are Supplier contact data and are not a valid substitute.
+- **Decision:** No PO address field, SQL column, default warehouse, vendor-address fallback or profile-address snapshot was added. The available profile address cannot safely be represented as the warehouse receiving destination, and there is no persisted warehouse source to select from. No source record was changed.
+- **Required implementation sequence:** Establish an Own-owned Warehouse Directory under Blueprint Section 7.1/E05 with explicit address and lifecycle fields, authenticated permission checks, immutable change audit and no implicit default. Then require an operator to select an active Own warehouse during PO issuance and snapshot its immutable address into the PO; historical PO snapshots must remain unchanged after later warehouse edits.
+- **Reviewed files:**
+  - `docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/settings/domain/OwnBusinessProfileSettings.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/settings/data/SupabaseOwnBusinessProfileSettingsRepository.kt`
+  - `supabase/migrations/20261231530000_own_business_profile_settings.sql`
+  - `supabase/migrations/20261231057000_scoped_settings_preferences_and_audit.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+- **Validation:** Static source/document review only. No build, compile, test, lint, audit, check, verification, database query, migration execution, CI/workflow, APK build or runtime operation was performed, as required by `PROJECT_GUIDE.md` CODE ONLY policy.
+- **Next single task:** Implement the Own-owned Warehouse Directory (warehouse identity, address, active/archived lifecycle and append-only audit) as the authoritative destination source. Do not add a default warehouse or reuse Own profile/vendor address. After that, integrate explicit active-warehouse selection and immutable address snapshot into PO issuance/detail.
