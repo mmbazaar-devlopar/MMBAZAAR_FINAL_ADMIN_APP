@@ -10645,3 +10645,30 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None. No quote calculation, COD fee or SLA value changed.
 - **Next agent task:** Continue Own Order Detail courier claims, customer return logistics, refund approval and stock recovery localization. Do not run build/test/check/audit/verification.
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
+
+
+## 95. Own Order Detail courier claim and return logistics localization
+
+- **Updated at:** 2027-01-02 11:15 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E08 Own Orders → Courier Claims / Customer Return Logistics
+- **Implemented:**
+  - Localized courier claim statuses, claim types and claim event labels.
+  - Localized customer return logistics methods, lifecycle states and event labels.
+  - Localized stock recovery source action copy and source description for return-to-origin, customer-return and pre-dispatch recovery paths.
+  - Localized refund approval lifecycle states in the order detail view.
+  - Preserved claim review/approval authority, return logistics transition values, recovery source codes and all server action payloads.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Order Detail UI: 8cf13914050d3c3f3e1cb01d3a248c9356611670
+  - English resources: 84bb4e923e0ee6b6488642cc83609d5d2e32bb42
+  - Bengali resources: 71136c930670d799f069202417f7ecd1a0008a65
+  - Progress handoff: pending
+- **Remaining work:** Payment-channel dropdown labels, return QC condition labels, refund/collection summary formatting, stock recovery dialog and attachment/audit panels remain.
+- **Blockers / approvals:** None. No courier claim decision, return transition, refund approval or stock recovery authority changed.
+- **Next agent task:** Localize Own Order Detail collection/refund payment-channel labels, refund/collection summaries and return QC condition picker. Preserve payment channel machine codes and item-level refund allocations. Do not run build/test/check/audit/verification.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
