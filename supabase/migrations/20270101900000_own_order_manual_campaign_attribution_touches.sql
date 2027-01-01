@@ -62,7 +62,7 @@ declare
 begin
  if not private.can_manage_orders() then raise exception 'Own order attribution permission required' using errcode='42501'; end if;
  if p_request_id is null or nullif(btrim(coalesce(p_order_id,'')),'') is null
-   or p_channel not in ('website','app','social','messaging','offline')
+   or p_channel is null or p_channel not in ('website','app','social','messaging','offline')
    or length(btrim(coalesce(p_source,''))) not between 1 and 100
    or length(btrim(coalesce(p_medium,''))) not between 1 and 100
    or length(coalesce(p_utm_source,''))>100 or length(coalesce(p_utm_medium,''))>100
@@ -86,7 +86,6 @@ begin
  if p_campaign_id is not null then
    select * into v_campaign from own_business.marketing_campaigns c where c.id=p_campaign_id for share;
    if not found or v_campaign.status not in ('scheduled','completed')
-     or v_order.created_at::date not between v_campaign.start_date and v_campaign.end_date
      or not (p_channel=any(v_campaign.channels))
      or (nullif(v_campaign.utm_campaign,'') is not null
        and coalesce(p_utm_campaign,'')<>v_campaign.utm_campaign) then
