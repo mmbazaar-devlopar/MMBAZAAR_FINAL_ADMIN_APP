@@ -99,6 +99,26 @@ data class OwnMarketingCreativeAsset(
     val eventHistoryTruncated: Boolean = false
 )
 
+data class OwnMarketingLaunchCheck(
+    val key: String,
+    val label: String,
+    val passed: Boolean,
+    val evidence: String
+)
+
+data class OwnMarketingLaunchProduct(
+    val id: String,
+    val campaignId: String,
+    val productId: String,
+    val productTitle: String,
+    val productActive: Boolean,
+    val status: String,
+    val version: Long,
+    val checkedBy: String,
+    val checkedAt: String,
+    val checks: List<OwnMarketingLaunchCheck>
+)
+
 data class OwnMarketingCampaign(
     val id: String,
     val name: String,
@@ -130,7 +150,8 @@ data class OwnMarketingCampaign(
     val events: List<OwnMarketingCampaignEvent> = emptyList(),
     val eventTotalCount: Int = events.size,
     val eventHistoryTruncated: Boolean = false,
-    val creativeAssets: List<OwnMarketingCreativeAsset> = emptyList()
+    val creativeAssets: List<OwnMarketingCreativeAsset> = emptyList(),
+    val launchProducts: List<OwnMarketingLaunchProduct> = emptyList()
 )
 
 data class OwnMarketingCampaignPage(
@@ -149,5 +170,9 @@ interface OwnMarketingRepository {
     ): OwnMarketingCampaign
     suspend fun transitionCreativeAsset(
         campaignId: String, creativeId: String, expectedVersion: Long, action: String, reason: String
+    ): OwnMarketingCampaign
+    suspend fun linkProductToCampaign(campaignId: String, productId: String, reason: String): OwnMarketingCampaign
+    suspend fun refreshLaunchChecklist(
+        campaignId: String, launchProductId: String, expectedVersion: Long, reason: String
     ): OwnMarketingCampaign
 }
