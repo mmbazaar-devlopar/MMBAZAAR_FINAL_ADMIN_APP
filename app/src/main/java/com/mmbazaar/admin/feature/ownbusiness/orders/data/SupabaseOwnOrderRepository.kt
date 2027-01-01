@@ -589,6 +589,41 @@ class SupabaseOwnOrderRepository(
         }
     }
 
+    override suspend fun exportOwnRefundApprovalAudit(
+        orderId: String, from: String?, to: String?, reason: String
+    ): String {
+        require(orderId.isNotBlank() && reason.trim().length in 3..500)
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST",
+            pathAndQuery = "/rest/v1/rpc/admin_export_own_refund_approval_audit",
+            body = JSONObject().put("p_order_id", orderId)
+                .put("p_from", from?.takeIf(String::isNotBlank) ?: JSONObject.NULL)
+                .put("p_to", to?.takeIf(String::isNotBlank) ?: JSONObject.NULL)
+                .put("p_limit", 1000).put("p_reason", reason.trim()).toString()
+        ))
+        if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
+        val payload = JSONObject(response.body)
+        require(!payload.optBoolean("pii_included", true)) { "Refund audit export must remain PII-safe." }
+        val columnsJson = payload.optJSONArray("columns") ?: JSONArray()
+        val columns = buildList {
+            for (index in 0 until columnsJson.length()) {
+                val column = columnsJson.optString(index)
+                if (column.isNotBlank()) add(column)
+            }
+        }
+        require(columns.isNotEmpty())
+        val rows = payload.optJSONArray("rows") ?: JSONArray()
+        return buildString {
+            appendLine(columns.joinToString(",") { csvCell(it) })
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                appendLine(columns.joinToString(",") { column ->
+                    csvCell(if (row.isNull(column)) "" else row.opt(column)?.toString().orEmpty())
+                })
+            }
+        }
+    }
+
     private fun csvCell(value: String): String =
         "\"" + value.replace("\"", "\"\"").replace("\r", " ").replace("\n", " ") + "\""
 
