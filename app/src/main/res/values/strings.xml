@@ -2833,4 +2833,7 @@ Actor: %4$s</string>
     <string name="own_order_detail_package_attempt_note">Attempt note (optional)</string>
     <string name="own_order_detail_package_attempt_reason">Reason / context (required)</string>
     <string name="own_order_detail_package_attempt_validation">Delivered requires a recipient and proof reference. Every attempt requires a reason.</string>
+
+    <string name="own_orders_ui_status_partially_delivered">Partially delivered</string>
+    <string name="own_orders_ui_status_returned_to_origin">Returned to origin</string>
 </resources>
