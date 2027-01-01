@@ -2706,4 +2706,9 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_courier_save">সংরক্ষণ</string>
     <string name="own_courier_confirm">নিশ্চিত করুন</string>
     <string name="route.own.couriers">কুরিয়ার ডিরেক্টরি</string>
+
+    <string name="own_order_detail_select_courier">সক্রিয় Own কুরিয়ার নির্বাচন করুন</string>
+    <string name="own_order_detail_select_courier_coverage">কনফিগার করা সার্ভিস কভারেজ ও শর্ত নির্বাচন করুন</string>
+    <string name="own_order_detail_courier_coverage_required">কুরিয়ার shipment প্রস্তুত করতে সক্রিয় কুরিয়ার এবং তার সক্রিয় কনফিগার করা কভারেজ আবশ্যক।</string>
+    <string name="own_order_detail_courier_snapshot">কুরিয়ার শর্তের সংরক্ষিত snapshot</string>
 </resources>
