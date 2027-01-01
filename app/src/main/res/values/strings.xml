@@ -3470,4 +3470,14 @@ Reason: %4$s</string>
     <string name="own_pim_merge_history_item">#%1$s • %2$s (%3$s) → %4$s (%5$s) • %6$s</string>
     <string name="own_pim_merge_history_detail">Reason: %1$s • Before: %2$s • After: %3$s</string>
     <string name="own_purchase_ui_report_subject">MM BAZAAR Own Purchase Ledger</string>
+    <string name="own_orders_ui_export_sensitive_column">%1$s • sensitive</string>
+    <string name="own_orders_ui_export_column_order_id">Order ID</string>
+    <string name="own_orders_ui_export_column_status">Status</string>
+    <string name="own_orders_ui_export_column_created_at">Created at</string>
+    <string name="own_orders_ui_export_column_total">Total amount</string>
+    <string name="own_orders_ui_export_column_item_count">Item count</string>
+    <string name="own_orders_ui_export_column_payment_method">Payment method</string>
+    <string name="own_orders_ui_export_column_customer_name">Customer name</string>
+    <string name="own_orders_ui_export_column_phone">Phone number</string>
+    <string name="own_orders_ui_export_column_address">Delivery address</string>
 </resources>
