@@ -78,8 +78,10 @@ class OwnKnowledgeBaseController(
 
     fun filter(query: String? = null, articleType: String? = null, audience: String? = null,
                locale: String? = null, status: String? = null) {
+        nextOffset = 0
         mutable.value = mutable.value.copy(
             query = query ?: mutable.value.query,
+            hasMore = false,
             articleType = articleType ?: mutable.value.articleType,
             audience = audience ?: mutable.value.audience,
             locale = locale ?: mutable.value.locale,
@@ -89,7 +91,8 @@ class OwnKnowledgeBaseController(
     }
 
     fun searchDebounced(query: String) {
-        mutable.value = mutable.value.copy(query = query)
+        nextOffset = 0
+        mutable.value = mutable.value.copy(query = query, hasMore = false)
         searchJob?.cancel()
         searchJob = scope.launch {
             delay(300)
