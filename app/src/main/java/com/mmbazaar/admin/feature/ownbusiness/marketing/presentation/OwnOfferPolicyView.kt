@@ -13,6 +13,8 @@ import android.widget.TextView
 import org.json.JSONObject
 import org.json.JSONArray
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCouponPreviewLine
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnReferralAttributionDraft
+import java.util.UUID
 
 class OwnOfferPolicyView(context: Context, private val actions: Actions) : LinearLayout(context) {
     interface Actions {
@@ -23,6 +25,8 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
         fun save(id: String?, version: Long?, kind: String, name: String, code: String?, policy: JSONObject, reason: String)
         fun transition(action: String, reason: String)
         fun previewCoupon(code: String, channel: String, items: List<OwnCouponPreviewLine>)
+        fun previewReferralLoyalty(policyId: String, customerKey: String)
+        fun recordReferralAttribution(draft: OwnReferralAttributionDraft)
         fun clearSelection()
     }
 
@@ -47,6 +51,9 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
             listOf("website", "app", "social", "messaging", "offline"))
     }
     private val previewResult = TextView(context).apply { setTextColor(Color.rgb(45, 50, 55)); textSize = 12f }
+    private val qualificationCustomerKey = EditText(context).apply { hint = "Own customer key (user:…, phone:…, order:…)"; singleLine = true }
+    private val qualificationResult = TextView(context).apply { setTextColor(Color.rgb(45, 50, 55)); textSize = 12f }
+    private var selectedPolicy: com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicy? = null
 
     init {
         orientation = VERTICAL
@@ -93,6 +100,18 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
             }
         }, params())
         addView(previewResult, params())
+        addView(label("Read-only Referral & Loyalty qualification preview", 16f, true), params())
+        addView(label("Select an approved referral or loyalty policy, then enter an existing Own customer identity. Preview never issues rewards or points.", 11f), params())
+        addView(qualificationCustomerKey, params())
+        addView(button("Preview qualification") {
+            val policy = selectedPolicy
+            if (policy == null || policy.status != "approved" || policy.kind !in setOf("referral", "loyalty")) {
+                android.widget.Toast.makeText(context, "Open an approved referral or loyalty policy first.", android.widget.Toast.LENGTH_LONG).show()
+            } else if (qualificationCustomerKey.text.toString().trim().isBlank()) {
+                android.widget.Toast.makeText(context, "Enter an Own customer key.", android.widget.Toast.LENGTH_LONG).show()
+            } else actions.previewReferralLoyalty(policy.id, qualificationCustomerKey.text.toString())
+        }, params())
+        addView(qualificationResult, params())
         kindFilter.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
             override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
@@ -109,6 +128,9 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
     }
 
     fun render(state: OwnOfferPolicyState) {
+        selectedPolicy = state.selected
+        qualificationResult.text = state.qualificationPreview?.toString(2)
+            ?: if (state.qualificationLoading) "Calculating qualification preview…" else ""
         status.text = if (state.loading) "Loading…" else "Showing ${state.policies.size} of ${state.totalCount} policies"
         error.text = state.error.orEmpty()
         notice.text = state.notice.orEmpty()
@@ -241,6 +263,26 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
             }.show()
     }
 
+    private fun showReferralAttributionDialog(policyId: String) {
+        val panel = LinearLayout(context).apply { orientation = VERTICAL; setPadding(dp(12), dp(6), dp(12), dp(6)) }
+        fun field(hintText: String) = EditText(context).apply { hint = hintText; singleLine = true }
+        val referrer = field("Referrer Own customer key")
+        val referee = field("Referred customer Own key")
+        val order = field("Referee qualifying Own order ID")
+        val evidence = field("Evidence reference (required)")
+        val reason = EditText(context).apply { hint = "Attribution reason (minimum 4 characters)"; minLines = 2; gravity = android.view.Gravity.TOP }
+        listOf(referrer, referee, order, evidence, reason).forEach { panel.addView(it, params()) }
+        AlertDialog.Builder(context).setTitle("Record referral attribution")
+            .setMessage("Both customers must have verified Own CRM contacts. The referee order must be a complete Own-only order. This records evidence only, not a reward.")
+            .setView(panel).setNegativeButton("Cancel", null)
+            .setPositiveButton("Record evidence") { _, _ ->
+                actions.recordReferralAttribution(OwnReferralAttributionDraft(
+                    requestId = UUID.randomUUID().toString(), policyId = policyId,
+                    referrerCustomerKey = referrer.text.toString(), refereeCustomerKey = referee.text.toString(),
+                    qualifyingOrderId = order.text.toString(), evidenceReference = evidence.text.toString(), reason = reason.text.toString()
+                ))
+            }.show()
+    }
     private fun askReason(action: String) {
         val input = EditText(context).apply { hint = "Reason for $action"; minLines = 2 }
         AlertDialog.Builder(context).setTitle(action.replaceFirstChar { it.uppercase() })
