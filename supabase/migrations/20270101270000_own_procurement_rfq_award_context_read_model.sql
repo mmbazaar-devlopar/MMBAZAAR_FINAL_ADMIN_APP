@@ -32,18 +32,22 @@ begin
     ),'[]'::jsonb),
     'quotation_award_context',coalesce((
       select jsonb_agg(jsonb_build_object(
-        'quotation_id',a.entity_id,
-        'vendor_id',a.details->>'vendor_id',
-        'vendor_status_at_award',a.details->>'vendor_status_at_award',
-        'rejection_reason',a.details->>'rejection_reason',
-        'awarded_quotation_id',a.details->>'awarded_quotation_id',
-        'created_at',a.created_at
-      ) order by a.created_at,a.entity_id)
-      from own_business.procurement_audit a
-      where a.entity_type='quotation'
-        and a.action='rejected_after_award'
-        and a.details->>'rfq_id'=r.id::text
-      limit 30
+        'quotation_id',bounded.entity_id,
+        'vendor_id',bounded.details->>'vendor_id',
+        'vendor_status_at_award',bounded.details->>'vendor_status_at_award',
+        'rejection_reason',bounded.details->>'rejection_reason',
+        'awarded_quotation_id',bounded.details->>'awarded_quotation_id',
+        'created_at',bounded.created_at
+      ) order by bounded.created_at,bounded.entity_id)
+      from (
+        select a.entity_id,a.details,a.created_at
+        from own_business.procurement_audit a
+        where a.entity_type='quotation'
+          and a.action='rejected_after_award'
+          and a.details->>'rfq_id'=r.id::text
+        order by a.created_at,a.entity_id
+        limit 30
+      ) bounded
     ),'[]'::jsonb)
   ) into v_result
   from own_business.purchase_rfqs r
