@@ -8409,3 +8409,42 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Known limitations:** The Edge Function is a generic signed adapter contract; carrier-specific payload adapters and provider onboarding remain external. Provider events do not trigger status changes. The manual event entry is available to authorized Own order managers only.
 - **Blockers / approvals:** None for the ledger and signed ingestion boundary. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Next single task:** Implement Own courier COD collection/remittance and courier fee reconciliation against the existing Own payment collection and delivery-expense ledgers. Preserve append-only corrections/reversals, shipment/order references and separate finance permissions; do not treat tracking events as proof of collection.
+
+
+## 275. Own courier COD remittance and fee reconciliation
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Delivery & Courier / COD remittance and finance reconciliation.
+- **Blueprint alignment:** Implements Master Blueprint §13.19–§13.21 by extending the existing Own customer collection settlement ledger rather than creating a parallel settlement source.
+- **Implemented:**
+  - Extended immutable Own collection settlement batches with courier reference, contractual expected COD fee and actual-fee variance fields.
+  - Extended settlement allocation items with shipment/courier references, the immutable courier coverage snapshot and per-allocation expected percentage fee.
+  - COD courier settlement now requires every allocated collection to belong to an Own courier shipment that is Delivered with proof-of-delivery and a saved courier coverage snapshot.
+  - A COD batch must match the courier code or name for all selected shipments and cannot mix multiple courier providers.
+  - Contractual COD fee is derived from the shipment snapshot: fixed fee once per distinct shipment plus configured percentage on each allocated collection amount. No current directory values are used to rewrite historic shipment terms.
+  - The batch stores actual fee, expected contractual fee, fee variance, expected net remittance and actual-received remittance variance separately.
+  - Existing bank/mobile-wallet settlement behaviour remains on the same ledger; COD-specific expected-fee fields remain null for non-COD batches.
+  - Finance UI now displays expected COD fee and actual fee variance when present.
+  - Updated Master Blueprint with the fee calculation, POD gate, single-courier batch rule and append-only reconciliation policy.
+- **Changed files:**
+  - `supabase/migrations/20270101600000_own_courier_cod_remittance_reconciliation.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpense.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/MM_BAZAAR_MASTER_BLUEPRINT_BN.md`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - COD settlement schema/RPC and fee calculation: `461ffb1b04a13017c0705054a02f6f4f26de073d` (final migration revision)
+  - Settlement domain model: `afc778d13dc24708a249dc9adffbd385667b3202`
+  - Settlement mapper: `5dd6756319327d4e7757899d0b4157c6ca2102ef`
+  - Finance settlement UI: `ef9a3309709a0164cf40e314410ce4b845638e69`
+  - English resource: `570ebadf4c50cdba65d968b33a6678b8475dc187`
+  - Bengali resource: `3c7cb1ace8955fbbcb1e973be49d4ab8950af198`
+  - Master Blueprint: `05a815945738f2741ed0765a7d1c45ce05428dca`
+  - Progress/handoff: recorded by this update.
+- **Known limitations:** The fee formula treats the fixed COD fee once per distinct shipment and percentage per allocated collection line, as documented in the Blueprint. Actual courier statement ingestion and automated bank matching remain separate capabilities; operators still enter the batch's actual fee and actual received amount.
+- **Blockers / approvals:** None for the Own COD settlement reconciliation slice. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Next single task:** Implement Own courier lost/damaged parcel claims with shipment-linked evidence, claim lifecycle, requested/recovered amount and append-only decision history. Do not treat a tracking exception alone as a confirmed loss or damage claim.
