@@ -3254,4 +3254,7 @@ Reason: %4$s</string>
     <string name="own_accounting_ui_event_reopen_approved">Reopen approved</string>
     <string name="own_accounting_ui_event_reopen_rejected">Reopen rejected</string>
     <string name="own_finance_ui_open_cost_baseline">Inventory Cost Baseline / Opening stock valuation</string>
+    <string name="own_inventory_brand">MM BAZAAR / OWN BUSINESS</string>
+    <string name="own_bin_stock_history_from">From: %1$s</string>
+    <string name="own_bin_stock_history_to">To: %1$s</string>
 </resources>
