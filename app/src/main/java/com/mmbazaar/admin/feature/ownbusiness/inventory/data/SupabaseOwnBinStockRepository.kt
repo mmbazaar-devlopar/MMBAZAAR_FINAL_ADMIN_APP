@@ -54,6 +54,7 @@ class SupabaseOwnBinStockRepository(
                 if (id.isNotBlank()) add(
                     OwnActiveBinOption(
                         id = id,
+                        warehouseId = row.optString("warehouse_id"),
                         warehouseName = row.optString("warehouse_name"),
                         warehouseCode = row.optString("warehouse_code"),
                         locationCode = row.optString("location_code"),
