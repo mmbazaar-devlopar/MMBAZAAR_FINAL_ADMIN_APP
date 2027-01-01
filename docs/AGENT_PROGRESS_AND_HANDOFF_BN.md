@@ -9057,3 +9057,32 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Known limitations:** Order-level delivered/partially-delivered/returned aggregation has not yet been reconciled against terminal reattempt outcomes. Original `order_shipment_packages.status` remains `returned_to_origin`; the reattempt record is authoritative for the subsequent transport outcome. No duplicate stock consumption, restock, refund or customer collection is performed.
 - **Validation and operations:** No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. The migration is written but not applied. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Next single task:** Reconcile terminal reattempt outcomes into the Own order/shipment package aggregate read model and lifecycle without mutating original package/manifest snapshots or duplicating inventory, payment, refund or collection ledgers. Ensure a returned reattempt can enter the existing package RTO return/QC intake exactly once, while a delivered reattempt is counted as delivered rather than still returned.
+
+
+## 289. Reattempt dispatch and tracking UI integration follow-up
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Delivery & Courier / RTO reattempt transport lifecycle.
+- **Implemented:**
+  - Added a separate reattempt dispatch transition requiring pickup confirmation and a courier dispatch/handover reference.
+  - Added reattempt delivery-attempt persistence for delivered, failed, recipient unavailable, address issue, refused and return-to-origin outcomes. Delivery requires recipient and proof reference; nonterminal failed outcomes retain dispatched status while incrementing the reattempt version.
+  - Added manual tracking-event persistence against the exact reattempt ID.
+  - Extended the existing service-role courier tracking ingestion function to resolve reattempt tracking references (including pre-pickup label events) and store the exact `package_reattempt_id`; the original package tracking reference remains unchanged.
+  - Expanded the order reattempt read model with dispatch/delivery evidence, attempt history and provider/operator tracking history.
+  - Added Kotlin models, repository methods, controller guards, order-detail dispatch/tracking/delivery forms and localized labels.
+  - Updated active-reattempt guards so a dispatched or delivered reattempt cannot be duplicated or diverted into the package return/QC path. A reattempt that returns to origin can use the existing package RTO intake flow.
+- **Changed files:** `supabase/migrations/20270101730000_own_package_rto_reattempt_delivery_tracking.sql`, `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`, `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`, `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt`, `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt`, `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`, `app/src/main/res/values/strings.xml`, `app/src/main/res/values-bn/strings.xml`, `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`.
+- **Commit SHAs:**
+  - SQL lifecycle/webhook migration: `920218d815c55f934ef56a1030b4b51a8c4fdb91`, `8cc8ce60eaac0297b7779c7b8e92a2f1fe97a692`
+  - Contracts: `5b72d7b25c8e473913eac9b32e0ed1a96361f3af`
+  - Repository mapping/actions: `a87dc20a86ca2468c09769758a423e60dee21263`
+  - Controller actions/guards: `6793f2cd1e152c47e8d5dd19143b23224108873d`, `766b17fd2dc532c34e8ad4d3a035e08bcd7611c2`
+  - Detail UI/actions: `03b927deef3d83a550def5872989b9e192c87fcd`, `b2d8d5d5ed50a293370a933974ff038732bb3351`, `83c95c96346f8bd6ced9cc908bb8ed9634f610cd`
+  - Activity wiring: `1b43903266400a88fdbaddf5d97ba1f87eea68c9`
+  - English strings: `9fb27e83b208a2852934af37a1d0185c5eda79d0`, `c552777fc630328f801452985d12e071e61642ca`
+  - Bengali strings: `7ac69a6e47977562eb8400fa4324879ec595f560`, `63593bb428fecb8add0f7155bf4a8285ed972c72`
+  - Progress/handoff: recorded by this update.
+- **Known limitation:** The reattempt lifecycle is separate from the original package and shipment lifecycle. A delivered reattempt is not yet included in the canonical order/shipment delivered-package aggregate, and a returned reattempt is not yet reflected in the canonical shipment/order aggregate. This batch intentionally does not mutate the original package row or order lifecycle and does not add any stock, payment, refund or collection ledger entries.
+- **Validation and operations:** No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. The migration is written but not applied. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Next single task:** Reconcile reattempt terminal outcomes into the canonical Own order/shipment/package aggregate and lifecycle. The effective package outcome must use the latest reattempt status when present, preserve the original package and manifest snapshots, and keep stock/payment/refund ledgers unchanged. A returned reattempt must be eligible for the existing one-time RTO/QC intake; a delivered reattempt must count as delivered rather than as the original package's stale RTO state.
