@@ -8052,3 +8052,53 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/action traceability:** Own Inventory → product → Adjust Stock → explicit active Bin picker (no initial selection) → signed quantity and reason → atomic aggregate stock and bin ledger adjustment.
 - **Known limitations:** GRN acceptance, customer dispatch and return-restock flows are not yet bin-aware. Until those batches are complete, their existing aggregate stock mutations can create an allocation overage; the bin stock page surfaces the mismatch and blocks new allocations/transfers until released. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed under CODE ONLY policy.
 - **Next single task:** Integrate Goods Receipt Note acceptance with an explicit active destination Bin, updating the canonical aggregate stock, inventory purchase/receipt provenance and bin allocation ledger atomically. Do not infer a bin from the warehouse, PO or first available location.
+
+
+## 266. GRN acceptance requires PO-matched active bin
+
+- **Updated at:** 2027-01-01 13:29 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Procurement / Goods Receipt Note and Inventory posting.
+- **Blueprint alignment:** GRN acceptance now uses the immutable delivery warehouse captured on the source PO and an explicit active Bin in that same warehouse. The existing aggregate product stock and inventory-purchase provenance remain canonical; the bin allocation ledger is updated in the same transaction.
+- **Implemented:**
+  - Added an explicit nullable `p_bin_id` to the GRN inspection contract. A Bin is mandatory whenever any quantity is accepted; a fully rejected GRN can complete without a Bin because it posts no stock.
+  - The new inspection RPC locks the GRN and source PO, locks all affected Own product rows in deterministic order, then locks/revalidates the selected Bin and Warehouse.
+  - Accepted quantities are rejected unless the source PO has a recorded warehouse/address snapshot and the selected active Bin belongs to that exact PO warehouse. Historical POs without a recorded warehouse cannot silently inherit a vendor/profile/first-warehouse destination; only rejected-only inspection remains possible.
+  - Accepted quantity updates product aggregate stock, weighted purchase price, the existing `inventory_purchases` provenance record and the append-only bin allocation ledger atomically. The GRN receipt line ID is used as the immutable bin-event idempotency key.
+  - Retired the old destination-less inspection RPC for authenticated callers.
+  - Added a typed active-bin directory contract, included warehouse identity in bin options, and injected it into Procurement without exposing the Inventory repository implementation.
+  - Procurement loads the GRN source PO detail and active bins; inspection UI shows the PO destination snapshot and requires an unselected-by-default Bin picker filtered to that warehouse. Missing PO snapshot or missing active bins blocks accepted quantities while still allowing full rejection.
+  - Added bilingual destination, legacy PO and no-active-bin guidance.
+- **Changed files:**
+  - `supabase/migrations/20270101510000_own_grn_acceptance_requires_po_matched_bin.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/domain/OwnBinStock.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnBinStockRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/AdminApplication.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Active bin directory contract: `69c32052ae145238dc299b36651638290f536f74`
+  - Inventory repository active-bin implementation: `7692fef104819fbf8fa8c8eb06b92554a3a877f8`
+  - Bin stock repository warehouse identity mapping: `058cd0ae4cae8c7e2ade53fe4d4953656d8dabc1`
+  - Active-bin directory import correction: `f504ca5c2fd73e18be129c93b1e203bdd7900d94`
+  - Application DI: `f57830059e2017898b356f34dcef138a1012940d`
+  - GRN domain contract: `ab3144a5d58bf76a4a372e4360ac031899668bc8`
+  - GRN inspection repository mapping: `a9b2624ba250ed628759c21b8d6c2f1214b02c85`
+  - Procurement controller and source PO loading: `4b74da21db23b590c8f072b75d4cd3f9beb3a51c`
+  - PO-matched Bin inspection UI: `8baa2f61ff45723cfcc31ef9e89e6c8a02efde22`
+  - Activity DI and action wiring: `30ebceccd3de6e5ce72286fa5ae92a300168a9bc`
+  - GRN bin acceptance RPC: `1ff63a3f811dde2346577420a92ccd3182d9acec`
+  - Non-null PO snapshot guard correction: `46db0183f41549def102c524be2ee441fd25c31f`
+  - English resources: `4c3759e0221be9f97a6d4b394df9dbea8f77ae39`
+  - Bengali resources: `e23f3a99abbcf8150be1f16f62e9d24c8db5466d`
+  - Progress/handoff: recorded by this update.
+- **UI/action traceability:** Own Procurement → Goods Receipt Note → Complete Inspection → show immutable source PO warehouse/address → choose an active Bin from that warehouse → enter accepted/rejected quantities → atomic aggregate stock, inventory purchase provenance and bin allocation posting.
+- **Known limitations:** Customer dispatch and return-restock flows are not yet bin-aware. Legacy POs without a warehouse snapshot cannot post accepted stock through GRN inspection; rejected-only inspection remains available. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed under CODE ONLY policy.
+- **Next single task:** Integrate Own customer order dispatch and return-restock flows with explicit bin selection and the same append-only bin ledger. Preserve aggregate product stock as canonical and prevent dispatch/return from silently using or inventing a default Bin.
