@@ -962,7 +962,8 @@ class SupabaseOwnOrderRepository(
             customerReturns = fetchOwnOrderReturns(orderId),
             attributionTouches = attributionTouches,
             attributionTouchCount = attributionPayload.optInt("total_count", attributionTouches.size),
-            attributionHistoryTruncated = attributionPayload.optBoolean("history_truncated")
+            attributionHistoryTruncated = attributionPayload.optBoolean("history_truncated"),
+            attributionEligible = attributionPayload.optBoolean("eligible")
         )
     }
 
