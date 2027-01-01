@@ -2424,4 +2424,6 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_awarded_audit_reason">Procurement review-এর পর quotation অনুমোদিত হয়েছে।</string>
     <string name="own_statement_ui_escalate_dispute">Finance review-এর জন্য dispute escalate করুন</string>
     <string name="own_order_detail_label_ordered_picked">অর্ডার: %1$d • পিক করা হয়েছে: %2$d</string>
+    <string name="own_procurement_ui_po_receipt_history_load_more">পুরোনো পণ্য গ্রহণের ইতিহাস দেখুন</string>
+    <string name="own_procurement_ui_po_receipt_history_loading_more">পুরোনো পণ্য গ্রহণের ইতিহাস লোড হচ্ছে…</string>
 </resources>
