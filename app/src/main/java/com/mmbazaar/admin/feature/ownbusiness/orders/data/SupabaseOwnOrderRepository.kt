@@ -1384,12 +1384,14 @@ class SupabaseOwnOrderRepository(
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
                 method = "POST",
-                pathAndQuery = "/rest/v1/rpc/admin_save_own_order_shipment",
+                pathAndQuery = "/rest/v1/rpc/admin_save_own_order_shipment_with_courier",
                 body = JSONObject()
                     .put("p_order_id", orderId)
                     .put("p_expected_lifecycle_version", expectedLifecycleVersion)
                     .put("p_expected_shipment_version", expectedShipmentVersion)
                     .put("p_carrier_type", draft.carrierType)
+                    .put("p_courier_id", draft.courierId ?: JSONObject.NULL)
+                    .put("p_coverage_id", draft.courierCoverageId ?: JSONObject.NULL)
                     .put("p_carrier_name", draft.carrierName.trim())
                     .put("p_carrier_contact", draft.carrierContact.trim())
                     .put("p_tracking_reference", draft.trackingReference.trim())
@@ -1493,7 +1495,11 @@ class SupabaseOwnOrderRepository(
                 deliveredAt = it.optString("delivered_at").trim(),
                 deliveryProofReference = it.optString("delivery_proof_reference").trim(),
                 receivedBy = it.optString("received_by").trim(),
-                deliveryProofAttachmentId = it.optString("delivery_proof_attachment_id").takeIf { value -> value.isNotBlank() && value != "null" }.orEmpty()
+                deliveryProofAttachmentId = it.optString("delivery_proof_attachment_id").takeIf { value -> value.isNotBlank() && value != "null" }.orEmpty(),
+                courierId = it.optString("courier_id").takeIf { value -> value.isNotBlank() && value != "null" }.orEmpty(),
+                courierCoverageId = it.optString("courier_coverage_id").takeIf { value -> value.isNotBlank() && value != "null" }.orEmpty(),
+                courierSnapshot = it.optJSONObject("courier_snapshot")?.toString().orEmpty(),
+                courierCoverageSnapshot = it.optJSONObject("courier_coverage_snapshot")?.toString().orEmpty()
             )
         }
         val eventsJson = payload.optJSONArray("events") ?: JSONArray()
