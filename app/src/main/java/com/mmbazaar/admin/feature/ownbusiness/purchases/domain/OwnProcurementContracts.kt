@@ -263,7 +263,8 @@ data class OwnPurchaseOrderReceiptLine(
     val inspectionStatus: String,
     val inspectionNote: String,
     val inspectedBy: String,
-    val inspectedAt: String
+    val inspectedAt: String,
+    val inventoryPosting: OwnGoodsReceiptInventoryPosting? = null
 )
 
 data class OwnPurchaseOrderReceiptAuditEvent(
