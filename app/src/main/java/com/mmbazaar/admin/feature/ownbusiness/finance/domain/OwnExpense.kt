@@ -96,6 +96,13 @@ data class OwnCashDrawerSnapshot(
     val drawerKey: String,
     val businessDate: String,
     val status: String,
+    val closeStatus: String = "not_requested",
+    val closeRequestId: String = "",
+    val closeRequestedBy: String = "",
+    val closeRequestedAt: String = "",
+    val closeApprovedBy: String = "",
+    val closeDecisionReason: String = "",
+    val version: Long = 1,
     val openingFloat: BigDecimal,
     val cashCollections: BigDecimal,
     val cashRefunds: BigDecimal,
@@ -381,6 +388,11 @@ interface OwnExpenseRepository {
     suspend fun openCashDrawer(drawerKey: String, businessDate: String, openingFloat: BigDecimal, note: String): OwnCashDrawerSnapshot
     suspend fun recordCashMovement(requestId: String, sessionId: String, eventType: String, amount: BigDecimal, reason: String): OwnCashDrawerSnapshot
     suspend fun closeCashDrawer(sessionId: String, countedCash: BigDecimal, varianceReason: String): OwnCashDrawerSnapshot
+    suspend fun decideCashDrawerClose(
+        sessionId: String, expectedVersion: Long, decision: String, reason: String
+    ): OwnCashDrawerSnapshot {
+        throw UnsupportedOperationException("Cash variance approval is unavailable")
+    }
     suspend fun fetchCollectionSettlements(): OwnCollectionSettlementOverview
     suspend fun recordCollectionSettlement(request: OwnCollectionSettlementRequest): OwnCollectionSettlementOverview
     suspend fun importCollectionStatement(request: OwnStatementImportRequest): OwnStatementImport
