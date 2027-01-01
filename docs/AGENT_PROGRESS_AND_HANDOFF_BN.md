@@ -7668,3 +7668,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Progress/handoff: recorded by this documentation update.
 - **Known limitations:** Both migrations in Batches 254–255 are written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build, or runtime operation was performed under `PROJECT_GUIDE.md` CODE ONLY policy. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Next single task:** Inspect the Own PO detail RPC's aggregate query plans and existing indexes for the new source-linked GRN quantity roll-ups; add only demonstrably missing, non-duplicate indexes after confirming current index definitions from repository migrations.
+
+
+## 256. Own PO receipt reconciliation access-path index
+
+- **Updated at:** 2027-01-01 12:49 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Procurement query access-path optimization.
+- **Blueprint alignment:** Own-only procurement ownership; bounded read-only PO detail; explicit PO item → GRN receipt-line → inventory ledger provenance.
+- **Existing index coverage reviewed from repository migrations:**
+  - `purchase_order_items(purchase_order_id, product_id)` is covered by its unique constraint.
+  - `goods_receipts(purchase_order_id, received_at DESC)` is covered by `own_goods_receipts_po_created_idx`.
+  - `goods_receipt_items(goods_receipt_id, purchase_order_item_id)` is covered by its unique constraint.
+  - `inventory_purchases(source_receipt_item_id)` is covered by the partial unique provenance index `own_inventory_purchases_source_receipt_item_uidx`.
+- **Gap identified:** The PO item-level reconciliation filters `goods_receipt_items` by `purchase_order_item_id`, which is not the leading column in the existing receipt-line unique index. This leaves the per-item lateral aggregate without a directly aligned lookup index.
+- **Implemented:**
+  - Added migration `supabase/migrations/20270101430000_own_procurement_po_reconciliation_indexes.sql`.
+  - Added `own_goods_receipt_items_po_item_reconciliation_idx` on `(purchase_order_item_id, goods_receipt_id)`, including physical received, accepted and rejected quantities for the read-only aggregates.
+  - Did not add duplicate indexes for PO header, GRN-by-PO, receipt-line-by-GRN or ledger provenance paths already covered by existing indexes.
+  - No query, business record, stock, ledger, PO/GRN lifecycle, RPC signature, RLS policy or permission behavior was changed.
+- **Changed files:**
+  - `supabase/migrations/20270101430000_own_procurement_po_reconciliation_indexes.sql`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHA:** migration `80e65a293d0fd47090ab81c712583a91a1f8c012`; progress/handoff commit recorded by this update.
+- **Known limitations:** The migration is written but not applied. No EXPLAIN/query-plan execution, database query, build, compile, test, lint, audit, check, verification, CI/workflow, APK build or runtime operation was performed, as required by `PROJECT_GUIDE.md` CODE ONLY policy. The index choice is based on static query-predicate and migration-definition review, not measured production plans. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Next single task:** Continue Own Business procurement integrity from the Master Blueprint and latest main-branch code; inspect the next incomplete P0/P1 procurement capability and implement one bounded, read-only or workflow-safe feature batch. Do not begin Supplier or Reseller work before the Own Business completion gate.
