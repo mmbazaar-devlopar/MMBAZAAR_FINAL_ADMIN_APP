@@ -2492,4 +2492,19 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_warehouse_archive_message">গুদামটি ইতিহাসে থাকবে, তবে নতুন destination নির্বাচনের জন্য আর সক্রিয় থাকবে না।</string>
     <string name="own_warehouse_reactivate_title">গুদাম পুনরায় সক্রিয় করবেন?</string>
     <string name="own_warehouse_reactivate_message">গুদামটি ভবিষ্যতের স্পষ্ট destination নির্বাচনের জন্য সক্রিয় হবে।</string>
+    <string name="own_warehouse_history">পরিবর্তনের ইতিহাস</string>
+    <string name="own_warehouse_history_title">গুদামের ইতিহাস • %1$s</string>
+    <string name="own_warehouse_history_loading">গুদামের ইতিহাস লোড হচ্ছে…</string>
+    <string name="own_warehouse_history_error">ইতিহাস লোড করা যায়নি: %1$s</string>
+    <string name="own_warehouse_history_empty">কোনো পরিবর্তনের তথ্য পাওয়া যায়নি।</string>
+    <string name="own_warehouse_history_retry">আবার চেষ্টা করুন</string>
+    <string name="own_warehouse_event_created">গুদাম তৈরি</string>
+    <string name="own_warehouse_event_updated">গুদামের তথ্য পরিবর্তন</string>
+    <string name="own_warehouse_event_archived">গুদাম আর্কাইভ</string>
+    <string name="own_warehouse_event_reactivated">গুদাম পুনরায় সক্রিয়</string>
+    <string name="own_warehouse_history_actor">কর্তা: %1$s</string>
+    <string name="own_warehouse_history_time">সময়: %1$s</string>
+    <string name="own_warehouse_history_before">আগে: %1$s</string>
+    <string name="own_warehouse_history_after">পরে: %1$s</string>
+    <string name="own_warehouse_history_reason">কারণ: %1$s</string>
 </resources>
