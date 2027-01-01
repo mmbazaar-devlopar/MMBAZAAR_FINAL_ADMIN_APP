@@ -464,6 +464,7 @@
     <string name="own_nav_orders">অর্ডার ব্যবস্থাপনা</string>
     <string name="own_nav_create_order">নতুন অর্ডার তৈরি</string>
     <string name="own_nav_customers">গ্রাহক তালিকা</string>
+    <string name="own_nav_knowledge_base">Knowledge Base ও SOP</string>
     <string name="own_nav_finance_section">FINANCE</string>
     <string name="own_nav_finance">ফাইন্যান্স ও খরচ</string>
     <string name="own_nav_settings">Settings &amp; Control Center</string>
@@ -477,6 +478,7 @@
     <string name="own_notice_order_intake">নিজস্ব পণ্য snapshot দিয়ে নতুন Own Business অর্ডার</string>
     <string name="own_notice_order_detail">Own Business canonical order detail • #%1$s</string>
     <string name="own_notice_customers">শুধু Own Business অর্ডারভিত্তিক গ্রাহক</string>
+    <string name="own_notice_knowledge_base">Own Business-এর অভ্যন্তরীণ FAQ, জ্ঞানভান্ডার ও SOP অনুসন্ধান</string>
     <string name="own_notice_finance">নিজস্ব ব্যবসার Finance &amp; Expenses</string>
     <string name="own_dashboard_financial_status">আর্থিক অবস্থা</string>
     <string name="own_dashboard_financial_subtitle">প্রকৃত collection ও আলাদা expense ledger</string>
