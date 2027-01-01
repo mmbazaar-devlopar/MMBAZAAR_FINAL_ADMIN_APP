@@ -2771,4 +2771,7 @@ Actor: %4$s</string>
     <string name="own_order_detail_destination_reason_hint">Reason for destination correction (required)</string>
     <string name="own_order_detail_destination_amendment_policy">This updates structured delivery destination only. The original free-form address and order item/price snapshots are not rewritten. Courier assignment or dispatch locks this destination.</string>
     <string name="own_order_detail_destination_validation">Enter a valid district, optional area/postal code and a 3–1,000 character reason.</string>
+
+    <string name="own_order_detail_structured_destination">Structured courier destination</string>
+    <string name="own_order_detail_destination_audit">Destination amendment • %1$s</string>
 </resources>
