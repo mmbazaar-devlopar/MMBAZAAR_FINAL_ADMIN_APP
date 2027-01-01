@@ -811,6 +811,14 @@ class OwnOrderDetailView(
                 requestCustomerReturn(detail)
             }.apply { isEnabled = state.returnActionOrderId != orderId }, spaced())
         }
+        if (returns.evidenceHistoryTruncated) {
+            content.addView(text(
+                context.getString(
+                    R.string.own_order_detail_return_evidence_history_truncated,
+                    returns.evidenceHistoryTotalCount
+                ), 11f, MUTED
+            ), spaced())
+        }
         returns.returns.forEach { returnReceipt ->
             cardSection {
                 line(context.getString(R.string.own_order_detail_label_return_number, returnReceipt.returnId), returnReceipt.createdAt)
@@ -829,6 +837,9 @@ class OwnOrderDetailView(
                         } else {
                             actions.previewOrderAttachment(attachment.id, ::showAttachmentPreview)
                         }
+                    }, spaced())
+                    content.addView(button(context.getString(R.string.own_order_pod_evidence_download)) {
+                        actions.downloadOrderAttachment(attachment.id)
                     }, spaced())
                 }
                 returnReceipt.items.forEach { line ->
