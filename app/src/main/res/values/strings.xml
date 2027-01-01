@@ -3253,4 +3253,5 @@ Reason: %4$s</string>
     <string name="own_accounting_ui_event_reopen_requested">Reopen requested</string>
     <string name="own_accounting_ui_event_reopen_approved">Reopen approved</string>
     <string name="own_accounting_ui_event_reopen_rejected">Reopen rejected</string>
+    <string name="own_finance_ui_open_cost_baseline">Inventory Cost Baseline / Opening stock valuation</string>
 </resources>
