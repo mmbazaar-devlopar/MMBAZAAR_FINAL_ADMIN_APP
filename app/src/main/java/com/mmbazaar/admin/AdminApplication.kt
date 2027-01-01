@@ -21,6 +21,8 @@ import com.mmbazaar.admin.feature.ownbusiness.inventory.data.SupabaseOwnBinStock
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseRepository
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseDestinationDirectory
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseLocationRepository
+import com.mmbazaar.admin.feature.ownbusiness.delivery.data.SupabaseOwnCourierRepository
+import com.mmbazaar.admin.feature.ownbusiness.delivery.domain.OwnCourierRepository
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnBinStockRepository
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnActiveBinDirectory
 import com.mmbazaar.admin.feature.ownbusiness.settings.data.SupabaseOwnBusinessProfileSettingsRepository
@@ -103,6 +105,9 @@ class AdminApplication : Application() {
         private set
 
     var ownBinStockRepository: OwnBinStockRepository? = null
+        private set
+
+    var ownCourierRepository: OwnCourierRepository? = null
         private set
 
     var ownOrderRepository: OwnOrderRepository? = null
@@ -208,6 +213,7 @@ class AdminApplication : Application() {
         ownWarehouseDestinationDirectory = ownWarehouseRepositoryInstance
         ownWarehouseLocationRepository = SupabaseOwnWarehouseLocationRepository(authClient)
         ownBinStockRepository = SupabaseOwnBinStockRepository(authClient)
+        ownCourierRepository = SupabaseOwnCourierRepository(authClient)
         ownOrderRepository = SupabaseOwnOrderRepository(authClient)
         ownCustomerRepository = SupabaseOwnCustomerRepository(authClient)
         ownAccountingRepository = SupabaseOwnAccountingRepository(authClient)
