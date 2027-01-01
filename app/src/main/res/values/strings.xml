@@ -2844,4 +2844,11 @@ Actor: %4$s</string>
     <string name="own_order_detail_package_content_reason">Reason for package allocation (required)</string>
     <string name="own_order_detail_package_contents_policy">Package allocations must reconcile exactly to the original ordered quantities across all packages before a courier manifest can be created. This does not change the order or stock ledger.</string>
     <string name="own_order_detail_package_contents_validation">Assign at least one positive item quantity and provide a 3–2,000 character reason.</string>
+
+    <string name="own_order_detail_package_rto_return">Create return from RTO package</string>
+    <string name="own_order_detail_package_rto_return_created">Return case created: %1$s</string>
+    <string name="own_order_detail_package_rto_evidence">Courier RTO receipt / warehouse receiving reference (required)</string>
+    <string name="own_order_detail_package_rto_reason">RTO return reason (required)</string>
+    <string name="own_order_detail_package_rto_policy">A return/QC case will be created only for this returned package's frozen item quantities. Stock disposition and any refund remain in the existing controlled QC/refund workflow.</string>
+    <string name="own_order_detail_package_rto_validation">Enter a courier RTO receiving reference and a 3–2,000 character reason.</string>
 </resources>
