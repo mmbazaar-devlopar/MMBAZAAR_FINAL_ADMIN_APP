@@ -314,6 +314,7 @@ class OwnProcurementController(
     fun loadSupplierPayableDetail(id: String) {
         if (id.isBlank()) return
         val requestSequence = ++payableDetailRequestSequence
+        ++payableEventsRequestSequence
         mutableState.value = mutableState.value.copy(
             supplierPayableDetail = null,
             payableDetailLoading = true,
