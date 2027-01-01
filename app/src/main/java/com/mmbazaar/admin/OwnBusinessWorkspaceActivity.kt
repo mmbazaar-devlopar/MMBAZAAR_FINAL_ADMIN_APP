@@ -1182,6 +1182,11 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 override fun updateDeliveryDestination(
                     orderId: String, district: String, area: String, postalCode: String, reason: String
                 ) = ordersController.updateOrderDeliveryDestination(orderId, district, area, postalCode, reason)
+                override fun addShipmentPackages(
+                    orderId: String,
+                    packages: List<com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderShipmentPackageDraft>,
+                    reason: String
+                ) = ordersController.addShipmentPackages(orderId, packages, reason)
                 override fun cancelOrder(orderId: String, reason: String) =
                     ordersController.cancelOrder(orderId, reason)
                 override fun receiveStockRecovery(
