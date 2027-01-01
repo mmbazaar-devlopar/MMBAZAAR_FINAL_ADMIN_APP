@@ -277,7 +277,9 @@ data class OwnCustomerReturnEvent(
 data class OwnCustomerReturnSnapshot(
     val orderId: String,
     val returns: List<OwnCustomerReturnReceipt>,
-    val events: List<OwnCustomerReturnEvent>
+    val events: List<OwnCustomerReturnEvent>,
+    val evidenceHistoryTruncated: Boolean = false,
+    val evidenceHistoryTotalCount: Int = 0
 )
 
 data class OwnCustomerReturnLineRequest(
