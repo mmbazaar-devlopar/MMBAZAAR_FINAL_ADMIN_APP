@@ -47,6 +47,8 @@ data class OwnInventoryCostBaseline(
     val createdBy: String,
     val submittedBy: String,
     val reviewedBy: String,
+    val reviewedQuantity: Long?,
+    val reviewedTotalValue: BigDecimal?,
     val reviewReason: String,
     val createdAt: String,
     val submittedAt: String,
@@ -61,5 +63,5 @@ interface OwnInventoryCostBaselineRepository {
     suspend fun fetch(status: String = "all", limit: Int = 100): List<OwnInventoryCostBaseline>
     suspend fun create(draft: OwnInventoryCostBaselineDraft): String
     suspend fun submit(id: String, reason: String)
-    suspend fun review(id: String, decision: String, reason: String)
+    suspend fun review(id: String, decision: String, confirmedQuantity: Long, confirmedTotalValue: BigDecimal, reason: String)
 }
