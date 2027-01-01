@@ -7455,3 +7455,33 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/action traceability:** Own Business → Procurement → Purchase Order detail → Goods Receipt History → Load Older Goods Receipts. Continuation is read-only and appends unique older GRNs.
 - **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, or runtime operation was performed, as required by `PROJECT_GUIDE.md` CODE ONLY policy. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Next single task:** Inspect the Own Business PO-to-GRN relationship and the current goods-receipt detail contract for a read-only GRN-to-stock-movement provenance view, using only persisted stock ledger references; do not infer stock posting from receipt status or quantity.
+
+
+## 249. Own GRN-to-inventory ledger provenance
+
+- **Updated at:** 2027-01-01 12:07 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Procurement ↔ Inventory explicit read-model integration.
+- **Blueprint alignment:** Own Business stock ledger and immutable movement references; GRN/QC accepted quantities; read-only evidence; business application isolation.
+- **Source-backed contract:** Accepted Own GRN lines create canonical rows in `own_business.inventory_purchases`. The durable unique provenance key is `inventory_purchases.source_receipt_item_id`, referencing `goods_receipt_items.id`. The read model joins only on this explicit key; it does not infer a posting from receipt status, timestamps, product name, quantity, or vendor.
+- **Implemented in this batch:**
+  - Added a migration replacing the authenticated GRN detail read model while preserving its existing RPC name, argument, permission gate, grants, receipt-line fields, and existing caller contract.
+  - Added a nullable `inventory_posting` projection per GRN line, exposing only the exact linked canonical ledger row ID, quantity, unit cost, total cost, vendor/invoice snapshots, note, actor, and creation time.
+  - Missing ledger evidence remains null. Accepted quantity with no ledger link is rendered as a reconciliation warning; zero accepted quantity is explicitly rendered as no posting expected.
+  - Added typed inventory-posting domain contract and defensive JSON mapping.
+  - Added selected-GRN request sequence protection so an older detail response cannot replace a newly selected GRN.
+  - Added bilingual GRN detail UI for ledger evidence, posting quantity mismatch, vendor/invoice references, actor/time, and inspection note.
+  - No stock, receipt, inspection, PO, payable, invoice, or financial mutation path was changed. No ledger row is created, repaired, or backfilled by this read-only batch.
+- **Changed files:**
+  - `supabase/migrations/20270101360000_own_grn_inventory_ledger_provenance_read_model.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:** migration `b87a7c1738fb4269ed66b6ef89daa8e9e0f11524`; domain `6164f46fb5da35e61a11dba63a7097d5d2261893`; repository mapping `248265b1bd8f66a87ed79051c7b700764d14c52a`; stale-response guard `66329852d04f6b26b367648df201fdf1faba3415`; UI `6718afd070a367ddeff8c3d70f21e2b28315ebb4`; English strings `2a734c9a9e212bafaf683a7e067ac7b656880d3d`; Bengali strings `4f0c0b99ccfaebbc058e10a02e839577cc7ecc5a`; progress/handoff commit recorded by this documentation update.
+- **UI/action traceability:** Own Business → Procurement → GRN detail → Inventory Ledger Provenance. Read-only evidence panel; no mutation action added.
+- **Known limitations:** Migration is written but not applied. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, or runtime operation was performed, as required by `PROJECT_GUIDE.md` CODE ONLY policy. Status remains `CODE_WRITTEN_NOT_TESTED`. This projection reports the purchase-ledger row, not historical stock-before/stock-after balances, because the canonical purchase ledger contract does not persist those balance snapshots.
+- **Next single task:** Add a bounded, read-only GRN-level inventory provenance summary with reconciliation counts for accepted lines that have no unique ledger link or whose linked quantity differs from the accepted quantity. Keep this as a report only; do not auto-repair or mutate ledger records.
