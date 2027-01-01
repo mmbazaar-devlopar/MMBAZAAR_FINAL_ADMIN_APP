@@ -3510,4 +3510,23 @@ Reason: %4$s</string>
     <string name="own_order_detail_event_stock_adjusted">Stock adjusted</string>
     <string name="own_order_detail_carrier_courier">Courier</string>
     <string name="own_order_detail_carrier_manual">Manual</string>
+    <string name="own_order_detail_weight_grams">%1$s g</string>
+    <string name="own_order_detail_dimensions_mm">%1$s × %2$s × %3$s mm</string>
+    <string name="own_order_detail_courier_coverage_format">%1$s • %2$s • Delivery %3$s %4$s • Remote %5$s • COD %6$s + %7$s%% • SLA %8$d–%9$d days</string>
+    <string name="own_order_detail_reattempt_pickup_confirmed">Pickup confirmed</string>
+    <string name="own_order_detail_shipment_event_label_created">Label created</string>
+    <string name="own_order_detail_shipment_event_pickup_scheduled">Pickup scheduled</string>
+    <string name="own_order_detail_shipment_event_picked_up">Picked up</string>
+    <string name="own_order_detail_shipment_event_in_transit">In transit</string>
+    <string name="own_order_detail_shipment_event_out_for_delivery">Out for delivery</string>
+    <string name="own_order_detail_shipment_event_delivery_failed">Delivery failed</string>
+    <string name="own_order_detail_shipment_event_exception">Delivery exception</string>
+    <string name="own_order_detail_outcome_failed">Failed</string>
+    <string name="own_order_detail_outcome_recipient_unavailable">Recipient unavailable</string>
+    <string name="own_order_detail_outcome_address_issue">Address issue</string>
+    <string name="own_order_detail_outcome_refused">Refused</string>
+    <string name="own_order_detail_consent_phone">Phone</string>
+    <string name="own_order_detail_consent_sms">SMS</string>
+    <string name="own_order_detail_consent_whatsapp">WhatsApp</string>
+    <string name="own_order_detail_consent_in_person">In person</string>
 </resources>
