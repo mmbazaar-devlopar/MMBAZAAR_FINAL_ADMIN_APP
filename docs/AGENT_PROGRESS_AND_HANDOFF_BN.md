@@ -8969,3 +8969,51 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Known limitations:** Package RTO reattempt/re-dispatch with a new courier pickup manifest is not implemented. RTO receipt is handled through existing return/QC workflows; the original package remains returned_to_origin and cannot be reopened.
 - **Blockers / approvals:** None for RTO return intake and QC linkage. No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Next single task:** Implement package RTO reattempt with a new tracking reference, immutable reattempt record and separate pickup-confirmed manifest membership, while keeping delivered packages and original manifest snapshots immutable.
+
+
+## 287. Own package RTO reattempt and pickup-confirmed manifest
+
+- **Updated at:** 2027-01-01 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / Delivery & Courier / Package RTO reattempt.
+- **Blueprint alignment:** Continues the package-level RTO workflow from Section 13.42 and the previous package shipment/manifest foundation. Reattempt is represented as a separate immutable transport record; original package identity and original manifest membership remain unchanged.
+- **Implemented:**
+  - Added an Own-only package reattempt record with sequential reattempt number, new courier tracking reference, original courier/coverage snapshots, structured destination, customer fee-consent evidence, frozen package contents, reason, actor and timestamp.
+  - Reattempt creation requires the current package to be returned-to-origin, the original courier to remain active, the original courier shipment to have saved customer consent and coverage snapshots, a new unique tracking reference, and no existing RTO return/QC case.
+  - Reattempt creation atomically creates a separate courier manifest and immutable package-reattempt membership snapshot. The original courier, saved commercial terms and package item allocation are reused; no fee or SLA is inferred from current directory data.
+  - Added a separate pickup-confirmation RPC. It closes only a dedicated reattempt manifest, records the courier handover reference and reason, and transitions the reattempt to pickup-confirmed with an append-only event. Manifest pickup does not dispatch the parcel.
+  - Added a guard preventing a new package RTO return/QC intake while a reattempt is active. The reattempt creation path also rejects packages that already entered return/QC intake, keeping the two operational paths mutually exclusive.
+  - Added authenticated read models for order-level reattempt history and the reattempt manifest queue.
+  - Added typed Kotlin models, Supabase mapping, controller command, order-detail reattempt form and manifest-history display. Finance/order totals, stock, payment, refund, original package status and original manifest snapshots are unchanged.
+  - Added English and Bengali labels and policy guidance.
+- **Changed files:**
+  - `supabase/migrations/20270101720000_own_package_rto_reattempt_manifest.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/delivery/domain/OwnCourierManifest.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/delivery/data/SupabaseOwnCourierManifestRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/delivery/presentation/OwnCourierManifestView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Initial reattempt schema/RPCs: `6e268026be821f1dad4f649daf46d29d65d0bc7d`
+  - Tracking-reference concurrency guard: `b1a51b64cfac2c0212da03c7c7a56b1d4ec97cb1`
+  - Order domain contract: `41cb4e5296383a1c8c3ba35a3991f6b85d893231`
+  - Order repository mapping/RPC: `a07a7f325a52c795d0de9b5d9bb4256988635439`
+  - Order controller: `9fb4d1926026ed8453db580656a5d6495594901b`
+  - Order detail UI: `ce2cc0b15962b3af53aedd2712b8d4cb6d99e75e`
+  - Workspace action wiring: `857247dd56aa61e87b9df03687638f1a86322c06`
+  - Manifest domain: `42d4f4374600b511bb17116da8a58c249c2b1e5b`
+  - Manifest repository: `df841d307d821441373a60d6558a6eb6f21dc9f3`, `293a0525fd728bb1676d78923c9d324101f46220`, `473b6fa7b8c80798ee3c7093a8e9192243b558a2`
+  - Manifest UI: `cf95f0755b221e14bdeddcb831d76a9e12f2c363`
+  - English resources: `9bb461d611a9c6fdbda01604febe54c8236e5f54`
+  - Bengali resources: `01688a69ddbcc35584d2f3de87afd57618479d7b`
+  - Progress/handoff: recorded by this update.
+- **UI/action traceability:** Own Order Detail → returned package → Prepare Courier Reattempt → new tracking reference, route, pickup schedule and reason → new immutable reattempt manifest → Own Courier Manifest → Confirm Pickup with courier handover reference. Original RTO return/QC intake remains available only when no active reattempt exists.
+- **Known limitations:** Reattempts currently stop at pickup-confirmed. Reattempt-specific dispatch, tracking webhook association, delivery proof/attempts and order-level partial-delivery/RTO reconciliation remain for subsequent batches. The original package remains marked returned-to-origin in this batch; the new reattempt is a separate transport record. No stock re-consumption, return restock, refund, order lifecycle transition or shipment status change is performed here.
+- **Validation and operations:** No build, compile, test, lint, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. The migration is written but not applied. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Next single task:** Extend the courier tracking-event and package delivery-attempt read/write contracts to the exact reattempt ID and its new tracking reference, then add reattempt dispatch/proof events without changing original package or manifest snapshots and without duplicating stock consumption or customer collection.
