@@ -274,12 +274,45 @@ data class OwnCustomerReturnEvent(
     val createdAt: String
 )
 
+data class OwnCustomerReturnLogisticsLine(
+    val orderItemId: String,
+    val productId: String,
+    val productTitle: String,
+    val quantity: Int
+)
+
+data class OwnCustomerReturnLogisticsEvent(
+    val eventId: String,
+    val eventType: String,
+    val actorId: String,
+    val reason: String,
+    val payload: String,
+    val createdAt: String
+)
+
+data class OwnCustomerReturnLogisticsRequest(
+    val logisticsRequestId: String,
+    val method: String,
+    val status: String,
+    val reason: String,
+    val carrierName: String,
+    val trackingReference: String,
+    val pickupScheduledAt: String,
+    val warehouseReceiptReference: String,
+    val linkedReturnId: String,
+    val version: Long,
+    val createdAt: String,
+    val items: List<OwnCustomerReturnLogisticsLine>,
+    val events: List<OwnCustomerReturnLogisticsEvent>
+)
+
 data class OwnCustomerReturnSnapshot(
     val orderId: String,
     val returns: List<OwnCustomerReturnReceipt>,
     val events: List<OwnCustomerReturnEvent>,
     val evidenceHistoryTruncated: Boolean = false,
-    val evidenceHistoryTotalCount: Int = 0
+    val evidenceHistoryTotalCount: Int = 0,
+    val logisticsRequests: List<OwnCustomerReturnLogisticsRequest> = emptyList()
 )
 
 data class OwnCustomerReturnLineRequest(
@@ -1024,6 +1057,21 @@ interface OwnOrderRepository {
         evidenceAttachmentIds: List<String> = emptyList()
     ): OwnCustomerReturnSnapshot {
         throw UnsupportedOperationException("Own customer return intake is unavailable")
+    }
+
+    suspend fun createOwnCustomerReturnLogisticsRequest(
+        orderId: String, requestId: String, method: String, reason: String,
+        items: List<OwnCustomerReturnLineRequest>
+    ): OwnCustomerReturnSnapshot {
+        throw UnsupportedOperationException("Own customer return logistics is unavailable")
+    }
+
+    suspend fun transitionOwnCustomerReturnLogistics(
+        orderId: String, logisticsRequestId: String, expectedVersion: Long, targetStatus: String,
+        carrierName: String, trackingReference: String, pickupScheduledAt: String,
+        warehouseReceiptReference: String, reason: String
+    ): OwnCustomerReturnSnapshot {
+        throw UnsupportedOperationException("Own customer return logistics transition is unavailable")
     }
 
     suspend fun recordOwnCustomerReturnQc(
