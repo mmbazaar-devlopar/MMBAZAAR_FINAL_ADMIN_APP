@@ -13,6 +13,9 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderDeliveryExce
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderFilter
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderRepository
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockOperation
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderBinAssignment
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnActiveBinDirectory
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnActiveBinOption
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderLifecycleSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderDetail
@@ -40,6 +43,9 @@ import java.util.UUID
 data class OwnOrdersState(
     val loading: Boolean = false,
     val loadingMore: Boolean = false,
+    val activeBins: List<OwnActiveBinOption> = emptyList(),
+    val activeBinsLoading: Boolean = false,
+    val activeBinsError: String? = null,
     val orders: List<OwnOrder> = emptyList(),
     val hasMore: Boolean = true,
     val query: String = "",
@@ -136,6 +142,7 @@ data class OwnOrdersState(
 
 class OwnOrdersController(
     private val repository: OwnOrderRepository,
+    private val activeBinDirectory: OwnActiveBinDirectory,
     private val scope: CoroutineScope
 ) {
     private val mutableState = MutableStateFlow(OwnOrdersState())
@@ -149,6 +156,9 @@ class OwnOrdersController(
         mutableState.value = current.copy(
             loading = true,
             loadingMore = false,
+            activeBins = emptyList(),
+            activeBinsLoading = true,
+            activeBinsError = null,
             orders = emptyList(),
             hasMore = true,
             error = null,
@@ -161,8 +171,18 @@ class OwnOrdersController(
                     priority = mutableState.value.selectedPriority, assignedToMe = mutableState.value.assignedToMeOnly,
                     slaFilter = mutableState.value.selectedSlaFilter, offset = 0, limit = PAGE_SIZE
                 )
+                val activeBinsResult = try {
+                    Result.success(activeBinDirectory.fetchActiveBins())
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    Result.failure(failure)
+                }
                 mutableState.value = mutableState.value.copy(
                     loading = false,
+                    activeBins = activeBinsResult.getOrDefault(emptyList()),
+                    activeBinsLoading = false,
+                    activeBinsError = activeBinsResult.exceptionOrNull()?.message,
                     orders = page,
                     hasMore = page.size == PAGE_SIZE,
                     error = null,
@@ -178,6 +198,9 @@ class OwnOrdersController(
             } catch (failure: Exception) {
                 mutableState.value = mutableState.value.copy(
                     loading = false,
+                    activeBins = emptyList(),
+                    activeBinsLoading = false,
+                    activeBinsError = failure.message ?: "Active bins could not be loaded.",
                     permissionDenied = failure is SupabaseHttpException &&
                         (failure.statusCode == 401 || failure.statusCode == 403),
                     error = failure.message ?: "নিজস্ব অর্ডার লোড করা যায়নি।"
@@ -864,12 +887,28 @@ class OwnOrdersController(
     fun releaseStock(orderId: String, reason: String) =
         runStockOperation(orderId, OwnOrderStockOperation.RELEASE, reason)
 
-    fun consumeStock(orderId: String) = runStockOperation(orderId, OwnOrderStockOperation.CONSUME)
+    fun consumeStock(orderId: String, assignments: List<OwnOrderBinAssignment>) {
+        val current = mutableState.value
+        val detail = current.orderDetails[orderId] ?: return
+        val expected = detail.items.groupBy { it.productId }.mapValues { (_, rows) -> rows.sumOf { it.quantity } }
+        val supplied = assignments.groupBy { it.productId }.mapValues { (_, rows) -> rows.sumOf { it.quantity } }
+        if (assignments.isEmpty() || assignments.any {
+                it.productId.isBlank() || it.quantity <= 0 || current.activeBins.none { bin -> bin.id == it.binId }
+            } || expected != supplied
+        ) {
+            mutableState.value = current.copy(
+                stockOperationError = "প্রতিটি পণ্যের সম্পূর্ণ পরিমাণের জন্য সক্রিয় Bin নির্বাচন করুন।"
+            )
+            return
+        }
+        runStockOperation(orderId, OwnOrderStockOperation.CONSUME, binAssignments = assignments)
+    }
 
     private fun runStockOperation(
         orderId: String,
         operation: OwnOrderStockOperation,
-        reason: String = "Own order stock reservation released"
+        reason: String = "Own order stock reservation released",
+        binAssignments: List<OwnOrderBinAssignment> = emptyList()
     ) {
         if (orderId.isBlank() || mutableState.value.stockOperationOrderId != null) return
         mutableState.value = mutableState.value.copy(
@@ -882,7 +921,7 @@ class OwnOrdersController(
                 val result = when (operation) {
                     OwnOrderStockOperation.RESERVE -> repository.reserveOrderStock(orderId)
                     OwnOrderStockOperation.RELEASE -> repository.releaseOrderStock(orderId, reason)
-                    OwnOrderStockOperation.CONSUME -> repository.consumeOrderStock(orderId)
+                    OwnOrderStockOperation.CONSUME -> repository.consumeOrderStock(orderId, binAssignments)
                 }
                 mutableState.value = mutableState.value.copy(
                     stockOperationOrderId = null,
