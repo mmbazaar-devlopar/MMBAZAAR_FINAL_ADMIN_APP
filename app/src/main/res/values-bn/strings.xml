@@ -2997,4 +2997,24 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_order_detail_package_rto_reattempt_delivered">%1$s-এর কাছে ডেলিভারি হয়েছে • প্রমাণ %2$s</string>
     <string name="own_order_detail_package_rto_reattempt_event">%1$s • %2$s • %3$s • %4$s</string>
     <string name="own_order_detail_package_rto_reattempt_attempt">চেষ্টা %1$d • %2$s • %3$s</string>
+    <string name="own_order_detail_attribution_title">Campaign attribution (ম্যানুয়াল)</string>
+    <string name="own_order_detail_attribution_note">প্রমাণভিত্তিক ম্যানুয়াল পর্যবেক্ষণ। স্বয়ংক্রিয় first/last-touch attribution বা ROI গণনা করা হয় না।</string>
+    <string name="own_order_detail_attribution_truncated">%2$dটির মধ্যে %1$dটি attribution touch দেখানো হচ্ছে।</string>
+    <string name="own_order_detail_attribution_none">এখনো কোনো attribution touch রেকর্ড করা হয়নি।</string>
+    <string name="own_order_detail_attribution_saving">Attribution touch সংরক্ষণ হচ্ছে…</string>
+    <string name="own_order_detail_attribution_add">Attribution touch রেকর্ড করুন</string>
+    <string name="own_order_detail_attribution_channel">Channel</string>
+    <string name="own_order_detail_attribution_source">Source (যেমন Facebook, Google, QR, walk-in)</string>
+    <string name="own_order_detail_attribution_medium">Medium (যেমন paid_social, organic, referral)</string>
+    <string name="own_order_detail_attribution_campaign_id">Campaign ID (ঐচ্ছিক; Marketing campaign detail থেকে কপি করুন)</string>
+    <string name="own_order_detail_attribution_utm_source">UTM source</string>
+    <string name="own_order_detail_attribution_utm_medium">UTM medium</string>
+    <string name="own_order_detail_attribution_utm_campaign">UTM campaign</string>
+    <string name="own_order_detail_attribution_utm_term">UTM term</string>
+    <string name="own_order_detail_attribution_utm_content">UTM content</string>
+    <string name="own_order_detail_attribution_landing_url">Landing page URL (https://)</string>
+    <string name="own_order_detail_attribution_evidence">Evidence reference (ঐচ্ছিক)</string>
+    <string name="own_order_detail_attribution_reason">এই touch রেকর্ড করার কারণ</string>
+    <string name="own_order_detail_attribution_manual_only">এটি ম্যানুয়াল রেকর্ড। এটি স্বয়ংক্রিয় checkout capture দাবি করে না এবং first/last-touch winner নির্বাচন করে না।</string>
+    <string name="own_order_detail_attribution_save">Attribution touch সংরক্ষণ করুন</string>
 </resources>
