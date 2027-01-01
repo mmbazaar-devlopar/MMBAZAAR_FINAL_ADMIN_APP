@@ -55,7 +55,10 @@ data class OwnCollectionSettlementBatch(
     val reason: String,
     val actorId: String,
     val createdAt: String,
-    val items: List<OwnCollectionSettlementItem>
+    val items: List<OwnCollectionSettlementItem>,
+    val expectedFeeAmount: BigDecimal? = null,
+    val feeVariance: BigDecimal? = null,
+    val courierId: String = ""
 )
 
 data class OwnCollectionSettlementOverview(
