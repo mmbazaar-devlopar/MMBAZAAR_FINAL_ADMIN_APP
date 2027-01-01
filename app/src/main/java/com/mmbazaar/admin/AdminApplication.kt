@@ -17,9 +17,11 @@ import com.mmbazaar.admin.feature.ownbusiness.purchases.data.SupabaseOwnProcurem
 import com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnProcurementRepository
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.data.SupabaseOwnWarehouseRepository
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.data.SupabaseOwnWarehouseLocationRepository
+import com.mmbazaar.admin.feature.ownbusiness.inventory.data.SupabaseOwnBinStockRepository
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseRepository
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseDestinationDirectory
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseLocationRepository
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnBinStockRepository
 import com.mmbazaar.admin.feature.ownbusiness.settings.data.SupabaseOwnBusinessProfileSettingsRepository
 import com.mmbazaar.admin.feature.ownbusiness.settings.domain.OwnBusinessProfileSettingsRepository
 import com.mmbazaar.admin.feature.ownbusiness.orders.data.SupabaseOwnOrderRepository
@@ -94,6 +96,9 @@ class AdminApplication : Application() {
         private set
 
     var ownWarehouseLocationRepository: OwnWarehouseLocationRepository? = null
+        private set
+
+    var ownBinStockRepository: OwnBinStockRepository? = null
         private set
 
     var ownOrderRepository: OwnOrderRepository? = null
@@ -196,6 +201,7 @@ class AdminApplication : Application() {
         ownWarehouseRepository = ownWarehouseRepositoryInstance
         ownWarehouseDestinationDirectory = ownWarehouseRepositoryInstance
         ownWarehouseLocationRepository = SupabaseOwnWarehouseLocationRepository(authClient)
+        ownBinStockRepository = SupabaseOwnBinStockRepository(authClient)
         ownOrderRepository = SupabaseOwnOrderRepository(authClient)
         ownCustomerRepository = SupabaseOwnCustomerRepository(authClient)
         ownAccountingRepository = SupabaseOwnAccountingRepository(authClient)
