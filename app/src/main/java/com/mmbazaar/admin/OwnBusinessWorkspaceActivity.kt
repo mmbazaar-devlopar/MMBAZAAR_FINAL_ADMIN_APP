@@ -1321,6 +1321,22 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                     orderId, approvalRequestId, returnId, collectionId, amount,
                     paymentChannel, method, transactionReference, reason
                 )
+                override fun exportRefundApprovalAudit(
+                    orderId: String,
+                    from: String?,
+                    to: String?,
+                    reason: String
+                ) {
+                    ordersController.exportRefundApprovalAudit(orderId, from, to, reason) { csv ->
+                        pendingOwnOrderExportCsv = csv
+                        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                            type = "text/csv"
+                            putExtra(Intent.EXTRA_TITLE, "own-refund-approval-audit.csv")
+                        }
+                        startActivityForResult(intent, REQUEST_OWN_ORDER_EXPORT)
+                    }
+                }
                 override fun recordCustomerCollection(
                     orderId: String, amount: String, paymentChannel: String, method: String,
                     transactionReference: String, note: String
