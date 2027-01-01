@@ -777,6 +777,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         body.removeAllViews()
         val view = OwnCourierView(this, object : OwnCourierView.Actions {
             override fun onReload() = courierController.load()
+            override fun onLoadPerformance() = courierController.loadPerformance()
             override fun onSaveCourier(courierId: String?, draft: OwnCourierDraft) =
                 courierController.saveCourier(courierId, draft)
             override fun onTransitionCourier(courierId: String, targetStatus: String, reason: String) =
