@@ -10390,3 +10390,29 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None. No SKU policy, product identity, price, stock or media approval rule was changed.
 - **Next agent task:** Localize Own Product Variant screen, including form labels, loading/error/empty states, variant status, option/measurement summaries and history events. Preserve SKU uniqueness, attribute values, variant identity and product permission contracts. Do not run build/test/check/audit/verification.
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
+
+
+## 85. Own Product Variant localization
+
+- **Updated at:** 2027-01-02 07:00 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E03 Own Product & Catalogue → SKU and Product Variants
+- **Implemented:**
+  - Migrated SKU, barcode, option/value, unit, price override, weight and dimension form labels to English/Bengali resources.
+  - Localized variant screen navigation, editor actions, loading/permission/save/conflict/empty states, active/inactive actions and change-history presentation.
+  - Localized known variant lifecycle event labels and validation errors while retaining unknown event values as fallback.
+  - Preserved variant identity/version, option uniqueness, decimal parsing, SKU/barcode values, product scope and repository callbacks.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/products/presentation/OwnProductVariantView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Variant UI: d6f9a6aedc44554445d7aee12c3784e88684e0f9
+  - English resources: 323b72af3afea5e0300818ec5281a7fa34c96cac
+  - Bengali resources: 57804c4dc1651be95f6ac144bdfd22bd87b02ecd
+  - Progress handoff: pending
+- **Remaining work:** Own Product Information Management (PIM), media, category templates, bulk edit, CSV import/compensation and duplicate merge screens remain.
+- **Blockers / approvals:** None. No SKU uniqueness policy, option model, price override rule or inventory linkage was changed.
+- **Next agent task:** Localize the Own Product PIM screen in coherent sub-batches: first the main dictionary/template/completeness/media workspace and its form labels; then CSV import/identity/compensation and duplicate-merge/audit panels. Preserve category attribute ownership, import atomic/partial modes, before/after snapshots, merge safety blockers and media rights controls. Do not run build/test/check/audit/verification.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
