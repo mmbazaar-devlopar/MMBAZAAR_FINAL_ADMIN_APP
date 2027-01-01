@@ -2115,6 +2115,9 @@ Agent কোনো planning-only phase তৈরি করবে না। এ�
 13.23 Approval/rejection and recovered-amount recording require finance permission. Approved amount cannot exceed the requested amount; confirmed recovery cannot exceed the approved outstanding balance. Recovery records mean funds actually received by Own Business, not a payout instruction or automatic accounting posting.
 13.24 Courier performance reports must disclose sample counts and data gaps. Delivery success uses Delivered / (Delivered + RTO); SLA-on-time uses delivered shipments with saved SLA and both dispatch/delivery timestamps; average delivery time uses only rows with both timestamps.
 13.25 Courier COD fee/remittance variance and claim amounts are finance-sensitive and must be omitted unless the viewer has finance permission. Missing provider events, timestamps or SLA snapshots must never be converted into assumed success/failure values.
+13.26 Courier serviceability must use explicit structured order destination fields: district is required, area and postal code are optional refinements. Match the selected active coverage on district and every configured refinement; do not parse district from free-form address or fall back to an unconfigured coverage.
+13.27 Manual Own order intake must capture structured destination alongside the delivery address. Legacy orders without a structured district may continue with manual carrier handling but must not be assigned an Own courier until a valid destination is recorded.
+
 
 
 
