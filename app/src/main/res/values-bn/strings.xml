@@ -2865,7 +2865,7 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_courier_manifest_reattempt_item">অর্ডার %1$s • প্যাকেজ %2$d • Reattempt %3$d • Tracking %4$s • %5$s • %6$dটি item line</string>
     <string name="own_order_detail_package_rto_reattempt_dispatch">পুনরায় পাঠানো প্যাকেজ dispatch করুন</string>
     <string name="own_order_detail_package_rto_reattempt_dispatch_reference">কুরিয়ার dispatch / হস্তান্তর রেফারেন্স</string>
-    <string name="own_order_detail_package_rto_reattempt_tracking">Reattempt tracking আপডেট</string>
+    <string name="own_order_detail_package_rto_reattempt_tracking_update">Reattempt tracking আপডেট</string>
     <string name="own_order_detail_package_rto_reattempt_delivery_attempt">Reattempt delivery ফলাফল নথিভুক্ত করুন</string>
     <string name="own_order_detail_package_rto_reattempt_delivered">%1$s-এর কাছে ডেলিভারি হয়েছে • প্রমাণ %2$s</string>
     <string name="own_order_detail_package_rto_reattempt_event">%1$s • %2$s • %3$s • %4$s</string>
