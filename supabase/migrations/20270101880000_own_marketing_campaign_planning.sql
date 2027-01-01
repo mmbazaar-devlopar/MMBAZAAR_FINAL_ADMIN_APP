@@ -204,7 +204,8 @@ begin
    end if;
    v_next:='approved';v_event:='approved';
   when 'reject' then
-   if not private.can_manage_finance() or v_row.status<>'in_review' or v_row.updated_by=auth.uid() then
+   if not private.can_manage_finance() or v_row.status<>'in_review'
+     or v_row.updated_by=auth.uid() or v_row.created_by=auth.uid() or v_row.submitted_by=auth.uid() then
      raise exception 'An independent finance-authorized reviewer is required' using errcode='42501';
    end if;
    v_next:='rejected';v_event:='rejected';
