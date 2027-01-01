@@ -22,6 +22,7 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderDetail
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderAttachmentDownload
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLineRequest
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnQcLineRequest
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundApproval
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockRecoveryLineRequest
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderBinAssignment
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnActiveBinOption
@@ -1018,9 +1019,17 @@ class OwnOrderDetailView(
                     }
                     if (collection.refundableBalance > java.math.BigDecimal.ZERO) {
                         eligibleReturns.forEach { receipt ->
-                            content.addView(button(context.getString(R.string.own_order_detail_return_receipt, receipt.returnId.takeLast(8))) {
-                                requestCustomerRefund(receipt.returnId, collection.collectionId)
-                            }.apply { isEnabled = state.refundActionOrderId != orderId }, spaced())
+                            val approvalAlreadyOpen = eligibility.approvals.any {
+                                it.returnId == receipt.returnId && it.collectionId == collection.collectionId &&
+                                    it.status in setOf("pending", "approved")
+                            }
+                            if (!approvalAlreadyOpen) {
+                                content.addView(button(
+                                    context.getString(R.string.own_order_detail_request_refund_approval, receipt.returnId.takeLast(8))
+                                ) {
+                                    requestCustomerRefund(receipt.returnId, collection.collectionId)
+                                }.apply { isEnabled = state.refundActionOrderId != orderId }, spaced())
+                            }
                         }
                     }
                 }
@@ -1029,6 +1038,41 @@ class OwnOrderDetailView(
                         context.getString(R.string.own_order_detail_refund_line, money(refund.amount), refund.method, refund.paymentChannel, refund.processedAt, refund.transactionReference),
                         11f, MUTED
                     ), spaced())
+                }
+                eligibility.approvals.forEach { approval ->
+                    cardSection {
+                        line(
+                            context.getString(R.string.own_order_detail_refund_approval),
+                            approval.status.uppercase() + " • " + money(approval.amount)
+                        )
+                        line(context.getString(R.string.own_order_detail_refund_approval_method), approval.method + " • " + approval.paymentChannel)
+                        line(context.getString(R.string.own_order_detail_refund_approval_reason), approval.reason)
+                        line(context.getString(R.string.own_order_detail_refund_approval_requester), "…${approval.requestedBy.takeLast(6)}")
+                        if (approval.approvedBy.isNotBlank()) {
+                            line(context.getString(R.string.own_order_detail_refund_approval_approver), "…${approval.approvedBy.takeLast(6)}")
+                        }
+                        if (approval.decisionReason.isNotBlank()) {
+                            line(context.getString(R.string.own_order_detail_refund_approval_decision_reason), approval.decisionReason)
+                        }
+                        if (approval.executedRefundId.isNotBlank()) {
+                            line(context.getString(R.string.own_order_detail_refund_approval_execution), approval.executedRefundId)
+                        }
+                    }
+                    when (approval.status) {
+                        "pending" -> {
+                            content.addView(button(context.getString(R.string.own_order_detail_refund_approve)) {
+                                requestRefundApprovalDecision(approval, "approved")
+                            }.apply { isEnabled = state.refundActionOrderId != orderId }, spaced())
+                            content.addView(button(context.getString(R.string.own_order_detail_refund_reject)) {
+                                requestRefundApprovalDecision(approval, "rejected")
+                            }.apply { isEnabled = state.refundActionOrderId != orderId }, spaced())
+                        }
+                        "approved" -> {
+                            content.addView(button(context.getString(R.string.own_order_detail_refund_record_actual)) {
+                                requestApprovedCustomerRefund(approval)
+                            }.apply { isEnabled = state.refundActionOrderId != orderId }, spaced())
+                        }
+                    }
                 }
             }
             state.refundEligibilityErrors[orderId]?.let {
@@ -1434,37 +1478,89 @@ class OwnOrderDetailView(
             adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels)
         }
         val method = field(context.getString(R.string.own_order_detail_refund_method))
-        val reference = field(context.getString(R.string.own_order_detail_refund_reference))
         val reason = field(context.getString(R.string.own_order_detail_refund_reason))
-        listOf(text(context.getString(R.string.own_order_detail_refund_channel), 12f, MUTED), channel, amount, method, reference, reason).forEach { panel.addView(it, spaced()) }
+        listOf(
+            text(context.getString(R.string.own_order_detail_refund_channel), 12f, MUTED),
+            channel, amount, method, reason
+        ).forEach { panel.addView(it, spaced()) }
         AlertDialog.Builder(context)
-            .setTitle(context.getString(R.string.own_order_detail_refund_record))
-            .setMessage(context.getString(R.string.own_order_detail_refund_message))
+            .setTitle(context.getString(R.string.own_order_detail_request_refund_approval_title))
+            .setMessage(context.getString(R.string.own_order_detail_refund_approval_message))
             .setView(panel)
             .setNegativeButton(context.getString(R.string.common_cancel), null)
-            .setPositiveButton(context.getString(R.string.own_order_detail_save_actual_refund)) { _, _ ->
+            .setPositiveButton(context.getString(R.string.own_order_detail_request_refund_approval)) { _, _ ->
                 val value = runCatching {
                     java.math.BigDecimal(amount.text?.toString()?.trim().orEmpty())
                 }.getOrNull()
                 val methodText = method.text?.toString().orEmpty().trim()
-                val referenceText = reference.text?.toString().orEmpty().trim()
                 val reasonText = reason.text?.toString().orEmpty().trim()
                 if (value == null || value <= java.math.BigDecimal.ZERO ||
-                    methodText.isBlank() || referenceText.isBlank() || reasonText.isBlank()
+                    methodText.isBlank() || reasonText.isBlank()
                 ) {
                     AlertDialog.Builder(context)
                         .setMessage(context.getString(R.string.own_order_detail_refund_validation))
                         .setPositiveButton(context.getString(R.string.common_ok), null)
                         .show()
                 } else {
-                    actions.recordCustomerRefund(
+                    actions.requestCustomerRefundApproval(
                         orderId, returnId, collectionId, value,
-                        channel.selectedItem?.toString().orEmpty(),
-                        methodText, referenceText, reasonText
+                        channel.selectedItem?.toString().orEmpty(), methodText, reasonText
                     )
                 }
-            }
-            .show()
+            }.show()
+    }
+
+    private fun requestRefundApprovalDecision(
+        approval: OwnCustomerRefundApproval,
+        decision: String
+    ) {
+        val reason = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_refund_approval_decision_reason)
+            minLines = 2
+        }
+        AlertDialog.Builder(context)
+            .setTitle(
+                if (decision == "approved") context.getString(R.string.own_order_detail_refund_approve)
+                else context.getString(R.string.own_order_detail_refund_reject)
+            )
+            .setView(reason)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.common_save)) { _, _ ->
+                val value = reason.text?.toString().orEmpty().trim()
+                if (value.length !in 3..2000) {
+                    AlertDialog.Builder(context)
+                        .setMessage(context.getString(R.string.own_order_detail_refund_approval_reason_required))
+                        .setPositiveButton(context.getString(R.string.common_ok), null).show()
+                } else actions.decideCustomerRefundApproval(orderId, approval, decision, value)
+            }.show()
+    }
+
+    private fun requestApprovedCustomerRefund(approval: OwnCustomerRefundApproval) {
+        val reference = EditText(context).apply {
+            hint = context.getString(R.string.own_order_detail_refund_reference)
+        }
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_order_detail_refund_record_actual_title))
+            .setMessage(context.getString(
+                R.string.own_order_detail_refund_record_actual_message,
+                money(approval.amount), approval.method, approval.paymentChannel
+            ))
+            .setView(reference)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_order_detail_save_actual_refund)) { _, _ ->
+                val referenceText = reference.text?.toString().orEmpty().trim()
+                if (referenceText.isBlank()) {
+                    AlertDialog.Builder(context)
+                        .setMessage(context.getString(R.string.own_order_detail_refund_validation))
+                        .setPositiveButton(context.getString(R.string.common_ok), null).show()
+                } else {
+                    actions.recordCustomerRefund(
+                        orderId, approval.approvalRequestId, approval.returnId, approval.collectionId,
+                        approval.amount, approval.paymentChannel, approval.method,
+                        referenceText, approval.reason
+                    )
+                }
+            }.show()
     }
 
     private data class ReturnIntakeEditor(
