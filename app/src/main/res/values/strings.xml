@@ -2354,4 +2354,15 @@ Actor: %4$s</string>
     <string name="own_procurement_ui_invoice_three_way_line">%1$s • Invoice qty: %2$d • PO qty: %3$s • Accepted: %4$d • Invoice cost: %5$s • PO cost: %6$s</string>
     <string name="own_procurement_ui_invoice_three_way_receipt">GRN %1$s • Received: %2$d • Accepted: %3$d • Inspection: %4$s</string>
     <string name="own_procurement_ui_invoice_record_variance">Record variance</string>
+
+    <string name="own_procurement_ui_payable_record_payment">Record completed payment</string>
+    <string name="own_procurement_ui_payable_fully_paid">This payable has no outstanding balance.</string>
+    <string name="own_procurement_ui_payable_payment_title">Record an already-completed supplier payment</string>
+    <string name="own_procurement_ui_payable_payment_notice">Outstanding balance: %1$s. This records a payment already made; it does not transfer money.</string>
+    <string name="own_procurement_ui_payable_payment_amount">Payment amount</string>
+    <string name="own_procurement_ui_payable_payment_channel">Channel: cash, bank, mobile_wallet, card, other</string>
+    <string name="own_procurement_ui_payable_payment_external_reference">External transaction reference (required for bank, mobile wallet and card)</string>
+    <string name="own_procurement_ui_payable_payment_reason">Finance reason</string>
+    <string name="own_procurement_ui_payable_payment_record">Record payment</string>
+
 </resources>
