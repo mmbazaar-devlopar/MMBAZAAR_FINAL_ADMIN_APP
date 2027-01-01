@@ -67,7 +67,8 @@ class SupabaseOwnCourierManifestRepository(
                                 trackingReference = item.optString("tracking_reference"),
                                 shipmentVersion = item.optLong("shipment_version"),
                                 destinationSnapshot = item.optJSONObject("destination_snapshot")?.toString().orEmpty(),
-                                customerDisclosureSnapshot = item.optJSONObject("customer_disclosure_snapshot")?.toString().orEmpty()
+                                customerDisclosureSnapshot = item.optJSONObject("customer_disclosure_snapshot")?.toString().orEmpty(),
+                                packagesSnapshot = item.optJSONArray("packages_snapshot")?.toString().orEmpty()
                             )
                         )
                     }
