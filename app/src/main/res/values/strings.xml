@@ -2619,4 +2619,12 @@ Actor: %4$s</string>
     <string name="own_bin_stock_event_allocation">Stock allocated</string>
     <string name="own_bin_stock_event_release">Allocation released</string>
     <string name="own_bin_stock_event_transfer">Stock transferred</string>
+    <string name="own_inventory_bins_loading">Loading active bins…</string>
+    <string name="own_inventory_bins_error">Active bin list is unavailable: %1$s. Manual stock adjustment is disabled.</string>
+    <string name="own_inventory_bins_required">Create an active warehouse, Zone, Aisle, Shelf and Bin before adjusting stock.</string>
+    <string name="own_inventory_adjustment_bin_select">Select the bin affected by this adjustment</string>
+    <string name="own_inventory_adjustment_bin_title">Select active stock bin</string>
+    <string name="own_inventory_adjustment_bin_notice">A bin is required. Positive adjustments allocate new stock to that bin; negative adjustments remove stock from that bin.</string>
+    <string name="own_inventory_adjustment_bin_required">Select an active bin before saving the adjustment.</string>
+    <string name="own_inventory_adjustment_reason_invalid">Enter a reason of 3–500 characters.</string>
 </resources>
