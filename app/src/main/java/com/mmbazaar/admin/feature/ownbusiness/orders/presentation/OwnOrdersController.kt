@@ -534,6 +534,19 @@ class OwnOrdersController(
         if (current.recoveryActionOrderId != null || items.isEmpty()) return
         val normalizedReason = reason.trim()
         val normalizedEvidence = evidenceReference.trim()
+        val invalidBinAssignment = items.any { line ->
+            if (line.acceptedQuantity > 0) {
+                line.binId.isNullOrBlank() || current.activeBins.none { it.id == line.binId }
+            } else {
+                line.binId != null
+            }
+        }
+        if (invalidBinAssignment) {
+            mutableState.value = current.copy(
+                recoveryActionError = "প্রতিটি accepted recovery quantity-এর জন্য সক্রিয় Bin নির্বাচন করুন। Rejected quantity-এর জন্য Bin দেবেন না।"
+            )
+            return
+        }
         val previous = current.recoveryRetryRequest
         val sameRequest = previous != null &&
             previous.source == source &&
