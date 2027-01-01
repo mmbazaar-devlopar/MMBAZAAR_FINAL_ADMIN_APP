@@ -10572,3 +10572,29 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None. No PII policy, order state transition, refund, fulfilment or shipment contract changed.
 - **Next agent task:** Continue Own Order Detail localization in feature-owned sub-batches, starting with order header/lifecycle and fulfilment/shipment summaries. Then migrate courier/return/refund/stock recovery dialogs and attachment/audit copy. Preserve all lifecycle transition guards, stock reservation/consumption, shipment package evidence, refund approvals and finance permission contracts. Do not run build/test/check/audit/verification.
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
+
+
+## 92. Own Order Detail header, lifecycle, stock and fulfilment status localization
+
+- **Updated at:** 2027-01-02 10:15 +06:00
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E08 Own Orders → Order Detail / Lifecycle / Fulfilment
+- **Implemented:**
+  - Localized missing order-detail fallback and known order lifecycle, fulfilment phase, QC, shipment, reservation, carrier and stock event states.
+  - Updated order status/source header, canonical lifecycle, cancellation source status, fulfilment phase, item QC status, shipment carrier/status and reservation/event presentation to use localized state labels.
+  - Preserved unknown backend values as fallback text and kept all status machine codes unchanged.
+  - Preserved lifecycle transitions, picking/packing/QC guards, stock reservation/consumption, shipment preparation and server-owned order status.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Order Detail UI: 2446a03742974d603cbe3ce3d62b160ef4c5db61
+  - English resources: fdf00285031a36e7cf78c31f220d32f8103f525b
+  - Bengali resources: affe00bb835ca4134e298434059de6a5ca7682fd
+  - Progress handoff: pending
+- **Remaining work:** Shipment package, courier coverage, delivery attempt, courier claim, return logistics, refund, stock recovery, attachments and audit/dialog copy remain.
+- **Blockers / approvals:** None. No order lifecycle, fulfilment, QC, shipment, reservation or stock policy was changed.
+- **Next agent task:** Continue Own Order Detail shipment/courier/return/refund/stock recovery localization in separate coherent sub-batches. Preserve package-level delivery evidence, courier quote snapshots, claim decisions, customer return state transitions, refund approval and stock receipt/QC rules. Do not run build/test/check/audit/verification.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
