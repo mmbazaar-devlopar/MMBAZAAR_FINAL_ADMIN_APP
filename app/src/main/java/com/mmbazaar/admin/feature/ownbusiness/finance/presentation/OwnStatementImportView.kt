@@ -23,6 +23,7 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidenc
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementDispute
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementDisputeQueueItem
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSettlementAllocationRequest
+import java.math.BigDecimal
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -128,7 +129,6 @@ class OwnStatementImportView(
             13f, MUTED
         ), spaced())
         body.addView(status, spaced())
-        body.addView(retryImportButton, spaced())
         body.addView(text(context.getString(R.string.own_statement_ui_channel_title), 14f, INK, true), spaced())
         body.addView(channel, spaced())
         body.addView(provider, spaced())
@@ -243,7 +243,6 @@ class OwnStatementImportView(
     }
 
     fun render(state: OwnFinanceState) {
-        retryImportButton.visibility = if (state.statementImportRetryAvailable) VISIBLE else GONE
         status.text = when {
             state.statementCollisionSaving -> context.getString(R.string.own_statement_ui_collision_saving)
             state.statementCollisionError != null -> state.statementCollisionError

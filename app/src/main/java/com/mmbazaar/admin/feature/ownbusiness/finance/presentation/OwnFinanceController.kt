@@ -12,7 +12,6 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseCursor
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseLifecycleRepository
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseLifecycleDetail
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseJournalOutcomeUnknownException
-import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSupplierPayable
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseRepository
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCashDrawerOverview
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionSettlementOverview
@@ -140,12 +139,12 @@ class OwnFinanceController(
     private val scope: CoroutineScope,
     private val statementImportRetryStore: OwnStatementImportRetryStore
 ) {
+    private val mutable = MutableStateFlow(OwnFinanceState())
+    val state: StateFlow<OwnFinanceState> = mutable.asStateFlow()
     private var pendingStatementImport = statementImportRetryStore.loadPending()
     init {
         mutable.value = mutable.value.copy(statementImportRetryAvailable = pendingStatementImport != null)
     }
-    private val mutable = MutableStateFlow(OwnFinanceState())
-    val state: StateFlow<OwnFinanceState> = mutable.asStateFlow()
     private var nextCursor: OwnExpenseCursor? = null
     private var nextCollectionOffset = 0
     private var nextDeliveryExpenseOffset = 0

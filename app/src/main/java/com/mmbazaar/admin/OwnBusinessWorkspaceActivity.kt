@@ -29,6 +29,7 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.presentation.OwnOrdersContr
 import com.mmbazaar.admin.feature.ownbusiness.orders.presentation.OwnOrderIntakeController
 import com.mmbazaar.admin.feature.ownbusiness.orders.presentation.OwnOrderIntakeView
 import com.mmbazaar.admin.feature.ownbusiness.orders.presentation.OwnOrderDetailView
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderAttachmentDownload
 import com.mmbazaar.admin.feature.ownbusiness.customers.presentation.OwnCustomerController
 import com.mmbazaar.admin.feature.ownbusiness.customers.presentation.OwnCustomerView
 import com.mmbazaar.admin.feature.ownbusiness.finance.presentation.OwnFinanceController
@@ -203,6 +204,9 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         }
     }
 
+    private fun authenticatedPrincipal(): AdminPrincipal? =
+        (app.authRuntime?.sessionCoordinator?.state as? AdminSessionState.Authenticated)?.principal
+
     override fun onDestroy() {
         scope.cancel()
         super.onDestroy()
@@ -361,7 +365,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         val item = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            minHeight = dp(AdminDesignTokens.Layout.touchTargetMinDp)
+            minimumHeight = dp(AdminDesignTokens.Layout.touchTargetMinDp)
             setPadding(dp(12), 0, dp(10), 0)
             contentDescription = if (badgeCount > 0) getString(R.string.own_nav_reports_alert_badge, title, badgeCount) else title
             tag = actionId
@@ -1649,5 +1653,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         private const val REQUEST_OWN_ORDER_EXPORT = 4114
         private const val REQUEST_STATEMENT_DISPUTE_MANIFEST = 4115
         private const val REQUEST_OWN_INVENTORY_EXPORT = 4116
+        private const val REQUEST_OWN_PIM_CSV = 4117
+        private const val REQUEST_PRODUCT_MEDIA = 4118
     }
 }
