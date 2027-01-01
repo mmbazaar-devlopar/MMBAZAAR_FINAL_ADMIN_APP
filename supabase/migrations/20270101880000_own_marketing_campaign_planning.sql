@@ -8,7 +8,7 @@ create table if not exists own_business.marketing_campaigns (
  channels text[] not null check(cardinality(channels) between 1 and 5
    and channels <@ array['website','app','social','messaging','offline']::text[]),
  audience text not null check(length(btrim(audience)) between 2 and 300),
- budget_amount numeric(18,2) check(budget_amount is null or budget_amount>=0),
+ budget_amount numeric check(budget_amount is null or budget_amount>=0),
  budget_currency text check(budget_currency is null or budget_currency ~ '^[A-Z]{3}$'),
  start_date date not null,
  end_date date not null,
@@ -29,6 +29,8 @@ create table if not exists own_business.marketing_campaigns (
  created_at timestamptz not null default now(),
  updated_at timestamptz not null default now(),
  approved_at timestamptz,
+ submitted_by uuid references auth.users(id) on delete restrict,
+ submitted_at timestamptz,
  check(end_date>=start_date),
  check((budget_amount is null and budget_currency is null)
    or (budget_amount is not null and budget_currency is not null))
@@ -160,7 +162,7 @@ begin
      utm_source=coalesce(p_utm_source,''),utm_medium=coalesce(p_utm_medium,''),
      utm_campaign=coalesce(p_utm_campaign,''),utm_term=coalesce(p_utm_term,''),
      utm_content=coalesce(p_utm_content,''),status='draft',version=v_version,
-     updated_by=auth.uid(),updated_at=now()
+     submitted_by=null,submitted_at=null,updated_by=auth.uid(),updated_at=now()
    where id=p_campaign_id;
  end if;
  select * into v_row from own_business.marketing_campaigns where id=v_id;
@@ -196,7 +198,8 @@ begin
    if v_row.status not in ('draft','rejected') then raise exception 'Only draft or rejected campaigns can be submitted' using errcode='23514'; end if;
    v_next:='in_review';v_event:='submitted';
   when 'approve' then
-   if not private.can_manage_finance() or v_row.status<>'in_review' or v_row.updated_by=auth.uid() then
+   if not private.can_manage_finance() or v_row.status<>'in_review'
+     or v_row.updated_by=auth.uid() or v_row.created_by=auth.uid() or v_row.submitted_by=auth.uid() then
      raise exception 'An independent finance-authorized reviewer is required' using errcode='42501';
    end if;
    v_next:='approved';v_event:='approved';
@@ -219,7 +222,9 @@ begin
   else raise exception 'Unknown campaign action' using errcode='22023';
  end case;
  update own_business.marketing_campaigns set status=v_next,version=version+1,updated_by=auth.uid(),
-   updated_at=now(),approved_by=case when v_action='approve' then auth.uid() else approved_by end,
+   updated_at=now(),submitted_by=case when v_action='submit' then auth.uid() else submitted_by end,
+   submitted_at=case when v_action='submit' then now() else submitted_at end,
+   approved_by=case when v_action='approve' then auth.uid() else approved_by end,
    approved_at=case when v_action='approve' then now() else approved_at end
  where id=p_campaign_id;
  select to_jsonb(c) into v_after from own_business.marketing_campaigns c where c.id=p_campaign_id;
