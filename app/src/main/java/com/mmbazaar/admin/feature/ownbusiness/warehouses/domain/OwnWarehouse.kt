@@ -24,6 +24,29 @@ data class OwnWarehouse(
             .joinToString(", ")
 }
 
+data class OwnWarehouseDestinationOption(
+    val id: String,
+    val warehouseCode: String,
+    val name: String,
+    val addressLine1: String,
+    val addressLine2: String,
+    val area: String,
+    val city: String,
+    val district: String,
+    val postalCode: String,
+    val countryCode: String,
+    val version: Long
+) {
+    val formattedAddress: String
+        get() = listOf(addressLine1, addressLine2, area, city, district, postalCode, countryCode)
+            .filter(String::isNotBlank)
+            .joinToString(", ")
+}
+
+interface OwnWarehouseDestinationDirectory {
+    suspend fun fetchActiveDestinations(): List<OwnWarehouseDestinationOption>
+}
+
 data class OwnWarehouseDraft(
     val warehouseCode: String,
     val name: String,
