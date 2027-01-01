@@ -54,7 +54,9 @@ data class OwnCourierManifest(
     val pickupConfirmedAt: String,
     val pickupConfirmationReference: String,
     val items: List<OwnCourierManifestItem>,
-    val packageReattempts: List<OwnCourierManifestPackageReattempt> = emptyList()
+    val packageReattempts: List<OwnCourierManifestPackageReattempt> = emptyList(),
+    val historyTruncated: Boolean = false,
+    val packageReattemptTotalCount: Int = packageReattempts.size
 )
 
 interface OwnCourierManifestRepository {
