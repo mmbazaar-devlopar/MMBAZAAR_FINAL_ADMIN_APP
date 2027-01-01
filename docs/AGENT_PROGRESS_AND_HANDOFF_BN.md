@@ -6883,3 +6883,35 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Progress handoff: pending.
 - **Known limitations:** The migration has not been applied. The existing payable detail remains read-only; no Android payment-entry form/action is exposed yet. The new typed command is ready for the next UI integration batch. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy.
 - **Next single task:** Inspect the Own Procurement payable detail screen and Finance permission/action routing, then add a reason-bearing manual payment-record form that passes the exact loaded paid_amount and updated_at snapshot plus a stable request UUID; keep the action explicitly labelled as recording an already-completed payment, not initiating a transfer. Require external reference for bank, mobile-wallet and card channels. Do not add payment reversal, automatic journal posting or provider transfer execution.
+
+
+## 229. Own Supplier Payable manual payment-record UI
+
+- **Updated at:** 2027-01-01 06:11 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business / Procurement / Supplier Payable Payment Entry.
+- **Blueprint alignment:** Own Business-only payable ownership; Finance-authorized append-only payment event; explicit audit reason and external proof reference; stale payable snapshot guard; no provider transfer execution or journal posting.
+- **Implemented in this batch:**
+  - Added a payment-record dialog to the existing Own Supplier Payable detail panel. It is explicitly described as recording an already-completed payment, not initiating a transfer.
+  - The form captures amount, payment channel, external transaction reference and Finance reason; it creates a stable UUID request ID for the submission.
+  - The command passes the exact currently displayed payable `paid_amount` and `updated_at` snapshot to the existing stale-snapshot-protected RPC.
+  - Added controller-side validation for positive amount not exceeding current outstanding, supported channel values (`cash`, `bank`, `mobile_wallet`, `card`, `other`), mandatory external reference for bank/mobile-wallet/card, and required request ID/reason.
+  - The action is only shown when the outstanding balance is positive and payment-event reconciliation is clean. Existing server-side Finance authorization, row locking, idempotency and append-only event contract remain authoritative.
+  - Added English and Bengali labels and wired the action through OwnBusinessWorkspaceActivity.
+  - No actual transfer, payment provider call, payable snapshot rewrite, reversal, stock change or accounting journal posting was added.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Payment-record dialog: `aee886e1702c08f0dcb29ac61091ca542e929ce1`
+  - Controller validation: `4961deaf6725f7bdc0b701a57018e46ad00ac42b`
+  - Activity action wiring: `ca982f506275befca5a58d4daeee04cdc6f03a93`
+  - English resources: `31493d61f099e0f177e956ad54cd5515f45f93bc`
+  - Bengali resources: `5200ce426ade4fcce1891a8aa894580de2dea82f`
+  - Handoff update: recorded by this commit.
+- **Known limitations:** The payment-entry UI and controller command are written but not built or exercised. No build, compile, test, lint, migration execution, database query, audit, check, verification, CI/workflow or runtime operation was performed, as required by PROJECT_GUIDE.md CODE ONLY policy. Payment-event reconciliation remains the UI gate; the RPC remains the final authorization and concurrency boundary.
+- **Next single task:** Inspect the payable detail projection and existing payment-event history for whether each event's request UUID and actor/reason evidence are fully visible to Finance, then expose only missing audit metadata without changing append-only payment semantics.
