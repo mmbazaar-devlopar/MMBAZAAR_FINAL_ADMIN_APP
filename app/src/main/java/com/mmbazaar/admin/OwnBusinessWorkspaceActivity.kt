@@ -1477,7 +1477,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     }
 
     private fun showMarketing() {
-        if (!allowed(AdminAction.MANAGE_ORDERS) || !routeAllowed("own.marketing.campaigns")) return
+        if (!allowed(AdminAction.MANAGE_ORDERS) || !allowed(AdminAction.MANAGE_PRODUCTS) || !routeAllowed("own.marketing.campaigns")) return
         body.removeAllViews()
         val view = OwnMarketingView(this, object : OwnMarketingView.Actions {
             override fun reload() = marketingController.load()
