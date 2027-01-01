@@ -108,6 +108,7 @@ begin
  end if;
  v_fingerprint:=md5(concat_ws('|',p_record_type,p_record_id::text,v_channel,v_reason,auth.uid()::text));
  perform pg_advisory_xact_lock(hashtextextended('own:legacy-channel:'||p_request_id::text,0));
+ perform pg_advisory_xact_lock(hashtextextended('own:legacy-channel-record:'||p_record_type||':'||p_record_id::text,0));
  select * into v_existing from own_business.legacy_payment_channel_classification_events where request_id=p_request_id;
  if found then
    if v_existing.request_fingerprint<>v_fingerprint or v_existing.event_type<>'classified' then
@@ -166,6 +167,7 @@ begin
  end if;
  v_fingerprint:=md5(concat_ws('|',p_record_type,p_record_id::text,'reverse',v_reason,auth.uid()::text));
  perform pg_advisory_xact_lock(hashtextextended('own:legacy-channel:'||p_request_id::text,0));
+ perform pg_advisory_xact_lock(hashtextextended('own:legacy-channel-record:'||p_record_type||':'||p_record_id::text,0));
  select * into v_existing from own_business.legacy_payment_channel_classification_events where request_id=p_request_id;
  if found then
    if v_existing.request_fingerprint<>v_fingerprint or v_existing.event_type<>'reversed' then
