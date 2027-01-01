@@ -2722,4 +2722,28 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_order_detail_tracking_description_hint">ট্র্যাকিং আপডেটের বিবরণ</string>
     <string name="own_order_detail_tracking_description_required">ট্র্যাকিং আপডেটের বিবরণ লিখুন।</string>
     <string name="own_finance_ui_cod_expected_fee_variance">চুক্তি অনুযায়ী COD ফি: %1$s • প্রকৃত ফি পার্থক্য: %2$s</string>
+
+    <string name="own_order_detail_claim_create">কুরিয়ার ক্লেইম তৈরি করুন</string>
+    <string name="own_order_detail_claim_type">ক্লেইমের ধরন</string>
+    <string name="own_order_detail_claim_amount_hint">দাবিকৃত ক্ষতিপূরণের পরিমাণ</string>
+    <string name="own_order_detail_claim_reason_hint">হারানো বা ক্ষতির বিবরণ লিখুন</string>
+    <string name="own_order_detail_claim_evidence">সংযুক্ত অর্ডার প্রমাণ</string>
+    <string name="own_order_detail_claim_requested">দাবিকৃত পরিমাণ</string>
+    <string name="own_order_detail_claim_approved">অনুমোদিত পরিমাণ</string>
+    <string name="own_order_detail_claim_recovered">নিশ্চিতভাবে আদায়</string>
+    <string name="own_order_detail_claim_reason">ক্লেইমের কারণ</string>
+    <string name="own_order_detail_claim_review">রিভিউতে পাঠান</string>
+    <string name="own_order_detail_claim_approve">ক্লেইম অনুমোদন</string>
+    <string name="own_order_detail_claim_reject">ক্লেইম প্রত্যাখ্যান</string>
+    <string name="own_order_detail_claim_decision_note_hint">সিদ্ধান্তের কারণ (আবশ্যক)</string>
+    <string name="own_order_detail_claim_approved_amount_hint">অনুমোদিত পরিমাণ</string>
+    <string name="own_order_detail_claim_record_recovery">আদায়কৃত অর্থ রেকর্ড করুন</string>
+    <string name="own_order_detail_claim_recovery_amount_hint">কুরিয়ার থেকে প্রাপ্ত অর্থ</string>
+    <string name="own_order_detail_claim_recovery_reference_hint">রসিদ / সেটেলমেন্ট রেফারেন্স</string>
+    <string name="own_order_detail_claim_recovery_reason_hint">আদায়ের নোট</string>
+    <string name="own_order_detail_claim_evidence_required">কুরিয়ার ক্লেইম করার আগে অন্তত একটি অর্ডার প্রমাণের ফাইল আপলোড করে available করুন।</string>
+    <string name="own_order_detail_claim_currency_missing">কুরিয়ার শিপমেন্টে সংরক্ষিত কভারেজ কারেন্সি নেই। ক্লেইম করার আগে শিপমেন্ট তথ্য রিলোড করুন।</string>
+    <string name="own_order_detail_claim_validation">প্রমাণ নির্বাচন করুন এবং সঠিক ধনাত্মক পরিমাণ ও ক্লেইমের কারণ দিন।</string>
+    <string name="own_order_detail_claim_decision_validation">সিদ্ধান্তের কারণ এবং দাবিকৃত পরিমাণের বেশি নয় এমন অনুমোদিত পরিমাণ দিন।</string>
+    <string name="own_order_detail_claim_recovery_validation">অনুমোদিত বকেয়ার মধ্যে আদায়ের পরিমাণ, রসিদ রেফারেন্স ও কারণ দিন।</string>
 </resources>
