@@ -804,6 +804,8 @@
     <string name="own_order_detail_collection_title">Record actual customer collection</string>
     <string name="own_order_detail_collection_message">Record only payment actually received. Amount is not auto-filled from order payable/total and payment received is never inferred.</string>
     <string name="own_order_detail_collection_validation">A positive actual amount (up to 2 decimals) and payment method are required.</string>
+    <string name="own_order_detail_refund_approval_history_truncated">Showing the newest 100 refund approval requests of %1$d recorded for this order.</string>
+    <string name="own_order_detail_refund_approval_events_truncated">Showing recent approval events only. %1$d events are recorded for this request.</string>
     <string name="own_order_detail_request_refund_approval">Request refund approval · %1$s</string>
     <string name="own_order_detail_request_refund_approval_title">Request refund approval</string>
     <string name="own_order_detail_refund_approval_message">This submits an approval request only. It does not transfer money. A different finance operator must approve or reject it.</string>
