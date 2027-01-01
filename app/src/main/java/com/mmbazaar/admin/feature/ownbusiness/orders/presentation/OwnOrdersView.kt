@@ -735,9 +735,9 @@ class OwnOrdersView(
         )
         val piiColumns = listOf("customer_name", "phone", "address")
         val safeChecks = safeColumns.map { (column, checked) ->
-            CheckBox(context).apply { text = column; isChecked = checked }
+            CheckBox(context).apply { text = exportColumnLabel(column); isChecked = checked }
         }
-        val piiChecks = piiColumns.map { column -> CheckBox(context).apply { text = "$column • sensitive"; isChecked = false } }
+        val piiChecks = piiColumns.map { column -> CheckBox(context).apply { text = context.getString(R.string.own_orders_ui_export_sensitive_column, exportColumnLabel(column)); isChecked = false } }
         val form = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             addView(from); addView(to); addView(statusFilter)
@@ -838,6 +838,19 @@ class OwnOrdersView(
         "refused" -> context.getString(R.string.own_orders_ui_outcome_refused)
         "return_to_origin" -> context.getString(R.string.own_orders_ui_outcome_return_to_origin)
         else -> value.replace('_', ' ')
+    }
+
+    private fun exportColumnLabel(value: String): String = when (value) {
+        "order_id" -> context.getString(R.string.own_orders_ui_export_column_order_id)
+        "status" -> context.getString(R.string.own_orders_ui_export_column_status)
+        "created_at" -> context.getString(R.string.own_orders_ui_export_column_created_at)
+        "total_amount" -> context.getString(R.string.own_orders_ui_export_column_total)
+        "item_count" -> context.getString(R.string.own_orders_ui_export_column_item_count)
+        "payment_method" -> context.getString(R.string.own_orders_ui_export_column_payment_method)
+        "customer_name" -> context.getString(R.string.own_orders_ui_export_column_customer_name)
+        "phone" -> context.getString(R.string.own_orders_ui_export_column_phone)
+        "address" -> context.getString(R.string.own_orders_ui_export_column_address)
+        else -> value
     }
 
     private fun money(value: java.math.BigDecimal) =
