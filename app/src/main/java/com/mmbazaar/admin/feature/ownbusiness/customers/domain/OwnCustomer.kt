@@ -87,6 +87,75 @@ data class OwnSupportResponseTemplate(
     val locale: String, val body: String, val status: String = "approved"
 )
 
+data class OwnKnowledgeArticleDraft(
+    val articleType: String,
+    val audience: String,
+    val locale: String,
+    val category: String,
+    val title: String,
+    val summary: String,
+    val bodyMarkdown: String,
+    val tags: List<String>,
+    val changeReason: String
+)
+
+data class OwnKnowledgeArticleRevision(
+    val version: Long,
+    val title: String,
+    val summary: String,
+    val category: String,
+    val locale: String,
+    val articleType: String,
+    val audience: String,
+    val changeReason: String,
+    val createdBy: String,
+    val createdAt: String
+)
+
+data class OwnKnowledgeArticleEvent(
+    val eventType: String,
+    val fromStatus: String,
+    val toStatus: String,
+    val version: Long,
+    val reason: String,
+    val actorId: String,
+    val createdAt: String
+)
+
+data class OwnKnowledgeArticle(
+    val id: String,
+    val articleType: String,
+    val audience: String,
+    val locale: String,
+    val category: String,
+    val title: String,
+    val summary: String,
+    val bodyMarkdown: String,
+    val tags: List<String>,
+    val status: String,
+    val version: Long,
+    val publishedVersion: Long?,
+    val createdBy: String,
+    val updatedBy: String,
+    val publishedBy: String,
+    val createdAt: String,
+    val updatedAt: String,
+    val publishedAt: String,
+    val revisionCount: Int = 0,
+    val events: List<OwnKnowledgeArticleEvent> = emptyList(),
+    val revisions: List<OwnKnowledgeArticleRevision> = emptyList(),
+    val eventTotalCount: Int = events.size,
+    val eventHistoryTruncated: Boolean = false,
+    val revisionTotalCount: Int = revisions.size,
+    val revisionHistoryTruncated: Boolean = false
+)
+
+data class OwnKnowledgeArticlePage(
+    val items: List<OwnKnowledgeArticle>,
+    val totalCount: Int,
+    val hasMore: Boolean
+)
+
 interface OwnCustomerRepository {
     suspend fun fetchCustomersPage(offset: Int, limit: Int, query: String): List<OwnCustomerContact>
     suspend fun fetchCustomerProfile(customerKey: String): OwnCustomerProfile
@@ -135,6 +204,17 @@ interface OwnCustomerRepository {
         id: String, expectedVersion: Long, approve: Boolean, reason: String, resolutionJson: String = "{}"
     )
     suspend fun fetchCustomerMergeRequests(status: String = "all"): List<OwnCustomerMergeRequest>
+    suspend fun searchOwnKnowledgeArticles(
+        query: String, articleType: String, audience: String, locale: String,
+        status: String, offset: Int, limit: Int
+    ): OwnKnowledgeArticlePage
+    suspend fun getOwnKnowledgeArticle(articleId: String): OwnKnowledgeArticle
+    suspend fun saveOwnKnowledgeArticle(
+        articleId: String?, expectedVersion: Long?, draft: OwnKnowledgeArticleDraft
+    ): OwnKnowledgeArticle
+    suspend fun transitionOwnKnowledgeArticle(
+        articleId: String, expectedVersion: Long, action: String, reason: String
+    ): OwnKnowledgeArticle
 }
 
 data class OwnCustomerAddressDraft(
