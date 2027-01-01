@@ -99,6 +99,41 @@ data class OwnCouponPreview(
     val estimatedMarginAfterDiscount: BigDecimal? = null
 )
 
+data class OwnRepeatPurchaseReminderDraft(
+    val name: String,
+    val minimumDaysAfterDelivery: Int,
+    val frequencyWindowDays: Int,
+    val maxCustomerMessagesPerWindow: Int,
+    val allowedChannels: List<String>,
+    val reason: String
+)
+
+data class OwnRepeatPurchaseReminderPolicy(
+    val id: String,
+    val name: String,
+    val minimumDaysAfterDelivery: Int,
+    val frequencyWindowDays: Int,
+    val maxCustomerMessagesPerWindow: Int,
+    val allowedChannels: List<String>,
+    val status: String,
+    val version: Long,
+    val createdBy: String,
+    val updatedBy: String,
+    val submittedBy: String,
+    val approvedBy: String,
+    val createdAt: String,
+    val updatedAt: String,
+    val submittedAt: String,
+    val approvedAt: String,
+    val events: List<OwnOfferPolicyEvent> = emptyList()
+)
+
+data class OwnRepeatPurchaseReminderPolicyPage(
+    val items: List<OwnRepeatPurchaseReminderPolicy>,
+    val totalCount: Int,
+    val hasMore: Boolean
+)
+
 interface OwnOfferPolicyRepository {
     suspend fun search(kind: String, query: String, offset: Int, limit: Int): OwnOfferPolicyPage
     suspend fun get(policyId: String): OwnOfferPolicy
@@ -108,4 +143,8 @@ interface OwnOfferPolicyRepository {
     suspend fun recordCustomerContactVerification(draft: OwnCustomerContactVerificationDraft): JSONObject
     suspend fun recordReferralAttribution(draft: OwnReferralAttributionDraft): JSONObject
     suspend fun previewReferralLoyalty(policyId: String, customerKey: String): JSONObject
+    suspend fun listRepeatPurchaseReminderPolicies(status: String, offset: Int, limit: Int): OwnRepeatPurchaseReminderPolicyPage
+    suspend fun saveRepeatPurchaseReminderPolicy(policyId: String?, expectedVersion: Long?, draft: OwnRepeatPurchaseReminderDraft): JSONObject
+    suspend fun transitionRepeatPurchaseReminderPolicy(policyId: String, expectedVersion: Long, action: String, reason: String): JSONObject
+    suspend fun previewRepeatPurchaseReminder(policyId: String, customerKey: String, channel: String): JSONObject
 }
