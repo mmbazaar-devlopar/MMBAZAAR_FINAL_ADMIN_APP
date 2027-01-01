@@ -100,6 +100,7 @@ declare
  v_fingerprint text;
  v_existing own_business.knowledge_article_requests%rowtype;
  v_tags text[];
+ v_previous_status text;
 begin
  if not private.can_manage_orders() then raise exception 'Own knowledge base permission required' using errcode='42501'; end if;
  v_tags:=coalesce(p_tags,'{}'::text[]);
@@ -141,6 +142,7 @@ begin
    if not found or v_row.version<>p_expected_version or v_row.status in ('in_review','archived') then
      raise exception 'Knowledge article is stale or locked for review' using errcode='40001';
    end if;
+   v_previous_status:=v_row.status;
    v_version:=v_row.content_version+1;
    v_status:='draft';
    update own_business.knowledge_articles set
@@ -157,7 +159,7 @@ begin
  insert into own_business.knowledge_article_events(
    article_id,event_type,actor_id,from_status,to_status,version_no,reason,payload
  ) values(v_id,case when p_article_id is null then 'created' else 'updated' end,auth.uid(),
-   case when p_article_id is null then null else v_row.status end,'draft',v_version,btrim(p_change_reason),
+   v_previous_status,'draft',v_version,btrim(p_change_reason),
    jsonb_build_object('article_type',p_article_type,'audience',p_audience,'locale',p_locale));
  insert into own_business.knowledge_article_requests(request_id,request_fingerprint,article_id)
  values(p_request_id,v_fingerprint,v_id);
@@ -201,7 +203,7 @@ begin
   else raise exception 'Unknown knowledge article action' using errcode='22023';
  end case;
  update own_business.knowledge_articles set status=v_next,version=version+1,updated_by=auth.uid(),updated_at=now(),
-   published_version=case when v_action='publish' then content_version else published_version end,
+   published_version=case when v_action='publish' then content_version when v_action='restore' then null else published_version end,
    published_by=case when v_action='publish' then auth.uid() else published_by end,
    published_at=case when v_action='publish' then now() else published_at end,
    archived_at=case when v_action='archive' then now() when v_action='restore' then null else archived_at end
