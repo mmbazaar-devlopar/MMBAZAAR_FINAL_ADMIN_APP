@@ -2506,4 +2506,17 @@ Actor: %4$s</string>
     <string name="own_warehouse_history_before">Before: %1$s</string>
     <string name="own_warehouse_history_after">After: %1$s</string>
     <string name="own_warehouse_history_reason">Reason: %1$s</string>
+    <string name="own_procurement_ui_warehouse_loading">Loading active Own warehouses…</string>
+    <string name="own_procurement_ui_warehouse_error">Warehouse destinations are unavailable: %1$s. PO issuance is disabled.</string>
+    <string name="own_procurement_ui_warehouse_required">Create or reactivate an Own warehouse before issuing a Purchase Order.</string>
+    <string name="own_procurement_ui_warehouse_select">Select receiving warehouse</string>
+    <string name="own_procurement_ui_warehouse_no_default_notice">No default warehouse exists. Select the receiving destination for this Purchase Order.</string>
+    <string name="own_procurement_ui_warehouse_select_required">Select an active warehouse before issuing the Purchase Order.</string>
+    <string name="own_procurement_ui_award_destination_title">Issue %1$s to a warehouse</string>
+    <string name="own_procurement_ui_award_notes_hint">Award / Purchase Order notes (optional)</string>
+    <string name="own_procurement_ui_po_delivery_title">Delivery destination snapshot</string>
+    <string name="own_procurement_ui_po_delivery_warehouse">%1$s • %2$s</string>
+    <string name="own_procurement_ui_po_delivery_contact">Receiving contact: %1$s • %2$s</string>
+    <string name="own_procurement_ui_po_delivery_captured">Address captured: %1$s • Warehouse version %2$d</string>
+    <string name="own_procurement_ui_po_delivery_legacy">No delivery-address snapshot exists for this historical Purchase Order.</string>
 </resources>
