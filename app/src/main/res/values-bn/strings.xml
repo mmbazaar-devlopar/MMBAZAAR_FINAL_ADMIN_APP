@@ -2387,4 +2387,16 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_payable_event_request_id">Request ID: %1$s</string>
     <string name="own_procurement_ui_payable_events_loading">পুরোনো পেমেন্ট ইভেন্ট লোড হচ্ছে…</string>
     <string name="own_procurement_ui_payable_events_load_more">আরও পুরোনো ইভেন্ট দেখুন</string>
+
+    <string name="own_procurement_ui_requisition_timeline_title">Requisition সিদ্ধান্তের টাইমলাইন</string>
+    <string name="own_procurement_ui_requisition_timeline_empty">সংরক্ষিত সিদ্ধান্ত বা রূপান্তরের কোনো ইভেন্ট পাওয়া যায়নি।</string>
+    <string name="own_procurement_ui_requisition_timeline_event">%1$s • %2$s</string>
+    <string name="own_procurement_ui_requisition_timeline_reference">রেফারেন্স: %1$s</string>
+    <string name="own_procurement_ui_requisition_timeline_actor">কাজ করেছেন (Actor ID): %1$s</string>
+    <string name="own_procurement_ui_requisition_timeline_note">নোট: %1$s</string>
+    <string name="own_procurement_ui_requisition_event_submitted">জমা</string>
+    <string name="own_procurement_ui_requisition_event_approved">অনুমোদিত</string>
+    <string name="own_procurement_ui_requisition_event_rejected">প্রত্যাখ্যাত</string>
+    <string name="own_procurement_ui_requisition_event_rfq_created">RFQ তৈরি</string>
+    <string name="own_procurement_ui_requisition_event_po_issued">Purchase Order ইস্যু</string>
 </resources>
