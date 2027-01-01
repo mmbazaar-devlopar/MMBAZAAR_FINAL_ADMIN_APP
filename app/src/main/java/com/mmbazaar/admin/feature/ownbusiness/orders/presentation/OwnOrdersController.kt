@@ -678,6 +678,20 @@ class OwnOrdersController(
         }
     }
 
+    fun recordShipmentTrackingEvent(
+        orderId: String,
+        eventType: String,
+        eventLocation: String,
+        description: String
+    ) {
+        val shipmentVersion = mutableState.value.orderDetails[orderId]?.shipment?.shipment?.version ?: return
+        runShipmentAction(orderId) {
+            repository.recordOwnShipmentTrackingEvent(
+                orderId, shipmentVersion, eventType, eventLocation, description
+            )
+        }
+    }
+
     private fun runShipmentAction(
         orderId: String,
         action: suspend () -> OwnOrderShipmentSnapshot
