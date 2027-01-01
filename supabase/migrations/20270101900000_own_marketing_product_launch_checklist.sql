@@ -72,7 +72,7 @@ begin
       l.created_at,l.updated_at
     from own_business.marketing_campaign_launch_products l
     join public.products p on p.id=l.product_id
-    where l.campaign_id=p_campaign_id
+    where l.campaign_id=p_campaign_id and private.own_pim_product_allowed(l.product_id)
   ) q;
   return v_items;
 end $$;
