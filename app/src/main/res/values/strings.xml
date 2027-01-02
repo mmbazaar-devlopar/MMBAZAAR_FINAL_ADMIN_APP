@@ -3849,4 +3849,9 @@ Reason: %4$s</string>
     <string name="own_stocktake_event_quantity">Quantity: %1$d</string>
     <string name="own_stocktake_event_reason">Reason: %1$s</string>
 
+    <string name="own_stocktake_cancel_session">Cancel unfinished session</string>
+    <string name="own_stocktake_cancel_reason">Cancellation reason (10–1000 characters)</string>
+    <string name="own_stocktake_event_cancelled">Session cancelled</string>
+    <string name="own_stocktake_session_cancelled">Cancelled</string>
+
 </resources>
