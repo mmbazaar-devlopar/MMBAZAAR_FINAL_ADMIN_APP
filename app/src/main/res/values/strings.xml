@@ -1867,6 +1867,8 @@ SLA: %5$s • Escalation L%6$d • v%7$d
     <string name="own_statement_ui_evidence_status_rejected">Rejected</string>
     <string name="own_statement_ui_evidence_status_archived">Archived</string>
     <string name="own_statement_ui_dispute_workflow_event">%1$s • %2$s • %3$s</string>
+    <string name="own_statement_ui_history_source_evidence">Source evidence: %1$d • latest: %2$s • SHA-256 verified: %3$s</string>
+    <string name="own_statement_ui_history_no_source_evidence">No separate source evidence registered</string>
     <string name="own_statement_ui_history_import_title">%1$s • %2$s</string>
     <string name="own_purchase_ui_load_more_history">Load more purchase history</string>
     <string name="own_purchase_ui_brand">MM BAZAAR / OWN BUSINESS</string>
