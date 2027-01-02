@@ -1564,6 +1564,10 @@ Collection রেকর্ড: %4$d • Expense রেকর্ড: %5$d • Del
     <string name="own_finance_ui_unsettled_collections">Unsettled COD / bank / wallet collection: %1$dটি</string>
     <string name="own_finance_ui_unsettled_balance_batches">Unsettled allocated balance: %1$s • রেকর্ড করা batch: %2$dটি</string>
     <string name="own_finance_ui_settlement_not_loaded">Settlement ledger এখনো লোড হয়নি।</string>
+    <string name="own_finance_ui_settlement_provider_summary_title">%1$s • %2$s • %3$dটি batch</string>
+    <string name="own_finance_ui_settlement_provider_fee_summary">মোট বরাদ্দ %1$s • প্রকৃত fee %2$s • প্রত্যাশিত COD fee %3$s • fee পার্থক্য %4$s</string>
+    <string name="own_finance_ui_settlement_provider_remittance_summary">প্রত্যাশিত net %1$s • প্রকৃত প্রাপ্তি %2$s • remittance পার্থক্য %3$s</string>
+    <string name="own_finance_ui_settlement_provider_reversal_summary">আলাদাভাবে দেখানো reversed allocation: %1$s</string>
     <string name="own_finance_ui_order_channel">অর্ডার %1$s • %2$s</string>
     <string name="own_finance_ui_collection_settled_remaining">Collection %1$s • Settled %2$s • বাকি %3$s</string>
     <string name="own_finance_ui_reference">রেফারেন্স: %1$s</string>
