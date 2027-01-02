@@ -128,6 +128,8 @@ data class OwnStocktakeSession(
 
 data class OwnStocktakeStartResult(val sessionId: String, val lineCount: Int)
 
+data class OwnStocktakeEventPage(val events: List<OwnStocktakeEvent>, val totalCount: Int, val hasMore: Boolean)
+
 data class OwnStocktakeEvent(
     val id: String,
     val lineId: String?,
@@ -159,7 +161,7 @@ interface OwnStocktakeRepository {
     suspend fun startStocktake(binId: String, purpose: String): OwnStocktakeStartResult
     suspend fun fetchStocktake(sessionId: String): OwnStocktakeSession
     suspend fun fetchStocktakeSessions(limit: Int, offset: Int): List<OwnStocktakeSessionSummary>
-    suspend fun fetchStocktakeEvents(sessionId: String, limit: Int): List<OwnStocktakeEvent>
+    suspend fun fetchStocktakeEvents(sessionId: String, limit: Int, offset: Int): OwnStocktakeEventPage
     suspend fun cancelStocktakeSession(sessionId: String, reason: String)
     suspend fun submitBlindCount(lineId: String, quantity: Int)
     suspend fun submitIndependentRecount(lineId: String, quantity: Int)
