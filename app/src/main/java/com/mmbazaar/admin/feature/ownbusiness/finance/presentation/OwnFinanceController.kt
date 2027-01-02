@@ -1,5 +1,6 @@
 package com.mmbazaar.admin.feature.ownbusiness.finance.presentation
 
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCourierClaimReconciliation
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCustomerCollection
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSupplierPayable
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSupplierPayablePaymentRequest
@@ -52,6 +53,9 @@ data class OwnFinanceState(
     val expenseLifecycleError: String? = null,
     val expenseLifecycleNotice: String? = null,
     val expenseJournalOutcomeUnknown: Boolean = false,
+    val courierClaimReconciliationLoading: Boolean = false,
+    val courierClaimReconciliation: OwnCourierClaimReconciliation? = null,
+    val courierClaimReconciliationError: String? = null,
     val supplierPayables: List<OwnSupplierPayable> = emptyList(),
     val supplierPayablesLoading: Boolean = false,
     val supplierPayablesError: String? = null,
@@ -189,6 +193,7 @@ class OwnFinanceController(
             loadCashDrawer()
             loadCollectionSettlements()
             loadSupplierPayables(refresh = true)
+            loadCourierClaimReconciliation()
         }
         scope.launch {
             try {
@@ -227,6 +232,23 @@ class OwnFinanceController(
     }
 
     fun loadMoreCollections() { loadCustomerCollections(refresh = false) }
+
+    fun loadCourierClaimReconciliation() {
+        if (mutable.value.courierClaimReconciliationLoading) return
+        mutable.value = mutable.value.copy(courierClaimReconciliationLoading = true, courierClaimReconciliationError = null)
+        scope.launch {
+            try {
+                val summary = repository.fetchCourierClaimReconciliation()
+                mutable.value = mutable.value.copy(courierClaimReconciliationLoading = false, courierClaimReconciliation = summary, courierClaimReconciliationError = null)
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(courierClaimReconciliationLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(courierClaimReconciliationLoading = false,
+                    courierClaimReconciliationError = failure.message ?: "Courier claim reconciliation could not be loaded.")
+            }
+        }
+    }
 
     private fun loadSupplierPayables(refresh: Boolean) {
         if (mutable.value.supplierPayablesLoading) return
