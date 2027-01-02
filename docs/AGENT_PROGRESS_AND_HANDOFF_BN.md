@@ -11652,3 +11652,31 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Inventory → Physical Stocktake → recent session history → select session → inspect per-line state and queue → continue count/recount/investigation/approval/application.
 - **Next single task:** Add an immutable stocktake event timeline read model and show the session-level audit trail on the stocktake page; do not run build/test/check. No Supplier/Reseller app work.
 
+
+## 338. Own Inventory — immutable stocktake audit timeline
+
+- **Updated at:** 2027-01-02 15:52 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory / physical stocktake auditability.
+- **Implemented in this batch:**
+  - Added an inventory-authorized read-only event timeline RPC, bounded to a maximum of 500 events and scoped to one existing Own stocktake session.
+  - Added typed event mapping for event ID, line reference, event type, actor reference, quantity, reason and timestamp.
+  - Controller loads the timeline when a session is created/opened and refreshes it after workflow actions.
+  - Full-page stocktake UI now displays the immutable event timeline, actor reference, quantity and reason alongside session history and line queues.
+  - Added Bengali and English timeline labels.
+- **Changed files:**
+  - supabase/migrations/20270102270000_own_stocktake_event_timeline.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/domain/OwnInventoryModels.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnStocktakeController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnStocktakeView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** e0154ee6386dfb83f03cd6de217965629fa53e98; 320e66cb87e3d7d1595f41659c02abce1e70beff; 44b31fe30e313fec6e1cd04736aea9540e61a700; cfd32b56390c9309ea7199410c2727b44464cc2b; 2102597ea2aa88f49ed3e9049ab36b55ead17371; 1f10b5d971dcc7bd7d2fd026b36d506475616fa8; 2900629025b78c1d6fd27b8d0a217cb329259452.
+- **Remaining work:** Event list is bounded but not paginated. Session close/cancel, explicit session-level reopen permission, richer actor directory labels and concurrency UX remain. Migrations remain unapplied.
+- **Blockers / approvals:** Finance-approved valuation method remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Inventory → Physical Stocktake → open session → session line queue + immutable event timeline → continue authorized count/recount/investigation/approval/application actions.
+- **Next single task:** Implement a safe session close/cancel workflow for sessions that cannot be completed, with a mandatory reason, append-only event and protection against cancelling any applied line; do not run build/test/check. No Supplier/Reseller app work.
+
