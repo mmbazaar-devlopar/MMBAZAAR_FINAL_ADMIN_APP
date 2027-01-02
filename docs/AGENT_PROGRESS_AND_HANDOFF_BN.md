@@ -13336,3 +13336,47 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Screen/action traceability:** Own Procurement → replacement shipment → received → inspected accepted/partially accepted → Post accepted replacement quantity to stock → choose active PO-warehouse bin → explicit reason → one linked GRN → existing accepted-only product/bin stock ledger.
 - **Next single task:** Surface replacement-shipment lineage in the existing GRN detail, inventory purchase provenance and warehouse-bin reconciliation read models, with direct navigation back to the replacement shipment; preserve the existing read-only and audit semantics. No Supplier/Reseller app work; no build/test/check/verification.
+
+
+## 395. Own Procurement / Inventory — replacement shipment lineage in GRN and purchase/bin reconciliation
+
+- **Updated at:** 2027-01-02 17:16 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Procurement & Inventory / Master Blueprint §6.13 audit lineage.
+- **Source-first decision:** Replacement source is resolved only through goods_receipts.source_replacement_shipment_id and the existing unique goods_receipt_items → inventory_purchases.source_receipt_item_id / warehouse-bin allocation event relationships. No source is inferred from supplier reference text or matching quantities.
+- **Implemented in this batch:**
+  - Extended the GRN detail model/repository to expose its source replacement shipment ID, and automatically loads the matching replacement shipment detail.
+  - Added a direct GRN-detail action to open the exact source replacement shipment, displaying its shipment number and supplier shipment reference.
+  - Extended the GRN accepted-purchase/bin reconciliation read model with replacement shipment ID, shipment number, supplier reference, shipment status and stock-posted timestamp.
+  - Replacement-backed GRNs remain visible in the reconciliation output even when purchase and bin ledger quantities match; actual mismatch counts remain distinct and are not inflated by source-only rows.
+  - Added repository mapping and UI source lineage for inventory purchase/bin reconciliation, plus a neutral “no mismatch” label for correctly reconciled replacement rows.
+  - Preserved the read-only reconciliation contract; no ledger repair or mutation is performed by these projections.
+- **Changed files:**
+  - `supabase/migrations/20270102550000_own_replacement_source_provenance_read_models.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/domain/OwnInventoryModels.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Read-model migration: `90fa6a208ac59f442d965e6ee59057cc6209e462` (distinct mismatch count: `3c6cef5b92f0c245df5d1d64e2c380d15a51418f`)
+  - GRN detail domain: `14fa1d9e205e3e728d0f4ebadeb2951fd775391f`
+  - GRN repository: `a0bd5eceda4be2c8315cf6d1d9c9eaa74a768ea8`
+  - GRN controller source loading: `700c520a31fb9c43ef3994175a8f2d3fba4e429f`
+  - GRN source UI: `5c6cd690450d273a9fd5a15588a3105f60a44582`
+  - GRN source labels: English `7229d25ba3c4e2f0fdd42daf38455038b7738fa6`, Bengali `95cc207bfab79b5e8d783406554c267238c37620`
+  - Inventory reconciliation model: `7d9f67a3c69bf622453e70dd4fab7bd11c10fd5c`
+  - Inventory reconciliation repository: `c9bd3214f18fbd5342f9d919ff4d424ce2ece971`
+  - Inventory reconciliation UI: `6bec430e41260098fb805e64c6a7e923d514e6ad` (neutral status: `4cc1077600a78791f0082ee9f120634bd3cfdd45`)
+  - Inventory source/no-mismatch labels: English `5ded76c1477b297040d31b4e18d1f453b4af4516` and `57b4fab626c054511eaab224fefb73426251ef2a`; Bengali `95ef739c92ec53ea554cde36b59d4c0577d6e523` and `219849ac527ee018f27ed3b02c3b6135ebd8d018`
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** Purchase-order receipt history cards do not yet show the replacement shipment source, even though the GRN detail and reconciliation screens do.
+- **Blockers / approvals:** No blocker for read-only lineage. Source shipment linkage remains exact by the stored FK.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Screen/action traceability:** Own Procurement → GRN detail → exact replacement shipment source → shipment history; Own Inventory → GRN purchase/bin reconciliation → replacement shipment source number/reference/status/posting time.
+- **Next single task:** Add replacement source lineage to Purchase Order receipt-history cards and the bounded older-history page, preserving keyset pagination and exact source links. No Supplier/Reseller app work; no build/test/check/verification.
