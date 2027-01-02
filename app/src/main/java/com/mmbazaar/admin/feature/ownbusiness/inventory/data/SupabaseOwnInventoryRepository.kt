@@ -364,6 +364,13 @@ class SupabaseOwnInventoryRepository(
         }
     }
 
+    override suspend fun cancelStocktakeSession(sessionId: String, reason: String) {
+        require(UUID.fromString(sessionId).toString() == sessionId.lowercase())
+        require(reason.trim().length in 10..1000)
+        stocktakeRpc("/rest/v1/rpc/admin_cancel_own_stocktake_session",
+            JSONObject().put("p_session_id", sessionId).put("p_reason", reason.trim()))
+    }
+
     override suspend fun submitBlindCount(lineId: String, quantity: Int) {
         require(quantity >= 0)
         stocktakeRpc("/rest/v1/rpc/admin_submit_own_stocktake_count",
