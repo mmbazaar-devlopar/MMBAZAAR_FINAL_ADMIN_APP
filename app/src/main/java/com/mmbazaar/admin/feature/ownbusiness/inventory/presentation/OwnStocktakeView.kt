@@ -19,6 +19,8 @@ class OwnStocktakeView(context: Context, private val actions: Actions) : ScrollV
     interface Actions {
         fun onLoadBins()
         fun onLoadHistory()
+        fun onLoadMoreHistory()
+        fun onLoadMoreEvents()
         fun onStart(binId: String, purpose: String)
         fun onOpen(sessionId: String)
         fun onBlindCount(lineId: String, quantity: Int)
@@ -102,6 +104,7 @@ class OwnStocktakeView(context: Context, private val actions: Actions) : ScrollV
             historyCard.addView(button(context.getString(R.string.own_stocktake_open)) { actions.onOpen(item.id) })
             history.addView(historyCard, spaced())
         }
+        if (state.historyHasMore) history.addView(button(context.getString(R.string.own_stocktake_load_more_history)) { actions.onLoadMoreHistory() }, spaced())
         auditTimeline.removeAllViews()
         if (state.eventsLoading) auditTimeline.addView(text(context.getString(R.string.own_stocktake_busy), 12f, AdminDesignTokens.light.textSecondary))
         state.events.forEach { event ->
@@ -134,6 +137,7 @@ class OwnStocktakeView(context: Context, private val actions: Actions) : ScrollV
             event.reason?.let { eventCard.addView(text(context.getString(R.string.own_stocktake_event_reason, it), 11f, AdminDesignTokens.light.textSecondary)) }
             auditTimeline.addView(eventCard, spaced())
         }
+        if (state.eventsHasMore) auditTimeline.addView(button(context.getString(R.string.own_stocktake_load_more_events)) { actions.onLoadMoreEvents() }, spaced())
         lines.removeAllViews()
         val session = state.session ?: run {
             lines.addView(text("কোনো Stocktake session খোলা নেই।", 13f, AdminDesignTokens.light.textSecondary))
