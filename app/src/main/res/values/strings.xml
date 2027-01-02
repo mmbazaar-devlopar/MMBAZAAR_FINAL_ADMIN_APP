@@ -2675,6 +2675,24 @@ Actor: %4$s</string>
     <string name="own_procurement_ui_payable_event_request_id">Request ID: %1$s</string>
     <string name="own_procurement_ui_payable_events_loading">Loading older payment events…</string>
     <string name="own_procurement_ui_payable_events_load_more">Load older events</string>
+    <string name="own_procurement_ui_supplier_discrepancy_title">Supplier discrepancy queue</string>
+    <string name="own_procurement_ui_supplier_discrepancy_refresh">Refresh discrepancy queue</string>
+    <string name="own_procurement_ui_supplier_discrepancy_count">%1$d loaded • %2$d total discrepancy rows</string>
+    <string name="own_procurement_ui_supplier_discrepancy_loading">Loading supplier discrepancy evidence…</string>
+    <string name="own_procurement_ui_supplier_discrepancy_error">Discrepancy evidence could not be loaded: %1$s</string>
+    <string name="own_procurement_ui_supplier_discrepancy_retry">Retry discrepancy load</string>
+    <string name="own_procurement_ui_supplier_discrepancy_empty">No rejected GRN lines or invoice three-way-match variances are currently visible.</string>
+    <string name="own_procurement_ui_supplier_discrepancy_grn">Rejected GRN line</string>
+    <string name="own_procurement_ui_supplier_discrepancy_invoice">Invoice three-way-match variance</string>
+    <string name="own_procurement_ui_supplier_discrepancy_grn_summary">Received: %1$d • Accepted: %2$d • Rejected: %3$d</string>
+    <string name="own_procurement_ui_supplier_discrepancy_inspection_status">Inspection: %1$s</string>
+    <string name="own_procurement_ui_supplier_discrepancy_inspection_note">Inspection note: %1$s</string>
+    <string name="own_procurement_ui_supplier_discrepancy_invoice_summary">Invoice qty: %1$d • PO qty: %2$s • Accepted GRN: %3$d • Invoice cost: %4$s • PO cost: %5$s</string>
+    <string name="own_procurement_ui_supplier_discrepancy_invoice_status">Invoice status: %1$s</string>
+    <string name="own_procurement_ui_supplier_discrepancy_receipt">GRN %1$s • Received: %2$d • Accepted: %3$d • Rejected: %4$d</string>
+    <string name="own_procurement_ui_supplier_discrepancy_open_grn">Open GRN evidence</string>
+    <string name="own_procurement_ui_supplier_discrepancy_open_invoice">Open invoice evidence</string>
+    <string name="own_procurement_ui_supplier_discrepancy_load_more">Load more discrepancy rows</string>
 
     <string name="own_procurement_ui_requisition_timeline_title">Requisition decision timeline</string>
     <string name="own_procurement_ui_requisition_timeline_empty">No persisted decision or conversion events are available.</string>
