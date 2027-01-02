@@ -727,21 +727,23 @@ class OwnOrderDetailView(
         if (state.attachmentLoadingOrderId == orderId) {
             content.addView(text(context.getString(R.string.own_order_pod_evidence_loading), 11f, MUTED), spaced())
         }
-        state.attachmentErrors[orderId]?.let { content.addView(text(it, 11f, DANGER), spaced()) }
+        state.attachmentErrors[orderId]?.let {
+            content.addView(text(context.getString(R.string.own_order_pod_evidence_load_error, it), 11f, DANGER), spaced())
+        }
         val orderEvidence = state.orderAttachments[orderId].orEmpty()
         if (orderEvidence.isEmpty()) {
             content.addView(text(context.getString(R.string.own_order_pod_evidence_empty), 11f, MUTED), spaced())
         }
         orderEvidence.forEach { attachment ->
             content.addView(text(
-                "\${attachment.fileName} • \${attachment.mimeType} • \${attachment.byteSize} bytes\nAttachment ID: \${attachment.id}",
+                context.getString(R.string.own_order_pod_evidence_item_format, attachment.fileName, attachment.mimeType, attachment.byteSize, attachment.id),
                 11f, MUTED
             ), spaced())
             content.addView(button(if (selectedPodAttachmentId == attachment.id) context.getString(R.string.own_order_pod_evidence_selected) else context.getString(R.string.own_order_pod_evidence_select)) {
                 selectedPodAttachmentId = attachment.id
             }, spaced())
             state.attachmentDownloadErrors[attachment.id]?.let {
-                content.addView(text(it, 11f, DANGER), spaced())
+                content.addView(text(context.getString(R.string.own_order_pod_evidence_action_error, it), 11f, DANGER), spaced())
             }
             content.addView(button(context.getString(R.string.own_order_pod_evidence_preview)) {
                 if (attachment.byteSize > MAX_PREVIEW_BYTES) {
@@ -943,7 +945,7 @@ class OwnOrderDetailView(
                 returnReceipt.evidenceAttachments.forEach { attachment ->
                     line(
                         context.getString(R.string.own_order_detail_return_evidence_attachment),
-                        attachment.fileName + " • " + attachment.mimeType + " • " + attachment.byteSize + " bytes"
+                        context.getString(R.string.own_order_pod_evidence_item_format, attachment.fileName, attachment.mimeType, attachment.byteSize, attachment.id)
                     )
                     content.addView(button(context.getString(R.string.own_order_pod_evidence_preview)) {
                         if (attachment.byteSize > MAX_PREVIEW_BYTES) {
