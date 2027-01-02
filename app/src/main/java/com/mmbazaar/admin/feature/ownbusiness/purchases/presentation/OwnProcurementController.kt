@@ -479,6 +479,9 @@ class OwnProcurementController(
                         goodsReceiptDetailLoading = false,
                         error = null
                     )
+                    if (detail.sourceReplacementShipmentId.isNotBlank()) {
+                        openSupplierReplacementShipment(detail.sourceReplacementShipmentId)
+                    }
                 }
             } catch (cancelled: CancellationException) {
                 if (request == goodsReceiptDetailRequestSequence) {
