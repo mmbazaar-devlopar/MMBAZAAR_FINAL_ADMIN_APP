@@ -2879,8 +2879,8 @@ class OwnOrderDetailView(
 
     private fun requestPackingCompletion() {
         requestReason(
-            "Packing completion",
-            "Packing সম্পন্ন হওয়ার audit reason"
+            context.getString(R.string.own_order_detail_packing_completion_title),
+            context.getString(R.string.own_order_detail_packing_completion_reason_hint)
         ) { actions.completePacking(orderId, it) }
     }
 
