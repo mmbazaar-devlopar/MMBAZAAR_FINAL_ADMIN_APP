@@ -134,6 +134,42 @@ data class OwnRepeatPurchaseReminderPolicyPage(
     val hasMore: Boolean
 )
 
+
+data class OwnStaleOrderFollowupDraft(
+    val name: String,
+    val minimumDaysWithoutProgress: Int,
+    val frequencyWindowDays: Int,
+    val maxCustomerMessagesPerWindow: Int,
+    val allowedChannels: List<String>,
+    val reason: String
+)
+
+data class OwnStaleOrderFollowupPolicy(
+    val id: String,
+    val name: String,
+    val minimumDaysWithoutProgress: Int,
+    val frequencyWindowDays: Int,
+    val maxCustomerMessagesPerWindow: Int,
+    val allowedChannels: List<String>,
+    val status: String,
+    val version: Long,
+    val createdBy: String,
+    val updatedBy: String,
+    val submittedBy: String,
+    val approvedBy: String,
+    val createdAt: String,
+    val updatedAt: String,
+    val submittedAt: String,
+    val approvedAt: String,
+    val events: List<OwnOfferPolicyEvent> = emptyList()
+)
+
+data class OwnStaleOrderFollowupPolicyPage(
+    val items: List<OwnStaleOrderFollowupPolicy>,
+    val totalCount: Int,
+    val hasMore: Boolean
+)
+
 interface OwnOfferPolicyRepository {
     suspend fun search(kind: String, query: String, offset: Int, limit: Int): OwnOfferPolicyPage
     suspend fun get(policyId: String): OwnOfferPolicy
@@ -147,4 +183,8 @@ interface OwnOfferPolicyRepository {
     suspend fun saveRepeatPurchaseReminderPolicy(policyId: String?, expectedVersion: Long?, draft: OwnRepeatPurchaseReminderDraft): JSONObject
     suspend fun transitionRepeatPurchaseReminderPolicy(policyId: String, expectedVersion: Long, action: String, reason: String): JSONObject
     suspend fun previewRepeatPurchaseReminder(policyId: String, customerKey: String, channel: String): JSONObject
+    suspend fun listStaleOrderFollowupPolicies(status: String, offset: Int, limit: Int): OwnStaleOrderFollowupPolicyPage
+    suspend fun saveStaleOrderFollowupPolicy(policyId: String?, expectedVersion: Long?, draft: OwnStaleOrderFollowupDraft): JSONObject
+    suspend fun transitionStaleOrderFollowupPolicy(policyId: String, expectedVersion: Long, action: String, reason: String): JSONObject
+    suspend fun previewStaleOrderFollowup(policyId: String, customerKey: String, channel: String): JSONObject
 }
