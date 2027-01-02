@@ -390,8 +390,52 @@ class SupabaseOwnProcurementRepository(
                 ))
             }
         }
-        val auditRows = row.optJSONArray("audit_events") ?: JSONArray()
-        val auditEvents = buildList {
+        val auditPageJson = row.optJSONObject("audit_events_page") ?: JSONObject()
+        val auditEvents = mapGoodsReceiptAuditEvents(auditPageJson.optJSONArray("events") ?: row.optJSONArray("audit_events"))
+        val summaryJson = row.optJSONObject("inventory_provenance_summary") ?: JSONObject()
+        val summary = OwnGoodsReceiptInventoryProvenanceSummary(
+            lineCount = summaryJson.optInt("line_count"),
+            acceptedLineCount = summaryJson.optInt("accepted_line_count"),
+            postedLineCount = summaryJson.optInt("posted_line_count"),
+            missingPostingLineCount = summaryJson.optInt("missing_posting_line_count"),
+            quantityMismatchLineCount = summaryJson.optInt("quantity_mismatch_line_count"),
+            zeroAcceptedLineCount = summaryJson.optInt("zero_accepted_line_count"),
+            acceptedQuantityTotal = summaryJson.optInt("accepted_quantity_total"),
+            postedQuantityTotal = summaryJson.optInt("posted_quantity_total"),
+            missingBinAllocationLineCount = summaryJson.optInt("missing_bin_allocation_line_count"),
+            binAllocationQuantityMismatchLineCount = summaryJson.optInt("bin_allocation_quantity_mismatch_line_count"),
+            binAllocationQuantityTotal = summaryJson.optInt("bin_allocation_quantity_total")
+        )
+        return OwnGoodsReceiptDetail(
+            id = row.optString("id"), purchaseOrderId = row.optString("purchase_order_id"),
+            grnNumber = row.optString("grn_no"),
+            status = row.optString("status"), items = lines,
+            inventoryProvenanceSummary = summary,
+            auditEvents = auditEvents,
+            auditEventsHasMore = auditPageJson.optBoolean("has_more"),
+            auditEventsNextCreatedAt = auditPageJson.optString("next_created_at").takeIf(String::isNotBlank),
+            auditEventsNextId = auditPageJson.optString("next_id").takeIf(String::isNotBlank)
+        )
+    }
+
+    override suspend fun fetchGoodsReceiptAuditPage(
+        id: String, beforeCreatedAt: String, beforeId: String, limit: Int
+    ): OwnGoodsReceiptAuditPage {
+        require(id.isNotBlank() && beforeCreatedAt.isNotBlank() && beforeId.isNotBlank())
+        val row = JSONObject(callJson(GRN_AUDIT_PAGE_RPC, JSONObject()
+            .put("p_goods_receipt_id", id).put("p_before_created_at", beforeCreatedAt)
+            .put("p_before_id", beforeId).put("p_limit", limit.coerceIn(1, 50))))
+        return OwnGoodsReceiptAuditPage(
+            events = mapGoodsReceiptAuditEvents(row.optJSONArray("events")),
+            hasMore = row.optBoolean("has_more"),
+            nextCreatedAt = row.optString("next_created_at").takeIf(String::isNotBlank),
+            nextId = row.optString("next_id").takeIf(String::isNotBlank)
+        )
+    }
+
+    private fun mapGoodsReceiptAuditEvents(rows: JSONArray?): List<OwnGoodsReceiptAuditEvent> {
+        val auditRows = rows ?: JSONArray()
+        return buildList {
             for (index in 0 until auditRows.length()) {
                 val event = auditRows.optJSONObject(index) ?: continue
                 val details = event.optJSONObject("details") ?: JSONObject()
@@ -425,27 +469,6 @@ class SupabaseOwnProcurementRepository(
                 ))
             }
         }
-        val summaryJson = row.optJSONObject("inventory_provenance_summary") ?: JSONObject()
-        val summary = OwnGoodsReceiptInventoryProvenanceSummary(
-            lineCount = summaryJson.optInt("line_count"),
-            acceptedLineCount = summaryJson.optInt("accepted_line_count"),
-            postedLineCount = summaryJson.optInt("posted_line_count"),
-            missingPostingLineCount = summaryJson.optInt("missing_posting_line_count"),
-            quantityMismatchLineCount = summaryJson.optInt("quantity_mismatch_line_count"),
-            zeroAcceptedLineCount = summaryJson.optInt("zero_accepted_line_count"),
-            acceptedQuantityTotal = summaryJson.optInt("accepted_quantity_total"),
-            postedQuantityTotal = summaryJson.optInt("posted_quantity_total"),
-            missingBinAllocationLineCount = summaryJson.optInt("missing_bin_allocation_line_count"),
-            binAllocationQuantityMismatchLineCount = summaryJson.optInt("bin_allocation_quantity_mismatch_line_count"),
-            binAllocationQuantityTotal = summaryJson.optInt("bin_allocation_quantity_total")
-        )
-        return OwnGoodsReceiptDetail(
-            id = row.optString("id"), purchaseOrderId = row.optString("purchase_order_id"),
-            grnNumber = row.optString("grn_no"),
-            status = row.optString("status"), items = lines,
-            inventoryProvenanceSummary = summary,
-            auditEvents = auditEvents
-        )
     }
 
     override suspend fun fetchRequisitionDetail(id: String): OwnPurchaseRequisitionDetail {
@@ -880,6 +903,7 @@ class SupabaseOwnProcurementRepository(
         const val PO_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_purchase_order_detail"
         const val PO_RECEIPT_HISTORY_PAGE_RPC = "/rest/v1/rpc/admin_get_own_purchase_order_receipt_history_page"
         const val GRN_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_goods_receipt_detail"
+        const val GRN_AUDIT_PAGE_RPC = "/rest/v1/rpc/admin_get_own_goods_receipt_audit_page"
         const val REQUISITION_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_purchase_requisition_detail"
         const val REQUISITION_TIMELINE_PAGE_RPC = "/rest/v1/rpc/admin_get_own_purchase_requisition_timeline_page"
         const val INVOICE_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_supplier_invoice_detail"

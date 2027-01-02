@@ -12671,3 +12671,26 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Procurement → GRN detail → Inspection evidence timeline → immutable event and line-level checklist/sample/disposition snapshot.
 - **Next single task:** Add bounded cursor pagination for GRN inspection audit events so the timeline can reach older records without loading the full audit table; no build/test/check.
 
+## 373. Own Procurement — bounded cursor-paginated GRN audit data contract
+
+- **Updated at:** 2027-01-02 14:00 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Procurement / GRN inspection audit evidence.
+- **Blueprint alignment:** Master Blueprint §6.9 and §6.12; extends Progress §367–372.
+- **Implemented in this batch:**
+  - Added a permission-gated GRN audit page RPC with a bounded page size of 1–50 and a stable (created_at, id) cursor.
+  - The GRN detail read model returns the first page and cursor metadata; the repository maps the initial page and exposes a separate older-page read.
+  - Added typed page metadata to the existing GRN detail contract; no duplicate audit or inspection table was introduced.
+  - Audit event payloads remain read-only and contain the immutable line snapshots already recorded at inspection completion.
+- **Backend migration:** supabase/migrations/20270102460000_own_grn_inspection_timeline_pagination.sql
+- **Changed files:**
+  - supabase/migrations/20270102460000_own_grn_inspection_timeline_pagination.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** Controller, view and workspace integration for load-more, retry and page-state handling is the next batch.
+- **Blockers / approvals:** No new blocker. Category-specific QC templates and quarantine/return disposition require business approval.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Screen/action traceability:** GRN detail initial audit page → stable timestamp/ID cursor → repository bounded page read.
+- **Next single task:** Wire controller, workspace and GRN detail UI to load older audit pages with request sequencing, deduplication, retry and a bounded visible page size; no build/test/check.
+

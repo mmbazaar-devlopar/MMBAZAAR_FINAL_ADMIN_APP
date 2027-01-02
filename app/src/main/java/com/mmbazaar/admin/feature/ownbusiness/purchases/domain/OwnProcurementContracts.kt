@@ -106,6 +106,7 @@ interface OwnProcurementRepository {
     suspend fun fetchPurchaseOrderDetail(id: String): OwnPurchaseOrderDetail
     suspend fun fetchPurchaseOrderReceiptHistoryPage(purchaseOrderId: String, beforeReceivedAt: String, beforeReceiptId: String, limit: Int = 30): OwnPurchaseOrderReceiptHistoryPage
     suspend fun fetchGoodsReceiptDetail(id: String): OwnGoodsReceiptDetail
+    suspend fun fetchGoodsReceiptAuditPage(id: String, beforeCreatedAt: String, beforeId: String, limit: Int = 20): OwnGoodsReceiptAuditPage
     suspend fun fetchRequisitionDetail(id: String): OwnPurchaseRequisitionDetail
     suspend fun fetchRequisitionTimelinePage(requisitionId: String, beforeOccurredAt: String? = null, beforeEventId: String? = null, limit: Int = 30): OwnRequisitionTimelinePage
     suspend fun fetchSupplierInvoiceDetail(id: String): OwnSupplierInvoiceDetail
@@ -346,6 +347,13 @@ data class OwnGoodsReceiptAuditEvent(
     val note: String, val inspectionLines: List<OwnGoodsReceiptInspectionTimelineLine> = emptyList()
 )
 
+data class OwnGoodsReceiptAuditPage(
+    val events: List<OwnGoodsReceiptAuditEvent>,
+    val hasMore: Boolean,
+    val nextCreatedAt: String?,
+    val nextId: String?
+)
+
 data class OwnGoodsReceiptDetail(
     val id: String,
     val purchaseOrderId: String,
@@ -354,7 +362,10 @@ data class OwnGoodsReceiptDetail(
     val items: List<OwnGoodsReceiptLine>,
     val inventoryProvenanceSummary: OwnGoodsReceiptInventoryProvenanceSummary =
         OwnGoodsReceiptInventoryProvenanceSummary(),
-    val auditEvents: List<OwnGoodsReceiptAuditEvent> = emptyList()
+    val auditEvents: List<OwnGoodsReceiptAuditEvent> = emptyList(),
+    val auditEventsHasMore: Boolean = false,
+    val auditEventsNextCreatedAt: String? = null,
+    val auditEventsNextId: String? = null
 )
 
 data class OwnGoodsReceiptInventoryProvenanceSummary(
