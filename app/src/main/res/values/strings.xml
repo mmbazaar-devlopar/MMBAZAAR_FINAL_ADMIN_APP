@@ -2015,6 +2015,8 @@ SLA: %5$s • Escalation L%6$d • v%7$d
     <string name="own_procurement_ui_po_receipt_delivery_ref">Supplier delivery reference: %1$s</string>
     <string name="own_procurement_ui_po_receipt_received_at">Received: %1$s • Actor: %2$s</string>
     <string name="own_procurement_ui_po_receipt_note">Receiving note: %1$s</string>
+    <string name="own_procurement_ui_po_receipt_replacement_source">Replacement shipment %1$s • supplier ref %2$s • expected %3$d / received %4$d / accepted %5$d / rejected %6$d • stock posted %7$s</string>
+    <string name="own_procurement_ui_po_receipt_open_replacement_source">Open source replacement shipment</string>
     <string name="own_procurement_ui_po_receipt_line">%1$s • received %2$d • accepted %3$d • rejected %4$d • inspection %5$s</string>
     <string name="own_procurement_ui_po_receipt_inspection_note">Inspection note: %1$s</string>
     <string name="own_procurement_ui_po_receipt_inspected_at">Inspected: %1$s • Actor: %2$s</string>
