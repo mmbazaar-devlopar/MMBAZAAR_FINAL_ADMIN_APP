@@ -98,7 +98,10 @@ data class OwnJournalSourceReference(
     val relatedPayableId: String = "",
     val sourceRequestId: String = "",
     val paymentChannel: String = "",
-    val externalReference: String = ""
+    val externalReference: String = "",
+    val sourceProvider: String = "",
+    val sourceTrackingReference: String = "",
+    val sourceActorId: String = ""
 )
 
 data class OwnRelatedJournal(
