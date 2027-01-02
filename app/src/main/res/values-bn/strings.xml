@@ -3838,4 +3838,16 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_stocktake_history_summary">%1$s • %2$s • %3$dটি পণ্য • %4$dটি প্রয়োগ হয়েছে</string>
     <string name="own_stocktake_history_queue">অপেক্ষমাণ %1$d • পুনর্গণনা %2$d • তদন্ত %3$d • অনুমোদন %4$d • অনুমোদিত %5$d</string>
 
+    <string name="own_stocktake_event_timeline">সেশনের অডিট টাইমলাইন</string>
+    <string name="own_stocktake_event_started">সেশন শুরু</string>
+    <string name="own_stocktake_event_blind_count">Blind count জমা</string>
+    <string name="own_stocktake_event_recount">স্বাধীন পুনর্গণনা জমা</string>
+    <string name="own_stocktake_event_investigation">তদন্ত নিষ্পত্তি</string>
+    <string name="own_stocktake_event_approved">গণনা অনুমোদন</string>
+    <string name="own_stocktake_event_applied">স্টক সমন্বয় প্রয়োগ</string>
+    <string name="own_stocktake_event_no_change">গণনা নিশ্চিত; স্টক পরিবর্তন হয়নি</string>
+    <string name="own_stocktake_event_actor">অভিনেতার রেফারেন্স: %1$s</string>
+    <string name="own_stocktake_event_quantity">পরিমাণ: %1$d</string>
+    <string name="own_stocktake_event_reason">কারণ: %1$s</string>
+
 </resources>
