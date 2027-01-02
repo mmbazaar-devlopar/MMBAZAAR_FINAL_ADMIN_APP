@@ -10991,3 +10991,30 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
 - **Next single task:** Inspect whether an authorized Own abandoned-cart/order-follow-up source and latest opt-out/consent contract already exist. If no canonical cart or follow-up source exists, do not invent one; choose the next implementable Blueprint P0/P1 Own Business feature instead.
 
+
+
+## 316. Own Business Marketing — stale-order follow-up policy and consent provenance presentation
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / Marketing, Growth & Retention — Blueprint §18.7.
+- **Implemented in this batch:**
+  - Extended the existing read-only stale-order follow-up preview presentation to show the exact approved policy name and policy version returned by the server.
+  - Exposed the latest channel-consent event ID and recorded timestamp when present, alongside the existing granted/revoked/missing consent state.
+  - Added matching English and Bengali resource strings; the UI continues to display the latest Own order, order progress age, frequency-cap usage, channel, eligibility reason and preview-only execution state.
+  - Preserved canonical Own-order-only eligibility, pending/confirmed lifecycle restriction, latest-consent lookup, shared customer-visible notification frequency cap, Finance maker-checker policy approval and no-enqueue/no-send behavior.
+  - Did not create an abandoned-cart source or infer cart activity. The existing migration explicitly states that no canonical cart source exists; this batch remains order-follow-up only.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/presentation/OwnOfferPolicyView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Own follow-up preview provenance UI: 801c6c7812e4ae9055b84e5bd56ba007be16d72d
+  - English resources: ff5df818d3925439ffdb3a739a59c04f86a09635
+  - Bengali resources: e1b1e5f660b15f02bfa36a5df6ed13e2a870b01d
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** The broader Blueprint §18.7 abandoned-cart workflow remains unavailable because the repository has no canonical Own cart source. No cart-specific event, opt-out lifecycle, or cart follow-up execution was introduced. The existing stale-order preview remains simulation-only; customer message enqueue/send is not part of this batch.
+- **Blockers / approvals:** Canonical cart data source and its ownership/lifecycle contract are absent. Do not infer a cart from coupon preview JSON or order history. Customer consent and frequency policy remain governed by existing contracts; no new defaults were introduced.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
+- **Next single task:** Continue Own Business P1 implementation by selecting the next unfinished essential operational/settlement/delivery/reconciliation feature from the latest Own Business progress entries; do not begin Supplier or Reseller until the Own Business completion gate is satisfied.
