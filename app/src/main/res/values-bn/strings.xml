@@ -1426,6 +1426,7 @@ POD সংযুক্তি: %5$s
     <string name="own_finance_ui_cash_drawer_note">শুধু নগদ ও COD নগদ অন্তর্ভুক্ত। ব্যাংক, মোবাইল ওয়ালেট ও কার্ডের অর্থ physical cash drawer-এ যোগ হয় না।</string>
     <string name="own_finance_ui_cash_drawer_refresh">ক্যাশ ড্রয়ার রিফ্রেশ</string>
     <string name="own_finance_ui_settlement_title">COD কুরিয়ার / ব্যাংক / মোবাইল ওয়ালেট সেটেলমেন্ট</string>
+    <string name="own_finance_ui_settlement_create_journal">Source-linked journal draft তৈরি করুন</string>
     <string name="own_finance_ui_settlement_reversal_totals">ফেরত/বাতিল বরাদ্দ: %1$s • কার্যকর বরাদ্দ: %2$s</string>
     <string name="own_finance_ui_settlement_reversal_item">Order %1$s • মূল %2$s • বাতিল %3$s • কার্যকর %4$s</string>
     <string name="own_finance_ui_settlement_reversal_event">Reversal %1$s • %2$s • %3$s</string>
