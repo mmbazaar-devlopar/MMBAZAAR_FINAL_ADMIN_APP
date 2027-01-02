@@ -114,6 +114,40 @@ data class OwnStocktakeApplicationReconciliation(
     val rows: List<OwnStocktakeApplicationReconciliationRow>
 )
 
+data class OwnGrnPurchaseBinReconciliationRow(
+    val receiptItemId: String,
+    val receiptId: String,
+    val receiptNumber: String,
+    val purchaseOrderId: String,
+    val purchaseOrderNumber: String,
+    val productId: String,
+    val productTitle: String,
+    val receivedQuantity: Long,
+    val acceptedQuantity: Long,
+    val purchaseQuantity: Long?,
+    val binQuantity: Long?,
+    val destinationBinId: String?,
+    val destinationBinCode: String?,
+    val missingPurchase: Boolean,
+    val purchaseMismatch: Boolean,
+    val missingBin: Boolean,
+    val binMismatch: Boolean
+)
+
+data class OwnGrnPurchaseBinReconciliation(
+    val acceptedLineCount: Int,
+    val mismatchLineCount: Int,
+    val missingPurchaseLineCount: Int,
+    val purchaseQuantityMismatchLineCount: Int,
+    val missingBinAllocationLineCount: Int,
+    val binAllocationQuantityMismatchLineCount: Int,
+    val acceptedQuantityTotal: Long,
+    val purchaseQuantityTotal: Long,
+    val binAllocationQuantityTotal: Long,
+    val rows: List<OwnGrnPurchaseBinReconciliationRow>,
+    val hasMore: Boolean
+)
+
 data class OwnOrderStockConsumptionReconciliationRow(
     val orderId: String,
     val productId: String,
@@ -270,6 +304,7 @@ interface OwnInventoryRepository : OwnStocktakeRepository {
     suspend fun fetchReconciliation(): OwnInventoryReconciliation
     suspend fun fetchReturnRecoveryReconciliation(limit: Int, offset: Int): OwnReturnRecoveryReconciliation
     suspend fun fetchBinTransferReconciliation(limit: Int, offset: Int): OwnBinTransferReconciliation
+    suspend fun fetchGrnPurchaseBinReconciliation(limit: Int, offset: Int): OwnGrnPurchaseBinReconciliation
     suspend fun fetchOrderStockConsumptionReconciliation(limit: Int, offset: Int): OwnOrderStockConsumptionReconciliation
     suspend fun fetchStocktakeApplicationReconciliation(limit: Int, offset: Int): OwnStocktakeApplicationReconciliation
     suspend fun fetchActiveBins(): List<OwnActiveBinOption>
