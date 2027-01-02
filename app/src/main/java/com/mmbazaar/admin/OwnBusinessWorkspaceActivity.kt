@@ -1720,6 +1720,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         val view = OwnInventoryCostBaselineView(this, object : OwnInventoryCostBaselineView.Actions {
             override fun back() = showFinance()
             override fun reload() = costBaselineController.load()
+            override fun loadMoreCoverage() = costBaselineController.loadCoverage(reset = false)
             override fun create(
                 productId: String, quantity: String, valuationDate: String,
                 directTotal: String, freight: String, duty: String, handling: String,
