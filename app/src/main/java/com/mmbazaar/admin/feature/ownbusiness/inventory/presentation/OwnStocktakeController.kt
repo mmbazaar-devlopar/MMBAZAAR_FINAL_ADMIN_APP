@@ -105,9 +105,11 @@ class OwnStocktakeController(
                 val result = repository.startStocktake(binId, purpose.trim())
                 val session = repository.fetchStocktake(result.sessionId)
                 mutableState.value = mutableState.value.copy(
-                    loading = false, session = session, message = "Stocktake session তৈরি হয়েছে (" + result.lineCount + "টি পণ্য)।"
+                    loading = false, session = session, message = "Stocktake session তৈরি হয়েছে (" + result.lineCount + "টি পণ্য)।",
+                    events = emptyList()
                 )
                 loadHistory()
+                loadEvents(result.sessionId)
                 sessionId?.let { loadEvents(it) }
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(loading = false)
@@ -124,7 +126,8 @@ class OwnStocktakeController(
         scope.launch {
             try {
                 val session = repository.fetchStocktake(sessionId)
-                mutableState.value = mutableState.value.copy(loading = false, session = session)
+                mutableState.value = mutableState.value.copy(loading = false, session = session, events = emptyList())
+                loadEvents(sessionId)
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(loading = false)
                 throw cancelled
@@ -161,6 +164,7 @@ class OwnStocktakeController(
                     busyLineId = null, session = latest ?: mutableState.value.session, message = successMessage
                 )
                 loadHistory()
+                sessionId?.let { loadEvents(it) }
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(busyLineId = null)
                 throw cancelled
