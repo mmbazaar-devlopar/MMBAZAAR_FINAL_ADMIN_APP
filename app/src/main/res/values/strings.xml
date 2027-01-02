@@ -3837,4 +3837,16 @@ Reason: %4$s</string>
     <string name="own_stocktake_history_summary">%1$s • %2$s • %3$d products • %4$d applied</string>
     <string name="own_stocktake_history_queue">Pending %1$d • Recount %2$d • Investigation %3$d • Approval %4$d • Approved %5$d</string>
 
+    <string name="own_stocktake_event_timeline">Session audit timeline</string>
+    <string name="own_stocktake_event_started">Session started</string>
+    <string name="own_stocktake_event_blind_count">Blind count submitted</string>
+    <string name="own_stocktake_event_recount">Independent recount submitted</string>
+    <string name="own_stocktake_event_investigation">Investigation resolved</string>
+    <string name="own_stocktake_event_approved">Count line approved</string>
+    <string name="own_stocktake_event_applied">Stock adjustment applied</string>
+    <string name="own_stocktake_event_no_change">Count confirmed; no stock change</string>
+    <string name="own_stocktake_event_actor">Actor reference: %1$s</string>
+    <string name="own_stocktake_event_quantity">Quantity: %1$d</string>
+    <string name="own_stocktake_event_reason">Reason: %1$s</string>
+
 </resources>
