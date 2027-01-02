@@ -718,6 +718,8 @@
     <string name="own_order_pod_evidence_loading">Loading evidence metadata…</string>
     <string name="own_order_pod_evidence_empty">No private evidence is attached to this order. Upload order evidence before confirming delivery.</string>
     <string name="own_order_pod_evidence_item_format">%1$s • %2$s • %3$d bytes\nAttachment ID: %4$s</string>
+    <string name="own_order_pod_evidence_load_error">Could not load private attachment metadata: %1$s</string>
+    <string name="own_order_pod_evidence_action_error">Private attachment action failed: %1$s</string>
     <string name="own_order_pod_evidence_select">Use as POD evidence</string>
     <string name="own_order_pod_evidence_selected">Selected as POD evidence</string>
     <string name="own_order_pod_evidence_input_hint">Uploaded order evidence attachment ID (required for Delivered)</string>
