@@ -135,6 +135,36 @@ data class OwnBinTransferReconciliation(
     val rows: List<OwnBinTransferReconciliationRow>
 )
 
+data class OwnOrderStockReconciliationRow(
+    val orderId: String,
+    val productId: String,
+    val productTitle: String,
+    val orderItemCount: Int,
+    val reservationQuantity: Long,
+    val reservationEventQuantity: Long,
+    val adjustmentQuantity: Long,
+    val binReleaseQuantity: Long,
+    val unmatchedReservationQuantity: Long,
+    val overConsumedQuantity: Long,
+    val reservationEventDifference: Long,
+    val adjustmentDifference: Long,
+    val binDifference: Long
+)
+
+data class OwnOrderStockReconciliation(
+    val orderProductPairCount: Int,
+    val affectedPairCount: Int,
+    val reservationQuantity: Long,
+    val reservationEventQuantity: Long,
+    val adjustmentQuantity: Long,
+    val binReleaseQuantity: Long,
+    val unmatchedReservationQuantity: Long,
+    val overConsumedQuantity: Long,
+    val adjustmentMismatchCount: Int,
+    val binMismatchCount: Int,
+    val rows: List<OwnOrderStockReconciliationRow>
+)
+
 data class OwnReturnRecoveryReconciliationRow(
     val productId: String,
     val productTitle: String,
@@ -244,6 +274,7 @@ interface OwnInventoryRepository : OwnStocktakeRepository {
     suspend fun fetchReconciliation(): OwnInventoryReconciliation
     suspend fun fetchReturnRecoveryReconciliation(limit: Int, offset: Int): OwnReturnRecoveryReconciliation
     suspend fun fetchBinTransferReconciliation(limit: Int, offset: Int): OwnBinTransferReconciliation
+    suspend fun fetchOrderStockReconciliation(limit: Int, offset: Int): OwnOrderStockReconciliation
     suspend fun fetchOrderStockConsumptionReconciliation(limit: Int, offset: Int): OwnOrderStockConsumptionReconciliation
     suspend fun fetchActiveBins(): List<OwnActiveBinOption>
     suspend fun fetchSnapshot(): OwnInventorySnapshot
