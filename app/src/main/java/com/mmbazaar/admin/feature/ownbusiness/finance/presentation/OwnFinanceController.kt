@@ -17,6 +17,8 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCashDrawerOvervi
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnLegacyPaymentChannelRecord
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionSettlementOverview
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionSettlementRequest
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionSettlementReversalRequest
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSettlementReversalAllocationRequest
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSettlementAllocationRequest
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImport
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportRequest
@@ -82,6 +84,10 @@ data class OwnFinanceState(
     val settlementsError: String? = null,
     val settlementsNotice: String? = null,
     val settlementRetryRequest: OwnCollectionSettlementRequest? = null,
+    val settlementReversalSavingId: String? = null,
+    val settlementReversalError: String? = null,
+    val settlementReversalNotice: String? = null,
+    val settlementReversalRetryRequest: OwnCollectionSettlementReversalRequest? = null,
     val statementImportLoading: Boolean = false,
     val statementImport: OwnStatementImport? = null,
     val statementImportError: String? = null,
@@ -556,6 +562,64 @@ class OwnFinanceController(
                     settlementsSaving = false,
                     settlementOverview = overview ?: mutable.value.settlementOverview,
                     settlementsError = failure.message ?: "Settlement সংরক্ষণ হয়নি। একই তথ্য দিয়ে retry করুন।"
+                )
+            }
+        }
+    }
+
+    fun reverseCollectionSettlement(
+        settlementId: String,
+        reversalReference: String,
+        reason: String,
+        items: List<OwnSettlementReversalAllocationRequest>
+    ) {
+        val current = mutable.value
+        val cleanReference = reversalReference.trim()
+        val cleanReason = reason.trim()
+        if (settlementId.isBlank() || cleanReference.length !in 1..200 ||
+            cleanReason.length !in 3..2000 || items.isEmpty() || items.size > 100 ||
+            items.any { it.settlementItemId.isBlank() || it.reversedAmount <= BigDecimal.ZERO || it.reversedAmount.scale() > 2 } ||
+            items.map { it.settlementItemId }.distinct().size != items.size ||
+            current.settlementReversalSavingId != null
+        ) {
+            mutable.value = current.copy(settlementReversalError = "Reversal reference, reason ও প্রতিটি allocation-এর সঠিক reversal amount দিন।")
+            return
+        }
+        val previous = current.settlementReversalRetryRequest
+        val matches = previous != null && previous.settlementId == settlementId &&
+            previous.reversalReference == cleanReference && previous.reason == cleanReason && previous.items == items
+        val request = if (matches) requireNotNull(previous) else OwnCollectionSettlementReversalRequest(
+            requestId = java.util.UUID.randomUUID().toString(),
+            settlementId = settlementId,
+            reversalReference = cleanReference,
+            reason = cleanReason,
+            items = items
+        )
+        mutable.value = current.copy(
+            settlementReversalSavingId = settlementId,
+            settlementReversalError = null,
+            settlementReversalNotice = null,
+            settlementReversalRetryRequest = request
+        )
+        scope.launch {
+            try {
+                val overview = repository.reverseCollectionSettlement(request)
+                mutable.value = mutable.value.copy(
+                    settlementReversalSavingId = null,
+                    settlementOverview = overview,
+                    settlementReversalError = null,
+                    settlementReversalNotice = "Settlement reversal event ও exact allocation correction সংরক্ষিত হয়েছে।",
+                    settlementReversalRetryRequest = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(settlementReversalSavingId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                val overview = runCatching { repository.fetchCollectionSettlements() }.getOrNull()
+                mutable.value = mutable.value.copy(
+                    settlementReversalSavingId = null,
+                    settlementOverview = overview ?: mutable.value.settlementOverview,
+                    settlementReversalError = failure.message ?: "Settlement reversal সংরক্ষণ করা যায়নি। একই তথ্য দিয়ে retry করুন।"
                 )
             }
         }
