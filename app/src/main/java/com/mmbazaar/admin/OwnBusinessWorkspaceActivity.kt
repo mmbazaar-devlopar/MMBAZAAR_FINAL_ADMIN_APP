@@ -821,6 +821,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun onLoadBinTransferReconciliation() = inventoryController.loadBinTransferReconciliation()
             override fun onLoadOrderStockReconciliation() = inventoryController.loadOrderStockReconciliation()
             override fun onLoadMoreOrderStockReconciliation() = inventoryController.loadMoreOrderStockReconciliation()
+            override fun onOpenOrderDetail(orderId: String) = showOrderDetail(orderId)
             override fun onLoadOrderStockConsumptionReconciliation() = inventoryController.loadOrderStockConsumptionReconciliation()
             override fun onLoadStocktakeApplicationReconciliation() = inventoryController.loadStocktakeApplicationReconciliation()
             override fun onExportMovements(reason: String) {
@@ -834,7 +835,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                     startActivityForResult(intent, REQUEST_OWN_INVENTORY_EXPORT)
                 }
             }
-        })
+        }, canManageOrders = allowed(AdminAction.MANAGE_ORDERS))
         inventoryView = view
         body.addView(view, fill())
         notice.text = getString(R.string.own_notice_inventory)
