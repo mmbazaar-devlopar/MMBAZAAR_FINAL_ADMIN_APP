@@ -5,6 +5,7 @@ import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryProje
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryReconciliation
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnReturnRecoveryReconciliation
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnBinTransferReconciliation
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnOrderStockReconciliation
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnOrderStockConsumptionReconciliation
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRepository
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySnapshot
@@ -72,6 +73,9 @@ data class OwnInventoryState(
     val binTransferReconciliation: OwnBinTransferReconciliation? = null,
     val binTransferLoading: Boolean = false,
     val binTransferError: String? = null,
+    val orderStockReconciliation: OwnOrderStockReconciliation? = null,
+    val orderStockLoading: Boolean = false,
+    val orderStockError: String? = null,
     val orderStockReconciliation: OwnOrderStockConsumptionReconciliation? = null,
     val orderStockReconciliationLoading: Boolean = false,
     val orderStockReconciliationError: String? = null,
@@ -110,6 +114,7 @@ class OwnInventoryController(
         loadReconciliation()
         loadReturnRecoveryReconciliation()
         loadBinTransferReconciliation()
+        loadOrderStockReconciliation()
         loadOrderStockConsumptionReconciliation()
         if (mutableState.value.isLoading || mutableState.value.busyProductIds.isNotEmpty()) return
         val movementLoadId = ++movementRequestId
@@ -263,6 +268,27 @@ class OwnInventoryController(
                 mutableState.value = mutableState.value.copy(
                     binTransferLoading = false,
                     binTransferError = failure.message ?: "Bin transfer reconciliation লোড করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun loadOrderStockReconciliation() {
+        if (mutableState.value.orderStockLoading) return
+        mutableState.value = mutableState.value.copy(orderStockLoading = true, orderStockError = null)
+        scope.launch {
+            try {
+                val result = repository.fetchOrderStockReconciliation(200, 0)
+                mutableState.value = mutableState.value.copy(
+                    orderStockReconciliation = result, orderStockLoading = false, orderStockError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(orderStockLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    orderStockLoading = false,
+                    orderStockError = failure.message ?: "Order stock reconciliation লোড করা যায়নি।"
                 )
             }
         }
