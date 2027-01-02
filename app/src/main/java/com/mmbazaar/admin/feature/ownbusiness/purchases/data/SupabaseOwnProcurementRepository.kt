@@ -1293,6 +1293,7 @@ class SupabaseOwnProcurementRepository(
             id = row.optString("id"),
             debitNoteNumber = row.optString("debit_note_no"),
             claimId = row.optString("claim_id"),
+            vendorId = row.optString("vendor_id"),
             vendorName = row.optString("vendor_name_snapshot"),
             sourceReference = row.optString("source_reference"),
             documentReference = row.optString("document_reference"),
