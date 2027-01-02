@@ -63,7 +63,10 @@ data class OwnCollectionSettlementReversal(
     val reason: String,
     val actorId: String,
     val createdAt: String,
-    val items: List<OwnCollectionSettlementReversalItem>
+    val items: List<OwnCollectionSettlementReversalItem>,
+    val accountingJournalId: String = "",
+    val accountingJournalNumber: String = "",
+    val accountingJournalStatus: String = ""
 )
 
 data class OwnCollectionSettlementReversalRequest(
@@ -93,7 +96,10 @@ data class OwnCollectionSettlementBatch(
     val courierId: String = "",
     val reversedAmount: BigDecimal = BigDecimal.ZERO,
     val effectiveAllocatedAmount: BigDecimal? = null,
-    val reversals: List<OwnCollectionSettlementReversal> = emptyList()
+    val reversals: List<OwnCollectionSettlementReversal> = emptyList(),
+    val accountingJournalId: String = "",
+    val accountingJournalNumber: String = "",
+    val accountingJournalStatus: String = ""
 )
 
 data class OwnCollectionSettlementOverview(
