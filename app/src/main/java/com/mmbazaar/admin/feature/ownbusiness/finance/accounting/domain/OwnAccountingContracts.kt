@@ -226,6 +226,9 @@ data class OwnAccountingPeriodReadiness(
     val rejectedJournalCount: Int,
     val postedJournalCount: Int,
     val reversedJournalCount: Int,
+    val linkedSourceJournalCount: Int = 0,
+    val missingSourceJournalCount: Int = 0,
+    val unresolvedSourceJournalCount: Int = 0,
     val closeBlockerCount: Int,
     val canLock: Boolean,
     val checkedAt: String
