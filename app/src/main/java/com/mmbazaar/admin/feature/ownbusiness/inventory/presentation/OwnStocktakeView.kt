@@ -39,6 +39,7 @@ class OwnStocktakeView(context: Context, private val actions: Actions) : ScrollV
     private val sessionId = input("আগের Stocktake Session ID")
     private val lines = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val history = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val auditTimeline = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private var binIds: List<String> = emptyList()
 
     init {
@@ -99,6 +100,36 @@ class OwnStocktakeView(context: Context, private val actions: Actions) : ScrollV
             ), 11f, AdminDesignTokens.light.textSecondary))
             historyCard.addView(button(context.getString(R.string.own_stocktake_open)) { actions.onOpen(item.id) })
             history.addView(historyCard, spaced())
+        }
+        auditTimeline.removeAllViews()
+        if (state.eventsLoading) auditTimeline.addView(text(context.getString(R.string.own_stocktake_busy), 12f, AdminDesignTokens.light.textSecondary))
+        state.events.forEach { event ->
+            val eventTitle = when (event.eventType) {
+                "session_started" -> R.string.own_stocktake_event_started
+                "blind_count_submitted" -> R.string.own_stocktake_event_blind_count
+                "independent_recount_submitted" -> R.string.own_stocktake_event_recount
+                "investigation_resolved" -> R.string.own_stocktake_event_investigation
+                "line_approved" -> R.string.own_stocktake_event_approved
+                "adjustment_applied" -> R.string.own_stocktake_event_applied
+                "count_confirmed_no_change" -> R.string.own_stocktake_event_no_change
+                else -> R.string.own_stocktake_event_timeline
+            }
+            val eventCard = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(12), dp(8), dp(12), dp(8))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.WHITE); cornerRadius = dp(10).toFloat()
+                    setStroke(dp(1), AdminDesignTokens.light.border)
+                }
+            }
+            eventCard.addView(text(context.getString(eventTitle), 13f, AdminDesignTokens.light.textPrimary, true))
+            eventCard.addView(text(event.createdAt, 11f, AdminDesignTokens.light.textSecondary))
+            if (event.actorId.isNotBlank()) eventCard.addView(text(
+                context.getString(R.string.own_stocktake_event_actor, event.actorId.take(8)), 11f, AdminDesignTokens.light.textSecondary
+            ))
+            event.quantity?.let { eventCard.addView(text(context.getString(R.string.own_stocktake_event_quantity, it), 11f, AdminDesignTokens.light.textSecondary)) }
+            event.reason?.let { eventCard.addView(text(context.getString(R.string.own_stocktake_event_reason, it), 11f, AdminDesignTokens.light.textSecondary)) }
+            auditTimeline.addView(eventCard, spaced())
         }
         lines.removeAllViews()
         val session = state.session ?: run {
