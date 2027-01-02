@@ -10938,3 +10938,24 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
 - **Next single task:** Continue the Own Order Detail localization sweep by reviewing customer delivery, shipment quote/coverage and product/fulfilment summary lines for hard-coded labels and untranslated resource values, without altering saved quote snapshots or customer-consent records.
 
+## 107. Own Order Detail customer delivery and courier snapshot copy
+
+- **Updated at:** 2027-01-02 08:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E08 Own Orders → Customer Delivery / Shipment Assignment / Courier Snapshot
+- **Implemented:**
+  - Refined Bengali shipment, carrier, tracking, dispatch and destination amendment labels and policy text.
+  - Clarified the pre-dispatch bin-consumption requirement and courier coverage eligibility in Bengali.
+  - Improved the customer-visible courier coverage snapshot wording for delivery fee, remote-area surcharge, COD fee and SLA while retaining the exact saved numeric/currency values.
+  - Preserved immutable order/product/price and courier snapshots, customer-consent references, dispatch evidence, structured destination guards and tracking metadata.
+- **Changed files:**
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Bengali resources: d254217520eda74bcd216592c429f82416282f18
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** Further localization may remain across Own Order Detail customer/finance summaries and other business modules; this batch is limited to customer delivery and courier snapshot copy.
+- **Blockers / approvals:** None. No courier fee, COD calculation, SLA, customer consent, dispatch or destination policy changed.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
+- **Next single task:** Continue the Master Blueprint localization and UI completion work by identifying the next incomplete Own Business feature from the current progress handoff, then implement one coherent feature slice and update the handoff before proceeding.
+
