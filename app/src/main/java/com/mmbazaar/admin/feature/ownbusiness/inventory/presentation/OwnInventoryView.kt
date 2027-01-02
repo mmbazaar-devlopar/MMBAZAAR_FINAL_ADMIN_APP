@@ -27,7 +27,8 @@ class OwnInventoryView(
     private val actions: Actions,
     private val canManageOrders: Boolean = false,
     pendingEvidenceOrderId: String? = null,
-    pendingEvidenceProductId: String? = null
+    pendingEvidenceProductId: String? = null,
+    private val retainedSnapshot: Boolean = false
 ) : ScrollView(context) {
     interface Actions {
         fun onReload()
@@ -64,6 +65,7 @@ class OwnInventoryView(
     private val orderStockStatus = TextView(context)
     private val orderStockFreshness = TextView(context)
     private val orderStockRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private var isRetainedSnapshot = retainedSnapshot
     private val orderStockLoadMoreButton = button(context.getString(R.string.own_inventory_order_stock_load_more)) {
         actions.onLoadMoreOrderStockReconciliation()
     }
@@ -126,6 +128,7 @@ class OwnInventoryView(
         content.addView(orderStockStatus, spaced())
         content.addView(orderStockFreshness, spaced())
         content.addView(button(context.getString(R.string.own_inventory_order_stock_refresh)) {
+            isRetainedSnapshot = false
             actions.onLoadOrderStockReconciliation()
         }, spaced())
         content.addView(orderStockRows, spaced())
@@ -392,7 +395,11 @@ class OwnInventoryView(
             orderStockStatus.append("\n" + context.getString(R.string.own_inventory_order_stock_resume_missing))
         }
         orderStockFreshness.text = state.orderStockLoadedAt?.let {
-            context.getString(R.string.own_inventory_order_stock_freshness, it)
+            val snapshotKind = context.getString(
+                if (isRetainedSnapshot) R.string.own_inventory_order_stock_snapshot_retained
+                else R.string.own_inventory_order_stock_snapshot_refreshed
+            )
+            context.getString(R.string.own_inventory_order_stock_freshness, snapshotKind, it)
         }.orEmpty()
         orderStockFreshness.visibility = if (state.orderStockLoadedAt != null) View.VISIBLE else View.GONE
         orderStockFreshness.setTextColor(MUTED)

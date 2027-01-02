@@ -843,7 +843,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             }
         }, canManageOrders = allowed(AdminAction.MANAGE_ORDERS),
             pendingEvidenceOrderId = pendingInventoryEvidenceOrderId,
-            pendingEvidenceProductId = pendingInventoryEvidenceProductId)
+            pendingEvidenceProductId = pendingInventoryEvidenceProductId,
+            retainedSnapshot = !refresh)
         inventoryView = view
         body.addView(view, fill())
         notice.text = getString(R.string.own_notice_inventory)

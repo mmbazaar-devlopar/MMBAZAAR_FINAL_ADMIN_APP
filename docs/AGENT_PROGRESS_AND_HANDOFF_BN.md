@@ -12379,3 +12379,26 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Screen/action traceability:** Own Inventory → reconciliation summary and freshness → no-refresh return retains timestamp / explicit refresh records a new receipt timestamp → focused order evidence.
 - **Next single task:** Review the remaining Master Blueprint and project guide sections beyond the current Own Inventory order-ledger work, then select the next coherent implementation batch without running verification; no build/test/check.
+
+## 364. Own Inventory — retained vs refreshed reconciliation freshness badge
+
+- **Updated at:** 2027-01-02 14:00 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory & OMS / reconciliation snapshot freshness semantics.
+- **Implemented in this batch:**
+  - Added an explicit freshness label to the order-stock reconciliation status, distinguishing an in-memory retained snapshot from a newly refreshed snapshot.
+  - The no-refresh return path marks the current snapshot as retained and displays its original client-receipt timestamp.
+  - A fresh Inventory entry or explicit order-stock reconciliation refresh marks the snapshot as freshly refreshed; load-more pagination preserves the original snapshot classification and timestamp.
+  - Added Bengali and English freshness labels.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** Freshness classification is scoped to the current Inventory view instance; it is not persisted across Activity/process recreation. Timestamp remains client receipt time, not a database transaction timestamp.
+- **Blockers / approvals:** No new blocker. Finance-approved inventory valuation method remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Inventory → order-stock reconciliation status → retained/refreshed label + client-receipt timestamp → load more retains original snapshot context.
+- **Next single task:** Add a retry control to the selected order/product not-found state that preserves the selection and starts a new reconciliation read; no build/test/check.
+
