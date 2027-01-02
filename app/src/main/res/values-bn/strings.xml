@@ -2016,6 +2016,8 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_po_receipt_delivery_ref">সরবরাহকারীর Delivery Reference: %1$s</string>
     <string name="own_procurement_ui_po_receipt_received_at">গ্রহণ: %1$s • দায়িত্বপ্রাপ্ত: %2$s</string>
     <string name="own_procurement_ui_po_receipt_note">গ্রহণের নোট: %1$s</string>
+    <string name="own_procurement_ui_po_receipt_replacement_source">Replacement shipment %1$s • supplier ref %2$s • expected %3$d / received %4$d / accepted %5$d / rejected %6$d • stock posted %7$s</string>
+    <string name="own_procurement_ui_po_receipt_open_replacement_source">Source replacement shipment খুলুন</string>
     <string name="own_procurement_ui_po_receipt_line">%1$s • গ্রহণ %2$d • অনুমোদিত %3$d • বাতিল %4$d • Inspection %5$s</string>
     <string name="own_procurement_ui_po_receipt_inspection_note">Inspection নোট: %1$s</string>
     <string name="own_procurement_ui_po_receipt_inspected_at">Inspection: %1$s • দায়িত্বপ্রাপ্ত: %2$s</string>
