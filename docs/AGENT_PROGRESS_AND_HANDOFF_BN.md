@@ -12116,3 +12116,24 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Screen/action traceability:** Own Inventory → order/product reconciliation → focused Own Order Detail → order-item reservation/event history → product-scoped immutable bin-release evidence.
 - **Next single task:** Add a bounded read-only bin-directory label projection for the selected order's release events, gated by the same product-management permission; no build/test/check.
+
+## 353. Own Orders — friendly warehouse/bin labels for release evidence
+
+- **Updated at:** 2027-01-02 13:59 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory & OMS / order-to-bin evidence readability.
+- **Implemented in this batch:**
+  - Reused the already available active-bin directory state to resolve each immutable bin-release event to its location path/name and warehouse label.
+  - Preserved the canonical bin ID alongside the friendly label so operators can correlate the event with directory records even when a bin is archived or unavailable.
+  - Kept the read-only event payload, permission gate and stock mutation boundaries unchanged.
+  - Added English and Bengali warehouse-aware evidence labels.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** Friendly labels are available only when the existing active-bin directory state contains the event bin; archived/unavailable bins fall back to their stable ID. Migration remains unapplied.
+- **Blockers / approvals:** No new blocker. Finance-approved inventory valuation method remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Inventory → selected order/product → Own Order Detail → immutable bin-release event → friendly warehouse/location label plus stable bin ID.
+- **Next single task:** Ensure the order-detail navigation path can populate the active-bin directory without loading the full order queue, preserving permission checks and bounded reads; no build/test/check.
