@@ -5,6 +5,26 @@ import java.math.BigDecimal
 data class OwnExpense(val id: String, val title: String, val amount: BigDecimal, val by: String, val createdAt: String)
 data class OwnCustomerCollection(val id: String, val orderId: String, val amount: BigDecimal, val method: String, val transactionRef: String, val receivedAt: String, val note: String, val paymentChannel: String = "")
 data class OwnDeliveryExpense(val id: String, val orderId: String, val amount: BigDecimal, val provider: String, val trackingRef: String, val note: String, val incurredAt: String)
+
+data class OwnCourierClaimCurrencySummary(
+    val currencyCode: String, val claimCount: Int, val submittedCount: Int,
+    val underReviewCount: Int, val approvedCount: Int, val rejectedCount: Int,
+    val partiallyRecoveredCount: Int, val recoveredCount: Int,
+    val requestedAmount: BigDecimal, val approvedAmount: BigDecimal,
+    val recoveredAmount: BigDecimal, val outstandingApprovedAmount: BigDecimal
+)
+data class OwnCourierClaimReconciliationItem(
+    val claimId: String, val claimCode: String, val orderId: String, val courierName: String,
+    val claimType: String, val status: String, val requestedAmount: BigDecimal,
+    val approvedAmount: BigDecimal, val recoveredAmount: BigDecimal,
+    val outstandingApprovedAmount: BigDecimal, val currencyCode: String,
+    val submittedAt: String, val updatedAt: String
+)
+data class OwnCourierClaimReconciliation(
+    val asOf: String, val totalClaimCount: Int, val itemsTruncated: Boolean,
+    val totalsByCurrency: List<OwnCourierClaimCurrencySummary>,
+    val claims: List<OwnCourierClaimReconciliationItem>
+)
 data class OwnExpenseCursor(val createdAt: String, val id: String)
 data class OwnSupplierPayable(
     val id: String, val invoiceNumber: String, val vendorName: String,
@@ -484,6 +504,7 @@ interface OwnExpenseRepository {
     suspend fun fetchCustomerCollections(offset: Int, limit: Int): List<OwnCustomerCollection>
     suspend fun recordCustomerCollection(requestId: String, orderId: String, amount: BigDecimal, method: String, paymentChannel: String, transactionRef: String, note: String)
     suspend fun fetchDeliveryExpenses(offset: Int, limit: Int): List<OwnDeliveryExpense>
+    suspend fun fetchCourierClaimReconciliation(): OwnCourierClaimReconciliation
     suspend fun recordDeliveryExpense(orderId: String, amount: BigDecimal, provider: String, trackingRef: String, note: String)
     suspend fun fetchCashDrawerOverview(): OwnCashDrawerOverview
     suspend fun openCashDrawer(drawerKey: String, businessDate: String, openingFloat: BigDecimal, note: String): OwnCashDrawerSnapshot
