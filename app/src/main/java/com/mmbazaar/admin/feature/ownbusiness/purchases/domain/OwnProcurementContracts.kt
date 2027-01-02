@@ -321,7 +321,20 @@ data class OwnPurchaseOrderReceiptHistory(
     val receivedAt: String,
     val note: String,
     val items: List<OwnPurchaseOrderReceiptLine>,
-    val auditEvents: List<OwnPurchaseOrderReceiptAuditEvent>
+    val auditEvents: List<OwnPurchaseOrderReceiptAuditEvent>,
+    val sourceReplacementShipment: OwnPurchaseOrderReplacementSource? = null
+)
+
+data class OwnPurchaseOrderReplacementSource(
+    val id: String,
+    val shipmentNumber: String,
+    val supplierShipmentReference: String,
+    val status: String,
+    val expectedQuantity: Int,
+    val receivedQuantity: Int,
+    val acceptedQuantity: Int,
+    val rejectedQuantity: Int,
+    val postedAt: String
 )
 
 data class OwnPurchaseOrderReceiptHistoryPage(
