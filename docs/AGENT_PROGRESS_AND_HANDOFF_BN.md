@@ -11968,3 +11968,34 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Screen/action traceability:** Own Inventory → Order reservation/consumption reconciliation → refresh → order/product pair details and exception quantities. Permission requires Own order-management and product-management authority server-side; no customer PII is exposed.
 - **Next single task:** Add bounded pagination continuation to the order/product reconciliation with a clear end-of-results state; no build/test/check.
+
+## 348. Own Inventory — stocktake application and baseline reconciliation
+
+- **Updated at:** 2027-01-02 19:56 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory / stocktake, opening balance and approved baseline lineage.
+- **Implemented in this batch:**
+  - Added a read-only reconciliation between applied stocktake count lines and their referenced immutable bin allocation/release event.
+  - Checks approved count delta against event quantity, event type, selected bin, allocation-ledger delta and aggregate-stock snapshot arithmetic.
+  - Reports approved-but-not-applied lines, stale active count lines, superseded revisions, missing bin events and mismatched bin events.
+  - Added typed domain/repository mapping, controller loading/refresh state and a dedicated section in the Own Inventory reconciliation destination.
+  - Added Bengali and English exception labels and updated the screen contract.
+  - Existing cost-baseline coverage continues to surface missing approved baselines and current-stock quantity mismatch; existing inventory reconciliation continues to disclose all opening balances as unverified rather than inventing historical stock.
+- **Changed files:**
+  - supabase/migrations/20270102380000_own_stocktake_application_reconciliation.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/domain/OwnInventoryModels.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 07fe3154ae24419b9623b1c3a65ea68a5384bafd; 16a2020cccb08c97ff82bbda03bd660b82d0d1f1; 1cfca0f3add5996559017128efaac91ea49b31e7; dc8582c51f27058c004377ddd70a70ce942365bd; 5d82f4eef05483dda5931d83a279f81f1a2fe51f; 6cd5ee0ded5130501a38a63dd1953210030968ee; 8e591bc60e74289491f29d6b7d41f22dac0b70d8; 79babeeb1ec16f3f2f8cd4adee94db0e31d0e646; df9bb303e4232dbb25bc468d9c5054f1e81142b1.
+- **Remaining work:** The projection validates bin event identity and arithmetic but does not link to inventory_adjustments by a direct foreign key because the current stocktake routine returns a bin-event ID. Opening balances remain historically unverified until a documented source is provided; the coverage report does not infer a method.
+- **Blockers / approvals:** Finance-approved valuation method and a documented opening-stock source are required before monetary valuation or opening-balance certification.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Inventory → Inventory reconciliation → stocktake application reconciliation → compare approved count/delta with bin event → inspect pending, stale or mismatched lines; no automatic repair or posting.
+- **Next single task:** Review whether the current Own Inventory read model reconciles all GRN accepted quantity to purchase ledger and bin assignment, then add missing exception visibility without creating or changing stock. No build/test/check.
+
