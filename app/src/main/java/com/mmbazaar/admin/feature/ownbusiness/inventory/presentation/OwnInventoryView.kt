@@ -66,6 +66,12 @@ class OwnInventoryView(
     private val orderStockLoadMoreButton = button(context.getString(R.string.own_inventory_order_stock_load_more)) {
         actions.onLoadMoreOrderStockReconciliation()
     }
+    private val cancelEvidenceResumeButton = button(context.getString(R.string.own_inventory_order_stock_cancel_resume)) {
+        pendingEvidenceOrderId = null
+        pendingEvidenceProductId = null
+        pendingEvidenceNotFound = false
+        visibility = View.GONE
+    }
     private val stocktakeApplicationStatus = TextView(context)
     private val stocktakeApplicationRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val orderStockStatus = TextView(context)
@@ -122,6 +128,7 @@ class OwnInventoryView(
         }, spaced())
         content.addView(orderStockRows, spaced())
         content.addView(orderStockLoadMoreButton, spaced())
+        content.addView(cancelEvidenceResumeButton, spaced())
         content.addView(label(context.getString(R.string.own_inventory_stocktake_application_title), 20f, INK, true), spaced())
         content.addView(stocktakeApplicationStatus, spaced())
         content.addView(button(context.getString(R.string.own_inventory_stocktake_application_refresh)) {
@@ -190,6 +197,7 @@ class OwnInventoryView(
         stateSnapshot = state.snapshot
         val pendingOrderId = pendingEvidenceOrderId
         val pendingProductId = pendingEvidenceProductId
+        cancelEvidenceResumeButton.visibility = if (canManageOrders && !pendingOrderId.isNullOrBlank() && !pendingProductId.isNullOrBlank()) View.VISIBLE else View.GONE
         if (canManageOrders && !pendingOrderId.isNullOrBlank() && !pendingProductId.isNullOrBlank() &&
             !state.orderStockLoading && state.orderStockReconciliation != null
         ) {
