@@ -1563,6 +1563,10 @@ This summarizes separate ledgers; it is not profit or cash balance. Totals chang
     <string name="own_finance_ui_unsettled_collections">Unsettled COD / bank / wallet collections: %1$d</string>
     <string name="own_finance_ui_unsettled_balance_batches">Unsettled allocated balance: %1$s • Recorded batches: %2$d</string>
     <string name="own_finance_ui_settlement_not_loaded">Settlement ledger has not loaded yet.</string>
+    <string name="own_finance_ui_settlement_provider_summary_title">%1$s • %2$s • %3$d batches</string>
+    <string name="own_finance_ui_settlement_provider_fee_summary">Gross %1$s • Actual fees %2$s • Expected COD fees %3$s • Fee variance %4$s</string>
+    <string name="own_finance_ui_settlement_provider_remittance_summary">Expected net %1$s • Actual received %2$s • Remittance variance %3$s</string>
+    <string name="own_finance_ui_settlement_provider_reversal_summary">Reversed allocations (reported separately): %1$s</string>
     <string name="own_finance_ui_order_channel">Order %1$s • %2$s</string>
     <string name="own_finance_ui_collection_settled_remaining">Collection %1$s • Settled %2$s • Remaining %3$s</string>
     <string name="own_finance_ui_reference">Reference: %1$s</string>
