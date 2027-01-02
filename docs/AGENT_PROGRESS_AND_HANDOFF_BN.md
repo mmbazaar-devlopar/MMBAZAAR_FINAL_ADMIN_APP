@@ -11764,3 +11764,35 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Inventory → Physical Stocktake → paginated recent sessions → open session → paginated immutable event timeline → count/recount/investigation/approval/application/cancellation.
 - **Next single task:** Add explicit stale-snapshot recovery UX: expose stale count lines as a recount-required state with a controlled new count cycle, preserving prior evidence and preventing approval/application of superseded counts. No build/test/check.
 
+
+## 342. Own Inventory — stale snapshot recovery and preserved recount revisions
+
+- **Updated at:** 2027-01-02 17:18 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory / stocktake stale-snapshot recovery.
+- **Implemented in this batch:**
+  - Added a stale line state and an application response that marks a count line stale when either aggregate stock or selected bin balance differs from its count-start snapshot.
+  - Stale evidence is retained. A fresh count cycle creates a new line revision with a new current snapshot and links the old line through superseded_by; prior counts, recounts, approvals and events are not overwritten.
+  - Added a server-guarded refresh-stale-line RPC, typed repository/controller operations and a UI action to open a fresh count revision.
+  - Added bilingual stale state and recovery labels, plus timeline labels for stale snapshot and fresh revision events.
+  - Updated session lifecycle derivation to ignore superseded count revisions while preserving them in session history and audit evidence.
+  - Added the stale recovery requirements to the stocktake screen contract.
+- **Changed files:**
+  - supabase/migrations/20270102310000_own_stocktake_stale_snapshot_recount_cycle.sql
+  - supabase/migrations/20270102320000_own_stocktake_status_ignores_superseded_lines.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/domain/OwnInventoryModels.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnStocktakeController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnStocktakeView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 51b79634cdbf9d9376649728dc20b5a3718f15df; ec1d96d53cda28fae2fae8f9b13fd1a471fcbc82; 14e4a11eb28bce0ba278b4b04a2e4594745bcd65; 327e33dea8d14d9607f5ba66cc44f8a84c8ba4ba; 10842ef8e1c5d9ca1b9a52fbdc3973dcf533d59b; ffd63c664f71a3266ff394228483e4756957d1c5; 6f0e9bc908cce3cf88485b58d3fd11de353e51bf; 1a12281c133145e2fc19f2c7d4b9bba23fd50d3a; 786378a645182fc3273a9b0d38170ae5ef9899d9.
+- **Remaining work:** Actor references are abbreviated, session/event pagination and stale revision UX are implemented but need further non-test code refinement for concurrency and recovery messaging. Migration set remains unapplied.
+- **Blockers / approvals:** Finance-approved inventory valuation method remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Inventory → Physical Stocktake → approved line → apply → stale snapshot response → preserved stale evidence → fresh count revision → independent recount/investigation/approval → guarded apply.
+- **Next single task:** Add stocktake operator identity resolution through an authorized staff directory projection, without exposing private auth profile fields or weakening RLS. No build/test/check.
+
