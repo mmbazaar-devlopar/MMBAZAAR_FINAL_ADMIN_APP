@@ -12069,3 +12069,26 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Screen/action traceability:** Own Inventory → selected order/product row → Open order stock evidence → Own Order Detail → selected-product stock projection, reservations and reservation events.
 - **Next single task:** Add a read-only order-item-level comparison and event trace to the selected-product evidence section, using existing immutable order-item and reservation IDs; no build/test/check.
+
+## 351. Own Orders — order-item-level reservation and event trace
+
+- **Updated at:** 2027-01-02 13:59 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 OMS & Inventory / immutable stock evidence traceability.
+- **Implemented in this batch:**
+  - Extended the typed Own order reservation contract with the canonical order-item ID already returned by the server reservation read model.
+  - Mapped order-item identity from the existing reservation RPC without adding a new endpoint or exposing customer fields.
+  - Product-focused order evidence now renders each reservation against its order-item ID and nests immutable reservation lifecycle events under the matching reservation ID, including event identity, quantity, timestamp and reason.
+  - Kept all order/stock mutation operations and server authorization unchanged.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** The evidence view uses the existing order-scoped read model and is presentation-filtered to the selected product; aggregate/bin release evidence remains in the Inventory reconciliation row. No reconciliation repair workflow is provided.
+- **Blockers / approvals:** No new blocker. Finance-approved inventory valuation method remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Inventory → order/product reconciliation → selected order/product → Own Order Detail → order-item ID → reservation state → reservation-linked immutable event trace.
+- **Next single task:** Add bin-release event provenance to the selected order/product evidence view by exposing only the existing immutable bin-event projection and its source order/product scope; no build/test/check.
