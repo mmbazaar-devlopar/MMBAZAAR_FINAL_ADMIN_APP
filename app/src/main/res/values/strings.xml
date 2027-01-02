@@ -2521,6 +2521,11 @@ Actor: %4$s</string>
     <string name="own_accounting_journal_source_amount">Source amount: ৳ %1$s</string>
     <string name="own_accounting_journal_source_refunded_amount">Refunded against receipt: ৳ %1$s</string>
     <string name="own_accounting_journal_source_effective_amount">Effective unrefunded receipt: ৳ %1$s</string>
+    <string name="own_accounting_journal_source_return_id">Return reference: %1$s</string>
+    <string name="own_accounting_journal_source_collection_id">Original collection: %1$s</string>
+    <string name="own_accounting_journal_source_reason">Source reason: %1$s</string>
+    <string name="own_order_detail_refund_create_journal">Create source-linked refund journal draft</string>
+    <string name="own_order_detail_refund_source_label">Customer refund • return %1$s</string>
     <string name="own_accounting_journal_source_date">Source date: %1$s</string>
     <string name="own_accounting_journal_open_expense">Open linked expense history</string>
     <string name="own_accounting_journal_related_heading">Related journals</string>
