@@ -89,6 +89,27 @@ data class OwnInventoryReconciliation(
     val products: List<OwnInventoryReconciliationRow>
 )
 
+data class OwnBinTransferReconciliationRow(
+    val productId: String,
+    val productTitle: String,
+    val transferCount: Long,
+    val transferredUnits: Long,
+    val inconsistentEventCount: Long,
+    val allocationLedgerTotal: Long,
+    val binBalanceTotal: Long,
+    val balanceDifference: Long
+)
+
+data class OwnBinTransferReconciliation(
+    val productCount: Int,
+    val transferEventCount: Long,
+    val transferredUnits: Long,
+    val inconsistentTransferEventCount: Long,
+    val binBalanceMismatchCount: Int,
+    val binBalanceDifferenceUnits: Long,
+    val rows: List<OwnBinTransferReconciliationRow>
+)
+
 data class OwnReturnRecoveryReconciliationRow(
     val productId: String,
     val productTitle: String,
@@ -197,6 +218,7 @@ interface OwnStocktakeRepository {
 interface OwnInventoryRepository : OwnStocktakeRepository {
     suspend fun fetchReconciliation(): OwnInventoryReconciliation
     suspend fun fetchReturnRecoveryReconciliation(limit: Int, offset: Int): OwnReturnRecoveryReconciliation
+    suspend fun fetchBinTransferReconciliation(limit: Int, offset: Int): OwnBinTransferReconciliation
     suspend fun fetchActiveBins(): List<OwnActiveBinOption>
     suspend fun fetchSnapshot(): OwnInventorySnapshot
     suspend fun fetchMovementsPage(offset: Int, limit: Int, query: String, type: String, fromDate: String, toDate: String): List<OwnInventoryMovement>
