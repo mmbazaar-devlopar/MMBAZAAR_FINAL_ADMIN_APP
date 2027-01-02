@@ -313,6 +313,7 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
                         "rejected" -> context.getString(R.string.own_accounting_journal_event_rejected)
                         "posted" -> context.getString(R.string.own_accounting_journal_event_posted)
                         "reversed" -> context.getString(R.string.own_accounting_journal_event_reversed)
+                        "source_linked" -> context.getString(R.string.own_accounting_journal_event_source_linked)
                         else -> context.getString(R.string.own_accounting_journal_event_unknown, event.eventType)
                     }
                     val eventCard = LinearLayout(context).apply {
