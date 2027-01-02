@@ -2064,7 +2064,7 @@ class OwnOrderDetailView(
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
                 listOf("in_transit", "out_for_delivery", "delivery_failed", "delivery_exception",
-                    "delivered", "returned_to_origin", "other")
+                    "delivered", "returned_to_origin", "other").map(context::localizedOwnShipmentTrackingEvent)
             )
         }
         val location = EditText(context).apply {
@@ -2100,6 +2100,7 @@ class OwnOrderDetailView(
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
                 listOf("delivered", "failed", "recipient_unavailable", "address_issue", "refused", "return_to_origin")
+                    .map(context::localizedOwnPackageDeliveryOutcome)
             )
         }
         fun field(hint: Int) = EditText(context).apply { this.hint = context.getString(hint) }
@@ -2191,6 +2192,7 @@ class OwnOrderDetailView(
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
                 listOf("delivered", "failed", "recipient_unavailable", "address_issue", "refused", "return_to_origin")
+                    .map(context::localizedOwnPackageDeliveryOutcome)
             )
         }
         fun field(hint: Int) = EditText(context).apply { this.hint = context.getString(hint) }
@@ -2234,7 +2236,7 @@ class OwnOrderDetailView(
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
                 listOf("in_transit", "out_for_delivery", "delivery_failed", "delivery_exception",
-                    "delivered", "returned_to_origin", "other")
+                    "delivered", "returned_to_origin", "other").map(context::localizedOwnShipmentTrackingEvent)
             )
         }
         val location = EditText(context).apply { hint = context.getString(R.string.own_order_detail_tracking_location_hint) }
@@ -2497,7 +2499,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -3279,7 +3281,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -4118,7 +4120,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -4900,7 +4902,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -5513,7 +5515,7 @@ class OwnOrderDetailView(
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
                 listOf("in_transit", "out_for_delivery", "delivery_failed", "delivery_exception",
-                    "delivered", "returned_to_origin", "other")
+                    "delivered", "returned_to_origin", "other").map(context::localizedOwnShipmentTrackingEvent)
             )
         }
         val location = EditText(context).apply { hint = context.getString(R.string.own_order_detail_tracking_location_hint) }
@@ -5776,7 +5778,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -6558,7 +6560,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -7397,7 +7399,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -8179,7 +8181,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -8792,6 +8794,7 @@ class OwnOrderDetailView(
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
                 listOf("delivered", "failed", "recipient_unavailable", "address_issue", "refused", "return_to_origin")
+                    .map(context::localizedOwnPackageDeliveryOutcome)
             )
         }
         fun field(hint: Int) = EditText(context).apply { this.hint = context.getString(hint) }
@@ -8835,7 +8838,7 @@ class OwnOrderDetailView(
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
                 listOf("in_transit", "out_for_delivery", "delivery_failed", "delivery_exception",
-                    "delivered", "returned_to_origin", "other")
+                    "delivered", "returned_to_origin", "other").map(context::localizedOwnShipmentTrackingEvent)
             )
         }
         val location = EditText(context).apply { hint = context.getString(R.string.own_order_detail_tracking_location_hint) }
@@ -9098,7 +9101,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -9880,7 +9883,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -10719,7 +10722,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -11501,7 +11504,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -12114,7 +12117,7 @@ class OwnOrderDetailView(
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
                 listOf("in_transit", "out_for_delivery", "delivery_failed", "delivery_exception",
-                    "delivered", "returned_to_origin", "other")
+                    "delivered", "returned_to_origin", "other").map(context::localizedOwnShipmentTrackingEvent)
             )
         }
         val location = EditText(context).apply { hint = context.getString(R.string.own_order_detail_tracking_location_hint) }
@@ -12377,7 +12380,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -13159,7 +13162,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -13998,7 +14001,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -14780,7 +14783,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -15443,6 +15446,7 @@ class OwnOrderDetailView(
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
                 listOf("delivered", "failed", "recipient_unavailable", "address_issue", "refused", "return_to_origin")
+                    .map(context::localizedOwnPackageDeliveryOutcome)
             )
         }
         fun field(hint: Int) = EditText(context).apply { this.hint = context.getString(hint) }
@@ -15486,7 +15490,7 @@ class OwnOrderDetailView(
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
                 listOf("in_transit", "out_for_delivery", "delivery_failed", "delivery_exception",
-                    "delivered", "returned_to_origin", "other")
+                    "delivered", "returned_to_origin", "other").map(context::localizedOwnShipmentTrackingEvent)
             )
         }
         val location = EditText(context).apply { hint = context.getString(R.string.own_order_detail_tracking_location_hint) }
@@ -15749,7 +15753,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -16531,7 +16535,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -17370,7 +17374,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -18152,7 +18156,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -18765,7 +18769,7 @@ class OwnOrderDetailView(
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
                 listOf("in_transit", "out_for_delivery", "delivery_failed", "delivery_exception",
-                    "delivered", "returned_to_origin", "other")
+                    "delivered", "returned_to_origin", "other").map(context::localizedOwnShipmentTrackingEvent)
             )
         }
         val location = EditText(context).apply { hint = context.getString(R.string.own_order_detail_tracking_location_hint) }
@@ -19028,7 +19032,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -19810,7 +19814,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -20649,7 +20653,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -21431,7 +21435,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -22044,6 +22048,7 @@ class OwnOrderDetailView(
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
                 listOf("delivered", "failed", "recipient_unavailable", "address_issue", "refused", "return_to_origin")
+                    .map(context::localizedOwnPackageDeliveryOutcome)
             )
         }
         fun field(hint: Int) = EditText(context).apply { this.hint = context.getString(hint) }
@@ -22087,7 +22092,7 @@ class OwnOrderDetailView(
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
                 listOf("in_transit", "out_for_delivery", "delivery_failed", "delivery_exception",
-                    "delivered", "returned_to_origin", "other")
+                    "delivered", "returned_to_origin", "other").map(context::localizedOwnShipmentTrackingEvent)
             )
         }
         val location = EditText(context).apply { hint = context.getString(R.string.own_order_detail_tracking_location_hint) }
@@ -22350,7 +22355,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -23132,7 +23137,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -23971,7 +23976,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -24753,7 +24758,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -25366,7 +25371,7 @@ class OwnOrderDetailView(
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
                 listOf("in_transit", "out_for_delivery", "delivery_failed", "delivery_exception",
-                    "delivered", "returned_to_origin", "other")
+                    "delivered", "returned_to_origin", "other").map(context::localizedOwnShipmentTrackingEvent)
             )
         }
         val location = EditText(context).apply { hint = context.getString(R.string.own_order_detail_tracking_location_hint) }
@@ -25629,7 +25634,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -26411,7 +26416,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -27250,7 +27255,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -28032,7 +28037,7 @@ class OwnOrderDetailView(
             "returned_to_origin", "other"
         )
         val type = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, types.map(context::localizedOwnShipmentTrackingEvent))
         }
         val location = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_tracking_location_hint)
@@ -28664,5 +28669,30 @@ private fun Context.localizedOwnRecoveryCondition(value: String): String = when 
     "missing" -> getString(R.string.own_order_detail_recovery_condition_missing)
     "incomplete" -> getString(R.string.own_order_detail_recovery_condition_incomplete)
     "other" -> getString(R.string.own_order_detail_recovery_condition_other)
+    else -> value
+}
+
+
+private fun Context.localizedOwnShipmentTrackingEvent(value: String): String = when (value.trim().lowercase(Locale.ROOT)) {
+    "label_created" -> getString(R.string.own_order_detail_shipment_event_label_created)
+    "pickup_scheduled" -> getString(R.string.own_order_detail_shipment_event_pickup_scheduled)
+    "picked_up" -> getString(R.string.own_order_detail_shipment_event_picked_up)
+    "in_transit" -> getString(R.string.own_order_detail_shipment_event_in_transit)
+    "out_for_delivery" -> getString(R.string.own_order_detail_shipment_event_out_for_delivery)
+    "delivery_failed" -> getString(R.string.own_order_detail_shipment_event_delivery_failed)
+    "delivery_exception" -> getString(R.string.own_order_detail_shipment_event_exception)
+    "delivered" -> getString(R.string.own_order_detail_shipment_event_delivered)
+    "returned_to_origin" -> getString(R.string.own_order_detail_shipment_event_returned_to_origin)
+    "other" -> getString(R.string.own_order_detail_shipment_event_other)
+    else -> value
+}
+
+private fun Context.localizedOwnPackageDeliveryOutcome(value: String): String = when (value.trim().lowercase(Locale.ROOT)) {
+    "delivered" -> getString(R.string.own_order_detail_package_attempt_outcome_delivered)
+    "failed" -> getString(R.string.own_order_detail_package_attempt_outcome_failed)
+    "recipient_unavailable" -> getString(R.string.own_order_detail_package_attempt_outcome_recipient_unavailable)
+    "address_issue" -> getString(R.string.own_order_detail_package_attempt_outcome_address_issue)
+    "refused" -> getString(R.string.own_order_detail_package_attempt_outcome_refused)
+    "return_to_origin" -> getString(R.string.own_order_detail_package_attempt_outcome_return_to_origin)
     else -> value
 }
