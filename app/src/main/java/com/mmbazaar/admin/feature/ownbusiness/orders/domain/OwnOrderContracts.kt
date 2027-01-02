@@ -202,11 +202,23 @@ data class OwnOrderStockAvailability(
     val available: Int
 )
 
+data class OwnOrderBinReleaseEvent(
+    val eventId: String,
+    val productId: String,
+    val binId: String,
+    val quantity: Int,
+    val balanceBefore: Int,
+    val balanceAfter: Int,
+    val reason: String,
+    val createdAt: String
+)
+
 data class OwnOrderStockSnapshot(
     val orderId: String,
     val reservations: List<OwnOrderStockReservation>,
     val events: List<OwnOrderStockEvent>,
-    val stock: List<OwnOrderStockAvailability>
+    val stock: List<OwnOrderStockAvailability>,
+    val binReleaseEvents: List<OwnOrderBinReleaseEvent> = emptyList()
 )
 
 data class OwnOrderLifecycleEvent(
