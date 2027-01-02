@@ -28,6 +28,7 @@ class OwnStocktakeView(context: Context, private val actions: Actions) : ScrollV
         fun onInvestigate(lineId: String, quantity: Int, reason: String)
         fun onApprove(lineId: String, reason: String)
         fun onApply(lineId: String)
+        fun onRefreshStaleLine(lineId: String)
         fun onCancelSession(reason: String)
     }
 
@@ -118,6 +119,8 @@ class OwnStocktakeView(context: Context, private val actions: Actions) : ScrollV
                 "count_confirmed_no_change" -> R.string.own_stocktake_event_no_change
                 "session_cancelled" -> R.string.own_stocktake_event_cancelled
                 "session_status_changed" -> R.string.own_stocktake_event_status_changed
+                "snapshot_stale" -> R.string.own_stocktake_event_snapshot_stale
+                "stale_line_reopened" -> R.string.own_stocktake_event_stale_reopened
                 else -> R.string.own_stocktake_event_timeline
             }
             val eventCard = LinearLayout(context).apply {
@@ -172,6 +175,7 @@ class OwnStocktakeView(context: Context, private val actions: Actions) : ScrollV
                 })
                 OwnStocktakeLineStatus.APPROVED -> card.addView(button("Approved variance apply করুন") { actions.onApply(line.id) })
                 OwnStocktakeLineStatus.APPLIED -> Unit
+                OwnStocktakeLineStatus.STALE -> card.addView(button(context.getString(R.string.own_stocktake_refresh_stale)) { actions.onRefreshStaleLine(line.id) })
             }
             lines.addView(card, spaced())
         }
