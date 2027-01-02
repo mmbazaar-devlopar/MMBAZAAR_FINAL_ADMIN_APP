@@ -1425,6 +1425,7 @@ Reason: %1$s</string>
     <string name="own_finance_ui_cash_drawer_note">Only cash and COD cash are included. Bank, mobile wallet and card receipts are excluded from the physical cash drawer.</string>
     <string name="own_finance_ui_cash_drawer_refresh">Refresh cash drawer</string>
     <string name="own_finance_ui_settlement_title">COD courier / Bank / Mobile wallet settlement</string>
+    <string name="own_finance_ui_settlement_create_journal">Create source-linked journal draft</string>
     <string name="own_finance_ui_settlement_reversal_totals">Reversed: %1$s • Still effective: %2$s</string>
     <string name="own_finance_ui_settlement_reversal_item">Order %1$s • Original %2$s • Reversed %3$s • Effective %4$s</string>
     <string name="own_finance_ui_settlement_reversal_event">Reversal %1$s • %2$s • %3$s</string>
