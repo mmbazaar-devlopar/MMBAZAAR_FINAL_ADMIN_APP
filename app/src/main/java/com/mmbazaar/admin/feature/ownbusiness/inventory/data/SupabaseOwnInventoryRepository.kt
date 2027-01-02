@@ -366,6 +366,23 @@ class SupabaseOwnInventoryRepository(
         return OwnStocktakeEventPage(events, payload.optInt("total_count", events.size), payload.optBoolean("has_more"))
     }
 
+    override suspend fun fetchStocktakeActorLabels(actorIds: Set<String>): Map<String, String> {
+        if (actorIds.isEmpty()) return emptyMap()
+        require(actorIds.size <= 200)
+        actorIds.forEach { require(UUID.fromString(it).toString() == it.lowercase()) }
+        val payload = stocktakeRpc("/rest/v1/rpc/admin_get_own_stocktake_actor_labels",
+            JSONObject().put("p_actor_ids", JSONArray(actorIds.toList())))
+        val rows = payload.optJSONArray("actors") ?: JSONArray()
+        return buildMap {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val actorId = row.optString("actor_id").trim()
+                val name = row.optString("display_name").trim()
+                if (actorId.isNotBlank() && name.isNotBlank()) put(actorId, name)
+            }
+        }
+    }
+
     override suspend fun cancelStocktakeSession(sessionId: String, reason: String) {
         require(UUID.fromString(sessionId).toString() == sessionId.lowercase())
         require(reason.trim().length in 10..1000)
