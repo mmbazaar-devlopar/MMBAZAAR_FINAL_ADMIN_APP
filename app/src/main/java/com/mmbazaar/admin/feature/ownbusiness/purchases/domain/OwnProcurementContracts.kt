@@ -122,6 +122,10 @@ interface OwnProcurementRepository {
     suspend fun fetchSupplierDebitNoteDetail(id: String): OwnSupplierDebitNoteDetail
     suspend fun createSupplierDebitNote(input: OwnSupplierDebitNoteCreateInput): String
     suspend fun transitionSupplierDebitNote(input: OwnSupplierDebitNoteTransitionInput): String
+    suspend fun fetchSupplierReturnCases(offset: Int = 0, limit: Int = 50): OwnSupplierReturnCasePage
+    suspend fun fetchSupplierReturnCaseDetail(id: String): OwnSupplierReturnCaseDetail
+    suspend fun createSupplierReturnCase(input: OwnSupplierReturnCaseCreateInput): String
+    suspend fun transitionSupplierReturnCase(input: OwnSupplierReturnCaseTransitionInput): String
     suspend fun fetchSupplierPayableDetail(id: String): OwnSupplierPayableDetail
     suspend fun fetchSupplierPayableEventPage(payableId: String, beforeCreatedAt: String? = null, beforeId: String? = null, limit: Int = 30): OwnSupplierPayableEventPage
     suspend fun recordSupplierPayablePayment(input: OwnSupplierPayablePaymentInput): String
@@ -721,6 +725,75 @@ data class OwnSupplierDebitNoteCreateInput(
 
 data class OwnSupplierDebitNoteTransitionInput(
     val debitNoteId: String,
+    val targetStatus: String,
+    val supplierReference: String,
+    val supplierResponse: String,
+    val reason: String,
+    val expectedUpdatedAt: String
+)
+
+data class OwnSupplierReturnCasePage(
+    val cases: List<OwnSupplierReturnCase>,
+    val totalCount: Int,
+    val hasMore: Boolean,
+    val nextOffset: Int
+)
+
+data class OwnSupplierReturnCase(
+    val id: String,
+    val returnNumber: String,
+    val claimId: String,
+    val goodsReceiptId: String,
+    val goodsReceiptItemId: String,
+    val vendorName: String,
+    val purchaseOrderId: String,
+    val productId: String,
+    val productTitle: String,
+    val returnQuantity: Int,
+    val warehouseId: String,
+    val custodyBinId: String,
+    val custodyNote: String,
+    val reason: String,
+    val evidenceSummary: String,
+    val status: String,
+    val supplierReference: String,
+    val supplierResponse: String,
+    val requestedBy: String,
+    val requestedAt: String,
+    val updatedAt: String,
+    val latestEventType: String,
+    val latestEventAt: String
+)
+
+data class OwnSupplierReturnCaseEvent(
+    val id: String,
+    val eventType: String,
+    val previousStatus: String,
+    val nextStatus: String,
+    val reason: String,
+    val supplierReference: String,
+    val supplierResponse: String,
+    val actorId: String,
+    val createdAt: String
+)
+
+data class OwnSupplierReturnCaseDetail(
+    val returnCase: OwnSupplierReturnCase,
+    val events: List<OwnSupplierReturnCaseEvent>,
+    val eventsHasMore: Boolean
+)
+
+data class OwnSupplierReturnCaseCreateInput(
+    val claimId: String,
+    val returnQuantity: Int,
+    val custodyBinId: String,
+    val custodyNote: String,
+    val reason: String,
+    val expectedClaimUpdatedAt: String
+)
+
+data class OwnSupplierReturnCaseTransitionInput(
+    val returnCaseId: String,
     val targetStatus: String,
     val supplierReference: String,
     val supplierResponse: String,
