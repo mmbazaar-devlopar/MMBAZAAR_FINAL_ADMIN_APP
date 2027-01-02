@@ -821,8 +821,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun onLoadReconciliation() = inventoryController.loadReconciliation()
             override fun onLoadReturnRecoveryReconciliation() = inventoryController.loadReturnRecoveryReconciliation()
             override fun onLoadBinTransferReconciliation() = inventoryController.loadBinTransferReconciliation()
-            override fun onLoadOrderStockReconciliation() = inventoryController.loadOrderStockReconciliation()
-            override fun onLoadMoreOrderStockReconciliation() = inventoryController.loadMoreOrderStockReconciliation()
+            override fun onLoadMoreOrderStockReconciliation() = inventoryController.loadMoreOrderStockConsumptionReconciliation()
             override fun onOpenOrderDetail(orderId: String, productId: String, evidenceContext: String, autoResumed: Boolean): Unit {
                 pendingInventoryEvidenceOrderId = null
                 pendingInventoryEvidenceProductId = null
