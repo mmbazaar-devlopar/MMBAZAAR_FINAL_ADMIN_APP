@@ -10888,3 +10888,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
 - **Next single task:** Localize Own Order Detail cancellation and generic reason dialogs, including reason prompts, cancellation recovery summary and any remaining raw lifecycle event values. Preserve immutable cancellation records, reason requirements, released/expired reservation counts and non-reversible order state transitions.
 
+## 105. Own Order Detail cancellation and generic reason dialogs
+
+- **Updated at:** 2027-01-02 08:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E08 Own Orders → Cancellation / Fulfilment Reason Capture
+- **Implemented:**
+  - Replaced the hard-coded mixed-language packing-completion title and audit-reason hint with bilingual string resources.
+  - Refined Bengali cancellation policy and required-reason validation copy without changing eligibility or transaction semantics.
+  - Retained localized cancellation dialog title, policy, reason hint, confirmation, cancellation recovery summary, previous status and released/expired reservation counts.
+  - Preserved generic reason-dialog validation, immutable cancellation records, pre-dispatch-only cancellation and atomic reservation release/expiry.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Order Detail UI: 2bf2b5e844f74bf26f979fc2269eed50afedeaa8
+  - English resources: 95914f2243bc1efc2c099ac790849910f1c05671
+  - Bengali resources: 129b3a61d1fe50ef18ddbd75437c314455c17a33
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** Additional Own Order Detail copy and audit details may still be incomplete outside the dialogs covered in this batch.
+- **Blockers / approvals:** None. No cancellation, lifecycle, reservation or fulfilment behavior changed.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
+- **Next single task:** Continue Own Order Detail localization by reviewing stock recovery receipt summaries, lifecycle and reservation audit lines, and order attachment/return evidence labels for remaining raw machine codes or mixed Bengali/English text. Preserve event order, audit actor references and all inventory/return evidence semantics.
+
