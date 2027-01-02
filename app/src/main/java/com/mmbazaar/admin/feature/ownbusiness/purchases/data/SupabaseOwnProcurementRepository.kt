@@ -805,7 +805,8 @@ class SupabaseOwnProcurementRepository(
                     inspectionStatus = row.optString("inspection_status"),
                     inspectionNote = row.optString("inspection_note"),
                     inspectionSampleSize = if (row.isNull("inspection_sample_size")) null else row.optInt("inspection_sample_size"),
-                    inspectionSampleBasis = row.optString("inspection_sample_basis"),
+                    inspectionSampleBasis = row.optString("inspection_sample_basis")
+                        .takeIf { it.isNotBlank() && it != "null" }.orEmpty(),
                     inspectionChecklist = checkItems,
                     receiptEvidence = receiptEvidence,
                     occurredAt = row.optString("occurred_at")
