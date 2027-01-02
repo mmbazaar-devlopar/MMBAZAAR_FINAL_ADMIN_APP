@@ -843,6 +843,7 @@ data class OwnSupplierReplacementShipment(
     val shipmentNumber: String,
     val returnCaseId: String,
     val claimId: String,
+    val vendorId: String,
     val vendorName: String,
     val productTitle: String,
     val warehouseId: String,
