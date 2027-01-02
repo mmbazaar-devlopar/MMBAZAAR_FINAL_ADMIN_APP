@@ -41,8 +41,8 @@ class OwnStocktakeView(context: Context, private val actions: Actions) : ScrollV
 
     init {
         isFillViewport = true
-        content.addView(text("OWN BUSINESS • INVENTORY CONTROL", 12f, AdminDesignTokens.light.textSecondary, true))
-        content.addView(text("Physical Stocktake", 26f, AdminDesignTokens.light.textPrimary, true))
+        content.addView(text(context.getString(R.string.own_inventory_brand), 12f, AdminDesignTokens.light.textSecondary, true))
+        content.addView(text(context.getString(R.string.own_stocktake_title), 26f, AdminDesignTokens.light.textPrimary, true))
         content.addView(text("Expected stock counter-কে দেখানো হয় না। Count mismatch হলে independent recount ও investigation প্রয়োজন।", 13f, AdminDesignTokens.light.textSecondary))
         content.addView(status)
         content.addView(text("নতুন Stocktake", 18f, AdminDesignTokens.light.textPrimary, true))
@@ -90,11 +90,11 @@ class OwnStocktakeView(context: Context, private val actions: Actions) : ScrollV
                 }
             }
             card.addView(text(line.productTitle, 15f, AdminDesignTokens.light.textPrimary, true))
-            card.addView(text("Workflow: " + line.status.name.lowercase(), 12f, AdminDesignTokens.light.textSecondary))
+            card.addView(text(context.getString(when (line.status) { OwnStocktakeLineStatus.PENDING -> R.string.own_stocktake_status_pending; OwnStocktakeLineStatus.RECOUNT -> R.string.own_stocktake_status_recount; OwnStocktakeLineStatus.INVESTIGATION -> R.string.own_stocktake_status_investigation; OwnStocktakeLineStatus.APPROVAL -> R.string.own_stocktake_status_approval; OwnStocktakeLineStatus.APPROVED -> R.string.own_stocktake_status_approved; OwnStocktakeLineStatus.APPLIED -> R.string.own_stocktake_status_applied }), 12f, AdminDesignTokens.light.textSecondary))
             line.firstCount?.let { card.addView(text("প্রথম Count: " + it, 12f, AdminDesignTokens.light.textSecondary)) }
-            line.recount?.let { card.addView(text("Recount: " + it, 12f, AdminDesignTokens.light.textSecondary)) }
-            line.finalCount?.let { card.addView(text("Investigated final count: " + it, 12f, AdminDesignTokens.light.textSecondary)) }
-            line.approvedCount?.let { card.addView(text("Approved: " + it, 12f, AdminDesignTokens.light.textSecondary)) }
+            line.recount?.let { card.addView(text(context.getString(R.string.own_stocktake_recount, it), 12f, AdminDesignTokens.light.textSecondary)) }
+            line.finalCount?.let { card.addView(text(context.getString(R.string.own_stocktake_final_count, it), 12f, AdminDesignTokens.light.textSecondary)) }
+            line.approvedCount?.let { card.addView(text(context.getString(R.string.own_stocktake_approved_count, it), 12f, AdminDesignTokens.light.textSecondary)) }
             if (state.busyLineId == line.id) card.addView(text("কাজ চলছে…", 12f, AdminDesignTokens.light.textSecondary))
             when (line.status) {
                 OwnStocktakeLineStatus.PENDING -> card.addView(button("Blind count জমা দিন") { quantityDialog("Blind count") { actions.onBlindCount(line.id, it) } })
@@ -123,7 +123,7 @@ class OwnStocktakeView(context: Context, private val actions: Actions) : ScrollV
     }
 
     private fun investigationDialog(submit: (Int, String) -> Unit) {
-        val quantity = input("Investigation final quantity").apply { inputType = android.text.InputType.TYPE_CLASS_NUMBER }
+        val quantity = input(context.getString(R.string.own_stocktake_investigation_quantity)).apply { inputType = android.text.InputType.TYPE_CLASS_NUMBER }
         val reason = input("Investigation reason (কমপক্ষে ১০ অক্ষর)")
         val form = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), dp(4)); addView(quantity); addView(reason) }
         AlertDialog.Builder(context).setTitle("Count investigation").setView(form)
