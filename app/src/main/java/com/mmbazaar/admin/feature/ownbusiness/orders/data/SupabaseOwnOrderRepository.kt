@@ -3134,6 +3134,7 @@ class SupabaseOwnOrderRepository(
                 add(
                     OwnOrderStockReservation(
                         reservationId = id,
+                        orderItemId = row.optString("order_item_id").trim(),
                         productId = row.optString("product_id").trim(),
                         productTitle = row.optString("product_title").trim(),
                         quantity = row.optInt("quantity", 0).coerceAtLeast(0),
@@ -4166,6 +4167,7 @@ class SupabaseOwnOrderRepository(
                 add(
                     OwnOrderStockReservation(
                         reservationId = id,
+                        orderItemId = row.optString("order_item_id").trim(),
                         productId = row.optString("product_id").trim(),
                         productTitle = row.optString("product_title").trim(),
                         quantity = row.optInt("quantity", 0).coerceAtLeast(0),
@@ -5229,6 +5231,7 @@ class SupabaseOwnOrderRepository(
                 add(
                     OwnOrderStockReservation(
                         reservationId = id,
+                        orderItemId = row.optString("order_item_id").trim(),
                         productId = row.optString("product_id").trim(),
                         productTitle = row.optString("product_title").trim(),
                         quantity = row.optInt("quantity", 0).coerceAtLeast(0),
@@ -6261,6 +6264,7 @@ class SupabaseOwnOrderRepository(
                 add(
                     OwnOrderStockReservation(
                         reservationId = id,
+                        orderItemId = row.optString("order_item_id").trim(),
                         productId = row.optString("product_id").trim(),
                         productTitle = row.optString("product_title").trim(),
                         quantity = row.optInt("quantity", 0).coerceAtLeast(0),
