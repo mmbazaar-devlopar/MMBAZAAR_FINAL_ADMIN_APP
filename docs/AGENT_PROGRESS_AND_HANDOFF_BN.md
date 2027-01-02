@@ -12335,3 +12335,26 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Screen/action traceability:** Refresh return → pending order/product match → automatic reopen → focused evidence header success indicator.
 - **Next single task:** Add a compact "return to reconciliation" navigation action on the focused order detail that preserves the selected evidence context but does not automatically refresh, allowing operators to return without starting a new read; no build/test/check.
+
+## 363. Own Inventory — return to retained reconciliation snapshot without refresh
+
+- **Updated at:** 2027-01-02 13:59 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory & OMS / evidence navigation efficiency.
+- **Implemented in this batch:**
+  - Added a separate return-without-refresh action alongside the explicit refresh action in focused order evidence.
+  - Returning without refresh reuses the existing in-memory Inventory reconciliation snapshot and still restores the selected order/product row.
+  - Explicit refresh continues to fetch a new reconciliation snapshot and records a new receipt timestamp.
+  - No order, reservation, inventory or bin ledger read/write operation is triggered by the no-refresh return.
+  - Added Bengali and English action copy.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** The no-refresh return depends on the in-memory Inventory controller snapshot remaining available in the current Activity process. The migration remains unapplied.
+- **Blockers / approvals:** No new blocker. Finance-approved inventory valuation method remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Focused order evidence → return without refresh → retained Inventory snapshot → same selected order/product evidence reopened; explicit refresh remains separate.
+- **Next single task:** Add a concise freshness badge to the Inventory reconciliation status so the retained snapshot and a newly refreshed snapshot are distinguishable at a glance; no build/test/check.
