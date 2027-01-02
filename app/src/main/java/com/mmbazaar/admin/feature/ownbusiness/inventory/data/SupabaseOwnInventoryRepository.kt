@@ -98,6 +98,40 @@ class SupabaseOwnInventoryRepository(
         }
     }
 
+    override suspend fun fetchOrderStockConsumptionReconciliation(limit: Int, offset: Int): OwnOrderStockConsumptionReconciliation {
+        require(limit in 1..500 && offset >= 0)
+        val payload = stocktakeRpc("/rest/v1/rpc/admin_get_own_order_stock_consumption_reconciliation",
+            JSONObject().put("p_limit", limit).put("p_offset", offset))
+        val rows = payload.optJSONArray("rows") ?: JSONArray()
+        val items = buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val orderId = row.optString("order_id").trim()
+                val productId = row.optString("product_id").trim()
+                if (orderId.isBlank() || productId.isBlank()) continue
+                add(OwnOrderStockConsumptionReconciliationRow(
+                    orderId = orderId, productId = productId, productTitle = row.optString("product_title"),
+                    consumedQuantity = row.optLong("consumed_quantity"), linkedQuantity = row.optLong("linked_quantity"),
+                    adjustmentQuantity = row.optLong("adjustment_quantity"), binReleaseQuantity = row.optLong("bin_release_quantity"),
+                    reservationLinkMismatch = row.optBoolean("reservation_link_mismatch"),
+                    adjustmentLinkMismatch = row.optBoolean("adjustment_link_mismatch"),
+                    binReleaseMismatch = row.optBoolean("bin_release_mismatch")
+                ))
+            }
+        }
+        return OwnOrderStockConsumptionReconciliation(
+            mismatchCount = payload.optInt("mismatch_count"),
+            consumedQuantity = payload.optLong("consumed_quantity"),
+            linkedQuantity = payload.optLong("linked_quantity"),
+            adjustmentQuantity = payload.optLong("adjustment_quantity"),
+            binReleaseQuantity = payload.optLong("bin_release_quantity"),
+            reservationLinkGapUnits = payload.optLong("reservation_link_gap_units"),
+            adjustmentLinkGapUnits = payload.optLong("adjustment_link_gap_units"),
+            binReleaseGapUnits = payload.optLong("bin_release_gap_units"),
+            rows = items
+        )
+    }
+
     override suspend fun fetchBinTransferReconciliation(limit: Int, offset: Int): OwnBinTransferReconciliation {
         require(limit in 1..500 && offset >= 0)
         val payload = stocktakeRpc("/rest/v1/rpc/admin_get_own_bin_transfer_reconciliation",
