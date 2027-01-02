@@ -71,6 +71,11 @@ class OwnProcurementView(
         fun transitionSupplierClaim(input: OwnSupplierClaimTransitionInput)
         fun refreshSupplierClaims()
         fun loadMoreSupplierClaims()
+        fun createSupplierDebitNote(input: OwnSupplierDebitNoteCreateInput)
+        fun openSupplierDebitNote(id: String)
+        fun transitionSupplierDebitNote(input: OwnSupplierDebitNoteTransitionInput)
+        fun refreshSupplierDebitNotes()
+        fun loadMoreSupplierDebitNotes()
         fun loadMorePayableEvents()
         fun loadMoreRequisitionTimeline()
         fun backToPurchases()
@@ -145,6 +150,7 @@ class OwnProcurementView(
             }
             sectionSupplierDiscrepancies(metrics, state)
             sectionSupplierClaims(metrics, state)
+            sectionSupplierDebitNotes(metrics, state)
         } else if (!state.loading) {
             metrics.addView(label(context.getString(R.string.own_procurement_ui_overview_empty), 13f, MUTED))
         }
@@ -2075,8 +2081,134 @@ class OwnProcurementView(
                     showSupplierClaimTransitionOptions(detail, targets)
                 }, spaced())
             }
+            if (claim.status == "accepted") {
+                val existingNote = state.supplierDebitNotes.firstOrNull { it.claimId == claim.id }
+                if (existingNote == null) {
+                    panel.addView(button(context.getString(R.string.own_procurement_ui_supplier_debit_note_issue)) {
+                        showSupplierDebitNoteCreateDialog(claim)
+                    }, spaced())
+                } else {
+                    panel.addView(button(context.getString(
+                        R.string.own_procurement_ui_supplier_debit_note_open,
+                        existingNote.debitNoteNumber
+                    )) {
+                        actions.openSupplierDebitNote(existingNote.id)
+                    }, spaced())
+                }
+            }
             parent.addView(panel, spaced())
         }
+    }
+
+    private fun sectionSupplierDebitNotes(parent: LinearLayout, state: OwnProcurementState) {
+        parent.addView(label(context.getString(R.string.own_procurement_ui_supplier_debit_note_title), 14f, INK, true), spaced())
+        parent.addView(button(context.getString(R.string.own_procurement_ui_supplier_debit_note_refresh)) {
+            actions.refreshSupplierDebitNotes()
+        }, spaced())
+        parent.addView(label(context.getString(
+            R.string.own_procurement_ui_supplier_debit_note_count,
+            state.supplierDebitNotes.size, state.supplierDebitNotesTotalCount
+        ), 11f, MUTED), spaced())
+        if (state.supplierDebitNotesLoading && state.supplierDebitNotes.isEmpty()) {
+            parent.addView(label(context.getString(R.string.own_procurement_ui_supplier_debit_note_loading), 12f, MUTED))
+        } else if (state.supplierDebitNotesError != null) {
+            parent.addView(label(
+                context.getString(R.string.own_procurement_ui_supplier_debit_note_error, state.supplierDebitNotesError),
+                12f, DANGER
+            ), spaced())
+        } else if (state.supplierDebitNotes.isEmpty()) {
+            parent.addView(label(context.getString(R.string.own_procurement_ui_supplier_debit_note_empty), 12f, MUTED))
+        }
+        state.supplierDebitNotes.forEach { note ->
+            val item = card()
+            item.addView(label("${note.debitNoteNumber} • ${note.sourceReference}", 13f, INK, true))
+            item.addView(label(
+                "${note.vendorName} • ${note.currencyCode} ${note.amount.toPlainString()} • ${supplierDebitNoteStatusLabel(note.status)}",
+                11f, MUTED
+            ))
+            item.addView(label(note.evidenceSummary, 11f, MUTED))
+            item.addView(button(context.getString(R.string.own_procurement_ui_supplier_debit_note_open_action)) {
+                actions.openSupplierDebitNote(note.id)
+            }, spaced())
+            parent.addView(item, spaced())
+        }
+        if (state.supplierDebitNotesHasMore) {
+            parent.addView(button(context.getString(R.string.own_procurement_ui_supplier_debit_note_load_more)) {
+                actions.loadMoreSupplierDebitNotes()
+            }, spaced())
+        }
+        if (state.supplierDebitNoteDetailLoading) {
+            parent.addView(label(context.getString(R.string.own_procurement_ui_supplier_debit_note_detail_loading), 12f, MUTED), spaced())
+        }
+        state.supplierDebitNoteDetailError?.let {
+            parent.addView(label(context.getString(R.string.own_procurement_ui_supplier_debit_note_error, it), 12f, DANGER), spaced())
+        }
+        state.supplierDebitNoteDetail?.let { detail ->
+            val note = detail.note
+            val panel = card()
+            panel.addView(label(
+                context.getString(R.string.own_procurement_ui_supplier_debit_note_detail_title, note.debitNoteNumber),
+                14f, INK, true
+            ))
+            panel.addView(label(
+                "${note.vendorName} • ${note.currencyCode} ${note.amount.toPlainString()} • ${supplierDebitNoteStatusLabel(note.status)}",
+                12f, MUTED
+            ))
+            panel.addView(label(note.evidenceSummary, 11f, MUTED))
+            panel.addView(label(
+                context.getString(R.string.own_procurement_ui_supplier_debit_note_reference, note.documentReference),
+                11f, MUTED
+            ))
+            panel.addView(label(
+                context.getString(R.string.own_procurement_ui_supplier_debit_note_reason, note.reason),
+                11f, MUTED
+            ))
+            if (note.supplierResponse.isNotBlank()) panel.addView(label(
+                context.getString(R.string.own_procurement_ui_supplier_debit_note_response, note.supplierResponse),
+                11f, MUTED
+            ))
+            panel.addView(label(context.getString(R.string.own_procurement_ui_supplier_debit_note_history), 13f, INK, true), spaced())
+            detail.events.forEach { event ->
+                panel.addView(label(
+                    "${event.eventType.replace('_', ' ')} • ${event.previousStatus} → ${event.nextStatus} • ${event.createdAt}",
+                    11f, MUTED
+                ))
+                panel.addView(label(
+                    context.getString(R.string.own_procurement_ui_supplier_debit_note_event_reason, event.reason),
+                    11f, MUTED
+                ))
+                if (event.supplierResponse.isNotBlank()) panel.addView(label(
+                    context.getString(R.string.own_procurement_ui_supplier_debit_note_response, event.supplierResponse),
+                    11f, MUTED
+                ))
+            }
+            if (detail.eventsHasMore) panel.addView(label(
+                context.getString(R.string.own_procurement_ui_supplier_debit_note_history_truncated), 11f, MUTED
+            ))
+            val targets = when (note.status) {
+                "issued" -> listOf("acknowledged", "disputed", "accepted", "rejected")
+                "acknowledged" -> listOf("disputed", "accepted", "rejected")
+                "disputed" -> listOf("accepted", "rejected")
+                "accepted", "rejected" -> listOf("closed")
+                else -> emptyList()
+            }
+            if (targets.isNotEmpty()) {
+                panel.addView(button(context.getString(R.string.own_procurement_ui_supplier_debit_note_record_response)) {
+                    showSupplierDebitNoteTransitionOptions(detail, targets)
+                }, spaced())
+            }
+            parent.addView(panel, spaced())
+        }
+    }
+
+    private fun supplierDebitNoteStatusLabel(status: String): String = when (status) {
+        "issued" -> context.getString(R.string.own_procurement_ui_supplier_debit_note_status_issued)
+        "acknowledged" -> context.getString(R.string.own_procurement_ui_supplier_claim_status_acknowledged)
+        "disputed" -> context.getString(R.string.own_procurement_ui_supplier_claim_status_disputed)
+        "accepted" -> context.getString(R.string.own_procurement_ui_supplier_claim_status_accepted)
+        "rejected" -> context.getString(R.string.own_procurement_ui_supplier_claim_status_rejected)
+        "closed" -> context.getString(R.string.own_procurement_ui_supplier_claim_status_closed)
+        else -> status.replace('_', ' ')
     }
 
     private fun supplierClaimStatusLabel(status: String): String = when (status) {
