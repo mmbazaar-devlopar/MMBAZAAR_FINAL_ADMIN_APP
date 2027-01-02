@@ -13380,3 +13380,38 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Screen/action traceability:** Own Procurement → GRN detail → exact replacement shipment source → shipment history; Own Inventory → GRN purchase/bin reconciliation → replacement shipment source number/reference/status/posting time.
 - **Next single task:** Add replacement source lineage to Purchase Order receipt-history cards and the bounded older-history page, preserving keyset pagination and exact source links. No Supplier/Reseller app work; no build/test/check/verification.
+
+
+## 396. Own Procurement — replacement source in Purchase Order receipt history
+
+- **Updated at:** 2027-01-02 17:16 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Procurement / Master Blueprint §6.13 source lineage.
+- **Source-first decision:** PO receipt history resolves replacement provenance only through the GRN's stored source_replacement_shipment_id foreign key. Supplier references and matching quantities are not used as inferred links.
+- **Implemented in this batch:**
+  - Extended the PO detail receipt-history projection and bounded keyset-paginated older receipt-history RPC with an optional replacement shipment source object.
+  - Source object includes shipment number, supplier shipment reference, lifecycle status, expected/received/accepted/rejected quantities and stock-posted timestamp.
+  - Added a typed PO receipt source model and repository mapping for both initial and older history pages.
+  - Added source evidence to each matching PO receipt-history card and a direct action to open the exact replacement shipment.
+  - Existing PO receipt history ordering, cursor fields and page limits are preserved.
+- **Changed files:**
+  - `supabase/migrations/20270102560000_own_po_replacement_source_history.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - PO history SQL/RPC: `69874e7dd1e423740195d67ddc77001da476a7fc`
+  - Domain: `58d7a8d7d4b1a378befa96d3df7c06dfdbb68e48`
+  - Repository: `41494a6abb0b0ae89d1a343758cb46478a2b68bb`
+  - View: `a7faba7667d27cb9063b04101beb00be79407530`
+  - English resources: `5e8fdbd6bb98dc3449f23638094664bc13740026`
+  - Bengali resources: `d1ed9243772dda12a6f2aaf7ca4a79bef8ff5663`
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** PO, GRN and inventory reconciliation now expose replacement lineage. The broader Master Blueprint still requires a full source-to-screen/permission/SQL inventory and remaining feature completion.
+- **Blockers / approvals:** No blocker for read-only source lineage.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Screen/action traceability:** Own Procurement → Purchase Order detail → receipt history → replacement shipment source → open exact shipment; older history uses the same source object and cursor pagination.
+- **Next single task:** Re-read the Master Blueprint, PROJECT_GUIDE.md and current handoff as authoritative project scope, build a remaining-work inventory from existing files and progress entries, then continue the next highest-priority unfinished Own Admin feature in a coherent batch. No Supplier/Reseller app work; no build/test/check/verification.
