@@ -279,6 +279,17 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
                     12f, MUTED
                 ))
                 card.addView(label("${event.reason} • ${event.createdAt}", 11f, MUTED))
+                if (event.eventType == "payment_recorded") {
+                    card.addView(button(context.getString(R.string.own_finance_ui_settlement_create_journal)) {
+                        actions.createAccountingJournal(OwnJournalSourceContext(
+                            sourceType = "own_supplier_payable_payment",
+                            sourceId = event.id,
+                            label = context.getString(R.string.own_finance_ui_payable_payment_source_label, detail.invoiceNumber, detail.vendorName),
+                            sourceAmount = event.amount,
+                            sourceDate = event.createdAt
+                        ))
+                    }, spaced())
+                }
             }
             if (detail.status in setOf("open", "partially_paid") && detail.outstandingAmount > java.math.BigDecimal.ZERO) {
                 card.addView(button(context.getString(R.string.own_finance_ui_supplier_payment_record)) { showSupplierPayablePaymentDialog(detail) }, spaced())
