@@ -11137,3 +11137,45 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **UI/action traceability:** Own Finance → Statement Import → import history card → Create Private CSV Export → required reason → private upload + immutable export record → export history → fresh signed download. Global Finance export history is also available on page entry.
 - **Known limitations / deployment notes:** Migration `20270102130000_own_statement_export_history_private_download.sql` remains unapplied; export recording and history require its approved deployment. Private storage read remains restricted to the exporting actor. The export history uses bounded offset pagination. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Next single task:** Inspect the existing Own statement-dispute and settlement-allocation contracts for a source-backed compensation/reversal workflow; add explicit immutable reversal evidence only where an owning mutation contract exists. Do not rewrite source statement rows or settlement allocations, and do not initiate payments. Do not run build/test/check/audit/verification.
+
+
+## 321. Own Finance — immutable settlement reversal and effective allocation ledger
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / Existing-code Blueprint retrofit / P0-P1 Finance settlement correction; Master Blueprint Section 12.1, Section 13.21 append-only settlement correction principle and Section 15 finance integrity.
+- **Blueprint alignment:** Original settlement and allocation rows remain immutable. Corrections are separate Finance-authorized reversal records. Effective settlement balance, statement matching and downstream qualification must use net allocation after reversals.
+- **Implemented:**
+  - Added append-only settlement reversal header and exact allocation-line tables, private RLS boundaries, immutable triggers, request fingerprint/idempotency and per-settlement external reversal-reference uniqueness.
+  - Added Finance-authorized settlement reversal RPC. It locks the settlement and affected collection records in deterministic order, rejects foreign allocation IDs, duplicate lines, zero/negative amounts and reversal amounts above the remaining reversible allocation.
+  - Preserved original settlement records, settlement items, courier/shipment/coverage snapshots and original COD fee/variance evidence; reversal records retain actor, external reversal reference, reason, timestamp and exact allocation amounts.
+  - Added a canonical effective-settled-amount helper. Existing settlement recording can reallocate amounts reopened by a reversal rather than counting immutable original allocation rows as still effective.
+  - Updated Own statement import candidate matching, statement detail settlement projection and Own referral/loyalty qualification to use effective net settlement allocations after reversals.
+  - Extended Android finance domain and Supabase repository contracts for reversal requests, item-level reversal amounts, reversal history and effective balances.
+  - Added controller idempotent retry/recovery state and Finance UI to enter an external reversal reference, reason and exact per-allocation amounts; cards show original, reversed and effective amounts plus reversal history.
+  - Added Bengali and English strings. The action is available only where a source allocation still has a positive effective reversible balance.
+- **Changed files:**
+  - supabase/migrations/20270102140000_own_collection_settlement_reversal_ledger.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpense.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Immutable reversal/effective allocation migration: 7088809445b46ec6354a0bf7ee1bb004d53f9420
+  - Deterministic collection locking correction: b3bc7615a9d83d075871add1fd9f6ba6184adb2f
+  - Domain reversal contracts: 451acc4c4a8b85b3002f62f83d9b5bc4e106f89d
+  - Supabase reversal repository: baafe373fdc4fecb60e7f3e8cffb7855c6ed8c3c
+  - Controller reversal workflow: caf88c78dc2723b9bdf067b2a14cec25760f541e
+  - Finance reversal UI: 91a896784bac6bd6a283552c2660b976a3e8217a
+  - UI amount-bound correction: 0e245966392d2fd808218f0c45853605bf18f1e5
+  - Activity wiring: 7030ac9fef6ae7e5efd7feaa0fa701cf36ddff3a
+  - English resources: 538aa84aeeb511eb33ce1d64192962504aaa830d
+  - Bengali resources: 9f5317ac3be3057994a511c4b0252167a58a955b
+  - Progress/handoff: recorded by this documentation update.
+- **Screen/action traceability:** Own Finance → Collection settlement reconciliation → existing settlement batch → Record settlement reversal → external reference + reason + exact item allocations → immutable reversal RPC → effective unsettled balance and statement/qualification projections → reversal history on batch card.
+- **Known limitations / deployment notes:** Migration 20270102140000_own_collection_settlement_reversal_ledger.sql is written but not applied. External reversal references are operator-entered and are not independently verified against a bank, wallet or courier provider; the UI explicitly instructs Finance to record only externally confirmed reversals. No actual money movement or payment-provider operation is initiated. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Own Finance/Accounting retrofit — inspect the existing Own chart-of-accounts, journal source-lineage and reversal contracts; implement idempotent, auditable journal mapping for customer collection settlement and settlement reversal events, respecting accounting-period governance and avoiding duplicate debit/credit posting. No Supplier/Reseller work; no build/test/check/verification.
