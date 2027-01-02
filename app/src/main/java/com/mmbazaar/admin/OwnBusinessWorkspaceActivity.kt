@@ -1060,6 +1060,13 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 procurementController.recordSupplierPayableCreditNote(input)
             override fun refreshSupplierDiscrepancies() = procurementController.refreshSupplierDiscrepancies()
             override fun loadMoreSupplierDiscrepancies() = procurementController.loadMoreSupplierDiscrepancies()
+            override fun createSupplierClaim(sourceType: String, sourceLineId: String, reason: String) =
+                procurementController.createSupplierClaim(sourceType, sourceLineId, reason)
+            override fun openSupplierClaim(id: String) = procurementController.openSupplierClaim(id)
+            override fun transitionSupplierClaim(input: com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnSupplierClaimTransitionInput) =
+                procurementController.transitionSupplierClaim(input)
+            override fun refreshSupplierClaims() = procurementController.refreshSupplierClaims()
+            override fun loadMoreSupplierClaims() = procurementController.loadMoreSupplierClaims()
             override fun loadMorePayableEvents() = procurementController.loadMoreSupplierPayableEvents()
             override fun loadMoreRequisitionTimeline() = procurementController.loadMoreRequisitionTimeline()
             override fun backToPurchases() = showPurchases()
