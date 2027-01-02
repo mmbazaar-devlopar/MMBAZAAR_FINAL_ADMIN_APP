@@ -3601,6 +3601,15 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_accounting_ui_journal_description">জার্নালের বিবরণ</string>
     <string name="own_accounting_ui_balanced_amount">সমান পরিমাণ (৳)</string>
     <string name="own_accounting_ui_line_description">লাইন বিবরণ (ঐচ্ছিক)</string>
+    <string name="own_accounting_ui_journal_mapping_role">ঐচ্ছিক approved mapping account role</string>
+    <string name="own_accounting_ui_apply_mapping_role_account">এই line-এর জন্য নির্বাচিত role account ব্যবহার করুন</string>
+    <string name="own_accounting_ui_mapping_role_account_only_notice">এটি শুধু account selector পরিবর্তন করে; debit, credit ও amount অপরিবর্তিত থাকে।</string>
+    <string name="own_accounting_ui_mapping_role_account_unavailable">Mapped account active account list-এ নেই। Chart of Accounts refresh করুন।</string>
+    <string name="own_accounting_ui_mapping_role_settlement_asset">Settlement asset</string>
+    <string name="own_accounting_ui_mapping_role_collection_clearing">Collection clearing</string>
+    <string name="own_accounting_ui_mapping_role_provider_fee">Provider fee expense</string>
+    <string name="own_accounting_ui_mapping_role_variance_gain">Positive variance</string>
+    <string name="own_accounting_ui_mapping_role_variance_loss">Negative variance</string>
     <string name="own_accounting_ui_period_label">হিসাবের সময়কাল</string>
     <string name="own_accounting_ui_debit_account">Debit account</string>
     <string name="own_accounting_ui_credit_account">Credit account</string>
