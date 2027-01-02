@@ -11910,3 +11910,34 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Inventory → Inventory reconciliation → bin transfer ledger reconciliation → transfer event integrity and bin-balance parity → inspect product-level exceptions.
 - **Next single task:** Implement source-backed reconciliation between Own order stock consumption/reservation ledger and inventory adjustment/bin allocation events, preserving the order/line identity and reporting unmatched or over-consumed quantities only. No build/test/check.
 
+
+## 347. Own Inventory — order reservation, consumption, adjustment and bin-release reconciliation
+
+- **Updated at:** 2027-01-02 19:28 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory / Master Blueprint §7.18 order-to-stock-ledger reconciliation.
+- **Implemented in this batch:**
+  - Added an Own-only read-only reconciliation joining consumed order reservations, order stock consumption links, distinct referenced inventory adjustment records and bin stock release events carrying source order IDs.
+  - Reports consumed reservation units, linked consumption units, negative inventory-adjustment units and bin-release units.
+  - Reports reservation-to-link, link-to-adjustment and consumption-to-bin-release gap units, with order/product-level mismatch rows.
+  - Distinct adjustment references are aggregated once per order/product so one aggregate stock adjustment is not double-counted for multiple order-item consumption links.
+  - Added typed domain/repository mapping, controller state, refresh action and a section in the Own Inventory reconciliation destination.
+  - Updated the Own stocktake screen contract with the return, transfer and order-consumption reconciliation coverage.
+- **Changed files:**
+  - supabase/migrations/20270102370000_own_order_stock_consumption_reconciliation.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/domain/OwnInventoryModels.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 4fcc1416c135439d520eaa0b825b0982e0252fb7; 0503e54e23efec8d59a1506af624fb177824b3cc; 7d5d6314a174161f93a5ef41f9d44e53949db7c0; 2b4526c8264acd4ecf03ea82739ef9bd6dce5dbe; 5036a7f7c126ce5d6872d1e46b22fee602903bfb; d58a2c83c2213e3329428c962649f0f30f620d56; 333bc10908b5ace1a95f106400a7417bd089b93a; 370ba89bf1d5faec769d44063cdb9f0d765cd631.
+- **Remaining work:** This reconciliation detects ledger quantity/provenance mismatches but does not auto-repair or replay stock operations. GRN reconciliation remains in the existing read model; purchase/GRN/return/transfer/order paths are now separately surfaced. Migrations remain unapplied.
+- **Blockers / approvals:** Finance-approved valuation policy remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Inventory → Inventory reconciliation → order stock consumption reconciliation → reservation vs consumption link vs adjustment vs bin release → inspect order/product exceptions; no stock mutation.
+- **Next single task:** Reconcile opening inventory baseline and current stock against stocktake-approved count application and cost-baseline quantity snapshots, surfacing unverified opening balances and stale approved baselines without inferring historical stock. No build/test/check.
+
