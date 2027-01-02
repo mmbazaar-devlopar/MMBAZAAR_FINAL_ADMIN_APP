@@ -51,7 +51,7 @@ class OwnAccountingController(
                 val reopenRequests = repository.fetchPeriodReopenRequests()
                 val journals = repository.fetchJournals()
                 val resolvedSource = mutable.value.journalSourceContext?.let {
-                    resolveSettlementMapping(it, settlementMappings)
+                    resolveSettlementMapping(it)
                 }
                 mutable.value = mutable.value.copy(
                     loading = false, accounts = accounts, settlementMappings = settlementMappings,
@@ -123,36 +123,61 @@ class OwnAccountingController(
     fun prepareJournalSource(context: OwnJournalSourceContext) {
         require(context.sourceType in setOf("own_collection_settlement", "own_collection_settlement_reversal", "own_customer_collection", "own_customer_refund", "own_supplier_payable_payment", "own_delivery_expense"))
         require(context.sourceId.isNotBlank() && context.label.isNotBlank())
+        val settlementSource = context.sourceType in setOf(
+            "own_collection_settlement", "own_collection_settlement_reversal"
+        )
+        val initial = context.copy(
+            settlementMapping = null,
+            settlementMappingResolution = if (settlementSource) "loading" else "not_applicable",
+            settlementMappingError = ""
+        )
         mutable.value = mutable.value.copy(
-            journalSourceContext = resolveSettlementMapping(context, mutable.value.settlementMappings),
-            notice = "Source-linked journal draft প্রস্তুত করুন; account mapping, journal review, posting ও period governance Finance-এর manual control-এ থাকবে।",
+            journalSourceContext = initial,
+            notice = "Source-linked journal draft প্রস্তুত করুন; mapping guidance, journal review, posting ও period governance Finance-এর manual control-এ থাকবে।",
             error = null
         )
+        if (settlementSource) {
+            scope.launch {
+                val resolved = resolveSettlementMapping(initial)
+                val current = mutable.value.journalSourceContext
+                if (current?.sourceType == initial.sourceType && current.sourceId == initial.sourceId) {
+                    mutable.value = mutable.value.copy(journalSourceContext = resolved)
+                }
+            }
+        }
     }
 
-    private fun resolveSettlementMapping(
-        context: OwnJournalSourceContext,
-        mappings: List<OwnSettlementAccountMapping>
+    private suspend fun resolveSettlementMapping(
+        context: OwnJournalSourceContext
     ): OwnJournalSourceContext {
         if (context.sourceType !in setOf("own_collection_settlement", "own_collection_settlement_reversal")) {
-            return context.copy(settlementMapping = null, settlementMappingResolution = "not_applicable")
+            return context.copy(
+                settlementMapping = null,
+                settlementMappingResolution = "not_applicable",
+                settlementMappingError = ""
+            )
         }
-        val sourceDate = context.sourceDate.take(10)
-        if (context.settlementType !in setOf("cod_courier", "bank", "mobile_wallet") ||
-            context.provider.isBlank() || !sourceDate.matches(Regex("\\d{4}-\\d{2}-\\d{2}"))) {
-            return context.copy(settlementMapping = null, settlementMappingResolution = "source_metadata_missing")
+        return try {
+            val resolution = repository.fetchSettlementAccountMappingForSource(
+                context.sourceType, context.sourceId
+            )
+            context.copy(
+                settlementType = resolution.settlementType,
+                provider = resolution.provider,
+                sourceDate = resolution.sourceDate,
+                settlementMapping = resolution.mapping,
+                settlementMappingResolution = resolution.resolution,
+                settlementMappingError = ""
+            )
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            context.copy(
+                settlementMapping = null,
+                settlementMappingResolution = "lookup_error",
+                settlementMappingError = failure.message ?: "Settlement mapping lookup failed."
+            )
         }
-        val mapping = mappings.filter {
-            it.status == "approved" &&
-                it.settlementType == context.settlementType &&
-                it.provider.equals(context.provider.trim(), ignoreCase = true) &&
-                sourceDate >= it.effectiveFrom &&
-                (it.effectiveTo.isBlank() || sourceDate <= it.effectiveTo)
-        }.maxByOrNull { it.version }
-        return context.copy(
-            settlementMapping = mapping,
-            settlementMappingResolution = if (mapping == null) "missing" else "matched"
-        )
     }
 
     fun createJournal(draft: OwnJournalDraft) = mutate("Balanced journal draft তৈরি হয়েছে।") {
