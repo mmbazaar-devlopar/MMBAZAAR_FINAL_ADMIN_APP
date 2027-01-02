@@ -73,6 +73,37 @@ class SupabaseOwnInventoryCostBaselineRepository(
         }
     }
 
+    override suspend fun fetchCoverage(limit: Int, offset: Int): OwnInventoryCostBaselineCoverage {
+        require(limit in 1..500 && offset >= 0)
+        val payload = JSONObject(call("/rest/v1/rpc/admin_get_own_inventory_cost_baseline_coverage",
+            JSONObject().put("p_limit", limit).put("p_offset", offset)))
+        val rows = payload.optJSONArray("rows") ?: JSONArray()
+        val items = buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val productId = row.optString("product_id").trim()
+                if (productId.isBlank()) continue
+                add(OwnInventoryCostBaselineCoverageRow(
+                    productId = productId,
+                    productTitle = row.optString("product_title"),
+                    currentStock = row.optLong("current_stock"),
+                    baselineId = row.optString("baseline_id").takeIf { it.isNotBlank() && it != "null" },
+                    baselineQuantity = if (row.isNull("baseline_quantity")) null else row.optLong("baseline_quantity"),
+                    valuationDate = row.optString("valuation_date").takeIf { it.isNotBlank() && it != "null" },
+                    status = row.optString("coverage_status")
+                ))
+            }
+        }
+        return OwnInventoryCostBaselineCoverage(
+            productCount = payload.optInt("product_count"),
+            coveredCount = payload.optInt("covered_count"),
+            missingBaselineCount = payload.optInt("missing_baseline_count"),
+            quantityMismatchCount = payload.optInt("quantity_mismatch_count"),
+            rows = items,
+            hasMore = payload.optBoolean("has_more")
+        )
+    }
+
     override suspend fun create(draft: OwnInventoryCostBaselineDraft): String {
         val payload = JSONObject()
             .put("p_request_id", draft.requestId)
