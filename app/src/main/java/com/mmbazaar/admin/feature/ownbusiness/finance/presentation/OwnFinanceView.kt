@@ -17,6 +17,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCustomerCollection
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnLegacyPaymentChannelRecord
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSettlementReversalAllocationRequest
 import java.text.NumberFormat
 import java.time.Instant
 import java.time.ZoneId
@@ -60,6 +61,10 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             settlementType: String, provider: String, batchReference: String,
             feeAmount: String, actualReceived: String, reason: String,
             items: List<com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSettlementAllocationRequest>
+        )
+        fun reverseSettlement(
+            settlementId: String, reversalReference: String, reason: String,
+            items: List<OwnSettlementReversalAllocationRequest>
         )
     }
     private val body = LinearLayout(context).apply {
@@ -395,10 +400,12 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             state.settlementsLoading -> context.getString(R.string.own_finance_ui_settlement_loading)
             state.settlementsSaving -> context.getString(R.string.own_finance_ui_settlement_saving)
             state.settlementsError != null -> state.settlementsError
+            state.settlementReversalError != null -> state.settlementReversalError
+            state.settlementReversalNotice != null -> state.settlementReversalNotice
             state.settlementsNotice != null -> state.settlementsNotice
             else -> context.getString(R.string.own_finance_ui_unsettled_collections, state.settlementOverview?.unsettledCollections?.size ?: 0)
         }
-        settlementStatus.setTextColor(if (state.settlementsError != null) DANGER else MUTED)
+        settlementStatus.setTextColor(if (state.settlementsError != null || state.settlementReversalError != null) DANGER else MUTED)
         addSettlementButton.isEnabled = !state.settlementsLoading && !state.settlementsSaving &&
             state.settlementOverview?.unsettledCollections?.isNotEmpty() == true
         settlementRows.removeAllViews()
@@ -431,6 +438,38 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
                 ), spaced())
             }
             card.addView(label(batch.reason, 11f, MUTED))
+            val reversed = batch.reversedAmount
+            val effective = batch.effectiveAllocatedAmount ?: batch.grossAllocatedAmount.subtract(reversed).max(java.math.BigDecimal.ZERO)
+            card.addView(label(
+                context.getString(R.string.own_finance_ui_settlement_reversal_totals, money.format(reversed), money.format(effective)),
+                12f, if (reversed > java.math.BigDecimal.ZERO) WARNING else MUTED
+            ), spaced())
+            batch.items.forEach { item ->
+                val itemEffective = item.effectiveAllocatedAmount ?: item.allocatedAmount.subtract(item.reversedAmount).max(java.math.BigDecimal.ZERO)
+                card.addView(label(
+                    context.getString(R.string.own_finance_ui_settlement_reversal_item, item.orderId, money.format(item.allocatedAmount), money.format(item.reversedAmount), money.format(itemEffective)),
+                    11f, MUTED
+                ))
+            }
+            batch.reversals.forEach { reversal ->
+                card.addView(label(
+                    context.getString(R.string.own_finance_ui_settlement_reversal_event, reversal.reversalReference, money.format(reversal.totalReversedAmount), reversal.createdAt),
+                    12f, WARNING
+                ), spaced())
+                card.addView(label(reversal.reason, 11f, MUTED))
+            }
+            val canReverse = batch.items.any { item ->
+                item.settlementItemId.isNotBlank() &&
+                    (item.effectiveAllocatedAmount ?: item.allocatedAmount.subtract(item.reversedAmount)).compareTo(java.math.BigDecimal.ZERO) > 0
+            }
+            if (canReverse) {
+                card.addView(button(
+                    if (state.settlementReversalSavingId == batch.settlementId) context.getString(R.string.own_finance_ui_settlement_reversal_saving)
+                    else context.getString(R.string.own_finance_ui_settlement_reverse)
+                ) { showSettlementReversalDialog(batch) }.apply {
+                    isEnabled = state.settlementReversalSavingId == null
+                }, spaced())
+            }
             settlementRows.addView(card, spaced())
         }
 
@@ -571,6 +610,78 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     private var currentDeliveryExpenses: List<com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnDeliveryExpense> = emptyList()
 
     private var currentSettlementOverview: com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionSettlementOverview? = null
+
+    private fun showSettlementReversalDialog(
+        batch: com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionSettlementBatch
+    ) {
+        val eligibleItems = batch.items.filter { item ->
+            item.settlementItemId.isNotBlank() &&
+                (item.effectiveAllocatedAmount ?: item.allocatedAmount.subtract(item.reversedAmount))
+                    .compareTo(java.math.BigDecimal.ZERO) > 0
+        }
+        if (eligibleItems.isEmpty()) return
+        val reference = inputField(context.getString(R.string.own_finance_ui_settlement_reversal_reference_hint))
+        val reason = inputField(context.getString(R.string.own_finance_ui_settlement_reversal_reason_hint)).apply {
+            minLines = 2
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+        }
+        val panel = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        val editors = eligibleItems.map { item ->
+            val remaining = item.effectiveAllocatedAmount ?: item.allocatedAmount.subtract(item.reversedAmount)
+            panel.addView(label(
+                context.getString(R.string.own_finance_ui_settlement_reversal_line, item.orderId, remaining.toPlainString()),
+                12f, INK, true
+            ), spaced())
+            val amount = inputField(context.getString(R.string.own_finance_ui_settlement_reversal_amount_hint), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
+            panel.addView(amount, spaced())
+            item to amount
+        }
+        val fields = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(4))
+            addView(label(context.getString(R.string.own_finance_ui_settlement_reversal_batch, batch.batchReference), 12f, MUTED), spaced())
+            addView(reference, spaced())
+            addView(reason, spaced())
+            addView(panel, spaced())
+        }
+        val scroll = ScrollView(context).apply { addView(fields) }
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_finance_ui_settlement_reversal_title))
+            .setMessage(context.getString(R.string.own_finance_ui_settlement_reversal_note))
+            .setView(scroll)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_finance_ui_settlement_reversal_submit), null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val parsed = editors.map { (item, field) ->
+                    val value = field.text.toString().trim()
+                    val remaining = item.effectiveAllocatedAmount ?: item.allocatedAmount.subtract(item.reversedAmount)
+                    Triple(item, value, if (value.isBlank()) null else runCatching { java.math.BigDecimal(value) }.getOrNull())
+                        .also { if (it.third != null && it.third!! > remaining) field.error = context.getString(R.string.own_finance_ui_settlement_reversal_exceeds) }
+                }
+                val invalid = parsed.any { (_, raw, amount) -> raw.isNotBlank() && (amount == null || amount <= java.math.BigDecimal.ZERO || amount.scale() > 2) }
+                val allocations = parsed.mapNotNull { (item, raw, amount) ->
+                    if (raw.isBlank() || amount == null) null
+                    else OwnSettlementReversalAllocationRequest(item.settlementItemId, amount)
+                }
+                if (reference.text.toString().trim().isBlank() || reason.text.toString().trim().length !in 3..2000 ||
+                    invalid || allocations.isEmpty()
+                ) {
+                    if (reference.text.toString().trim().isBlank()) reference.error = context.getString(R.string.own_finance_ui_settlement_reversal_reference_required)
+                    if (reason.text.toString().trim().length !in 3..2000) reason.error = context.getString(R.string.own_finance_ui_settlement_reversal_reason_error)
+                    if (allocations.isEmpty()) {
+                        AlertDialog.Builder(context).setMessage(context.getString(R.string.own_finance_ui_settlement_reversal_amount_required))
+                            .setPositiveButton(context.getString(R.string.common_ok), null).show()
+                    }
+                } else {
+                    actions.reverseSettlement(batch.settlementId, reference.text.toString(), reason.text.toString(), allocations)
+                    dialog.dismiss()
+                }
+            }
+        }
+        dialog.show()
+    }
 
     private fun showSettlementDialog() {
         val overview = currentSettlementOverview ?: return
