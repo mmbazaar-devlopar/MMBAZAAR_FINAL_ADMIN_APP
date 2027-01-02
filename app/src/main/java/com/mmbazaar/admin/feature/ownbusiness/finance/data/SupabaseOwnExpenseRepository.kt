@@ -752,7 +752,10 @@ class SupabaseOwnExpenseRepository(
             )
         )
         requireSuccess(response.statusCode)
-        return mapSettlementOverview(JSONObject(response.body))
+        val journalLinks = JSONArray(callJson(
+            "/rest/v1/rpc/admin_get_own_settlement_journal_links", JSONObject()
+        ))
+        return mapSettlementOverview(JSONObject(response.body), journalLinks)
     }
 
     override suspend fun reverseCollectionSettlement(
@@ -820,7 +823,7 @@ class SupabaseOwnExpenseRepository(
         return mapSettlementOverview(JSONObject(response.body))
     }
 
-    private fun mapSettlementOverview(payload: JSONObject): OwnCollectionSettlementOverview {
+    private fun mapSettlementOverview(payload: JSONObject, journalLinks: JSONArray): OwnCollectionSettlementOverview {
         val unsettledRows = payload.optJSONArray("unsettled_collections") ?: JSONArray()
         val unsettled = buildList {
             for (index in 0 until unsettledRows.length()) {
@@ -840,6 +843,14 @@ class SupabaseOwnExpenseRepository(
                         remainingAmount = decimal(row, "remaining_amount")
                     )
                 )
+            }
+        }
+        val journalBySource = buildMap<String, JSONObject> {
+            for (index in 0 until journalLinks.length()) {
+                val link = journalLinks.optJSONObject(index) ?: continue
+                val sourceType = link.optString("source_type").trim()
+                val sourceId = link.optString("source_id").trim()
+                if (sourceType.isNotBlank() && sourceId.isNotBlank()) put("$sourceType:$sourceId", link)
             }
         }
         val batchRows = payload.optJSONArray("batches") ?: JSONArray()
