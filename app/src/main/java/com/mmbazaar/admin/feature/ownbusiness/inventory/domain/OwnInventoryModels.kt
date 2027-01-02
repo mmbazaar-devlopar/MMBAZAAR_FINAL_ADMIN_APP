@@ -105,7 +105,7 @@ object OwnInventoryProjection {
     }
 }
 
-enum class OwnStocktakeLineStatus { PENDING, RECOUNT, INVESTIGATION, APPROVAL, APPROVED, APPLIED }
+enum class OwnStocktakeLineStatus { PENDING, RECOUNT, INVESTIGATION, APPROVAL, APPROVED, APPLIED, STALE }
 
 data class OwnStocktakeLine(
     val id: String,
@@ -167,7 +167,8 @@ interface OwnStocktakeRepository {
     suspend fun submitIndependentRecount(lineId: String, quantity: Int)
     suspend fun resolveInvestigation(lineId: String, finalQuantity: Int, reason: String)
     suspend fun approveStocktakeLine(lineId: String, reason: String)
-    suspend fun applyStocktakeLine(lineId: String)
+    suspend fun applyStocktakeLine(lineId: String): String
+    suspend fun refreshStaleStocktakeLine(lineId: String)
 }
 
 interface OwnInventoryRepository : OwnStocktakeRepository {
