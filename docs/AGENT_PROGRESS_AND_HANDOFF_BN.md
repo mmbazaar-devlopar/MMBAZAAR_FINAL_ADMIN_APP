@@ -11435,3 +11435,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Accounting → Accounting Periods → Period readiness card → journal status counts + source lineage counts → Finance resolves source record gaps manually → existing period lock RPC rechecks only its established submitted/approved blockers.
 - **Next single task:** Inspect the remaining Master Blueprint P1 accounting and Finance reconciliation requirements and select the next source-backed reconciliation read model; do not change close blockers or posting policy without an explicit business rule. No Supplier/Reseller app work; no build/test/check/audit/verification.
 
+## 329. Own Finance — statement reconciliation ageing read model
+
+- **Updated at:** 2027-01-02 14:00 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Finance / bank, MFS and courier statement reconciliation.
+- **Implemented in this batch:**
+  - Added a Finance-authorized read-only statement ageing RPC for imported Own statement rows.
+  - The read model distinguishes candidate, unmatched, ambiguous, amount-variance and unresolved duplicate-reference collision rows; candidate rows remain explicitly pending Finance confirmation.
+  - Added pending amount/count, oldest pending age and 0–1, 2–7, 8–30 and 31+ elapsed-day buckets. Age is based on statement posted_at when available, otherwise the immutable import timestamp.
+  - Added typed Kotlin mapping and an ageing summary on the statement import review screen, including status counts and age buckets.
+  - No matching, allocation, settlement, dispute, fee or payment state is changed. This is an operational review queue only; it does not promote a candidate to a confirmed match or infer that a statement row has been settled.
+- **Changed files:**
+  - supabase/migrations/20270102220000_own_collection_statement_aging_read_model.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpense.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnStatementImportView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHA:** recorded by this batch commit.
+- **Remaining work:** Statement row candidate confirmation still occurs only through explicit settlement allocation or dispute/collision review. Migration is written but not applied.
+- **Blockers / approvals:** None for read-only ageing. No settlement or matching policy was inferred. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Finance → Statement import review → pending reconciliation summary → review candidate/unmatched/ambiguous/variance/collision rows → existing settlement/dispute/collision evidence workflow.
+- **Next single task:** Inspect the Blueprint P1 requirement for courier claims/recovery and current Own courier claim ledger; add a source-backed reconciliation view for approved versus recovered amounts only if the canonical claim contract exposes them. Do not initiate provider payments or infer recovery. No Supplier/Reseller app work; no build/test/check/audit/verification.
+
