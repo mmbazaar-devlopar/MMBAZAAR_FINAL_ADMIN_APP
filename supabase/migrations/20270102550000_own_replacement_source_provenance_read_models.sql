@@ -63,6 +63,7 @@ begin
       count(*) filter(where purchase_mismatch)::integer purchase_mismatch_count,
       count(*) filter(where missing_bin)::integer missing_bin_count,
       count(*) filter(where bin_mismatch)::integer bin_mismatch_count,
+      count(*) filter(where missing_purchase or purchase_mismatch or missing_bin or bin_mismatch)::integer mismatch_count,
       coalesce(sum(coalesce(accepted_quantity,0)),0)::bigint accepted_quantity_total,
       coalesce(sum(coalesce(purchase_quantity,0)),0)::bigint purchase_quantity_total,
       coalesce(sum(coalesce(bin_quantity,0)),0)::bigint bin_allocation_quantity_total,
@@ -108,6 +109,7 @@ begin
       count(*) filter(where purchase_mismatch)::integer purchase_mismatch_count,
       count(*) filter(where missing_bin)::integer missing_bin_count,
       count(*) filter(where bin_mismatch)::integer bin_mismatch_count,
+      count(*) filter(where missing_purchase or purchase_mismatch or missing_bin or bin_mismatch)::integer mismatch_count,
       coalesce(sum(coalesce(accepted_quantity,0)),0)::bigint accepted_quantity_total,
       coalesce(sum(coalesce(purchase_quantity,0)),0)::bigint purchase_quantity_total,
       coalesce(sum(coalesce(bin_quantity,0)),0)::bigint bin_allocation_quantity_total
@@ -132,7 +134,7 @@ begin
   select
     jsonb_build_object(
       'accepted_line_count',t.accepted_line_count,
-      'mismatch_line_count',t.missing_purchase_count+t.purchase_mismatch_count+t.missing_bin_count+t.bin_mismatch_count,
+      'mismatch_line_count',t.mismatch_count,
       'missing_purchase_line_count',t.missing_purchase_count,
       'purchase_quantity_mismatch_line_count',t.purchase_mismatch_count,
       'missing_bin_allocation_line_count',t.missing_bin_count,
