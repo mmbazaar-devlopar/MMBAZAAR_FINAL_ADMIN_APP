@@ -11077,3 +11077,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None for immutable audit metadata and actor-scoped private access. No source statement row, settlement allocation or financial ledger mutation was introduced.
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
 - **Next single task:** Implement the Kotlin Own Finance statement export domain/repository flow: create a bounded CSV from a selected immutable import snapshot, hash and privately upload it, record metadata through the new RPC, list export history and open a freshly authorized signed download. Then wire the history and export controls into the statement page without changing source rows or settlement allocations.
+
+
+## 319. Own Finance — statement CSV export, immutable scope snapshot ও authorized download repository flow
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Finance / statement export.
+- **Implemented in this batch:**
+  - Added typed OwnStatementExportSummary and OwnStatementExportHistoryPage domain contracts and repository methods for export creation, paginated history and download.
+  - Export generation uses one selected immutable statement import; rows are sorted by original row number and serialized with CSV escaping. Export columns are explicit and exclude private storage paths and evidence bytes.
+  - Computes SHA-256 client-side, enforces 5,000-row and 20 MB bounds, uploads to the dedicated private export bucket using a unique actor/request path, then records the exact import/provider/account/source hash/column/sort/row-count scope snapshot, reason, file hash/size and actor/time through the Finance RPC.
+  - History mapping exposes metadata and scope snapshot only. Download first calls the Finance-authorized metadata RPC and then requests a short-lived 120-second signed URL from the private export bucket.
+  - No statement source rows, settlement allocations or accounting ledger records are modified.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpense.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Domain contracts: 50671752fc5f9ee6da64238105405beb3a6f7a6c
+  - Repository export/history/download flow: 8f5f1624862927a266f42889d7e77f29f28603a6
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** The export and history repository capabilities are not yet connected to the statement page UI or controller state. Migration 20270102130000_own_statement_export_history_private_download.sql remains unapplied.
+- **Blockers / approvals:** None. Private download remains actor-scoped by storage policy; no public object access.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
+- **Next single task:** Wire statement CSV export reason capture, export-history list and authorized download action into the OwnStatementImportView and its existing feature controller/state path, with Bengali/English UI resources and explicit loading/error/empty states.
