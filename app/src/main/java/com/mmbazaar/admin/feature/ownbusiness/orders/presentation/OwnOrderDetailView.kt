@@ -1013,7 +1013,7 @@ class OwnOrderDetailView(
                 eligibility.collections.forEach { collection ->
                     cardSection {
                         line(context.getString(R.string.own_order_detail_label_collection_number, collection.collectionId), money(collection.amountCollected))
-                        line(context.getString(R.string.own_order_detail_label_method_channel_received), "${collection.method} • ${collection.paymentChannel.ifBlank { "Unclassified" }} • ${collection.receivedAt}")
+                        line(context.getString(R.string.own_order_detail_label_method_channel_received), "${collection.method} • ${context.localizedOwnPaymentChannel(collection.paymentChannel)} • ${collection.receivedAt}")
                         if (collection.transactionReference.isNotBlank()) {
                             line(context.getString(R.string.own_order_detail_label_transaction_reference), collection.transactionReference)
                         }
@@ -1042,7 +1042,7 @@ class OwnOrderDetailView(
                 }
                 eligibility.refunds.forEach { refund ->
                     content.addView(text(
-                        context.getString(R.string.own_order_detail_refund_line, money(refund.amount), refund.method, refund.paymentChannel, refund.processedAt, refund.transactionReference),
+                        context.getString(R.string.own_order_detail_refund_line, money(refund.amount), refund.method, context.localizedOwnPaymentChannel(refund.paymentChannel), refund.processedAt, refund.transactionReference),
                         11f, MUTED
                     ), spaced())
                 }
@@ -1068,7 +1068,7 @@ class OwnOrderDetailView(
                             context.getString(R.string.own_order_detail_refund_approval),
                             localizedRefundApprovalStatus(approval.status) + " • " + money(approval.amount)
                         )
-                        line(context.getString(R.string.own_order_detail_refund_approval_method), approval.method + " • " + approval.paymentChannel)
+                        line(context.getString(R.string.own_order_detail_refund_approval_method), approval.method + " • " + context.localizedOwnPaymentChannel(approval.paymentChannel))
                         line(context.getString(R.string.own_order_detail_refund_approval_reason), approval.reason)
                         approval.itemAllocations.forEach { allocation ->
                             line(
@@ -1422,7 +1422,8 @@ class OwnOrderDetailView(
             val conditions = listOf("good", "damaged", "incomplete", "other")
             val condition = android.widget.Spinner(context).apply {
                 adapter = android.widget.ArrayAdapter(
-                    context, android.R.layout.simple_spinner_dropdown_item, conditions
+                    context, android.R.layout.simple_spinner_dropdown_item,
+                    conditions.map(context::localizedOwnReturnQcCondition)
                 )
                 setSelection(1)
             }
@@ -1450,7 +1451,7 @@ class OwnOrderDetailView(
                     ) return@mapNotNull null
                     OwnCustomerReturnQcLineRequest(
                         editor.returnItemId, accepted, rejected,
-                        editor.condition.selectedItem?.toString().orEmpty(), reason
+                        conditions.getOrNull(editor.condition.selectedItemPosition).orEmpty(), reason
                     )
                 }
                 if (decisions.size != editors.size) {
@@ -1470,7 +1471,7 @@ class OwnOrderDetailView(
         }
         val channels = listOf("cash", "cod_cash", "cod_courier", "bank", "mobile_wallet", "card", "other")
         val channel = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels.map(context::localizedOwnPaymentChannel))
         }
         val amount = EditText(context).apply {
             hint = context.getString(R.string.own_order_detail_actual_amount_hint)
@@ -1501,7 +1502,7 @@ class OwnOrderDetailView(
                     actions.recordCustomerCollection(
                         orderId,
                         amountText,
-                        channel.selectedItem?.toString().orEmpty(),
+                        channels.getOrNull(channel.selectedItemPosition).orEmpty(),
                         methodText,
                         reference.text?.toString().orEmpty(),
                         note.text?.toString().orEmpty()
@@ -1523,7 +1524,7 @@ class OwnOrderDetailView(
         fun field(hintText: String) = EditText(context).apply { hint = hintText }
         val channels = listOf("cash", "cod_cash", "cod_courier", "bank", "mobile_wallet", "card", "other")
         val channel = android.widget.Spinner(context).apply {
-            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels)
+            adapter = android.widget.ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, channels.map(context::localizedOwnPaymentChannel))
         }
         val method = field(context.getString(R.string.own_order_detail_refund_method))
         panel.addView(text(context.getString(R.string.own_order_detail_refund_channel), 12f, MUTED), spaced())
@@ -1675,7 +1676,7 @@ class OwnOrderDetailView(
             .setTitle(context.getString(R.string.own_order_detail_refund_record_actual_title))
             .setMessage(context.getString(
                 R.string.own_order_detail_refund_record_actual_message,
-                money(approval.amount), approval.method, approval.paymentChannel
+                money(approval.amount), approval.method, context.localizedOwnPaymentChannel(approval.paymentChannel)
             ))
             .setView(reference)
             .setNegativeButton(context.getString(R.string.common_cancel), null)
@@ -28629,4 +28630,25 @@ class OwnOrderDetailView(
         const val MAX_PREVIEW_BYTES = 8 * 1024 * 1024
         const val MAX_PREVIEW_EDGE = 1600
     }
+}
+
+
+private fun Context.localizedOwnPaymentChannel(value: String): String = when (value.trim().lowercase(Locale.ROOT)) {
+    "cash" -> getString(R.string.own_order_detail_channel_cash)
+    "cod_cash" -> getString(R.string.own_order_detail_channel_cod_cash)
+    "cod_courier" -> getString(R.string.own_order_detail_channel_cod_courier)
+    "bank" -> getString(R.string.own_order_detail_channel_bank)
+    "mobile_wallet" -> getString(R.string.own_order_detail_channel_mobile_wallet)
+    "card" -> getString(R.string.own_order_detail_channel_card)
+    "other" -> getString(R.string.own_order_detail_channel_other)
+    "" -> getString(R.string.own_order_detail_channel_unclassified)
+    else -> value
+}
+
+private fun Context.localizedOwnReturnQcCondition(value: String): String = when (value.trim().lowercase(Locale.ROOT)) {
+    "good" -> getString(R.string.own_order_detail_return_condition_good)
+    "damaged" -> getString(R.string.own_order_detail_return_condition_damaged)
+    "incomplete" -> getString(R.string.own_order_detail_return_condition_incomplete)
+    "other" -> getString(R.string.own_order_detail_return_condition_other)
+    else -> value
 }
