@@ -12223,3 +12223,26 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Screen/action traceability:** Own Inventory reconciliation row → selected order/product → localized aggregate parity context → Own Order Detail → item/reservation/event/bin evidence.
 - **Next single task:** Add an explicit snapshot timestamp/source label to the passed reconciliation context so operators can distinguish the reconciliation snapshot from later order-detail reads; no build/test/check.
+
+## 358. Own Inventory — reconciliation snapshot source and receipt timestamp
+
+- **Updated at:** 2027-01-02 13:59 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory & OMS / reconciliation evidence freshness semantics.
+- **Implemented in this batch:**
+  - Added a client receipt timestamp when the first reconciliation page is loaded.
+  - Passed the timestamp with the source label and aggregate parity values into the selected order/product evidence header.
+  - Pagination preserves the original first-page snapshot timestamp; an explicit refresh clears the old timestamp and records a new receipt time.
+  - The label explicitly identifies this as the Own Inventory reconciliation snapshot loaded in the app, not a live value from the subsequent order-detail read.
+  - Added Bengali and English source/freshness copy.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** Timestamp represents client receipt time, not a database-generated transaction timestamp. The reconciliation migration remains unapplied.
+- **Blockers / approvals:** No new blocker. Finance-approved inventory valuation method remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Inventory reconciliation → first page receipt timestamp → pagination retains snapshot time → selected order/product → evidence header labels source and freshness.
+- **Next single task:** Add a compact refresh action on the focused order-detail evidence header that returns to the Inventory reconciliation destination and refreshes the reconciliation snapshot, without reloading or mutating the order; no build/test/check.
