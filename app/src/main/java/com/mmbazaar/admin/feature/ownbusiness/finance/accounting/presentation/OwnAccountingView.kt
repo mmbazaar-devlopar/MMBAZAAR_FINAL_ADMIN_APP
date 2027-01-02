@@ -99,6 +99,40 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
             sourceCard.addView(label(source.label, 12f, MUTED))
             sourceCard.addView(label(context.getString(R.string.own_accounting_ui_source_journal_reference, source.sourceType, source.sourceId), 10f, MUTED))
             source.sourceAmount?.let { sourceCard.addView(label(context.getString(R.string.own_accounting_ui_source_journal_amount, it.toPlainString()), 11f, MUTED)) }
+            if (source.sourceType in setOf("own_collection_settlement", "own_collection_settlement_reversal")) {
+                when (source.settlementMappingResolution) {
+                    "matched" -> source.settlementMapping?.let { mapping ->
+                        sourceCard.addView(label(context.getString(
+                            R.string.own_accounting_ui_source_mapping_matched,
+                            settlementTypeLabel(mapping.settlementType), mapping.provider,
+                            mapping.version, mapping.effectiveFrom,
+                            mapping.effectiveTo.ifBlank { "—" }
+                        ), 12f, INK, true), spaced())
+                        sourceCard.addView(label(context.getString(
+                            R.string.own_accounting_ui_source_mapping_accounts,
+                            mapping.settlementAssetAccountCode, mapping.settlementAssetAccountName,
+                            mapping.collectionClearingAccountCode, mapping.collectionClearingAccountName,
+                            mapping.providerFeeExpenseAccountCode, mapping.providerFeeExpenseAccountName,
+                            mapping.varianceGainAccountCode, mapping.varianceGainAccountName,
+                            mapping.varianceLossAccountCode, mapping.varianceLossAccountName
+                        ), 11f, MUTED))
+                    }
+                    "source_metadata_missing" -> sourceCard.addView(label(
+                        context.getString(R.string.own_accounting_ui_source_mapping_metadata_missing),
+                        11f, WARNING
+                    ), spaced())
+                    else -> sourceCard.addView(label(
+                        context.getString(
+                            R.string.own_accounting_ui_source_mapping_missing,
+                            settlementTypeLabel(source.settlementType), source.provider, source.sourceDate.take(10)
+                        ), 11f, WARNING
+                    ), spaced())
+                }
+                sourceCard.addView(label(
+                    context.getString(R.string.own_accounting_ui_source_mapping_manual_only),
+                    10f, MUTED
+                ), spaced())
+            }
             sourceCard.addView(button(context.getString(R.string.own_accounting_ui_create_source_journal)) { showJournalDialog(source) }, spaced())
             sourceBox.addView(sourceCard)
         }
