@@ -547,6 +547,18 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
             else if (consent.optBoolean("granted")) context.getString(R.string.own_marketing_retention_consent_granted)
             else context.getString(R.string.own_marketing_retention_consent_revoked)
         append("\n").append(context.getString(R.string.own_marketing_retention_preview_consent, consentLabel))
+        if (consent != null) {
+            val consentEventId = consent.optString("consent_event_id").takeIf(String::isNotBlank).orEmpty()
+            val consentCreatedAt = consent.optString("created_at").takeIf(String::isNotBlank).orEmpty()
+            if (consentEventId.isNotBlank()) {
+                append("\n").append(context.getString(
+                    R.string.own_marketing_followup_preview_consent_event, consentEventId))
+            }
+            if (consentCreatedAt.isNotBlank()) {
+                append("\n").append(context.getString(
+                    R.string.own_marketing_followup_preview_consent_time, consentCreatedAt))
+            }
+        }
         append("\n").append(context.getString(R.string.own_marketing_retention_preview_execution,
             context.getString(R.string.own_marketing_retention_not_enqueued)))
         append("\n\n").append(context.getString(R.string.own_marketing_retention_frequency_note))
@@ -686,6 +698,12 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
         append(context.getString(if (result.optBoolean("eligible"))
             R.string.own_marketing_followup_preview_eligible
         else R.string.own_marketing_followup_preview_blocked))
+        val policyName = result.optString("policy_name").takeIf(String::isNotBlank).orEmpty()
+        val policyVersion = result.optLong("policy_version")
+        if (policyName.isNotBlank() && policyVersion > 0) {
+            append("\n").append(context.getString(
+                R.string.own_marketing_followup_preview_policy, policyName, policyVersion))
+        }
         val reason = localizedFollowupPreviewReason(result.optString("status")).ifBlank { result.optString("reason") }
         append("\n").append(context.getString(R.string.own_marketing_retention_preview_reason, reason))
         append("\n").append(context.getString(R.string.own_marketing_retention_preview_customer, result.optString("customer_key")))
