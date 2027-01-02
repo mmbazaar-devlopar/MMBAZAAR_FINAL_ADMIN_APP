@@ -1000,6 +1000,29 @@ class SupabaseOwnExpenseRepository(
         requireSuccess(response.statusCode)
         val payload = JSONObject(response.body)
         require(payload.optString("import_id").isNotBlank()) { "Statement import পাওয়া যায়নি।" }
+        val agingResponse = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_collection_statement_aging",
+                body = JSONObject().put("p_import_id", importId).toString()
+            )
+        )
+        requireSuccess(agingResponse.statusCode)
+        val agingJson = JSONObject(agingResponse.body)
+        val aging = OwnStatementReconciliationAging(
+            pendingCount = agingJson.optInt("pending_count"),
+            pendingAmount = agingJson.optString("pending_amount").toBigDecimalOrNull() ?: BigDecimal.ZERO,
+            candidateCount = agingJson.optInt("candidate_count"),
+            unmatchedCount = agingJson.optInt("unmatched_count"),
+            ambiguousCount = agingJson.optInt("ambiguous_count"),
+            amountVarianceCount = agingJson.optInt("amount_variance_count"),
+            duplicateCollisionCount = agingJson.optInt("duplicate_collision_count"),
+            age0To1DaysCount = agingJson.optInt("age_0_1_days_count"),
+            age2To7DaysCount = agingJson.optInt("age_2_7_days_count"),
+            age8To30DaysCount = agingJson.optInt("age_8_30_days_count"),
+            age31PlusDaysCount = agingJson.optInt("age_31_plus_days_count"),
+            oldestPendingAgeDays = agingJson.optInt("oldest_pending_age_days")
+        )
         val sourceRows = payload.optJSONArray("rows") ?: JSONArray()
         val mappedRows = buildList {
             for (index in 0 until sourceRows.length()) {
@@ -1044,7 +1067,8 @@ class SupabaseOwnExpenseRepository(
             importedRowCount = payload.optInt("imported_row_count", mappedRows.size).coerceAtLeast(0),
             actorId = payload.optString("actor_id").trim(),
             importedAt = payload.optString("imported_at").trim(),
-            rows = mappedRows
+            rows = mappedRows,
+            aging = aging
         )
     }
 
