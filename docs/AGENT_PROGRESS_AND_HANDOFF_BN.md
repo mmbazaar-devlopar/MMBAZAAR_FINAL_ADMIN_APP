@@ -11529,3 +11529,21 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Next single task:** Continue the Master Blueprint P1 review outside payment-attempt analytics; inspect current Own stock/inventory financial reconciliation and select only a source-backed variance or valuation control with an explicit inventory ledger contract. No Supplier/Reseller app work; no build/test/check/audit/verification.
 
+## 333. Own Inventory — stocktake and valuation policy gap assessment
+
+- **Updated at:** 2027-01-02 14:32 Asia/Dhaka
+- **Status:** NEXT_IMPLEMENTATION_BATCH_REQUIRED
+- **Phase/Epic:** Own Business only / P1 Inventory & Finance reconciliation / Master Blueprint §§6.2, 7.10, 7.16, 7.18 and E05.
+- **Existing coverage:** Current Own inventory reconciliation already reads the product stock, purchase/GRN ledger, adjustment anchors and private bin allocation ledger. It reports anchored matches, stock mismatch, missing adjustment/opening anchor, purchase-after-anchor, unlinked accepted GRN lines, unverified opening balance and bin allocation overage.
+- **Gap identified:** This ledger-integrity read model is not a physical stocktake. No first-class cycle-count/full-stocktake session, blind count, independent recount, investigation, variance approval or count-to-adjustment audit chain was found in the current inventory domain.
+- **Implementation boundary:** Next batch should introduce immutable count session/line snapshots, blind count, independent recount, investigation on differing counts, independent approval, stale-snapshot guard and idempotent application through the existing bin-aware stock adjustment RPC. Preserve product aggregate stock, bin allocation and inventory movement ledgers.
+- **Valuation boundary:** Finance-approved FIFO/FEFO/weighted-average or other method is not inferred from purchase_unit_cost or landed-cost baseline. A monetary inventory valuation/COGS report requires approved method, effective dates, return/landed-cost treatment and rounding/currency policy. A baseline-coverage exception report is safe before that approval.
+- **Changed files:**
+  - docs/INVENTORY_STOCKTAKE_AND_VALUATION_HANDOFF_BN.md
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHA:** recorded by this documentation batch.
+- **Remaining work:** Implement the physical stocktake workflow; keep valuation amount and COGS blocked pending Finance policy.
+- **Blockers / approvals:** No blocker to a stocktake workflow implementation. Finance policy approval is required before choosing or posting a valuation method. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Inventory → Warehouse/bin stock → create count session → blind count → independent recount → investigation → Finance/Inventory approval → idempotent bin-aware adjustment → inventory ledger and audit trail.
+- **Next single task:** Implement the Own cycle-count/full-stocktake session and line workflow using the existing product/bin ledger and adjustment RPC; no monetary valuation calculation until Finance approves the valuation method. No Supplier/Reseller app work; no build/test/check/audit/verification.
+
