@@ -63,6 +63,7 @@ class OwnProcurementView(
         fun recordInvoiceVariance(id: String, reason: String)
         fun openPayable(id: String)
         fun recordPayablePayment(input: OwnSupplierPayablePaymentInput)
+        fun recordPayableCreditNote(input: OwnSupplierPayableCreditNoteInput)
         fun loadMorePayableEvents()
         fun loadMoreRequisitionTimeline()
         fun backToPurchases()
@@ -883,6 +884,10 @@ class OwnProcurementView(
                 payable.outstandingAmount.toPlainString()
             ), 12f, MUTED))
             panel.addView(label(
+                context.getString(R.string.own_procurement_ui_payable_credit_note_amount, payable.creditNoteAmount.toPlainString()),
+                12f, MUTED
+            ))
+            panel.addView(label(
                 context.getString(R.string.own_procurement_ui_payable_detail_due, payable.dueDate ?: context.getString(R.string.own_procurement_ui_not_available)),
                 12f, MUTED
             ))
@@ -913,12 +918,35 @@ class OwnProcurementView(
                 },
                 12f, if (detail.paymentEventsReconciled) INK else DANGER, true
             ), spaced())
-            if (payable.outstandingAmount > BigDecimal.ZERO && detail.paymentEventsReconciled) {
+            panel.addView(label(context.getString(
+                R.string.own_procurement_ui_payable_credit_note_reconciliation_summary,
+                detail.creditNoteEventTotal.toPlainString(), detail.creditNoteEventCount
+            ), 11f, MUTED), spaced())
+            panel.addView(label(
+                if (detail.creditNoteEventsReconciled) {
+                    context.getString(R.string.own_procurement_ui_payable_credit_note_reconciled)
+                } else {
+                    context.getString(
+                        R.string.own_procurement_ui_payable_credit_note_mismatch,
+                        detail.creditNoteEventDelta.toPlainString()
+                    )
+                },
+                12f, if (detail.creditNoteEventsReconciled) INK else DANGER, true
+            ), spaced())
+            if (payable.outstandingAmount > BigDecimal.ZERO &&
+                detail.paymentEventsReconciled && detail.creditNoteEventsReconciled) {
+                panel.addView(button(context.getString(R.string.own_procurement_ui_payable_record_credit_note)) {
+                    showPayableCreditNoteDialog(detail)
+                }, spaced())
                 panel.addView(button(context.getString(R.string.own_procurement_ui_payable_record_payment)) {
                     showPayablePaymentDialog(detail)
                 }, spaced())
             } else if (payable.outstandingAmount <= BigDecimal.ZERO) {
-                panel.addView(label(context.getString(R.string.own_procurement_ui_payable_fully_paid), 12f, MUTED), spaced())
+                panel.addView(label(
+                    if (payable.status == "credited") context.getString(R.string.own_procurement_ui_payable_fully_credited)
+                    else context.getString(R.string.own_procurement_ui_payable_fully_paid),
+                    12f, MUTED
+                ), spaced())
             }
             detail.invoiceSnapshotReconciliation?.let { snapshot ->
                 panel.addView(label(context.getString(R.string.own_procurement_ui_invoice_snapshot_reconciliation_title), 14f, INK, true), spaced())
@@ -1555,6 +1583,36 @@ class OwnProcurementView(
             .show()
     }
 
+    private fun showPayableCreditNoteDialog(detail: OwnSupplierPayableDetail) {
+        val payable = detail.payable
+        val amount = input(
+            context.getString(R.string.own_procurement_ui_payable_credit_note_amount_input),
+            InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+        )
+        val reference = input(context.getString(R.string.own_procurement_ui_payable_credit_note_reference))
+        val reason = input(context.getString(R.string.own_procurement_ui_payable_credit_note_reason))
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_procurement_ui_payable_credit_note_title))
+            .setMessage(context.getString(
+                R.string.own_procurement_ui_payable_credit_note_notice,
+                payable.outstandingAmount.toPlainString()
+            ))
+            .setView(form(listOf(amount, reference, reason)))
+            .setNegativeButton(context.getString(R.string.own_procurement_ui_close), null)
+            .setPositiveButton(context.getString(R.string.own_procurement_ui_payable_credit_note_record)) { _, _ ->
+                actions.recordPayableCreditNote(OwnSupplierPayableCreditNoteInput(
+                    requestId = java.util.UUID.randomUUID().toString(),
+                    payableId = payable.id,
+                    amount = amount.text.toString().trim().toBigDecimalOrNull() ?: BigDecimal.ZERO,
+                    creditNoteReference = reference.text.toString().trim(),
+                    expectedCreditNoteAmount = payable.creditNoteAmount,
+                    expectedUpdatedAt = detail.updatedAt,
+                    reason = reason.text.toString().trim()
+                ))
+            }
+            .show()
+    }
+
     private fun showVendorDialog() {
         val legal = input(context.getString(R.string.own_procurement_ui_legal_vendor_name))
         val display = input(context.getString(R.string.own_procurement_ui_display_name))
@@ -1682,6 +1740,7 @@ class OwnProcurementView(
         "unmatched" -> context.getString(R.string.own_procurement_ui_status_unmatched)
         "paid" -> context.getString(R.string.own_procurement_ui_status_paid)
         "partially_paid" -> context.getString(R.string.own_procurement_ui_status_partially_paid)
+        "credited" -> context.getString(R.string.own_procurement_ui_status_credited)
         else -> value.replace('_', ' ').replaceFirstChar { it.uppercase() }
     }
 
