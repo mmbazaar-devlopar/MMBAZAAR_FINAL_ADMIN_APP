@@ -12644,3 +12644,30 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** GRN inspection → sample-size entry → live full-count/sampled-count basis → authenticated RPC derives basis → GRN detail shows persisted basis.
 - **Next single task:** Add a bounded, read-only GRN inspection evidence timeline so historical checklist/sample/disposition changes are visible without overwriting prior inspection records; no build/test/check.
 
+## 372. Own Procurement — bounded immutable GRN inspection timeline
+
+- **Updated at:** 2027-01-02 14:00 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Procurement / GRN inspection audit evidence.
+- **Blueprint alignment:** Master Blueprint §6.9 and §6.12; extends Progress §367–371.
+- **Implemented in this batch:**
+  - Extended the existing GRN inspection audit event to snapshot each receipt line's received/accepted/rejected quantities, derived disposition, sample size/basis, checklist results and notes at inspection completion.
+  - Extended the existing GRN detail read model with a bounded latest-20 audit event collection, preserving chronological display order.
+  - Added typed audit-event and line-snapshot domain models and repository mapping.
+  - Added a read-only inspection timeline to GRN detail with actor/time, event note, line disposition, sample basis and checklist evidence.
+  - Existing inspection write path remains the only mutation path; no historical inspection rows are overwritten or backfilled.
+- **Backend migration:** supabase/migrations/20270102450000_own_grn_inspection_timeline.sql
+- **Changed files:**
+  - supabase/migrations/20270102450000_own_grn_inspection_timeline.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** Timeline is bounded to the latest 20 receipt audit events and is read-only. Older events remain in the audit table but are not paginated in this UI batch.
+- **Blockers / approvals:** No new blocker. Category-specific QC templates and quarantine/return disposition require business approval.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Screen/action traceability:** Own Procurement → GRN detail → Inspection evidence timeline → immutable event and line-level checklist/sample/disposition snapshot.
+- **Next single task:** Add bounded cursor pagination for GRN inspection audit events so the timeline can reach older records without loading the full audit table; no build/test/check.
+

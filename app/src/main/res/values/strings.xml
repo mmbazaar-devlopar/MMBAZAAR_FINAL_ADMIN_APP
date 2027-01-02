@@ -2694,6 +2694,8 @@ Actor: %4$s</string>
     <string name="own_procurement_ui_grn_inventory_invoice">Ledger invoice reference: %1$s</string>
     <string name="own_procurement_ui_grn_inventory_created">Ledger created: %1$s • Actor: %2$s</string>
     <string name="own_procurement_ui_grn_inspection_note">Inspection note: %1$s</string>
+    <string name="own_procurement_ui_grn_inspection_timeline_title">Inspection evidence timeline</string>
+    <string name="own_procurement_ui_grn_inspection_timeline_empty">No GRN inspection audit events are available.</string>
     <string name="own_procurement_ui_po_receipt_missing_inventory_posting">Accepted quantity has no linked inventory ledger entry. Reconciliation is required.</string>
     <string name="own_procurement_ui_po_receipt_no_posting_expected">No inventory posting expected because accepted quantity is zero.</string>
     <string name="own_procurement_ui_po_item_reconciliation">Accepted: %1$d • Ledger posted: %2$d • Rejected: %3$d • GRN lines: %4$d</string>

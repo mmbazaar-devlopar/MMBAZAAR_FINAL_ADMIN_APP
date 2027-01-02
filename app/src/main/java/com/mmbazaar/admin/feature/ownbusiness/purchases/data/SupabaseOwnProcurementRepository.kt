@@ -390,6 +390,41 @@ class SupabaseOwnProcurementRepository(
                 ))
             }
         }
+        val auditRows = row.optJSONArray("audit_events") ?: JSONArray()
+        val auditEvents = buildList {
+            for (index in 0 until auditRows.length()) {
+                val event = auditRows.optJSONObject(index) ?: continue
+                val details = event.optJSONObject("details") ?: JSONObject()
+                val lineRows = details.optJSONArray("inspection_lines") ?: JSONArray()
+                val inspectionLines = buildList {
+                    for (lineIndex in 0 until lineRows.length()) {
+                        val line = lineRows.optJSONObject(lineIndex) ?: continue
+                        val checks = line.optJSONArray("inspection_checklist") ?: JSONArray()
+                        add(OwnGoodsReceiptInspectionTimelineLine(
+                            receiptItemId = line.optString("receipt_item_id"), productTitle = line.optString("product_title"),
+                            receivedQuantity = line.optInt("received_quantity"), acceptedQuantity = line.optInt("accepted_quantity"),
+                            rejectedQuantity = line.optInt("rejected_quantity"), inspectionStatus = line.optString("inspection_status"),
+                            sampleSize = if (line.isNull("inspection_sample_size")) null else line.optInt("inspection_sample_size"),
+                            sampleBasis = line.optString("inspection_sample_basis").takeIf(String::isNotBlank),
+                            checklist = buildList {
+                                for (checkIndex in 0 until checks.length()) {
+                                    val check = checks.optJSONObject(checkIndex) ?: continue
+                                    add(OwnProcurementInspectionCheck(
+                                        checkId = check.optString("check_id"), label = check.optString("label"),
+                                        result = check.optString("result"), note = check.optString("note")
+                                    ))
+                                }
+                            },
+                            note = line.optString("inspection_note")
+                        ))
+                    }
+                }
+                add(OwnGoodsReceiptAuditEvent(
+                    id = event.optString("id"), action = event.optString("action"), actorId = event.optString("actor_id"),
+                    occurredAt = event.optString("occurred_at"), note = event.optString("note"), inspectionLines = inspectionLines
+                ))
+            }
+        }
         val summaryJson = row.optJSONObject("inventory_provenance_summary") ?: JSONObject()
         val summary = OwnGoodsReceiptInventoryProvenanceSummary(
             lineCount = summaryJson.optInt("line_count"),
@@ -408,7 +443,8 @@ class SupabaseOwnProcurementRepository(
             id = row.optString("id"), purchaseOrderId = row.optString("purchase_order_id"),
             grnNumber = row.optString("grn_no"),
             status = row.optString("status"), items = lines,
-            inventoryProvenanceSummary = summary
+            inventoryProvenanceSummary = summary,
+            auditEvents = auditEvents
         )
     }
 

@@ -334,6 +334,18 @@ data class OwnPurchaseOrderReceiptAuditEvent(
     val note: String
 )
 
+data class OwnGoodsReceiptInspectionTimelineLine(
+    val receiptItemId: String, val productTitle: String,
+    val receivedQuantity: Int, val acceptedQuantity: Int, val rejectedQuantity: Int,
+    val inspectionStatus: String, val sampleSize: Int?, val sampleBasis: String?,
+    val checklist: List<OwnProcurementInspectionCheck>, val note: String
+)
+
+data class OwnGoodsReceiptAuditEvent(
+    val id: String, val action: String, val actorId: String, val occurredAt: String,
+    val note: String, val inspectionLines: List<OwnGoodsReceiptInspectionTimelineLine> = emptyList()
+)
+
 data class OwnGoodsReceiptDetail(
     val id: String,
     val purchaseOrderId: String,
@@ -341,7 +353,8 @@ data class OwnGoodsReceiptDetail(
     val status: String,
     val items: List<OwnGoodsReceiptLine>,
     val inventoryProvenanceSummary: OwnGoodsReceiptInventoryProvenanceSummary =
-        OwnGoodsReceiptInventoryProvenanceSummary()
+        OwnGoodsReceiptInventoryProvenanceSummary(),
+    val auditEvents: List<OwnGoodsReceiptAuditEvent> = emptyList()
 )
 
 data class OwnGoodsReceiptInventoryProvenanceSummary(
