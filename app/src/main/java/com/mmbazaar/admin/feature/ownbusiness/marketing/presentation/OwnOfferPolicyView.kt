@@ -448,51 +448,51 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
         append("\\n").append(context.getString(R.string.own_marketing_retention_preview_only_note))
     }
 
-    private fun localizedRetentionPolicyStatus(value: String): String = context.getString(when (value) {
-        "draft" -> R.string.own_marketing_retention_status_draft
-        "in_review" -> R.string.own_marketing_retention_status_in_review
-        "approved" -> R.string.own_marketing_retention_status_approved
-        "rejected" -> R.string.own_marketing_retention_status_rejected
-        "archived" -> R.string.own_marketing_retention_status_archived
-        else -> return value
-    })
+    private fun localizedRetentionPolicyStatus(value: String): String = when (value) {
+        "draft" -> context.getString(R.string.own_marketing_retention_status_draft)
+        "in_review" -> context.getString(R.string.own_marketing_retention_status_in_review)
+        "approved" -> context.getString(R.string.own_marketing_retention_status_approved)
+        "rejected" -> context.getString(R.string.own_marketing_retention_status_rejected)
+        "archived" -> context.getString(R.string.own_marketing_retention_status_archived)
+        else -> value
+    }
 
-    private fun localizedRetentionChannel(value: String): String = context.getString(when (value) {
-        "email" -> R.string.own_marketing_retention_channel_email
-        "sms" -> R.string.own_marketing_retention_channel_sms
-        "whatsapp" -> R.string.own_marketing_retention_channel_whatsapp
-        "push" -> R.string.own_marketing_retention_channel_push
-        else -> return value
-    })
+    private fun localizedRetentionChannel(value: String): String = when (value) {
+        "email" -> context.getString(R.string.own_marketing_retention_channel_email)
+        "sms" -> context.getString(R.string.own_marketing_retention_channel_sms)
+        "whatsapp" -> context.getString(R.string.own_marketing_retention_channel_whatsapp)
+        "push" -> context.getString(R.string.own_marketing_retention_channel_push)
+        else -> value
+    }
 
-    private fun localizedRetentionAction(value: String): String = context.getString(when (value) {
-        "submit" -> R.string.own_marketing_retention_action_submit
-        "approve" -> R.string.own_marketing_retention_action_approve
-        "reject" -> R.string.own_marketing_retention_action_reject
-        "archive" -> R.string.own_marketing_retention_action_archive
-        else -> return value
-    })
+    private fun localizedRetentionAction(value: String): String = when (value) {
+        "submit" -> context.getString(R.string.own_marketing_retention_action_submit)
+        "approve" -> context.getString(R.string.own_marketing_retention_action_approve)
+        "reject" -> context.getString(R.string.own_marketing_retention_action_reject)
+        "archive" -> context.getString(R.string.own_marketing_retention_action_archive)
+        else -> value
+    }
 
-    private fun localizedRetentionEvent(value: String): String = context.getString(when (value) {
-        "created" -> R.string.own_marketing_retention_event_created
-        "updated" -> R.string.own_marketing_retention_event_updated
-        "submit" -> R.string.own_marketing_retention_action_submit
-        "approve" -> R.string.own_marketing_retention_action_approve
-        "reject" -> R.string.own_marketing_retention_action_reject
-        "archive" -> R.string.own_marketing_retention_action_archive
-        else -> return value
-    })
+    private fun localizedRetentionEvent(value: String): String = when (value) {
+        "created" -> context.getString(R.string.own_marketing_retention_event_created)
+        "updated" -> context.getString(R.string.own_marketing_retention_event_updated)
+        "submit" -> context.getString(R.string.own_marketing_retention_action_submit)
+        "approve" -> context.getString(R.string.own_marketing_retention_action_approve)
+        "reject" -> context.getString(R.string.own_marketing_retention_action_reject)
+        "archive" -> context.getString(R.string.own_marketing_retention_action_archive)
+        else -> value
+    }
 
-    private fun localizedRetentionOrderStatus(value: String): String = context.getString(when (value) {
-        "pending" -> R.string.own_marketing_retention_order_pending
-        "confirmed" -> R.string.own_marketing_retention_order_confirmed
-        "processing" -> R.string.own_marketing_retention_order_processing
-        "packed" -> R.string.own_marketing_retention_order_packed
-        "dispatched" -> R.string.own_marketing_retention_order_dispatched
-        "delivered" -> R.string.own_marketing_retention_order_delivered
-        "cancelled" -> R.string.own_marketing_retention_order_cancelled
-        else -> return value
-    })
+    private fun localizedRetentionOrderStatus(value: String): String = when (value) {
+        "pending" -> context.getString(R.string.own_marketing_retention_order_pending)
+        "confirmed" -> context.getString(R.string.own_marketing_retention_order_confirmed)
+        "processing" -> context.getString(R.string.own_marketing_retention_order_processing)
+        "packed" -> context.getString(R.string.own_marketing_retention_order_packed)
+        "dispatched" -> context.getString(R.string.own_marketing_retention_order_dispatched)
+        "delivered" -> context.getString(R.string.own_marketing_retention_order_delivered)
+        "cancelled" -> context.getString(R.string.own_marketing_retention_order_cancelled)
+        else -> value
+    }
 
     private fun localizedRetentionPreviewReason(value: String): String = when (value) {
         "eligible_preview_only" -> context.getString(R.string.own_marketing_retention_reason_eligible)
