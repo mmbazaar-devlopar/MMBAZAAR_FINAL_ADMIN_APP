@@ -3788,4 +3788,40 @@ Reason: %4$s</string>
     <string name="own_marketing_followup_reason_invalid_activity">The latest order progress timestamp is invalid.</string>
     <string name="own_marketing_followup_reason_minimum_days">The approved inactivity threshold has not elapsed.</string>
 
+    <string name="route_own_stocktake">Physical Stocktake</string>
+    <string name="own_stocktake_title">Physical Stocktake</string>
+    <string name="own_stocktake_description">Expected stock is hidden from counters. Variances require an independent recount and investigation.</string>
+    <string name="own_stocktake_new">New stocktake</string>
+    <string name="own_stocktake_purpose">Stocktake purpose / reason</string>
+    <string name="own_stocktake_start">Start stocktake</string>
+    <string name="own_stocktake_load_bins">Refresh active bins</string>
+    <string name="own_stocktake_open_existing">Open an existing session</string>
+    <string name="own_stocktake_session_id">Stocktake session ID</string>
+    <string name="own_stocktake_open">Open session</string>
+    <string name="own_stocktake_queue">Count and approval queue</string>
+    <string name="own_stocktake_empty">No stocktake session is open.</string>
+    <string name="own_stocktake_status">Status: %1$s • %2$d products</string>
+    <string name="own_stocktake_workflow">Workflow: %1$s</string>
+    <string name="own_stocktake_first_count">First count: %1$d</string>
+    <string name="own_stocktake_recount">Recount: %1$d</string>
+    <string name="own_stocktake_final_count">Investigated final count: %1$d</string>
+    <string name="own_stocktake_approved_count">Approved: %1$d</string>
+    <string name="own_stocktake_busy">Working…</string>
+    <string name="own_stocktake_submit_blind">Submit blind count</string>
+    <string name="own_stocktake_submit_recount">Submit independent recount</string>
+    <string name="own_stocktake_investigate">Resolve investigation</string>
+    <string name="own_stocktake_approve">Approve count</string>
+    <string name="own_stocktake_apply">Apply approved variance</string>
+    <string name="own_stocktake_quantity_hint">Counted quantity (zero or greater)</string>
+    <string name="own_stocktake_investigation_quantity">Investigation final quantity</string>
+    <string name="own_stocktake_investigation_reason">Investigation reason (10–1000 characters)</string>
+    <string name="own_stocktake_approval_reason">Approval reason (10–1000 characters)</string>
+    <string name="own_stocktake_invalid_quantity">Enter a valid non-negative quantity.</string>
+    <string name="own_stocktake_invalid_reason">Enter a reason between 10 and 1000 characters.</string>
+    <string name="own_stocktake_cancel">Cancel</string>
+    <string name="own_stocktake_submit">Submit</string>
+    <string name="own_stocktake_resolve">Resolve</string>
+    <string name="own_stocktake_bin_required">Select an active bin first.</string>
+    <string name="own_stocktake_start_validation">Select an active bin and enter a reason between 3 and 500 characters.</string>
+
 </resources>
