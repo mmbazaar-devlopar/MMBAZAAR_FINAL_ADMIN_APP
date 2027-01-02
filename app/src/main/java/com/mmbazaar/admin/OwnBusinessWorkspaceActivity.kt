@@ -821,7 +821,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun onLoadBinTransferReconciliation() = inventoryController.loadBinTransferReconciliation()
             override fun onLoadOrderStockReconciliation() = inventoryController.loadOrderStockReconciliation()
             override fun onLoadMoreOrderStockReconciliation() = inventoryController.loadMoreOrderStockReconciliation()
-            override fun onOpenOrderDetail(orderId: String) = showOrderDetail(orderId)
+            override fun onOpenOrderDetail(orderId: String, productId: String) = showOrderDetail(orderId, productId)
             override fun onLoadOrderStockConsumptionReconciliation() = inventoryController.loadOrderStockConsumptionReconciliation()
             override fun onLoadStocktakeApplicationReconciliation() = inventoryController.loadStocktakeApplicationReconciliation()
             override fun onExportMovements(reason: String) {
@@ -1196,7 +1196,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         orderIntakeController.loadProducts()
     }
 
-    private fun showOrderDetail(orderId: String) {
+    private fun showOrderDetail(orderId: String, focusProductId: String? = null) {
         if (!allowed(AdminAction.MANAGE_ORDERS) || orderId.isBlank()) return
         if (courierController.state.value.couriers.isEmpty()) courierController.load()
         body.removeAllViews()
@@ -1206,6 +1206,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             canManageProducts = allowed(AdminAction.MANAGE_PRODUCTS),
             canManageFinance = allowed(AdminAction.MANAGE_FINANCE),
             courierDirectory = { courierController.state.value.couriers },
+            focusProductId = focusProductId,
             actions = object : OwnOrderDetailView.Actions {
                 override fun back() = showOrders()
                 override fun reload(orderId: String) = ordersController.loadOrderDetail(orderId)
