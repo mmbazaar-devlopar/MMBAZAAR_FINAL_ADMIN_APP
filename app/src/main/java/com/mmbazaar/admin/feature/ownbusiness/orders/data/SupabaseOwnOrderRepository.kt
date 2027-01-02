@@ -26,6 +26,7 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderBinAssignmen
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockReservation
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockEvent
+import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderBinReleaseEvent
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockAvailability
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderLifecycleSnapshot
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderLifecycleEvent
@@ -3121,6 +3122,7 @@ class SupabaseOwnOrderRepository(
             reservations = mapReservations(payload.optJSONArray("reservations")),
             events = mapReservationEvents(payload.optJSONArray("events")),
             stock = mapStockAvailability(payload.optJSONArray("stock_projection"))
+            binReleaseEvents = mapBinReleaseEvents(payload.optJSONArray("bin_release_events"))
         )
     }
 
@@ -3165,6 +3167,28 @@ class SupabaseOwnOrderRepository(
                         createdAt = row.optString("created_at").trim()
                     )
                 )
+            }
+        }
+    }
+
+    private fun mapBinReleaseEvents(rows: JSONArray?): List<OwnOrderBinReleaseEvent> {
+        if (rows == null) return emptyList()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("event_id").trim()
+                val productId = row.optString("product_id").trim()
+                if (id.isBlank() || productId.isBlank()) continue
+                add(OwnOrderBinReleaseEvent(
+                    eventId = id,
+                    productId = productId,
+                    binId = row.optString("bin_id").trim(),
+                    quantity = row.optInt("quantity", 0).coerceAtLeast(0),
+                    balanceBefore = row.optInt("balance_before", 0).coerceAtLeast(0),
+                    balanceAfter = row.optInt("balance_after", 0).coerceAtLeast(0),
+                    reason = row.optString("reason").trim(),
+                    createdAt = row.optString("created_at").trim()
+                ))
             }
         }
     }
@@ -4154,6 +4178,7 @@ class SupabaseOwnOrderRepository(
             reservations = mapReservations(payload.optJSONArray("reservations")),
             events = mapReservationEvents(payload.optJSONArray("events")),
             stock = mapStockAvailability(payload.optJSONArray("stock_projection"))
+            binReleaseEvents = mapBinReleaseEvents(payload.optJSONArray("bin_release_events"))
         )
     }
 
@@ -5218,6 +5243,7 @@ class SupabaseOwnOrderRepository(
             reservations = mapReservations(payload.optJSONArray("reservations")),
             events = mapReservationEvents(payload.optJSONArray("events")),
             stock = mapStockAvailability(payload.optJSONArray("stock_projection"))
+            binReleaseEvents = mapBinReleaseEvents(payload.optJSONArray("bin_release_events"))
         )
     }
 
@@ -6251,6 +6277,7 @@ class SupabaseOwnOrderRepository(
             reservations = mapReservations(payload.optJSONArray("reservations")),
             events = mapReservationEvents(payload.optJSONArray("events")),
             stock = mapStockAvailability(payload.optJSONArray("stock_projection"))
+            binReleaseEvents = mapBinReleaseEvents(payload.optJSONArray("bin_release_events"))
         )
     }
 
