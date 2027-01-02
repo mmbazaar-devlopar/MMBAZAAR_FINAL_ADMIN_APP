@@ -11388,3 +11388,25 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Finance → Actual delivery expenses → delivery expense row → Create delivery-cost journal draft → Own Accounting open period + manually selected accounts and balanced lines → source-linked draft and evidence detail → existing review/post lifecycle.
 - **Next single task:** Continue Own Accounting source lineage with general Own expenses only after inspecting the expense lifecycle and evidence contracts; preserve expense approval/rejection state, source evidence, and avoid treating a submitted or rejected expense as a posted payment. No Supplier/Reseller app work; no build/test/check/audit/verification.
 
+## 327. Own Finance/Accounting — approved expense journal retry idempotency
+
+- **Updated at:** 2027-01-02 13:42 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Finance → Accounting / general Own expense lifecycle journal linkage.
+- **Blueprint alignment:** Expense approval and journal linkage remain separate controlled steps; only approved Own expenses may create a draft. Rejected/submitted expenses are not treated as paid or posted.
+- **Implemented in this batch:**
+  - Replaced the Own expense journal creation RPC with a source-payload-fingerprinted, transaction-locked implementation.
+  - Exact retry of the same approved expense, open period, journal date, expense/offset account pair and reason returns the original journal ID rather than creating a duplicate debit/credit entry.
+  - Changed payload replay or a legacy journal without a matching fingerprint is rejected with an instruction to open/reconcile the existing journal.
+  - Preserved the existing approval-only precondition, active expense and asset/liability offset account validation, period date containment, one-journal-per-expense link, expense status transition to `journal_created`, and append-only expense/journal events.
+  - Added an explicit `source_linked` journal event; existing read-only source projection continues to disclose expense ID, title, amount, date, lifecycle status and journal link.
+  - No expense evidence was invented or exposed; the inspected expense contract has no separate receipt/document evidence relation. No automatic payment status, cash settlement or posting was inferred.
+- **Changed files:**
+  - `supabase/migrations/20270102200000_own_expense_journal_idempotency.sql`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHA:** recorded by this batch commit.
+- **Remaining work:** General Own expense source linking now has retry-safe draft creation; any future evidence attachments need an explicit canonical private evidence contract. Journal account mapping remains a Finance decision.
+- **Blockers / approvals:** No blocker for idempotent approved-expense journal creation. No canonical expense receipt/document evidence relation was found in the inspected domain and lifecycle projection. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Finance → expense lifecycle detail → submit → independent review/approve → select open period and active expense/offset accounts → Create draft journal → idempotent expense journal RPC → expense and journal audit timelines → submit/review/post lifecycle.
+- **Next single task:** Review the current Own Accounting governance gaps for period-close and source reconciliation, then implement only the next explicitly supported period-close control; preserve existing lock/reopen maker-checker rules and do not create automatic postings. No Supplier/Reseller app work; no build/test/check/audit/verification.
+
