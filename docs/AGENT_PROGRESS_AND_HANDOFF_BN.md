@@ -12493,3 +12493,33 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Inventory reconciliation → refresh failure → prior snapshot retained with stale warning and original timestamp → retry or cancel selected evidence lookup.
 - **Next single task:** Add a request-generation guard to prevent a stale failed refresh response from changing the retained snapshot or pending lookup state after a newer retry has started; no build/test/check.
 
+
+## 366. Own Inventory — GRN accepted quantity to purchase ledger and destination Bin reconciliation
+
+- **Updated at:** 2027-01-02 13:59 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Purchases & Inventory / GRN → purchase ledger → Bin allocation provenance.
+- **Blueprint alignment:** Master Blueprint Own Procurement, Goods Receiving and Inventory movement coverage; Progress §87.3 and existing GRN reconciliation migration.
+- **Implemented in this batch:**
+  - Integrated the existing Own GRN reconciliation RPC into the Inventory repository, typed domain contract and controller.
+  - Added bounded 200-row paging with a server-provided mismatch count and has-more flag; pagination appends rows and refresh resets the snapshot.
+  - Added an Inventory workbench section showing accepted GRN lines, missing purchase ledger rows, purchase quantity mismatches, missing destination-bin allocations and bin quantity mismatches.
+  - Preserved receipt-item, GRN, purchase order, product and destination-bin identity; the view is read-only and does not create or change stock.
+  - Added Bengali and English loading/error/summary/row/exception labels.
+- **Backend migration:** supabase/migrations/20270102410000_own_grn_purchase_bin_reconciliation_pagination.sql extends the existing 20270102390000 reconciliation RPC response with mismatch_line_count and has_more. The original reconciliation logic and ownership remain authoritative.
+- **Changed files:**
+  - supabase/migrations/20270102410000_own_grn_purchase_bin_reconciliation_pagination.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/domain/OwnInventoryModels.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Feature boundary:** Own Inventory reads the existing Own Purchase/GRN ledger and private Own bin allocation event projection; no direct write access or purchase/warehouse mutation was added.
+- **Remaining work:** The GRN workbench reports source mismatches only; it does not repair purchase entries, bin allocations or receiving records. Finance valuation policy remains separate.
+- **Blockers / approvals:** No new blocker. No landed-cost or inventory valuation calculation was introduced.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Current active Business:** OWN BUSINESS ONLY. Supplier/Reseller work remains locked until the Own completion gate is met.
+- **Next single task:** Continue the Section 101.3 retrofit-first queue with the next dependency-ready incomplete Own Business Blueprint feature; source-read existing schema/RLS/RPC/repository/UI first and do not create duplicate functionality.
