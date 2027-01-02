@@ -1038,6 +1038,7 @@
     <string name="own_order_detail_bin_release_event">ইভেন্ট %1$s • বিন %2$s • গুদাম %3$s • পরিমাণ %4$d • ব্যালেন্স %5$d → %6$d • %7$s</string>
     <string name="own_order_detail_bin_release_bin_id">বিন আইডি: %1$s</string>
     <string name="own_order_detail_event_reason">কারণ: %1$s</string>
+    <string name="own_order_detail_refresh_inventory_reconciliation">ইনভেন্টরিতে ফিরে সমন্বয় হালনাগাদ করুন</string>
     <string name="own_order_detail_stock_focus_product">নির্বাচিত পণ্যের স্টক প্রমাণ দেখানো হচ্ছে: %1$s</string>
     <string name="own_order_detail_section_stock_reservation">স্টক সংরক্ষণ ও প্রাপ্যতা</string>
     <string name="own_order_detail_section_fulfilment">পণ্য বাছাই, প্যাকিং ও মান নিয়ন্ত্রণ</string>
