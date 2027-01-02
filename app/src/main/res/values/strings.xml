@@ -3920,6 +3920,7 @@ Reason: %4$s</string>
     <string name="own_inventory_order_stock_cancel_resume">Stay on Inventory (cancel auto-open)</string>
     <string name="own_inventory_order_stock_resume_missing">The selected order/product evidence row was not found in the refreshed reconciliation.</string>
     <string name="own_inventory_order_stock_load_more">Load more order/product rows</string>
+    <string name="own_inventory_order_stock_freshness">Snapshot received in app at %1$s</string>
     <string name="own_inventory_order_stock_detail_context">Own inventory reconciliation snapshot • Loaded at %1$s • Reserved %2$d • Reservation events %3$d • Aggregate adjustment %4$d • Bin releases %5$d • Unmatched %6$d • Over-consumed %7$d • Adjustment delta %8$d • Bin delta %9$d</string>
     <string name="own_inventory_order_stock_open_order">Open order stock evidence</string>
 
