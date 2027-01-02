@@ -280,7 +280,7 @@ class OwnStatementImportView(
 
     private fun renderImport(imported: OwnStatementImport?) {
         val fingerprint = imported?.let { item ->
-            item.importId + item.rows.joinToString(separator = "|") { row -> row.rowId + ":" + row.matchStatus + ":" + row.candidateRemainingAmount + ":" + row.settlementStatus + ":" + row.settlementAllocatedAmount }
+            item.importId + item.aging.hashCode() + item.rows.joinToString(separator = "|") { row -> row.rowId + ":" + row.matchStatus + ":" + row.candidateRemainingAmount + ":" + row.settlementStatus + ":" + row.settlementAllocatedAmount }
         }
         if (fingerprint == renderedImportFingerprint) return
         renderedImportFingerprint = fingerprint
@@ -303,6 +303,30 @@ class OwnStatementImportView(
                 setStroke(dp(1), AdminDesignTokens.light.border)
             }
         }, spaced())
+        imported.aging?.let { aging ->
+            val agingCard = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(14), dp(12), dp(14), dp(12))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.WHITE)
+                    cornerRadius = dp(14).toFloat()
+                    setStroke(dp(1), AdminDesignTokens.light.border)
+                }
+            }
+            agingCard.addView(text(
+                context.getString(R.string.own_statement_ui_aging_summary, aging.pendingCount, money.format(aging.pendingAmount), aging.oldestPendingAgeDays),
+                13f, if (aging.pendingCount > 0) AdminDesignTokens.Status.warning else INK, true
+            ))
+            agingCard.addView(text(
+                context.getString(R.string.own_statement_ui_aging_status_counts, aging.candidateCount, aging.unmatchedCount, aging.ambiguousCount, aging.amountVarianceCount, aging.duplicateCollisionCount),
+                11f, MUTED
+            ))
+            agingCard.addView(text(
+                context.getString(R.string.own_statement_ui_aging_buckets, aging.age0To1DaysCount, aging.age2To7DaysCount, aging.age8To30DaysCount, aging.age31PlusDaysCount),
+                11f, MUTED
+            ))
+            rows.addView(agingCard, spaced())
+        }
         latestImport = imported
         selectedAllocations.clear()
         imported.rows.forEach { row ->
