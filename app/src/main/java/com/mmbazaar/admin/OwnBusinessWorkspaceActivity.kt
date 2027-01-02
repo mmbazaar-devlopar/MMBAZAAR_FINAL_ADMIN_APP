@@ -43,6 +43,7 @@ import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnOfferPolicyDra
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnReferralAttributionDraft
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCustomerContactVerificationDraft
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnRepeatPurchaseReminderDraft
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnStaleOrderFollowupDraft
 import com.mmbazaar.admin.feature.ownbusiness.marketing.presentation.OwnOfferPolicyController
 import com.mmbazaar.admin.feature.ownbusiness.marketing.presentation.OwnOfferPolicyView
 import com.mmbazaar.admin.integration.ownbusiness.cost.OwnCouponMarginEstimator
@@ -1558,6 +1559,16 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 offerPolicyController.transitionRepeatPurchasePolicy(action, reason)
             override fun previewRepeatPurchaseReminder(policyId: String, customerKey: String, channel: String) =
                 offerPolicyController.previewRepeatPurchaseReminder(policyId, customerKey, channel)
+            override fun reloadStaleOrderFollowupPolicies() = offerPolicyController.loadStaleOrderFollowupPolicies()
+            override fun selectStaleOrderFollowupPolicy(policyId: String) =
+                offerPolicyController.selectStaleOrderFollowupPolicy(policyId)
+            override fun saveStaleOrderFollowupPolicy(
+                policyId: String?, expectedVersion: Long?, draft: OwnStaleOrderFollowupDraft
+            ) = offerPolicyController.saveStaleOrderFollowupPolicy(policyId, expectedVersion, draft)
+            override fun transitionStaleOrderFollowupPolicy(action: String, reason: String) =
+                offerPolicyController.transitionStaleOrderFollowupPolicy(action, reason)
+            override fun previewStaleOrderFollowup(policyId: String, customerKey: String, channel: String) =
+                offerPolicyController.previewStaleOrderFollowup(policyId, customerKey, channel)
             override fun clearSelection() = offerPolicyController.clearSelection()
         })
         view.attachOfferPolicySection(policyView)
