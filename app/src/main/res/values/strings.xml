@@ -3521,6 +3521,9 @@ Actor: %4$s</string>
     <string name="settings_definition_own_pricing_discount_validation">Feature-owned validation contract is not registered yet.</string>
     <string name="settings_definition_own_payments_providers_validation">Feature-owned validation contract is not registered yet.</string>
     <string name="settings_definition_own_workflow_approval_validation">Feature-owned validation contract is not registered yet.</string>
+    <string name="settings_definition_own_workflow_automation_name">Automation rules</string>
+    <string name="settings_definition_own_workflow_automation_description">Event-driven action allowlist and failure handling.</string>
+    <string name="settings_definition_own_workflow_automation_validation">Needs approved trigger, action allowlist, retry and failure policy.</string>
     <string name="settings_definition_supplier_profile_access_validation">Feature-owned validation contract is not registered yet.</string>
     <string name="settings_definition_supplier_sources_api_validation">Feature-owned validation contract is not registered yet.</string>
     <string name="settings_definition_supplier_pricing_rules_validation">Feature-owned validation contract is not registered yet.</string>
