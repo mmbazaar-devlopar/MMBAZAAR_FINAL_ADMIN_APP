@@ -105,7 +105,40 @@ object OwnInventoryProjection {
     }
 }
 
-interface OwnInventoryRepository {
+enum class OwnStocktakeLineStatus { PENDING, RECOUNT, INVESTIGATION, APPROVAL, APPROVED, APPLIED }
+
+data class OwnStocktakeLine(
+    val id: String,
+    val productId: String,
+    val productTitle: String,
+    val status: OwnStocktakeLineStatus,
+    val firstCount: Int?,
+    val recount: Int?,
+    val finalCount: Int?,
+    val approvedCount: Int?
+)
+
+data class OwnStocktakeSession(
+    val id: String,
+    val binId: String,
+    val status: String,
+    val purpose: String,
+    val lines: List<OwnStocktakeLine>
+)
+
+data class OwnStocktakeStartResult(val sessionId: String, val lineCount: Int)
+
+interface OwnStocktakeRepository {
+    suspend fun startStocktake(binId: String, purpose: String): OwnStocktakeStartResult
+    suspend fun fetchStocktake(sessionId: String): OwnStocktakeSession
+    suspend fun submitBlindCount(lineId: String, quantity: Int)
+    suspend fun submitIndependentRecount(lineId: String, quantity: Int)
+    suspend fun resolveInvestigation(lineId: String, finalQuantity: Int, reason: String)
+    suspend fun approveStocktakeLine(lineId: String, reason: String)
+    suspend fun applyStocktakeLine(lineId: String)
+}
+
+interface OwnInventoryRepository : OwnStocktakeRepository {
     suspend fun fetchReconciliation(): OwnInventoryReconciliation
     suspend fun fetchActiveBins(): List<OwnActiveBinOption>
     suspend fun fetchSnapshot(): OwnInventorySnapshot
