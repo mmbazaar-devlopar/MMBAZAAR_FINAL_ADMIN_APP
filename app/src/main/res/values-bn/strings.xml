@@ -784,7 +784,7 @@
     <string name="own_order_detail_delivery_attempt">Delivery attempt / POD রেকর্ড করুন</string>
     <string name="own_order_detail_return_to_origin">Shipment Return-to-origin হিসেবে চিহ্নিত। এটি Delivered নয় এবং order lifecycle Dispatched-এই রয়েছে।</string>
     <string name="own_order_detail_no_consumed_stock">এই অর্ডারের জন্য traceable consumed-stock adjustment পাওয়া যায়নি।</string>
-    <string name="own_order_detail_stock_recovery_blocked">বর্তমান shipment/order state-এ এই stock recovery path অনুমোদিত নয়।</string>
+    <string name="own_order_detail_stock_recovery_blocked">বর্তমান চালান বা অর্ডারের অবস্থায় এই স্টক পুনরুদ্ধারের পথ অনুমোদিত নয়।</string>
     <string name="own_order_detail_create_return">Customer return intake তৈরি করুন</string>
     <string name="own_order_detail_record_return_qc">Return line-এর QC রেকর্ড করুন</string>
     <string name="own_order_detail_record_collection">বাস্তবে পাওয়া customer payment রেকর্ড করুন</string>
@@ -793,11 +793,11 @@
     <string name="own_order_detail_refund_record">বাস্তবে দেওয়া refund রেকর্ড করুন</string>
     <string name="own_order_detail_refund_line_format">Refund %1$s • %2$s / %3$s • %4$s\nReference: %5$s</string>
     <string name="own_order_detail_finance_error">Finance reconciliation: %1$s</string>
-    <string name="own_order_detail_stock_reservation">Stock reservation তৈরি করুন</string>
+    <string name="own_order_detail_stock_reservation">স্টক সংরক্ষণ তৈরি করুন</string>
     <string name="own_order_detail_reservation_title">নিজস্ব স্টক রিজার্ভেশন</string>
-    <string name="own_order_detail_reservation_message">Own product quantity-এর জন্য ৩০ মিনিটের stock reservation তৈরি হবে। এখনই on-hand stock কমবে না।</string>
+    <string name="own_order_detail_reservation_message">নিজস্ব পণ্যের পরিমাণের জন্য ৩০ মিনিটের স্টক সংরক্ষণ তৈরি হবে। এতে হাতে থাকা স্টক এখনই কমবে না।</string>
     <string name="own_order_detail_release_reservation">সক্রিয় reservation মুক্ত করুন</string>
-    <string name="own_order_detail_consume_reservation">Reserved stock ব্যবহার করুন</string>
+    <string name="own_order_detail_consume_reservation">সংরক্ষিত স্টক ব্যবহার করুন</string>
     <string name="own_order_detail_confirm_deduction">স্টক কর্তন নিশ্চিত করুন</string>
     <string name="own_order_detail_deduction_message">Unexpired reservation অনুযায়ী Own on-hand stock কমবে এবং inventory adjustment ledger entry তৈরি হবে। এটি destructive operation।</string>
     <string name="own_order_detail_cancel_order">অর্ডার বাতিল করুন</string>
@@ -988,7 +988,7 @@
     <string name="own_order_detail_line_total">লাইন মোট</string>
     <string name="own_order_detail_reserved">সংরক্ষিত</string>
     <string name="own_order_detail_available">ব্যবহারযোগ্য</string>
-    <string name="own_order_detail_reservation_status">Reservation status</string>
+    <string name="own_order_detail_reservation_status">সংরক্ষণের অবস্থা</string>
     <string name="own_order_detail_expiry">মেয়াদ শেষ</string>
     <string name="own_order_detail_created">তৈরি</string>
     <string name="own_order_detail_carrier_contact_label">Carrier contact</string>
@@ -1177,7 +1177,7 @@
     <string name="own_order_detail_accepted_item_quantity_hint">%1$s • অনুমোদিত পরিমাণ</string>
     <string name="own_order_detail_rejected_item_quantity_hint">বাতিল পরিমাণ (ফেরত %1$d)</string>
     <string name="own_order_detail_quantity_multiplication">× %1$d</string>
-    <string name="own_order_detail_stock_on_hand">হাতে: %1$d</string>
+    <string name="own_order_detail_stock_on_hand">হাতে থাকা স্টক: %1$d</string>
     <string name="own_order_detail_consumed_quantity">ব্যবহৃত %1$d</string>
     <string name="own_order_detail_lifecycle_event_format">%1$s → %2$s • সংস্করণ %3$d</string>
     <string name="own_order_detail_event_actor_suffix"> • কার্যসম্পাদনকারী …%1$s</string>
@@ -2778,10 +2778,10 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_grn_destination_title">PO destination Bin নির্বাচন</string>
     <string name="own_procurement_ui_grn_destination_no_active_bins">Purchase Order-এর destination warehouse-এ কোনো সক্রিয় Bin নেই। Stock গ্রহণের আগে Bin তৈরি বা পুনরায় সক্রিয় করুন।</string>
     <string name="own_procurement_ui_grn_destination_required">Purchase Order-এর destination warehouse-এর সক্রিয় Bin নির্বাচন করুন।</string>
-    <string name="own_order_detail_bin_required">Reserved stock consume করার আগে প্রতিটি পণ্যের জন্য সক্রিয় Bin নির্বাচন করুন।</string>
-    <string name="own_order_detail_bin_consume_notice">প্রতিটি পণ্যের সম্পূর্ণ reserved quantity নির্দিষ্ট সক্রিয় Bin থেকে release করতে হবে। এই কাজ aggregate stock ও bin ledger একই transaction-এ আপডেট করে।</string>
-    <string name="own_order_detail_bin_product_quantity">%1$s • reserved quantity: %2$d</string>
-    <string name="own_order_detail_bin_select">Source Bin নির্বাচন করুন</string>
+    <string name="own_order_detail_bin_required">সংরক্ষিত স্টক ব্যবহার করার আগে প্রতিটি পণ্যের জন্য সক্রিয় বিন নির্বাচন করুন।</string>
+    <string name="own_order_detail_bin_consume_notice">প্রতিটি পণ্যের সম্পূর্ণ সংরক্ষিত পরিমাণ নির্দিষ্ট সক্রিয় বিন থেকে ছাড় করতে হবে। এই কাজ একই লেনদেনে মোট স্টক ও বিন লেজার আপডেট করে।</string>
+    <string name="own_order_detail_bin_product_quantity">%1$s • সংরক্ষিত পরিমাণ: %2$d</string>
+    <string name="own_order_detail_bin_select">উৎস বিন নির্বাচন করুন</string>
     <string name="own_order_detail_dispatch_requires_bin_consumption">Dispatch-এর আগে প্রতিটি reserved পণ্যের bin-aware stock consumption সম্পন্ন করুন। Bin history ছাড়া পুরোনো stock consumption হলে manual reconciliation প্রয়োজন।</string>
     <string name="own_order_detail_recovery_bin_select">গৃহীত পণ্যের গন্তব্য বিন নির্বাচন করুন</string>
     <string name="own_order_detail_recovery_bin_no_active">কোনো সক্রিয় বিন নেই। বিন সক্রিয় না করা পর্যন্ত গৃহীত পণ্য গ্রহণ করা যাবে না।</string>
