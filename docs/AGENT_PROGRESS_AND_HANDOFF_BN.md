@@ -10959,3 +10959,35 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
 - **Next single task:** Continue the Master Blueprint localization and UI completion work by identifying the next incomplete Own Business feature from the current progress handoff, then implement one coherent feature slice and update the handoff before proceeding.
 
+## 108. Own repeat-purchase reminder policy and eligibility preview hardening
+
+- **Updated at:** 2027-01-02 08:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E12 Marketing & Growth → Repeat-purchase reminder eligibility (Blueprint §18.6)
+- **Implemented:**
+  - The existing read-only preview migration and Own-only policy workflow were present in the current source; this batch preserved their server-side eligibility, consent and frequency-cap logic.
+  - Removed implicit 30-day minimum interval, 30-day frequency window and 2-message cap defaults from new reminder policy drafts. New policies now require an operator to explicitly enter all three bounded values.
+  - New reminder policies no longer preselect email/SMS. The editor requires at least one explicitly selected channel; the preview channel picker starts at a prompt and requires explicit channel selection.
+  - Added bilingual English/Bengali resources for reminder policy list/detail/editor, policy status/actions, preview summary, latest consent, channel labels and known eligibility reasons.
+  - Preview status/order status/channel/consent and policy event codes are rendered through localized mappings. Operator-entered policy names/reasons and customer identity references remain unchanged.
+  - Preserved approved-policy requirement, delivered and fully reconciled latest Own order qualification, latest channel consent, shared customer-visible message frequency cap, no-enqueue/no-send preview-only semantics and independent Finance approval.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/marketing/presentation/OwnOfferPolicyView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Reminder UI explicit channel selection: 5f2f2a7049c6af1016426f8da5b2e43789f62835
+  - Reminder list/detail localization: 6ae75f719c5f6c0a42c495d9837b404b05702ab1
+  - Policy editor defaults and localization: 2f141723ada7ea94649584e0f0b65b64268d63a4
+  - Preview/action localization: ef94693a0ddf9463dc9e1213b98d707b6099a62c
+  - Unknown-code fallback correction: eb02fda6ec9e6447721aea246ba3ec511c2316b1
+  - Preview line-break correction: c7f08c2892dbdd62712eb328459802e5f958463d
+  - English resources: d18903057d9f5004c0d22d8db5e49cb9f51ab841
+  - Bengali resources: 95c16bb3cb70ddaa26aa26a90319522ce4181fa5
+  - Progress/handoff: recorded by this documentation commit.
+- **Known limitations:** The existing reminder policy/preview migration 20270101970000_own_repeat_purchase_reminder_preview.sql is written but not applied. The preview does not queue/send; actual delivery remains owned by the separately consent-gated support notification outbox/worker. Frequency count intentionally includes all customer-visible support notifications in the selected channel.
+- **Blockers / approvals:** No interval, frequency cap or allowed-channel default was inferred. No message execution or contact policy was activated.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
+- **Next single task:** Inspect whether an authorized Own abandoned-cart/order-follow-up source and latest opt-out/consent contract already exist. If no canonical cart or follow-up source exists, do not invent one; choose the next implementable Blueprint P0/P1 Own Business feature instead.
+
