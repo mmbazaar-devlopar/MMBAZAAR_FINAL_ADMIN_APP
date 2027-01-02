@@ -11823,3 +11823,32 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Inventory → Physical Stocktake → immutable event timeline → authorized actor-name projection → localized fallback for unavailable staff mapping.
 - **Next single task:** Add inventory valuation baseline coverage and missing-cost exception visibility only, without calculating monetary valuation or COGS until Finance policy is approved. No build/test/check.
 
+
+## 344. Own Finance — approved inventory cost-baseline coverage and exception read model
+
+- **Updated at:** 2027-01-02 18:06 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Finance & Inventory / cost-baseline coverage controls.
+- **Implemented in this batch:**
+  - Added a Finance-authorized, read-only coverage RPC across Own-owned products and approved cost baselines.
+  - Reports total product count, covered count, missing approved baseline count and current-stock-versus-approved-snapshot mismatch count.
+  - Returns paginated product exceptions with current stock, baseline quantity and valuation date only; it deliberately excludes monetary value aggregation, inventory valuation and COGS.
+  - Added typed domain/repository mapping, controller loading and pagination state, and a coverage section in the existing Own Inventory Cost Baseline full-page destination.
+  - Added Bengali and English labels for coverage summary and missing/mismatch/covered states.
+- **Changed files:**
+  - supabase/migrations/20270102340000_own_inventory_cost_baseline_coverage_read_model.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/costbaseline/domain/OwnInventoryCostBaselineContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/costbaseline/data/SupabaseOwnInventoryCostBaselineRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/costbaseline/presentation/OwnInventoryCostBaselineController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/costbaseline/presentation/OwnInventoryCostBaselineView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 8f75a87b77a9244828d75170c6a0f9f0da32cbaf; bc8cd6427ac110cbe0365d5344fd5211ce40d1c5; aa23443ebd80ac34f4e759fdc41922a833338bb6; e6c7cbb1af25ae44fdd168d6fa1c173e032c8395; 9d59fe8b699b390b01f79789a8d4c46459f307e1; 795d377d5d14844c8c930bac848e409addbc1e41; 21e5fbb8237fd648d3913c8381da4893a2fd4f53.
+- **Remaining work:** Coverage summary is limited to the current Own product and approved-baseline snapshot contracts. It does not calculate or post monetary valuation/COGS. Migrations remain unapplied.
+- **Blockers / approvals:** Finance must explicitly approve a valuation method, effective-date treatment, returns/landed-cost policy, rounding and currency policy before monetary inventory valuation or COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Finance → Inventory Cost Baseline → approved coverage summary → missing baseline / quantity mismatch product rows → existing baseline create/submit/review workflow remains separate.
+- **Next single task:** Review the Master Blueprint P1 inventory/finance reconciliation queue after stocktake and baseline coverage, then implement the next missing source-backed reconciliation only; do not invent a valuation policy or run build/test/check.
+
