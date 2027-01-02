@@ -96,6 +96,7 @@ declare
   v_shipment own_business.supplier_replacement_shipments%rowtype;
   v_return own_business.supplier_return_cases%rowtype;
   v_source_grn_item own_business.goods_receipt_items%rowtype;
+  v_po own_business.purchase_orders%rowtype;
   v_receipt_id uuid;
   v_receipt_item_id uuid;
   v_grn_no text:='GRN-'||to_char(clock_timestamp() at time zone 'UTC','YYYYMMDD')||'-'||upper(substr(replace(gen_random_uuid()::text,'-',''),1,8));
@@ -141,6 +142,13 @@ begin
   if not found then raise exception 'Original source GRN line not found' using errcode='P0002'; end if;
   if v_source_grn_item.purchase_order_item_id is null then
     raise exception 'Original source GRN line has no PO item lineage' using errcode='55000';
+  end if;
+  select * into v_po from own_business.purchase_orders
+  where id=v_shipment.purchase_order_id for share;
+  if not found or v_po.warehouse_id is distinct from v_shipment.warehouse_id
+     or coalesce(jsonb_typeof(v_po.delivery_address_snapshot),'null')<>'object' then
+    raise exception 'Source PO has no valid destination warehouse snapshot for stock posting'
+      using errcode='55000';
   end if;
   perform 1
   from own_business.warehouse_locations l
