@@ -1027,6 +1027,8 @@
     <string name="own_order_detail_section_financial_summary">Financial summary</string>
     <string name="own_order_detail_section_cancellation_recovery">Cancellation recovery</string>
     <string name="own_order_detail_section_order_lifecycle">Order lifecycle</string>
+    <string name="own_order_detail_reservation_item_reference">Order item ID: %1$s</string>
+    <string name="own_order_detail_event_id_reference">Reservation event: %1$s</string>
     <string name="own_order_detail_stock_focus_product">Stock evidence filtered to product: %1$s</string>
     <string name="own_order_detail_section_stock_reservation">Stock reservation and availability</string>
     <string name="own_order_detail_section_fulfilment">Picking, packing and quality control</string>
