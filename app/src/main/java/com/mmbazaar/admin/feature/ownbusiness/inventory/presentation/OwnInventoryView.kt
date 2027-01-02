@@ -41,6 +41,8 @@ class OwnInventoryView(
         fun onLoadReconciliation()
         fun onLoadReturnRecoveryReconciliation()
         fun onLoadBinTransferReconciliation()
+        fun onLoadGrnPurchaseBinReconciliation()
+        fun onLoadMoreGrnPurchaseBinReconciliation()
         fun onLoadMoreOrderStockReconciliation()
         fun onOpenOrderDetail(orderId: String, productId: String, evidenceContext: String, autoResumed: Boolean)
         fun onLoadOrderStockConsumptionReconciliation()
@@ -61,6 +63,11 @@ class OwnInventoryView(
     private val returnRecoveryRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val binTransferStatus = TextView(context)
     private val binTransferRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val grnPurchaseBinStatus = TextView(context)
+    private val grnPurchaseBinRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val grnPurchaseBinLoadMoreButton = button(context.getString(R.string.own_inventory_grn_reconciliation_load_more)) {
+        actions.onLoadMoreGrnPurchaseBinReconciliation()
+    }
     private val orderStockStatus = TextView(context)
     private val orderStockFreshness = TextView(context)
     private val orderStockRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -129,6 +136,13 @@ class OwnInventoryView(
             actions.onLoadBinTransferReconciliation()
         }, spaced())
         content.addView(binTransferRows, spaced())
+        content.addView(label(context.getString(R.string.own_inventory_grn_reconciliation_title), 20f, INK, true), spaced())
+        content.addView(grnPurchaseBinStatus, spaced())
+        content.addView(button(context.getString(R.string.own_inventory_grn_reconciliation_refresh)) {
+            actions.onLoadGrnPurchaseBinReconciliation()
+        }, spaced())
+        content.addView(grnPurchaseBinRows, spaced())
+        content.addView(grnPurchaseBinLoadMoreButton, spaced())
         content.addView(label(context.getString(R.string.own_inventory_stocktake_application_title), 20f, INK, true), spaced())
         content.addView(stocktakeApplicationStatus, spaced())
         content.addView(button(context.getString(R.string.own_inventory_stocktake_application_refresh)) {
@@ -378,6 +392,57 @@ class OwnInventoryView(
             ), 12f, if (row.balanceDifference != 0L || row.inconsistentEventCount > 0) DANGER else MUTED))
             binTransferRows.addView(card, spaced())
         }
+        grnPurchaseBinStatus.text = when {
+            state.grnPurchaseBinLoading -> context.getString(R.string.own_inventory_grn_reconciliation_loading)
+            state.grnPurchaseBinError != null -> context.getString(R.string.own_inventory_grn_reconciliation_error, state.grnPurchaseBinError)
+            state.grnPurchaseBinReconciliation == null -> context.getString(R.string.own_inventory_reconciliation_not_loaded)
+            else -> context.getString(
+                R.string.own_inventory_grn_reconciliation_summary,
+                state.grnPurchaseBinReconciliation.acceptedLineCount,
+                state.grnPurchaseBinReconciliation.mismatchLineCount,
+                state.grnPurchaseBinReconciliation.missingPurchaseLineCount,
+                state.grnPurchaseBinReconciliation.purchaseQuantityMismatchLineCount,
+                state.grnPurchaseBinReconciliation.missingBinAllocationLineCount,
+                state.grnPurchaseBinReconciliation.binAllocationQuantityMismatchLineCount,
+                state.grnPurchaseBinReconciliation.acceptedQuantityTotal,
+                state.grnPurchaseBinReconciliation.purchaseQuantityTotal,
+                state.grnPurchaseBinReconciliation.binAllocationQuantityTotal
+            )
+        }
+        grnPurchaseBinStatus.setTextColor(
+            if (state.grnPurchaseBinError != null || (state.grnPurchaseBinReconciliation?.mismatchLineCount ?: 0) > 0) DANGER else MUTED
+        )
+        grnPurchaseBinRows.removeAllViews()
+        state.grnPurchaseBinReconciliation?.rows?.forEach { row ->
+            val card = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                background = cardBackground()
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+            }
+            card.addView(label(row.productTitle, 14f, INK, true))
+            card.addView(label(context.getString(
+                R.string.own_inventory_grn_reconciliation_row,
+                row.receiptNumber, row.purchaseOrderNumber, row.receivedQuantity, row.acceptedQuantity,
+                row.purchaseQuantity?.toString() ?: "—", row.binQuantity?.toString() ?: "—"
+            ), 12f, MUTED))
+            card.addView(label(context.getString(
+                R.string.own_inventory_grn_reconciliation_bin,
+                row.destinationBinCode ?: row.destinationBinId ?: "—",
+                row.receiptItemId
+            ), 12f, MUTED))
+            val issues = buildList {
+                if (row.missingPurchase) add(context.getString(R.string.own_inventory_grn_issue_missing_purchase))
+                if (row.purchaseMismatch) add(context.getString(R.string.own_inventory_grn_issue_purchase_mismatch))
+                if (row.missingBin) add(context.getString(R.string.own_inventory_grn_issue_missing_bin))
+                if (row.binMismatch) add(context.getString(R.string.own_inventory_grn_issue_bin_mismatch))
+            }.joinToString(" • ")
+            card.addView(label(issues, 12f, DANGER))
+            grnPurchaseBinRows.addView(card, spaced())
+        }
+        grnPurchaseBinLoadMoreButton.visibility =
+            if (state.grnPurchaseBinReconciliation?.hasMore == true) View.VISIBLE else View.GONE
+        grnPurchaseBinLoadMoreButton.isEnabled = !state.grnPurchaseBinLoading
+
         orderStockStatus.text = when {
             state.orderStockReconciliationLoading -> context.getString(R.string.own_inventory_order_stock_loading)
             state.orderStockReconciliationError != null -> context.getString(R.string.own_inventory_order_stock_error, state.orderStockReconciliationError)
