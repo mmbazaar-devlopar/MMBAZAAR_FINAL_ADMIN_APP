@@ -13039,3 +13039,45 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Screen/action traceability:** Own Procurement → Supplier Payable detail → payment and credit-note reconciliations → Record supplier credit note → immutable event history + reduced outstanding → credited/open/partially-paid state; Finance permission and server-side guards remain authoritative.
 - **Next single task:** Add a read-only Own supplier discrepancy queue joining rejected GRN quantities and existing invoice three-way-match variance evidence, preserving PO/GRN/invoice line identity and exposing claim-ready evidence without creating debit notes or mutating stock/payables. No Supplier/Reseller app work; no build/test/check/verification.
+
+
+## 388. Own Procurement — read-only supplier discrepancy queue and claim evidence
+
+- **Updated at:** 2027-01-02 17:16 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Procurement / Master Blueprint §6.11 discrepancy queue and supplier claim evidence.
+- **Source-first decision:** Reused the canonical persisted `purchase_order_items`, `goods_receipts`, `goods_receipt_items`, `supplier_invoices` and `supplier_invoice_items` relationships. No inferred invoice-to-GRN link, duplicate procurement table or cross-business record was introduced.
+- **Implemented in this batch:**
+  - Added a Finance/Product-authorized read-only discrepancy RPC with bounded offset paging and total/has-more metadata.
+  - Queue includes every GRN line with rejected quantity and every supplier invoice line with a persisted three-way-match variance: missing PO line, product-link mismatch, invoice quantity above accepted GRN, PO quantity mismatch or unit-cost mismatch.
+  - Preserved vendor, PO, GRN, invoice, product and source-line identities; invoice rows include the linked GRN receipt evidence collection.
+  - Exposed received/accepted/rejected quantities, invoice/PO quantities and unit costs, inspection status, notes, sample basis and checklist evidence without customer or staff-private profile data.
+  - Added typed page/row/receipt evidence contracts, repository mapping, controller request sequencing and pagination, and a dedicated queue section in the Own Procurement page.
+  - Added direct navigation from each discrepancy row to the existing GRN or invoice detail destination.
+  - Added Bengali and English loading, empty, error/retry, summary and action labels.
+  - No debit note, supplier claim, payable adjustment, return, replacement, inventory movement or stock mutation is created by this read model.
+- **Changed files:**
+  - `supabase/migrations/20270102480000_own_supplier_discrepancy_queue.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Discrepancy RPC: `493494792472caf0059abf21c3c4fc0fa66620b2` (classification refinement: `3a2a6d89fbb14be33b8902ee67d97012783a0500`)
+  - Domain contracts: `87ca14dae6ff38b9f39887d203c27a3eb0cdd895`
+  - Repository: `738e63897904b37bc2c79e5158d94d03f3689d13` (nullable sample-basis mapping: `e56da9ad048ddd1cb22895ad40f086c99645850a`)
+  - Controller: `9dc5db97e61a0f06cd0209f41d708fb62397cca3`
+  - View: `73ed7f583d80c3b173c5d068350dbf1bfa231c54` (inspection evidence rendering: `70656f57039879bac8ce0c5f59c00de8eb9f937e`)
+  - Workspace wiring: `9eb9ce5f11f601bdaf1ed018f49ecd3a9a791ef7`
+  - English resources: `1a8ba14e3b0685d06a942ce9ef8e4ae9f3b5f406`
+  - Bengali resources: `6d41bee14fbd7ce237ceb7630ef9133431a4e694`
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** The queue is evidence-only. It does not group related rejected GRN lines into a supplier claim, track supplier response, record debit-note issuance, authorize a return, manage replacement shipment or reconcile a claim outcome to payable/stock ledgers.
+- **Blockers / approvals:** No blocker for evidence presentation. Supplier claim categories, evidence acceptance, claim amount basis, debit-note approval and return/replacement disposition need an explicit auditable workflow before financial or inventory changes.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Screen/action traceability:** Own Procurement → Supplier discrepancy queue → rejected GRN / invoice variance row → existing GRN or invoice detail → inspect source evidence; read-only only.
+- **Next single task:** Add an immutable, Finance/Product-authorized supplier claim register linked to exact discrepancy source-line IDs, with reason, evidence snapshot, supplier response and status history; keep debit-note issuance, payable changes and stock/return operations as separate later approvals. No Supplier/Reseller app work; no build/test/check/verification.
