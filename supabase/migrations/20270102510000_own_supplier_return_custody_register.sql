@@ -127,6 +127,7 @@ declare
   v_po_item own_business.purchase_order_items%rowtype;
   v_po own_business.purchase_orders%rowtype;
   v_vendor own_business.procurement_vendors%rowtype;
+  v_warehouse own_business.warehouses%rowtype;
   v_bin own_business.warehouse_locations%rowtype;
   v_existing own_business.supplier_return_cases%rowtype;
   v_return_id uuid;
@@ -149,13 +150,6 @@ begin
   if not found then raise exception 'Supplier claim not found' using errcode='P0002'; end if;
   select * into v_existing from own_business.supplier_return_cases where claim_id=p_claim_id;
   if found then
-    if v_existing.return_quantity<>p_return_quantity
-       or v_existing.custody_bin_id<>p_custody_bin_id
-       or v_existing.custody_note<>v_custody_note
-       or v_existing.reason<>v_reason then
-      raise exception 'A supplier return case already exists for this claim with different request data'
-        using errcode='23505';
-    end if;
     return v_existing.id;
   end if;
   if v_claim.status<>'accepted' or v_claim.claim_type<>'quality_rejection'
@@ -194,7 +188,7 @@ begin
     raise exception 'Select an active bin in the source PO warehouse for physical return custody'
       using errcode='22023';
   end if;
-  perform 1 from own_business.warehouses
+  select * into v_warehouse from own_business.warehouses
   where id=v_po.warehouse_id and status='active' for share;
   if not found then raise exception 'Source PO warehouse is not active' using errcode='55000'; end if;
 
@@ -208,6 +202,8 @@ begin
     v_po.warehouse_id,v_bin.id,v_custody_note,v_reason,
     v_claim.evidence_snapshot||jsonb_build_object(
       'return_quantity',p_return_quantity,'custody_warehouse_id',v_po.warehouse_id,
+      'custody_warehouse_code',v_warehouse.warehouse_code,
+      'custody_warehouse_name',v_warehouse.name,
       'custody_bin_id',v_bin.id,'custody_bin_code',v_bin.location_code,
       'custody_bin_name',v_bin.name,'custody_note',v_custody_note
     ),
