@@ -3283,6 +3283,7 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_accounting_ui_close_readiness_unavailable">Close readiness পাওয়া যায়নি। হিসাবের তথ্য রিফ্রেশ করুন।</string>
     <string name="own_accounting_ui_lock_blockers">লক করার বাধা: %1$d (জমা %2$d, অনুমোদিত %3$d)</string>
     <string name="own_accounting_ui_journal_counts">খসড়া: %1$d • প্রত্যাখ্যাত: %2$d • পোস্ট: %3$d • Reversed: %4$d</string>
+    <string name="own_accounting_ui_source_lineage_counts">উৎস সংযোগ • যুক্ত %1$d • অনুপস্থিত %2$d • অসমর্থিত %3$d</string>
     <string name="own_accounting_ui_lock_ready">Read model: পর্যালোচনাধীন কোনো বাধা নেই। Server lock RPC-ই চূড়ান্ত কর্তৃপক্ষ।</string>
     <string name="own_accounting_ui_lock_blocked">লক করার আগে জমা/অনুমোদিত জার্নাল নিষ্পত্তি করুন। খসড়া দেখানো হচ্ছে, তবে সেগুলো বর্তমান server lock blocker নয়।</string>
     <string name="own_accounting_ui_checked_at">পরীক্ষিত: %1$s</string>
