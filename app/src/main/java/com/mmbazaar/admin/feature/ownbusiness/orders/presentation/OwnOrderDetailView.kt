@@ -23,6 +23,7 @@ import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderAttachmentDo
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnLineRequest
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerReturnQcLineRequest
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnCustomerRefundApproval
+import com.mmbazaar.admin.feature.ownbusiness.finance.accounting.domain.OwnJournalSourceContext
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderStockRecoveryLineRequest
 import com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderBinAssignment
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnActiveBinOption
@@ -164,6 +165,7 @@ class OwnOrderDetailView(
         fun exportRefundApprovalAudit(
             orderId: String, from: String?, to: String?, reason: String
         )
+        fun createAccountingJournal(context: OwnJournalSourceContext)
         fun recordCustomerCollection(
             orderId: String, amount: String, paymentChannel: String, method: String,
             transactionReference: String, note: String
@@ -1043,10 +1045,21 @@ class OwnOrderDetailView(
                     }
                 }
                 eligibility.refunds.forEach { refund ->
-                    content.addView(text(
-                        context.getString(R.string.own_order_detail_refund_line, money(refund.amount), refund.method, context.localizedOwnPaymentChannel(refund.paymentChannel), refund.processedAt, refund.transactionReference),
-                        11f, MUTED
-                    ), spaced())
+                    cardSection {
+                        line(
+                            context.getString(R.string.own_order_detail_refund_line, money(refund.amount), refund.method, context.localizedOwnPaymentChannel(refund.paymentChannel), refund.processedAt, refund.transactionReference),
+                            refund.reason
+                        )
+                        content.addView(button(context.getString(R.string.own_order_detail_refund_create_journal)) {
+                            actions.createAccountingJournal(OwnJournalSourceContext(
+                                sourceType = "own_customer_refund",
+                                sourceId = refund.refundId,
+                                label = context.getString(R.string.own_order_detail_refund_source_label, refund.returnId.takeLast(8)),
+                                sourceAmount = refund.amount,
+                                sourceDate = refund.processedAt
+                            ))
+                        }, spaced())
+                    }
                 }
                 if (eligibility.approvalsTruncated) {
                     content.addView(text(
