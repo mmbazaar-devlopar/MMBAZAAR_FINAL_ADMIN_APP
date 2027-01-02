@@ -1002,7 +1002,10 @@ class SupabaseOwnExpenseRepository(
                         importedRowCount = row.optInt("imported_row_count", 0).coerceAtLeast(0),
                         collisionRowCount = row.optInt("collision_row_count", 0).coerceAtLeast(0),
                         actorId = row.optString("actor_id").trim(),
-                        importedAt = row.optString("imported_at").trim()
+                        importedAt = row.optString("imported_at").trim(),
+                        sourceEvidenceCount = row.optInt("source_evidence_count", 0).coerceAtLeast(0),
+                        latestSourceEvidenceFileName = row.optString("latest_source_evidence_file_name").trim(),
+                        latestSourceEvidenceVerifiedAt = row.optString("latest_source_evidence_verified_at").trim()
                     )
                 )
             }
