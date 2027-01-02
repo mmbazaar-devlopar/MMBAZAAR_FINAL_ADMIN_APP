@@ -11332,3 +11332,31 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Orders → Order detail → Returns & refunds → actual refund record → Create source-linked refund journal draft → Own Accounting open period + manually selected chart accounts and balanced lines → idempotent draft + return/collection/refund lineage → existing approval/post lifecycle.
 - **Next single task:** Extend source-linked accounting drafts to Own supplier payable payment events only after reading the canonical payable/payment contract; keep supplier AP records inside Own Business, use explicit payment channel and external reference, and do not infer supplier ledger app data or initiate payment. No Supplier/Reseller app work; no build/test/check/audit/verification.
 
+## 325. Own Finance/Accounting — supplier payable payment source journal and request audit lineage
+
+- **Updated at:** 2027-01-02 13:26 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Finance → Accounting / actual supplier payable payment event source linkage.
+- **Blueprint alignment:** Own procurement supplier payable remains an Own Business subledger. A payment event records an externally completed payment; it does not initiate a transfer or merge the separate Supplier Business ledger.
+- **Implemented in this batch:**
+  - Added a source-linked journal draft action to each immutable `payment_recorded` event in Own supplier payable detail; invoice approval and non-payment payable events are not exposed as payment sources.
+  - Extended the idempotent source-journal allowlist and journal detail projection to resolve the payment event, payable ID, request UUID, channel, external reference, reason, amount and timestamp.
+  - Added typed source metadata and English/Bengali detail labels; payment event ID is the journal source key, preventing duplicate drafts for the same immutable payment fact.
+  - Tightened the supplier payable payment RPC retry comparison to include the authenticated actor and operator reason as well as payable, amount, channel and external reference. Mismatched request replay is rejected; exact replay returns the original immutable event.
+  - Kept journal lines manual and subject to open-period, active-account, balanced-entry, maker-checker and explicit posting controls. No payment transfer, automatic debit/credit mapping, or Supplier app ledger access was added.
+- **Changed files:**
+  - `supabase/migrations/20270102180000_own_supplier_payable_payment_journal_source.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/domain/OwnAccountingContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/data/SupabaseOwnAccountingRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHA:** recorded by this batch commit.
+- **Remaining work:** Supplier payable payment journal draft remains manual-account-mapped; no configured account policy determines debit/credit direction. Migration is written but not applied.
+- **Blockers / approvals:** No blocker for source lineage and retry safety. Automatic posting and account selection require an approved mapping contract. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Finance → Own supplier payable detail → immutable payment_recorded event → Create source-linked journal draft → Own Accounting manual chart-account and period selection → idempotent draft + payment evidence detail → existing approval/post lifecycle.
+- **Next single task:** Continue Own Accounting source-lineage work with Own delivery-expense events after reading the canonical actual delivery-cost evidence and payment/settlement ownership contract; keep payment-provider execution disabled and account mapping manual. No Supplier/Reseller app work; no build/test/check/audit/verification.
+
