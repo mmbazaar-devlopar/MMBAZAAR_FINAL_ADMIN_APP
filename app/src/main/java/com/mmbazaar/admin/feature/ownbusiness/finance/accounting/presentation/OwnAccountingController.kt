@@ -12,6 +12,7 @@ data class OwnAccountingState(
     val loading: Boolean = false,
     val saving: Boolean = false,
     val accounts: List<OwnChartAccount> = emptyList(),
+    val settlementMappings: List<OwnSettlementAccountMapping> = emptyList(),
     val periods: List<OwnAccountingPeriod> = emptyList(),
     val periodReadiness: List<OwnAccountingPeriodReadiness> = emptyList(),
     val periodAuditEvents: List<OwnAccountingPeriodAuditEvent> = emptyList(),
@@ -43,14 +44,16 @@ class OwnAccountingController(
         scope.launch {
             try {
                 val accounts = repository.fetchAccounts()
+                val settlementMappings = repository.fetchSettlementAccountMappings()
                 val periods = repository.fetchPeriods()
                 val periodReadiness = repository.fetchPeriodCloseReadiness()
                 val periodAuditEvents = repository.fetchPeriodAuditEvents()
                 val reopenRequests = repository.fetchPeriodReopenRequests()
                 val journals = repository.fetchJournals()
                 mutable.value = mutable.value.copy(
-                    loading = false, accounts = accounts, periods = periods,
-                    periodReadiness = periodReadiness, periodAuditEvents = periodAuditEvents,
+                    loading = false, accounts = accounts, settlementMappings = settlementMappings,
+                    periods = periods, periodReadiness = periodReadiness,
+                    periodAuditEvents = periodAuditEvents,
                     reopenRequests = reopenRequests, journals = journals, error = null
                 )
             } catch (cancelled: CancellationException) {
@@ -61,6 +64,26 @@ class OwnAccountingController(
             }
         }
     }
+
+    fun createSettlementAccountMapping(draft: OwnSettlementAccountMappingDraft) =
+        mutate("Settlement account mapping draft তৈরি হয়েছে; approval-এর আগে এটি ব্যবহারযোগ্য নয়।") {
+            require(draft.provider.trim().length in 1..120)
+            require(draft.effectiveFrom.matches(Regex("\\d{4}-\\d{2}-\\d{2}")))
+            require(draft.effectiveTo.isNullOrBlank() || draft.effectiveTo.matches(Regex("\\d{4}-\\d{2}-\\d{2}")))
+            repository.createSettlementAccountMapping(draft)
+        }
+
+    fun reviewSettlementAccountMapping(id: String, approve: Boolean, reason: String) =
+        mutate(if (approve) "Settlement mapping Finance approval পেয়েছে।" else "Settlement mapping প্রত্যাখ্যাত হয়েছে।") {
+            require(reason.trim().length in 3..2000)
+            repository.reviewSettlementAccountMapping(id, approve, reason)
+        }
+
+    fun retireSettlementAccountMapping(id: String, reason: String) =
+        mutate("Settlement mapping retired হয়েছে।") {
+            require(reason.trim().length in 3..2000)
+            repository.retireSettlementAccountMapping(id, reason)
+        }
 
     fun saveAccount(draft: OwnChartAccountDraft) = mutate("Chart of Accounts সংরক্ষিত হয়েছে।") {
         require(draft.code.isNotBlank() && draft.name.isNotBlank())
