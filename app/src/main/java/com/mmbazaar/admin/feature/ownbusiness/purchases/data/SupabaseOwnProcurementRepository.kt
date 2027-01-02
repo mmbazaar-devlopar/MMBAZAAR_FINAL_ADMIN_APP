@@ -1164,6 +1164,18 @@ class SupabaseOwnProcurementRepository(
             .put("p_expected_updated_at", input.expectedUpdatedAt))
     }
 
+    override suspend fun postSupplierReplacementToStock(
+        input: OwnSupplierReplacementStockPostInput
+    ): String {
+        require(input.shipmentId.isNotBlank() && input.binId.isNotBlank() && input.expectedUpdatedAt.isNotBlank())
+        require(input.reason.trim().length in 3..2000)
+        return callScalar(POST_SUPPLIER_REPLACEMENT_TO_STOCK_RPC, JSONObject()
+            .put("p_shipment_id", input.shipmentId)
+            .put("p_bin_id", input.binId)
+            .put("p_expected_updated_at", input.expectedUpdatedAt)
+            .put("p_reason", input.reason.trim()))
+    }
+
     override suspend fun fetchSupplierPayableDetail(id: String): OwnSupplierPayableDetail {
         require(id.isNotBlank()) { "Supplier payable ID is required." }
         val row = JSONObject(callJson(PAYABLE_DETAIL_RPC, JSONObject().put("p_payable_id", id)))
@@ -1244,6 +1256,9 @@ class SupabaseOwnProcurementRepository(
             inspectionNote = row.optString("inspection_note"),
             reason = row.optString("reason"),
             evidenceSummary = summary,
+            postedGrnNumber = row.optString("posted_grn_no")
+                .takeIf { it.isNotBlank() && it != "null" }.orEmpty(),
+            postedAt = row.optString("posted_at").takeIf { it.isNotBlank() && it != "null" }.orEmpty(),
             updatedAt = row.optString("updated_at")
         )
     }
@@ -1506,5 +1521,6 @@ class SupabaseOwnProcurementRepository(
         const val TRANSITION_SUPPLIER_REPLACEMENT_SHIPMENT_RPC = "/rest/v1/rpc/admin_transition_own_supplier_replacement_shipment"
         const val RECORD_SUPPLIER_REPLACEMENT_RECEIPT_RPC = "/rest/v1/rpc/admin_record_own_supplier_replacement_receipt"
         const val INSPECT_SUPPLIER_REPLACEMENT_SHIPMENT_RPC = "/rest/v1/rpc/admin_inspect_own_supplier_replacement_shipment"
+        const val POST_SUPPLIER_REPLACEMENT_TO_STOCK_RPC = "/rest/v1/rpc/admin_post_own_supplier_replacement_to_stock"
     }
 }
