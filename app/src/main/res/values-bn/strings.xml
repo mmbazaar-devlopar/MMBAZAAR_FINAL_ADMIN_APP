@@ -1011,6 +1011,7 @@
     <string name="own_order_detail_outstanding">বাকি পরিমাণ</string>
     <string name="own_order_detail_original_unit_cost">মূল unit cost snapshot</string>
     <string name="own_order_detail_receipt">রিসিভ</string>
+    <string name="own_order_detail_recovery_receipt_source_format">%1$s • %2$s</string>
     <string name="own_order_detail_lines">লাইন সংখ্যা</string>
     <string name="own_order_detail_inventory_adjustment">Inventory adjustment</string>
     <string name="own_order_detail_qc_reason">QC-এর কারণ</string>
