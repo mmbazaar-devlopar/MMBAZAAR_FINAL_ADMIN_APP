@@ -665,7 +665,7 @@ class SupabaseOwnProcurementRepository(
     }
 
     override suspend fun fetchSupplierPayables(status: String, offset: Int, limit: Int): List<OwnSupplierPayable> {
-        require(status in setOf("all", "open", "partially_paid", "paid", "void"))
+        require(status in setOf("all", "open", "partially_paid", "paid", "credited", "void"))
         require(offset >= 0 && limit in 1..100)
         val payload = JSONObject(callJson(PAYABLES_RPC, JSONObject()
             .put("p_status", status).put("p_offset", offset).put("p_limit", limit)))
@@ -682,6 +682,7 @@ class SupabaseOwnProcurementRepository(
                     invoiceNumber = row.optString("invoice_number_snapshot"),
                     amount = decimal(row, "amount"), paidAmount = decimal(row, "paid_amount"),
                     outstandingAmount = decimal(row, "outstanding_amount"),
+                    creditNoteAmount = decimal(row, "credit_note_amount"),
                     dueDate = row.optString("due_date").takeIf(String::isNotBlank),
                     status = row.optString("status"), overdueDays = row.optInt("overdue_days"),
                     createdAt = row.optString("created_at")
@@ -740,6 +741,22 @@ class SupabaseOwnProcurementRepository(
             .put("p_reason", input.reason.trim()))
     }
 
+    override suspend fun recordSupplierPayableCreditNote(input: OwnSupplierPayableCreditNoteInput): String {
+        require(input.requestId.isNotBlank() && input.payableId.isNotBlank())
+        require(input.amount > BigDecimal.ZERO && input.amount.scale() <= 2)
+        require(input.creditNoteReference.isNotBlank() && input.creditNoteReference.length <= 200)
+        require(input.expectedCreditNoteAmount >= BigDecimal.ZERO && input.expectedUpdatedAt.isNotBlank())
+        require(input.reason.trim().length in 3..2000)
+        return callScalar(RECORD_PAYABLE_CREDIT_NOTE_RPC, JSONObject()
+            .put("p_request_id", input.requestId)
+            .put("p_payable_id", input.payableId)
+            .put("p_amount", input.amount)
+            .put("p_credit_note_reference", input.creditNoteReference.trim())
+            .put("p_expected_credit_note_amount", input.expectedCreditNoteAmount)
+            .put("p_expected_updated_at", input.expectedUpdatedAt)
+            .put("p_reason", input.reason.trim()))
+    }
+
     override suspend fun fetchSupplierPayableDetail(id: String): OwnSupplierPayableDetail {
         require(id.isNotBlank()) { "Supplier payable ID is required." }
         val row = JSONObject(callJson(PAYABLE_DETAIL_RPC, JSONObject().put("p_payable_id", id)))
@@ -754,12 +771,14 @@ class SupabaseOwnProcurementRepository(
             amount = decimal(row, "amount"),
             paidAmount = decimal(row, "paid_amount"),
             outstandingAmount = decimal(row, "outstanding_amount"),
+            creditNoteAmount = decimal(row, "credit_note_amount"),
             dueDate = row.optString("due_date").takeIf(String::isNotBlank),
             status = row.optString("status"),
             overdueDays = 0,
             createdAt = row.optString("created_at")
         )
         val reconciliation = row.optJSONObject("payment_reconciliation") ?: JSONObject()
+        val creditNoteReconciliation = row.optJSONObject("credit_note_reconciliation") ?: JSONObject()
         val invoiceSnapshot = row.optJSONObject("invoice_snapshot_reconciliation")?.let { snapshot ->
             OwnSupplierInvoiceSnapshotReconciliation(
                 state = snapshot.optString("state"),
@@ -783,7 +802,11 @@ class SupabaseOwnProcurementRepository(
             paymentEventCount = reconciliation.optInt("payment_event_count"),
             paymentEventDelta = decimal(reconciliation, "payment_event_delta"),
             paymentEventsReconciled = reconciliation.optBoolean("is_reconciled"),
-            invoiceSnapshotReconciliation = invoiceSnapshot
+            invoiceSnapshotReconciliation = invoiceSnapshot,
+            creditNoteEventTotal = decimal(creditNoteReconciliation, "credit_note_event_total"),
+            creditNoteEventCount = creditNoteReconciliation.optInt("credit_note_event_count"),
+            creditNoteEventDelta = decimal(creditNoteReconciliation, "credit_note_event_delta"),
+            creditNoteEventsReconciled = creditNoteReconciliation.optBoolean("is_reconciled")
         )
     }
 
@@ -915,5 +938,6 @@ class SupabaseOwnProcurementRepository(
         const val PAYABLE_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_supplier_payable_detail"
         const val PAYABLE_EVENTS_PAGE_RPC = "/rest/v1/rpc/admin_get_own_supplier_payable_event_page"
         const val RECORD_PAYABLE_PAYMENT_RPC = "/rest/v1/rpc/admin_record_own_supplier_payable_payment"
+        const val RECORD_PAYABLE_CREDIT_NOTE_RPC = "/rest/v1/rpc/admin_record_own_supplier_payable_credit_note"
     }
 }
