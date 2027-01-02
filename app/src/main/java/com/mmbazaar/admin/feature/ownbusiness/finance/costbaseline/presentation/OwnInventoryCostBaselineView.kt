@@ -19,6 +19,7 @@ class OwnInventoryCostBaselineView(context: Context, private val actions: Action
     interface Actions {
         fun back()
         fun reload()
+        fun loadMoreCoverage()
         fun create(
             productId: String, quantity: String, valuationDate: String,
             directTotal: String, freight: String, duty: String, handling: String,
@@ -36,6 +37,8 @@ class OwnInventoryCostBaselineView(context: Context, private val actions: Action
     }
     private val status = TextView(context)
     private val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val coverageStatus = TextView(context)
+    private val coverageRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val retry = actionButton(context.getString(R.string.own_cost_baseline_retry)) { actions.retryCreate() }.apply { visibility = GONE }
 
     init {
@@ -51,6 +54,9 @@ class OwnInventoryCostBaselineView(context: Context, private val actions: Action
         content.addView(actionButton(context.getString(R.string.own_cost_baseline_refresh)) { actions.reload() }, spaced())
         content.addView(retry, spaced())
         content.addView(status, spaced())
+        content.addView(text(context.getString(R.string.own_cost_baseline_coverage_title), 18f, AdminDesignTokens.light.textPrimary, true), spaced())
+        content.addView(coverageStatus, spaced())
+        content.addView(coverageRows, spaced())
         content.addView(rows, spaced())
         addView(content, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
     }
@@ -63,6 +69,46 @@ class OwnInventoryCostBaselineView(context: Context, private val actions: Action
             if (!state.loading && state.items.isEmpty()) append(context.getString(R.string.own_cost_baseline_empty))
         }
         retry.visibility = if (state.createOutcomeUnknown) VISIBLE else GONE
+        coverageStatus.text = buildString {
+            state.coverage?.let {
+                append(context.getString(
+                    R.string.own_cost_baseline_coverage_summary,
+                    it.productCount, it.coveredCount, it.missingBaselineCount, it.quantityMismatchCount
+                ))
+            }
+            if (state.coverageLoading) append("\n").append(context.getString(R.string.own_cost_baseline_loading))
+            state.coverageError?.let { append("\n").append(context.getString(R.string.own_cost_baseline_coverage_error, it)) }
+        }
+        coverageRows.removeAllViews()
+        state.coverage?.rows.orEmpty().forEach { item ->
+            val title = when (item.status) {
+                "missing_approved_baseline" -> R.string.own_cost_baseline_coverage_missing
+                "quantity_mismatch" -> R.string.own_cost_baseline_coverage_mismatch
+                else -> R.string.own_cost_baseline_coverage_ok
+            }
+            val card = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(AdminDesignTokens.light.surface)
+                    setStroke(dp(1), AdminDesignTokens.light.border)
+                    cornerRadius = dp(10).toFloat()
+                }
+            }
+            card.addView(text(item.productTitle.ifBlank { item.productId }, 14f, AdminDesignTokens.light.textPrimary, true))
+            card.addView(text(context.getString(title), 12f, AdminDesignTokens.light.textSecondary))
+            card.addView(text(context.getString(
+                R.string.own_cost_baseline_coverage_stock, item.currentStock,
+                item.baselineQuantity?.toString() ?: "—"
+            ), 12f, AdminDesignTokens.light.textSecondary))
+            item.valuationDate?.let { card.addView(text(it, 11f, AdminDesignTokens.light.textSecondary)) }
+            coverageRows.addView(card, spaced())
+        }
+        if (state.coverage?.hasMore == true) {
+            coverageRows.addView(actionButton(context.getString(R.string.own_cost_baseline_coverage_more)) {
+                actions.loadMoreCoverage()
+            }, spaced())
+        }
         rows.removeAllViews()
         state.items.forEach { baseline -> rows.addView(baselineCard(baseline), spaced()) }
     }
