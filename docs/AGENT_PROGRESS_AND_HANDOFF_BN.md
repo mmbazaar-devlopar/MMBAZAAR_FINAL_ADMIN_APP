@@ -12268,3 +12268,26 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Screen/action traceability:** Inventory reconciliation row → focused order evidence → Return to Inventory and refresh → fresh reconciliation snapshot.
 - **Next single task:** Preserve the selected order/product reference across the refresh return so the refreshed reconciliation can reopen the same evidence row without reloading or mutating the order; no build/test/check.
+
+## 360. Own Inventory — restore selected order/product evidence after refresh
+
+- **Updated at:** 2027-01-02 13:59 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory & OMS / reconciliation evidence navigation continuity.
+- **Implemented in this batch:**
+  - Inventory-to-order navigation now retains the selected order/product identity while opening the evidence detail.
+  - Returning to Inventory through the evidence refresh action passes that identity into the new Inventory view.
+  - After the refreshed reconciliation snapshot loads, the view reopens the same order/product evidence row automatically; if the row is beyond the first page, bounded pagination continues until found or exhausted.
+  - Added an explicit not-found state if the refreshed snapshot no longer contains the selected pair.
+  - The order is not reloaded or mutated as part of the return flow; the fresh reconciliation data supplies the context.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** Automatic continuation can fetch multiple 200-row pages when the selected pair is deep in the result set. The not-found state is informational; no destructive or repair action is exposed.
+- **Blockers / approvals:** No new blocker. Finance-approved inventory valuation method remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Selected reconciliation row → focused order detail → return/refresh → fresh reconciliation → bounded page continuation → same order/product detail reopened.
+- **Next single task:** Add a cancellation/escape action to the auto-resume path so operators can remain on the refreshed Inventory page without reopening the selected order detail; no build/test/check.
