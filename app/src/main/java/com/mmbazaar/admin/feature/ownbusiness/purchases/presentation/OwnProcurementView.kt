@@ -74,6 +74,7 @@ class OwnProcurementView(
         fun createSupplierDebitNote(input: OwnSupplierDebitNoteCreateInput)
         fun openSupplierDebitNote(id: String)
         fun transitionSupplierDebitNote(input: OwnSupplierDebitNoteTransitionInput)
+        fun reconcileSupplierDebitNote(debitNoteId: String, payableId: String, supplierCreditNoteReference: String, reason: String)
         fun refreshSupplierDebitNotes()
         fun loadMoreSupplierDebitNotes()
         fun createSupplierReturnCase(input: OwnSupplierReturnCaseCreateInput)
@@ -1828,6 +1829,57 @@ class OwnProcurementView(
             .show()
     }
 
+    private fun showSupplierDebitNoteReconcilePicker(
+        note: OwnSupplierDebitNote,
+        payables: List<OwnSupplierPayable>
+    ) {
+        val eligible = payables.filter {
+            it.vendorId == note.vendorId && it.outstandingAmount >= note.amount
+        }
+        if (eligible.isEmpty()) {
+            AlertDialog.Builder(context)
+                .setTitle(context.getString(R.string.own_procurement_ui_supplier_debit_note_no_payable_title))
+                .setMessage(context.getString(R.string.own_procurement_ui_supplier_debit_note_no_payable_notice))
+                .setPositiveButton(context.getString(R.string.own_procurement_ui_close), null)
+                .show()
+            return
+        }
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_procurement_ui_supplier_debit_note_select_payable))
+            .setItems(eligible.map {
+                "${it.invoiceNumber} • outstanding BDT ${it.outstandingAmount.toPlainString()}"
+            }.toTypedArray()) { _, index ->
+                showSupplierDebitNoteReconcileDialog(note, eligible[index])
+            }
+            .setNegativeButton(context.getString(R.string.own_procurement_ui_close), null)
+            .show()
+    }
+
+    private fun showSupplierDebitNoteReconcileDialog(
+        note: OwnSupplierDebitNote,
+        payable: OwnSupplierPayable
+    ) {
+        val reference = input(context.getString(R.string.own_procurement_ui_supplier_debit_note_supplier_credit_note_reference))
+        val reason = input(context.getString(R.string.own_procurement_ui_supplier_debit_note_reconciliation_reason))
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_procurement_ui_supplier_debit_note_reconcile_title))
+            .setMessage(context.getString(
+                R.string.own_procurement_ui_supplier_debit_note_reconcile_notice,
+                note.debitNoteNumber, payable.invoiceNumber, note.amount.toPlainString()
+            ))
+            .setView(form(listOf(reference, reason)))
+            .setNegativeButton(context.getString(R.string.own_procurement_ui_close), null)
+            .setPositiveButton(context.getString(R.string.own_procurement_ui_supplier_debit_note_reconcile_action)) { _, _ ->
+                actions.reconcileSupplierDebitNote(
+                    note.id,
+                    payable.id,
+                    reference.text.toString().trim(),
+                    reason.text.toString().trim()
+                )
+            }
+            .show()
+    }
+
     private fun showSupplierDebitNoteTransitionOptions(
         detail: OwnSupplierDebitNoteDetail,
         targets: List<String>
@@ -2488,6 +2540,18 @@ class OwnProcurementView(
                 context.getString(R.string.own_procurement_ui_supplier_debit_note_response, note.supplierResponse),
                 11f, MUTED
             ))
+            if (note.payableReconciliation != null) {
+                panel.addView(label(context.getString(
+                    R.string.own_procurement_ui_supplier_debit_note_reconciled,
+                    note.payableReconciliation.invoiceNumber,
+                    note.payableReconciliation.supplierCreditNoteReference,
+                    note.payableReconciliation.amount.toPlainString()
+                ), 11f, INK), spaced())
+            } else if (note.status == "accepted") {
+                panel.addView(button(context.getString(R.string.own_procurement_ui_supplier_debit_note_reconcile)) {
+                    showSupplierDebitNoteReconcilePicker(note, state.supplierPayables)
+                }, spaced())
+            }
             panel.addView(label(context.getString(R.string.own_procurement_ui_supplier_debit_note_history), 13f, INK, true), spaced())
             detail.events.forEach { event ->
                 panel.addView(label(
