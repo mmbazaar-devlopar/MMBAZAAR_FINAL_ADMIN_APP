@@ -755,6 +755,33 @@ class SupabaseOwnExpenseRepository(
         return mapSettlementOverview(JSONObject(response.body))
     }
 
+    override suspend fun reverseCollectionSettlement(
+        request: OwnCollectionSettlementReversalRequest
+    ): OwnCollectionSettlementOverview {
+        require(runCatching { java.util.UUID.fromString(request.requestId) }.isSuccess)
+        require(request.settlementId.isNotBlank() && request.reversalReference.trim().length in 1..200)
+        require(request.reason.trim().length in 3..2000 && request.items.isNotEmpty() && request.items.size <= 100)
+        require(request.items.all { it.settlementItemId.isNotBlank() && it.reversedAmount > BigDecimal.ZERO && it.reversedAmount.scale() <= 2 })
+        require(request.items.map { it.settlementItemId }.distinct().size == request.items.size)
+        val items = JSONArray().apply {
+            request.items.forEach { line ->
+                put(JSONObject().put("settlement_item_id", line.settlementItemId)
+                    .put("reversed_amount", line.reversedAmount.toPlainString()))
+            }
+        }
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST",
+            pathAndQuery = "/rest/v1/rpc/admin_reverse_own_collection_settlement",
+            body = JSONObject().put("p_request_id", request.requestId)
+                .put("p_settlement_id", request.settlementId)
+                .put("p_reversal_reference", request.reversalReference.trim())
+                .put("p_reason", request.reason.trim())
+                .put("p_items", items).toString()
+        ))
+        requireSuccess(response.statusCode)
+        return mapSettlementOverview(JSONObject(response.body))
+    }
+
     override suspend fun recordCollectionSettlement(
         request: OwnCollectionSettlementRequest
     ): OwnCollectionSettlementOverview {
@@ -829,9 +856,13 @@ class SupabaseOwnExpenseRepository(
                         if (collectionId.isBlank()) continue
                         add(
                             OwnCollectionSettlementItem(
-                                collectionId,
-                                item.optString("order_id").trim(),
-                                decimal(item, "allocated_amount")
+                                collectionId = collectionId,
+                                orderId = item.optString("order_id").trim(),
+                                allocatedAmount = decimal(item, "allocated_amount"),
+                                settlementItemId = item.optString("settlement_item_id").trim(),
+                                reversedAmount = decimal(item, "reversed_amount"),
+                                effectiveAllocatedAmount = if (item.has("effective_allocated_amount")) decimal(item, "effective_allocated_amount")
+                                    else decimal(item, "allocated_amount").subtract(decimal(item, "reversed_amount")).max(BigDecimal.ZERO)
                             )
                         )
                     }
@@ -853,7 +884,46 @@ class SupabaseOwnExpenseRepository(
                         items = items,
                         expectedFeeAmount = row.optString("expected_fee_amount").takeIf { it.isNotBlank() && it != "null" }?.let { BigDecimal(it) },
                         feeVariance = row.optString("fee_variance").takeIf { it.isNotBlank() && it != "null" }?.let(::BigDecimal),
-                        courierId = row.optString("courier_id").takeIf { it.isNotBlank() && it != "null" }.orEmpty()
+                        courierId = row.optString("courier_id").takeIf { it.isNotBlank() && it != "null" }.orEmpty(),
+                        reversedAmount = (row.optJSONArray("reversals") ?: JSONArray()).let { reversals ->
+                            (0 until reversals.length()).fold(BigDecimal.ZERO) { total, index ->
+                                total.add(decimal(reversals.optJSONObject(index) ?: JSONObject(), "total_reversed_amount"))
+                            }
+                        },
+                        effectiveAllocatedAmount = decimal(row, "gross_allocated_amount").subtract(
+                            (row.optJSONArray("reversals") ?: JSONArray()).let { reversals ->
+                                (0 until reversals.length()).fold(BigDecimal.ZERO) { total, index ->
+                                    total.add(decimal(reversals.optJSONObject(index) ?: JSONObject(), "total_reversed_amount"))
+                                }
+                            }
+                        ).max(BigDecimal.ZERO),
+                        reversals = buildList {
+                            val reversalRows = row.optJSONArray("reversals") ?: JSONArray()
+                            for (reversalIndex in 0 until reversalRows.length()) {
+                                val reversal = reversalRows.optJSONObject(reversalIndex) ?: continue
+                                val reversalId = reversal.optString("reversal_id").trim()
+                                if (reversalId.isBlank()) continue
+                                val reversalItems = reversal.optJSONArray("items") ?: JSONArray()
+                                add(OwnCollectionSettlementReversal(
+                                    reversalId = reversalId,
+                                    reversalReference = reversal.optString("reversal_reference").trim(),
+                                    totalReversedAmount = decimal(reversal, "total_reversed_amount"),
+                                    reason = reversal.optString("reason").trim(),
+                                    actorId = reversal.optString("actor_id").trim(),
+                                    createdAt = reversal.optString("created_at").trim(),
+                                    items = buildList {
+                                        for (lineIndex in 0 until reversalItems.length()) {
+                                            val line = reversalItems.optJSONObject(lineIndex) ?: continue
+                                            add(OwnCollectionSettlementReversalItem(
+                                                settlementItemId = line.optString("settlement_item_id").trim(),
+                                                collectionId = line.optString("collection_id").trim(),
+                                                reversedAmount = decimal(line, "reversed_amount")
+                                            ))
+                                        }
+                                    }
+                                ))
+                            }
+                        }
                     )
                 )
             }
