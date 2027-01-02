@@ -575,7 +575,7 @@ class OwnOrderDetailView(
                         packageItem.attempts.forEach { attempt ->
                             content.addView(text(
                                 context.getString(R.string.own_order_detail_package_attempt,
-                                    attempt.attemptNumber, attempt.outcome, attempt.attemptedAt) +
+                                    attempt.attemptNumber, localizedDeliveryOutcome(attempt.outcome), attempt.attemptedAt) +
                                     "\n" + attempt.reason +
                                     attempt.evidenceReference.takeIf(String::isNotBlank)?.let {
                                         "\n" + context.getString(R.string.own_order_detail_package_attempt_evidence, it)
@@ -627,7 +627,7 @@ class OwnOrderDetailView(
         }
         detail.shipment.events.forEach { event ->
             content.addView(text(
-                context.getString(R.string.own_order_detail_event, event.eventType, event.createdAt) +
+                context.getString(R.string.own_order_detail_event, localizedShipmentEvent(event.eventType), event.createdAt) +
                     event.actorId.takeLast(6).takeIf(String::isNotBlank)?.let { context.getString(R.string.own_order_detail_event_actor_suffix, it) }.orEmpty() +
                     event.reason.takeIf(String::isNotBlank)?.let { context.getString(R.string.own_order_detail_event_reason_suffix, it) }.orEmpty(),
                 11f, MUTED
@@ -646,7 +646,7 @@ class OwnOrderDetailView(
                 }.orEmpty()
                 content.addView(text(
                     packagePrefix + context.getString(R.string.own_order_detail_tracking_event,
-                        event.eventType.replace('_', ' '), event.occurredAt, event.source) +
+                        localizedShipmentEvent(event.eventType), event.occurredAt, event.source) +
                         event.eventLocation.takeIf(String::isNotBlank)?.let {
                             context.getString(R.string.own_order_detail_tracking_location, it)
                         }.orEmpty() +
@@ -758,7 +758,7 @@ class OwnOrderDetailView(
         }
         detail.shipment.attempts.forEach { attempt ->
             cardSection {
-                line(context.getString(R.string.own_order_detail_label_attempt_number, attempt.attemptNumber), attempt.outcome)
+                line(context.getString(R.string.own_order_detail_label_attempt_number, attempt.attemptNumber), localizedDeliveryOutcome(attempt.outcome))
                 line(context.getString(R.string.own_order_detail_attempted_at), attempt.attemptedAt)
                 if (attempt.recipientName.isNotBlank()) line(context.getString(R.string.own_order_detail_receiver), attempt.recipientName)
                 if (attempt.receiverPhone.isNotBlank()) line(context.getString(R.string.own_order_detail_receiver_phone_label), attempt.receiverPhone)
@@ -975,7 +975,7 @@ class OwnOrderDetailView(
         }
         returns.events.forEach { event ->
             content.addView(text(
-                context.getString(R.string.own_order_detail_event, event.eventType, event.createdAt) +
+                context.getString(R.string.own_order_detail_event, localizedReturnEvent(event.eventType), event.createdAt) +
                     event.actorId.takeLast(6).takeIf(String::isNotBlank)?.let { context.getString(R.string.own_order_detail_event_actor_suffix, it) }.orEmpty() +
                     event.reason.takeIf(String::isNotBlank)?.let { context.getString(R.string.own_order_detail_event_reason_suffix, it) }.orEmpty(),
                 11f, MUTED
