@@ -2151,6 +2151,7 @@ SLA: %5$s • Escalation L%6$d • v%7$d
     <string name="own_procurement_ui_status_unmatched">Unmatched</string>
     <string name="own_procurement_ui_status_paid">Paid</string>
     <string name="own_procurement_ui_status_partially_paid">Partially paid</string>
+    <string name="own_procurement_ui_status_credited">Credited</string>
     <string name="own_procurement_ui_scope_note">Own Business procurement records are managed in an independent scope.</string>
     <string name="own_procurement_ui_metric_active_vendors">Active vendors</string>
     <string name="own_procurement_ui_metric_pending_requisitions">Pending requisitions</string>
@@ -2649,6 +2650,18 @@ Actor: %4$s</string>
     <string name="own_procurement_ui_invoice_three_way_receipt">GRN %1$s • Received: %2$d • Accepted: %3$d • Inspection: %4$s</string>
     <string name="own_procurement_ui_invoice_record_variance">Record variance</string>
 
+    <string name="own_procurement_ui_payable_credit_note_amount">Supplier credit notes recorded: ৳ %1$s</string>
+    <string name="own_procurement_ui_payable_credit_note_reconciliation_summary">Credit-note events: ৳ %1$s across %2$d event(s)</string>
+    <string name="own_procurement_ui_payable_credit_note_reconciled">Recorded credit-note events match the payable credit-note balance.</string>
+    <string name="own_procurement_ui_payable_credit_note_mismatch">Credit-note event mismatch. Stored credit-note balance minus event total: ৳ %1$s</string>
+    <string name="own_procurement_ui_payable_record_credit_note">Record supplier credit note</string>
+    <string name="own_procurement_ui_payable_fully_credited">This payable is fully settled through supplier credit notes.</string>
+    <string name="own_procurement_ui_payable_credit_note_title">Record an already-issued supplier credit note</string>
+    <string name="own_procurement_ui_payable_credit_note_notice">Outstanding balance: %1$s. This records a supplier-issued credit note; it does not transfer money or change the approved invoice amount.</string>
+    <string name="own_procurement_ui_payable_credit_note_amount_input">Credit note amount</string>
+    <string name="own_procurement_ui_payable_credit_note_reference">Supplier credit note number/reference</string>
+    <string name="own_procurement_ui_payable_credit_note_reason">Finance reason</string>
+    <string name="own_procurement_ui_payable_credit_note_record">Record credit note</string>
     <string name="own_procurement_ui_payable_record_payment">Record completed payment</string>
     <string name="own_procurement_ui_payable_fully_paid">This payable has no outstanding balance.</string>
     <string name="own_procurement_ui_payable_payment_title">Record an already-completed supplier payment</string>
