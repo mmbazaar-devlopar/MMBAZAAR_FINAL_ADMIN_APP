@@ -1557,6 +1557,57 @@ class OwnProcurementView(
         dialog.show()
     }
 
+    private fun showSupplierClaimCreateDialog(sourceType: String, sourceLineId: String, sourceReference: String) {
+        val reason = input(context.getString(R.string.own_procurement_ui_supplier_claim_reason_input))
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_procurement_ui_supplier_claim_create_title))
+            .setMessage(context.getString(R.string.own_procurement_ui_supplier_claim_create_notice, sourceReference))
+            .setView(form(listOf(reason)))
+            .setNegativeButton(context.getString(R.string.own_procurement_ui_close), null)
+            .setPositiveButton(context.getString(R.string.own_procurement_ui_supplier_claim_submit)) { _, _ ->
+                actions.createSupplierClaim(sourceType, sourceLineId, reason.text.toString().trim())
+            }
+            .show()
+    }
+
+    private fun showSupplierClaimTransitionOptions(
+        detail: OwnSupplierClaimDetail,
+        targets: List<String>
+    ) {
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_procurement_ui_supplier_claim_choose_status))
+            .setItems(targets.map(::supplierClaimStatusLabel).toTypedArray()) { _, index ->
+                showSupplierClaimTransitionDialog(detail, targets[index])
+            }
+            .setNegativeButton(context.getString(R.string.own_procurement_ui_close), null)
+            .show()
+    }
+
+    private fun showSupplierClaimTransitionDialog(detail: OwnSupplierClaimDetail, targetStatus: String) {
+        val reference = input(context.getString(R.string.own_procurement_ui_supplier_claim_supplier_reference_input))
+        val response = input(context.getString(R.string.own_procurement_ui_supplier_claim_response_input))
+        val reason = input(context.getString(R.string.own_procurement_ui_supplier_claim_transition_reason))
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(
+                R.string.own_procurement_ui_supplier_claim_transition_title,
+                supplierClaimStatusLabel(targetStatus)
+            ))
+            .setMessage(context.getString(R.string.own_procurement_ui_supplier_claim_transition_notice))
+            .setView(form(listOf(reference, response, reason)))
+            .setNegativeButton(context.getString(R.string.own_procurement_ui_close), null)
+            .setPositiveButton(context.getString(R.string.own_procurement_ui_supplier_claim_save_response)) { _, _ ->
+                actions.transitionSupplierClaim(OwnSupplierClaimTransitionInput(
+                    claimId = detail.claim.id,
+                    targetStatus = targetStatus,
+                    supplierReference = reference.text.toString().trim(),
+                    supplierResponse = response.text.toString().trim(),
+                    reason = reason.text.toString().trim(),
+                    expectedUpdatedAt = detail.claim.updatedAt
+                ))
+            }
+            .show()
+    }
+
     private fun showPayablePaymentDialog(detail: OwnSupplierPayableDetail) {
         val payable = detail.payable
         val amount = input(
