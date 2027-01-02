@@ -3871,4 +3871,13 @@ Reason: %4$s</string>
 
     <string name="own_stocktake_unknown_actor">Unavailable staff identity</string>
 
+    <string name="own_cost_baseline_coverage_title">Approved baseline coverage</string>
+    <string name="own_cost_baseline_coverage_summary">Own products %1$d • Covered %2$d • Missing baseline %3$d • Quantity mismatch %4$d</string>
+    <string name="own_cost_baseline_coverage_missing">No approved baseline</string>
+    <string name="own_cost_baseline_coverage_mismatch">Current stock differs from approved baseline snapshot</string>
+    <string name="own_cost_baseline_coverage_ok">Approved baseline quantity matches current stock</string>
+    <string name="own_cost_baseline_coverage_stock">Current stock: %1$d • Baseline quantity: %2$s</string>
+    <string name="own_cost_baseline_coverage_more">Load more coverage rows</string>
+    <string name="own_cost_baseline_coverage_error">Coverage unavailable: %1$s</string>
+
 </resources>
