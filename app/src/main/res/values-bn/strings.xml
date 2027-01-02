@@ -3522,6 +3522,9 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="settings_definition_own_pricing_discount_validation">এই setting-এর validation contract সংশ্লিষ্ট feature এখনো নিবন্ধন করেনি।</string>
     <string name="settings_definition_own_payments_providers_validation">এই setting-এর validation contract সংশ্লিষ্ট feature এখনো নিবন্ধন করেনি।</string>
     <string name="settings_definition_own_workflow_approval_validation">এই setting-এর validation contract সংশ্লিষ্ট feature এখনো নিবন্ধন করেনি।</string>
+    <string name="settings_definition_own_workflow_automation_name">Automation rule</string>
+    <string name="settings_definition_own_workflow_automation_description">Event-driven action allowlist ও failure handling।</string>
+    <string name="settings_definition_own_workflow_automation_validation">অনুমোদিত trigger, action allowlist, retry ও failure policy দরকার।</string>
     <string name="settings_definition_supplier_profile_access_validation">এই setting-এর validation contract সংশ্লিষ্ট feature এখনো নিবন্ধন করেনি।</string>
     <string name="settings_definition_supplier_sources_api_validation">এই setting-এর validation contract সংশ্লিষ্ট feature এখনো নিবন্ধন করেনি।</string>
     <string name="settings_definition_supplier_pricing_rules_validation">এই setting-এর validation contract সংশ্লিষ্ট feature এখনো নিবন্ধন করেনি।</string>
