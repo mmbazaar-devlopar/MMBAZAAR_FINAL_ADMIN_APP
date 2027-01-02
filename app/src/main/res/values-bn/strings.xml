@@ -779,7 +779,7 @@
     <string name="own_order_detail_packing_complete">Packing সম্পন্ন করে Packed status দিন</string>
     <string name="own_order_detail_packing_completion_title">প্যাকিং সম্পন্ন করুন</string>
     <string name="own_order_detail_packing_completion_reason_hint">প্যাকিং সম্পন্ন করার অডিট কারণ (আবশ্যক)</string>
-    <string name="own_order_detail_shipment_missing">Shipment তৈরি হয়নি। Packed status-এর পরে manual carrier বা courier record যোগ করা যাবে।</string>
+    <string name="own_order_detail_shipment_missing">কোনো চালান তৈরি হয়নি। প্যাকিং সম্পন্ন হওয়ার পর পরিবহনকারী বা কুরিয়ারের তথ্য যোগ করা যাবে।</string>
     <string name="own_order_detail_assign_carrier">Carrier / shipment assign করুন</string>
     <string name="own_order_detail_edit_shipment">Shipment assignment সম্পাদনা</string>
     <string name="own_order_detail_confirm_dispatch">Dispatch নিশ্চিত করুন</string>
@@ -920,16 +920,16 @@
     <string name="own_order_detail_delivery_note">Delivery note (ঐচ্ছিক)</string>
     <string name="own_order_detail_attempt_reason">Delivery attempt-এর কারণ</string>
     <string name="own_order_detail_delivery_attempt_title">Delivery attempt</string>
-    <string name="own_order_detail_carrier_name">Carrier / delivery service-এর নাম</string>
-    <string name="own_order_detail_carrier_contact">Carrier contact (ঐচ্ছিক)</string>
-    <string name="own_order_detail_tracking_reference">Tracking reference (ঐচ্ছিক)</string>
-    <string name="own_order_detail_tracking_url">Tracking URL (HTTP/HTTPS, ঐচ্ছিক)</string>
-    <string name="own_order_detail_dispatch_note">Dispatch note</string>
-    <string name="own_order_detail_carrier_type">Carrier type</string>
-    <string name="own_order_detail_dispatch_policy">শুধু Packed Own order-এর জন্য। Courier provider API সংযুক্ত নয়; শুধু manual carrier metadata সংরক্ষিত হবে।</string>
+    <string name="own_order_detail_carrier_name">পরিবহনকারী বা ডেলিভারি সেবার নাম</string>
+    <string name="own_order_detail_carrier_contact">পরিবহনকারীর যোগাযোগের তথ্য (ঐচ্ছিক)</string>
+    <string name="own_order_detail_tracking_reference">ট্র্যাকিং রেফারেন্স (ঐচ্ছিক)</string>
+    <string name="own_order_detail_tracking_url">ট্র্যাকিং লিংক (শুধু HTTP/HTTPS, ঐচ্ছিক)</string>
+    <string name="own_order_detail_dispatch_note">পাঠানোর নোট</string>
+    <string name="own_order_detail_carrier_type">পরিবহনের ধরন</string>
+    <string name="own_order_detail_dispatch_policy">শুধু প্যাকিং সম্পন্ন নিজস্ব অর্ডারের জন্য। কুরিয়ার সেবাদাতার API সংযুক্ত নয়; এখানে শুধু পরিবহনকারীর তথ্য সংরক্ষিত হবে।</string>
     <string name="own_order_detail_dispatch_title">নিজস্ব অর্ডার dispatch</string>
-    <string name="own_order_detail_dispatch_message">এই action shipment status ও canonical order status Dispatched করবে। বাস্তব না হলে tracking/evidence বানিয়ে লিখবেন না।</string>
-    <string name="own_order_detail_dispatch_reason">Dispatch reason আবশ্যক।</string>
+    <string name="own_order_detail_dispatch_message">এই কাজ চালান ও মূল অর্ডারের অবস্থা পাঠানো হয়েছে হিসেবে পরিবর্তন করবে। বাস্তব তথ্য ছাড়া ট্র্যাকিং বা প্রমাণ তৈরি করে লিখবেন না।</string>
+    <string name="own_order_detail_dispatch_reason">পাঠানোর কারণ আবশ্যক।</string>
     <string name="own_order_detail_label_value">%1$s: %2$s</string>
     <string name="own_order_detail_picked_quantity_title">Picked quantity আপডেট</string>
     <string name="own_order_detail_picked_quantity_validation">সঠিক picked quantity দিন।</string>
@@ -951,7 +951,7 @@
     <string name="own_order_detail_cancellation_recovery">অর্ডার বাতিলের পুনরুদ্ধার তথ্য</string>
     <string name="own_order_detail_lifecycle">অর্ডারের ধাপ ও ইতিহাস</string>
     <string name="own_order_detail_fulfilment">পণ্য সংগ্রহ, প্যাকিং ও মান নিয়ন্ত্রণ</string>
-    <string name="own_order_detail_shipment">শিপমেন্ট ও dispatch</string>
+    <string name="own_order_detail_shipment">চালান ও পাঠানো</string>
     <string name="own_order_detail_stock_recovery">ব্যবহৃত স্টক পুনরুদ্ধার ও ফেরত গ্রহণ</string>
     <string name="own_order_detail_returns_refunds">গ্রাহকের ফেরত ও refund</string>
     <string name="own_order_detail_collection_reconciliation">প্রকৃত আদায় ও refund reconciliation</string>
@@ -964,7 +964,7 @@
     <string name="own_order_detail_save_stock_receipt">স্টক গ্রহণ ও QC সংরক্ষণ করুন</string>
     <string name="own_order_detail_confirm_cancel">অর্ডার বাতিল নিশ্চিত করুন</string>
     <string name="own_order_detail_save_attempt">ডেলিভারি attempt সংরক্ষণ করুন</string>
-    <string name="own_order_detail_dispatch">Dispatch করুন</string>
+    <string name="own_order_detail_dispatch">পাঠান</string>
     <string name="own_order_detail_assign_shipment_title">Shipment assignment</string>
     <string name="own_order_detail_update_shipment_title">Shipment assignment হালনাগাদ</string>
     <string name="own_order_detail_return_evidence_history_truncated">সাম্প্রতিক return evidence link দেখানো হচ্ছে। মোট %1$dটি evidence link নথিভুক্ত; পুরোনো link audit ledger-এ সংরক্ষিত আছে।</string>
@@ -978,7 +978,7 @@
     <string name="own_order_detail_collection_note_hint">Collection note (ঐচ্ছিক)</string>
     <string name="own_order_detail_qc_note_hint">মান যাচাইয়ের নোট (ঐচ্ছিক)</string>
     <string name="own_order_detail_cancellation_reason_hint">বাতিলের কারণ (আবশ্যক)</string>
-    <string name="own_order_detail_dispatch_evidence_hint">Dispatch evidence reference (ঐচ্ছিক)</string>
+    <string name="own_order_detail_dispatch_evidence_hint">পাঠানোর প্রমাণের রেফারেন্স (ঐচ্ছিক)</string>
     <string name="own_order_detail_pick_note_hint">Pick note (ঐচ্ছিক)</string>
     <string name="own_order_detail_customer">গ্রাহক</string>
     <string name="own_order_detail_phone">ফোন</string>
@@ -996,10 +996,10 @@
     <string name="own_order_detail_carrier_contact_label">Carrier contact</string>
     <string name="own_order_detail_tracking_reference_label">Tracking reference</string>
     <string name="own_order_detail_tracking_url_label">Tracking URL</string>
-    <string name="own_order_detail_shipment_status">Shipment status</string>
-    <string name="own_order_detail_shipment_version">Shipment version</string>
+    <string name="own_order_detail_shipment_status">চালানের অবস্থা</string>
+    <string name="own_order_detail_shipment_version">চালানের সংস্করণ</string>
     <string name="own_order_detail_dispatched_at">Dispatch-এর সময়</string>
-    <string name="own_order_detail_dispatch_evidence_reference_label">Dispatch evidence reference</string>
+    <string name="own_order_detail_dispatch_evidence_reference_label">পাঠানোর প্রমাণের রেফারেন্স</string>
     <string name="own_order_detail_attempted_at">চেষ্টা করার সময়</string>
     <string name="own_order_detail_receiver">গ্রহণকারী</string>
     <string name="own_order_detail_receiver_phone_label">গ্রহণকারীর ফোন</string>
@@ -1134,8 +1134,8 @@
     <string name="own_order_detail_evidence_optional">প্রমাণের রেফারেন্স (ঐচ্ছিক)</string>
     <string name="own_order_detail_confirm_cancel_order">অর্ডার বাতিল নিশ্চিত করুন</string>
     <string name="own_order_detail_save_delivery_attempt">ডেলিভারি চেষ্টার তথ্য সংরক্ষণ</string>
-    <string name="own_order_detail_shipment_assignment_title">শিপমেন্ট বরাদ্দ</string>
-    <string name="own_order_detail_shipment_assignment_update_title">শিপমেন্ট বরাদ্দ হালনাগাদ</string>
+    <string name="own_order_detail_shipment_assignment_title">চালান বরাদ্দ</string>
+    <string name="own_order_detail_shipment_assignment_update_title">চালান বরাদ্দ হালনাগাদ</string>
     <string name="own_order_detail_dispatch_reason_hint">পাঠানোর কারণ</string>
     <string name="own_order_detail_picked_quantity_hint">বাছাই করা পরিমাণ</string>
     <string name="own_order_detail_pick_note_optional">বাছাইয়ের নোট (ঐচ্ছিক)</string>
@@ -2785,7 +2785,7 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_order_detail_bin_consume_notice">প্রতিটি পণ্যের সম্পূর্ণ সংরক্ষিত পরিমাণ নির্দিষ্ট সক্রিয় বিন থেকে ছাড় করতে হবে। এই কাজ একই লেনদেনে মোট স্টক ও বিন লেজার আপডেট করে।</string>
     <string name="own_order_detail_bin_product_quantity">%1$s • সংরক্ষিত পরিমাণ: %2$d</string>
     <string name="own_order_detail_bin_select">উৎস বিন নির্বাচন করুন</string>
-    <string name="own_order_detail_dispatch_requires_bin_consumption">Dispatch-এর আগে প্রতিটি reserved পণ্যের bin-aware stock consumption সম্পন্ন করুন। Bin history ছাড়া পুরোনো stock consumption হলে manual reconciliation প্রয়োজন।</string>
+    <string name="own_order_detail_dispatch_requires_bin_consumption">অর্ডার পাঠানোর আগে প্রতিটি সংরক্ষিত পণ্যের নির্দিষ্ট বিন থেকে স্টক কর্তন সম্পন্ন করুন। বিনের ইতিহাস ছাড়া পুরোনো স্টক কর্তনের ক্ষেত্রে হাতে মিলিয়ে নেওয়া প্রয়োজন।</string>
     <string name="own_order_detail_recovery_bin_select">গৃহীত পণ্যের গন্তব্য বিন নির্বাচন করুন</string>
     <string name="own_order_detail_recovery_bin_no_active">কোনো সক্রিয় বিন নেই। বিন সক্রিয় না করা পর্যন্ত গৃহীত পণ্য গ্রহণ করা যাবে না।</string>
     <string name="own_order_detail_recovery_bin_notice">শুধু মান যাচাইয়ে গৃহীত পরিমাণ মোট মজুতে যোগ হয়। প্রতিটি গৃহীত একক সক্রিয় বিনে বরাদ্দ করতে হবে; প্রত্যাখ্যাত পরিমাণ বরাদ্দ হবে না।</string>
@@ -2855,10 +2855,10 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
 
     <string name="own_order_detail_select_courier">সক্রিয় Own কুরিয়ার নির্বাচন করুন</string>
     <string name="own_order_detail_select_courier_coverage">কনফিগার করা সার্ভিস কভারেজ ও শর্ত নির্বাচন করুন</string>
-    <string name="own_order_detail_courier_coverage_required">কুরিয়ার shipment প্রস্তুত করতে সক্রিয় কুরিয়ার এবং তার সক্রিয় কনফিগার করা কভারেজ আবশ্যক।</string>
+    <string name="own_order_detail_courier_coverage_required">কুরিয়ার চালান প্রস্তুত করতে সক্রিয় কুরিয়ার এবং তার সক্রিয়ভাবে নির্ধারিত সেবা-এলাকা আবশ্যক।</string>
     <string name="own_order_detail_courier_snapshot">কুরিয়ার শর্তের সংরক্ষিত snapshot</string>
 
-    <string name="own_order_detail_tracking_timeline">কুরিয়ার ট্র্যাকিং টাইমলাইন</string>
+    <string name="own_order_detail_tracking_timeline">কুরিয়ার চলাচলের সময়রেখা</string>
     <string name="own_order_detail_tracking_event">%1$s • %2$s • উৎস: %3$s</string>
     <string name="own_order_detail_tracking_source_operator">অপারেটর</string>
     <string name="own_order_detail_tracking_source_webhook">কুরিয়ার ওয়েবহুক</string>
@@ -2915,12 +2915,12 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_order_intake_delivery_area">ডেলিভারি এলাকা / লোকালিটি (ঐচ্ছিক)</string>
     <string name="own_order_intake_delivery_postal_code">ডেলিভারি পোস্টাল কোড (ঐচ্ছিক)</string>
     <string name="own_order_detail_courier_destination">গন্তব্য: %1$s • %2$s • %3$s</string>
-    <string name="own_order_detail_courier_destination_required">এই অর্ডারে structured delivery district নেই। সাধারণ ঠিকানা থেকে কুরিয়ার সার্ভিসযোগ্যতা অনুমান করা যাবে না। কুরিয়ার বাছাইয়ের আগে অর্ডারের গন্তব্য আপডেট করুন।</string>
+    <string name="own_order_detail_courier_destination_required">এই অর্ডারে কাঠামোবদ্ধ ডেলিভারি জেলা নেই। সাধারণ ঠিকানা দেখে কুরিয়ার সেবা পাওয়া যাবে কি না অনুমান করা যাবে না। কুরিয়ার বাছাইয়ের আগে অর্ডারের গন্তব্য হালনাগাদ করুন।</string>
 
     <string name="own_order_detail_amend_destination">ডেলিভারি গন্তব্য সংশোধন</string>
     <string name="own_order_detail_destination_reason_hint">গন্তব্য সংশোধনের কারণ (আবশ্যক)</string>
-    <string name="own_order_detail_destination_amendment_policy">এতে শুধু structured delivery destination আপডেট হবে। মূল free-form ঠিকানা এবং অর্ডারের পণ্য/মূল্যের snapshot পরিবর্তন হবে না। কুরিয়ার assignment বা dispatch হলে গন্তব্য লক হয়ে যাবে।</string>
-    <string name="own_order_detail_destination_validation">সঠিক জেলা, ঐচ্ছিক এলাকা/পোস্টাল কোড এবং ৩–১,০০০ অক্ষরের কারণ লিখুন।</string>
+    <string name="own_order_detail_destination_amendment_policy">এতে শুধু কাঠামোবদ্ধ ডেলিভারি গন্তব্য হালনাগাদ হবে। মূল লিখিত ঠিকানা এবং অর্ডারের পণ্য ও মূল্যের সংরক্ষিত স্ন্যাপশট বদলাবে না। কুরিয়ার বরাদ্দ বা চালান পাঠানোর পর গন্তব্য লক হয়ে যাবে।</string>
+    <string name="own_order_detail_destination_validation">সঠিক জেলা, ঐচ্ছিক এলাকা বা পোস্টাল কোড এবং ৩–১,০০০ অক্ষরের কারণ লিখুন।</string>
 
     <string name="own_order_detail_structured_destination">কুরিয়ারের জন্য নির্ধারিত গন্তব্য</string>
     <string name="own_order_detail_destination_audit">গন্তব্য সংশোধন • %1$s</string>
@@ -2929,7 +2929,7 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_order_detail_customer_consent">গ্রাহকের সম্মতি</string>
     <string name="own_order_detail_customer_consent_channel">গ্রাহককে জানানোর মাধ্যম</string>
     <string name="own_order_detail_customer_consent_reference">গ্রাহকের নিশ্চিতকরণ রেফারেন্স (আবশ্যক)</string>
-    <string name="own_order_detail_customer_consent_reference_required">কুরিয়ার shipment প্রস্তুতি সংরক্ষণের আগে গ্রাহকের নিশ্চিতকরণ রেফারেন্স দিন।</string>
+    <string name="own_order_detail_customer_consent_reference_required">কুরিয়ার চালানের প্রস্তুতি সংরক্ষণের আগে গ্রাহকের সম্মতি নিশ্চিত করার রেফারেন্স দিন।</string>
     <string name="own_order_detail_customer_delivery_quote_preview">গ্রাহকের জন্য প্রকাশিত কোট: %1$s + %2$s = %3$s %4$s</string>
 
     <string name="route.own.courier_manifests">কুরিয়ার ম্যানিফেস্ট</string>
@@ -3538,7 +3538,7 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_order_detail_carrier_manual">ম্যানুয়াল</string>
     <string name="own_order_detail_weight_grams">%1$s গ্রাম</string>
     <string name="own_order_detail_dimensions_mm">%1$s × %2$s × %3$s মিমি</string>
-    <string name="own_order_detail_courier_coverage_format">%1$s • %2$s • ডেলিভারি %3$s %4$s • দূরবর্তী এলাকা %5$s • COD %6$s + %7$s%% • SLA %8$d–%9$d দিন</string>
+    <string name="own_order_detail_courier_coverage_format">%1$s • %2$s • ডেলিভারি ফি %3$s %4$s • দূরবর্তী এলাকার অতিরিক্ত ফি %5$s • ক্যাশ অন ডেলিভারি %6$s + %7$s%% • সেবা সময়সীমা %8$d–%9$d দিন</string>
     <string name="own_order_detail_reattempt_pickup_confirmed">পিকআপ নিশ্চিত</string>
     <string name="own_order_detail_shipment_event_label_created">লেবেল তৈরি</string>
     <string name="own_order_detail_shipment_event_pickup_scheduled">পিকআপ নির্ধারিত</string>
