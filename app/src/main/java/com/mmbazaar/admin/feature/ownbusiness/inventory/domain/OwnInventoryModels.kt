@@ -136,7 +136,8 @@ data class OwnOrderStockConsumptionReconciliation(
     val reservationLinkGapUnits: Long,
     val adjustmentLinkGapUnits: Long,
     val binReleaseGapUnits: Long,
-    val rows: List<OwnOrderStockConsumptionReconciliationRow>
+    val rows: List<OwnOrderStockConsumptionReconciliationRow>,
+    val hasMore: Boolean = false
 )
 
 data class OwnBinTransferReconciliationRow(
@@ -158,37 +159,6 @@ data class OwnBinTransferReconciliation(
     val binBalanceMismatchCount: Int,
     val binBalanceDifferenceUnits: Long,
     val rows: List<OwnBinTransferReconciliationRow>
-)
-
-data class OwnOrderStockReconciliationRow(
-    val orderId: String,
-    val productId: String,
-    val productTitle: String,
-    val orderItemCount: Int,
-    val reservationQuantity: Long,
-    val reservationEventQuantity: Long,
-    val adjustmentQuantity: Long,
-    val binReleaseQuantity: Long,
-    val unmatchedReservationQuantity: Long,
-    val overConsumedQuantity: Long,
-    val reservationEventDifference: Long,
-    val adjustmentDifference: Long,
-    val binDifference: Long
-)
-
-data class OwnOrderStockReconciliation(
-    val orderProductPairCount: Int,
-    val affectedPairCount: Int,
-    val reservationQuantity: Long,
-    val reservationEventQuantity: Long,
-    val adjustmentQuantity: Long,
-    val binReleaseQuantity: Long,
-    val unmatchedReservationQuantity: Long,
-    val overConsumedQuantity: Long,
-    val adjustmentMismatchCount: Int,
-    val binMismatchCount: Int,
-    val rows: List<OwnOrderStockReconciliationRow>,
-    val hasMore: Boolean
 )
 
 data class OwnReturnRecoveryReconciliationRow(
