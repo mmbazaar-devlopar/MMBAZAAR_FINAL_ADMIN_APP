@@ -10847,3 +10847,23 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
 - **Next single task:** Continue Own Order Detail localization by reviewing fulfilment/packing checklist, cancellation and stock reservation/consumption dialogs for remaining hard-coded or untranslated user-facing text. Preserve workflow gates, reservation expiry, Bin assignment and stock ledger behavior.
 
+## 103. Own Order Detail fulfilment and lifecycle transition localization
+
+- **Updated at:** 2027-01-02 08:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E08 Own Orders → Fulfilment / Lifecycle / Return Intake
+- **Implemented:**
+  - Order lifecycle transition buttons now use the existing bilingual status localizer instead of constructing English labels from raw status codes.
+  - Return intake's private evidence selector now uses the shared localized file metadata format with file name, MIME type, byte size and attachment ID.
+  - Preserved picking/packing/QC gates, checklist keys, reservation/consumption actions, cancellation reason requirements, returnable quantity calculation and private evidence ownership.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Order Detail UI: 09718d4226d4c72a2325c80a7542545145af9a18
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** The remaining Own Order Detail stock, fulfilment, cancellation and audit strings may still include mixed-language wording or raw dynamic codes.
+- **Blockers / approvals:** None. No lifecycle transition, stock reservation, fulfilment or return eligibility behavior changed.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
+- **Next single task:** Localize the Own Order Detail stock reservation, release and consume confirmation summaries, including active Bin/product quantity labels and stock ledger event names. Preserve reservation expiry, active Bin selection and the atomic stock-consumption guard.
+
