@@ -34,6 +34,8 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportR
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportRow
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportSummary
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportHistoryPage
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementExportSummary
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementExportHistoryPage
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementCollisionRow
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementCollisionGroup
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementCollisionResolutionEvent
@@ -1016,6 +1018,157 @@ class SupabaseOwnExpenseRepository(
         )
     }
 
+
+    override suspend fun exportStatementImport(importId: String, reason: String): OwnStatementExportSummary {
+        require(importId.isNotBlank() && reason.trim().length in 3..500)
+        val imported = fetchCollectionStatementImport(importId)
+        require(imported.rows.isNotEmpty() && imported.rows.size <= 5000)
+        val columns = listOf("row_number", "external_reference", "posted_at", "description", "amount", "match_status", "candidate_collection_id", "candidate_remaining_amount")
+        fun csv(value: String): String = "\"" + value.replace("\"", "\"\"") + "\""
+        val output = buildString {
+            append(columns.joinToString(",")).append("\r\n")
+            imported.rows.sortedBy { it.rowNumber }.forEach { row ->
+                val values = listOf(
+                    row.rowNumber.toString(), row.externalReference, row.postedAt, row.description,
+                    row.amount.toPlainString(), row.matchStatus, row.candidateCollectionId.orEmpty(),
+                    row.candidateRemainingAmount?.toPlainString().orEmpty()
+                )
+                append(values.joinToString(",") { csv(it) }).append("\r\n")
+            }
+        }
+        val bytes = output.toByteArray(Charsets.UTF_8)
+        require(bytes.size in 1..(20 * 1024 * 1024)) { "Statement export must not exceed 20 MB." }
+        val sha256 = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+        val requestId = java.util.UUID.randomUUID().toString()
+        val actorId = actor()?.trim().orEmpty()
+        require(actorId.isNotBlank()) { "Finance actor identity is unavailable." }
+        val safeImport = importId.replace(Regex("[^A-Za-z0-9_-]"), "").take(48)
+        val fileName = "own-statement-$safeImport.csv"
+        val objectPath = "own-statement-exports/$actorId/$requestId.csv"
+        val encodedPath = objectPath.split('/').joinToString("/") {
+            java.net.URLEncoder.encode(it, "UTF-8").replace("+", "%20")
+        }
+        val upload = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/storage/v1/object/own-collection-statement-exports/$encodedPath",
+                headers = mapOf("Content-Type" to "text/csv", "x-upsert" to "false", "cache-control" to "private, max-age=0"),
+                bodyBytes = bytes
+            )
+        )
+        requireSuccess(upload.statusCode)
+        val scope = JSONObject()
+            .put("import_id", imported.importId)
+            .put("settlement_channel", imported.settlementChannel)
+            .put("provider", imported.provider)
+            .put("account_reference", imported.accountReference)
+            .put("source_file_name", imported.sourceFileName)
+            .put("source_sha256", imported.sourceSha256)
+            .put("row_count", imported.rows.size)
+            .put("columns", JSONArray(columns))
+            .put("sort", "row_number_ascending")
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_create_own_statement_export_event",
+                body = JSONObject()
+                    .put("p_request_id", requestId)
+                    .put("p_import_id", importId)
+                    .put("p_scope_snapshot", scope)
+                    .put("p_reason", reason.trim())
+                    .put("p_file_name", fileName)
+                    .put("p_content_sha256", sha256)
+                    .put("p_byte_size", bytes.size)
+                    .put("p_csv_row_count", imported.rows.size)
+                    .put("p_storage_object_path", objectPath)
+                    .toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+        val payload = JSONObject(response.body)
+        return OwnStatementExportSummary(
+            exportId = payload.optString("export_id"),
+            importId = importId,
+            scopeSnapshot = scope.toString(),
+            reason = reason.trim(),
+            fileName = fileName,
+            contentSha256 = sha256,
+            byteSize = bytes.size.toLong(),
+            csvRowCount = imported.rows.size,
+            actorId = actorId,
+            createdAt = payload.optString("created_at")
+        )
+    }
+
+    override suspend fun fetchStatementExportHistory(
+        importId: String?, offset: Int, limit: Int
+    ): OwnStatementExportHistoryPage {
+        require(importId == null || importId.isNotBlank())
+        require(offset in 0..100000 && limit in 1..100)
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_list_own_statement_export_events",
+                body = JSONObject()
+                    .put("p_import_id", importId ?: JSONObject.NULL)
+                    .put("p_offset", offset)
+                    .put("p_limit", limit)
+                    .toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+        val payload = JSONObject(response.body)
+        val rows = payload.optJSONArray("exports") ?: JSONArray()
+        val items = buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("export_id").trim()
+                if (id.isBlank()) continue
+                add(OwnStatementExportSummary(
+                    exportId = id,
+                    importId = row.optString("import_id"),
+                    scopeSnapshot = row.optJSONObject("scope_snapshot")?.toString().orEmpty(),
+                    reason = row.optString("reason"),
+                    fileName = row.optString("file_name"),
+                    contentSha256 = row.optString("content_sha256"),
+                    byteSize = row.optLong("byte_size").coerceAtLeast(0),
+                    csvRowCount = row.optInt("csv_row_count").coerceAtLeast(0),
+                    actorId = row.optString("actor_id"),
+                    createdAt = row.optString("created_at")
+                ))
+            }
+        }
+        return OwnStatementExportHistoryPage(payload.optInt("total_count", items.size).coerceAtLeast(0), items)
+    }
+
+    override suspend fun createStatementExportSignedUrl(exportId: String): Pair<String, String> {
+        require(exportId.isNotBlank())
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/rest/v1/rpc/admin_get_own_statement_export_download",
+                body = JSONObject().put("p_export_id", exportId).toString()
+            )
+        )
+        requireSuccess(response.statusCode)
+        val metadata = JSONObject(response.body)
+        val path = metadata.optString("storage_object_path").trim()
+        require(path.startsWith("own-statement-exports/") && !path.contains(".."))
+        val encodedPath = path.split('/').joinToString("/") {
+            java.net.URLEncoder.encode(it, "UTF-8").replace("+", "%20")
+        }
+        val signed = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(
+                method = "POST",
+                pathAndQuery = "/storage/v1/object/sign/own-collection-statement-exports/$encodedPath",
+                body = JSONObject().put("expiresIn", 120).toString()
+            )
+        )
+        requireSuccess(signed.statusCode)
+        val url = JSONObject(signed.body).optString("signedURL").trim()
+        require(url.isNotBlank()) { "Temporary statement export link is unavailable." }
+        return metadata.optString("file_name") to url
+    }
 
     override suspend fun fetchStatementCollisionGroup(statementRowId: String): OwnStatementCollisionGroup {
         require(statementRowId.isNotBlank())
