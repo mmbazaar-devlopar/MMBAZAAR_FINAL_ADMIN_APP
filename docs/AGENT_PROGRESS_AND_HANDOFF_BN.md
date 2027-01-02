@@ -11410,3 +11410,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Finance → expense lifecycle detail → submit → independent review/approve → select open period and active expense/offset accounts → Create draft journal → idempotent expense journal RPC → expense and journal audit timelines → submit/review/post lifecycle.
 - **Next single task:** Review the current Own Accounting governance gaps for period-close and source reconciliation, then implement only the next explicitly supported period-close control; preserve existing lock/reopen maker-checker rules and do not create automatic postings. No Supplier/Reseller app work; no build/test/check/audit/verification.
 
+## 328. Own Accounting — period-close source-lineage reconciliation visibility
+
+- **Updated at:** 2027-01-02 13:50 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Finance / accounting period close governance and source reconciliation.
+- **Implemented in this batch:**
+  - Extended the read-only period-close readiness RPC with per-period counts of source-linked journals whose canonical source exists, known source types whose source record is missing, and non-empty unsupported source types.
+  - Source checks cover Own expenses, customer collections, customer refunds, supplier payable payment events, delivery expenses, collection settlements, settlement reversals and journal reversals.
+  - Added typed readiness fields and a period-card summary with warning color when a known source is missing or a source type is unsupported.
+  - Kept source reconciliation informational only. The authoritative lock eligibility and blocker count still match the existing lock RPC exactly: submitted and approved journals block locking; no draft, source-missing or unsupported count is silently promoted to a blocker.
+  - No journal, period, settlement, or source record was mutated; no posting or reopen rule changed.
+- **Changed files:**
+  - supabase/migrations/20270102210000_own_period_close_source_lineage_readiness.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/domain/OwnAccountingContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/data/SupabaseOwnAccountingRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHA:** recorded by this batch commit.
+- **Remaining work:** Unsupported source types are intentionally surfaced for Finance review, not auto-rewritten. Manual journals without source references remain allowed. Migration is written but not applied.
+- **Blockers / approvals:** None for read-only disclosure. No new close policy or chart-account assumption was introduced. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Accounting → Accounting Periods → Period readiness card → journal status counts + source lineage counts → Finance resolves source record gaps manually → existing period lock RPC rechecks only its established submitted/approved blockers.
+- **Next single task:** Inspect the remaining Master Blueprint P1 accounting and Finance reconciliation requirements and select the next source-backed reconciliation read model; do not change close blockers or posting policy without an explicit business rule. No Supplier/Reseller app work; no build/test/check/audit/verification.
+
