@@ -261,9 +261,7 @@ class OwnInventoryController(
         nextOrderStockConsumptionOffset = 0
         mutableState.value = mutableState.value.copy(
             orderStockReconciliationLoading = true,
-            orderStockReconciliationError = null,
-            orderStockReconciliation = null,
-            orderStockConsumptionLoadedAt = null
+            orderStockReconciliationError = null
         )
         scope.launch {
             try {

@@ -402,6 +402,10 @@ class OwnInventoryView(
             orderStockStatus.append("\n" + context.getString(R.string.own_inventory_order_stock_resume_failed))
         }
         retryEvidenceResumeButton.visibility = if (pendingEvidenceNotFound || pendingEvidenceLookupFailed) View.VISIBLE else View.GONE
+        if (state.orderStockReconciliationError != null && state.orderStockReconciliation != null) {
+            isRetainedSnapshot = true
+            orderStockStatus.append("\n" + context.getString(R.string.own_inventory_order_stock_stale_after_error))
+        }
         orderStockFreshness.text = state.orderStockConsumptionLoadedAt?.let {
             val snapshotKind = context.getString(
                 if (isRetainedSnapshot) R.string.own_inventory_order_stock_snapshot_retained
@@ -409,7 +413,7 @@ class OwnInventoryView(
             )
             context.getString(R.string.own_inventory_order_stock_freshness, snapshotKind, it)
         }.orEmpty()
-        orderStockFreshness.visibility = if (state.orderStockLoadedAt != null) View.VISIBLE else View.GONE
+        orderStockFreshness.visibility = if (state.orderStockConsumptionLoadedAt != null) View.VISIBLE else View.GONE
         orderStockFreshness.setTextColor(MUTED)
         orderStockStatus.setTextColor(
             if (state.orderStockReconciliationError != null || (state.orderStockReconciliation?.mismatchCount ?: 0) > 0) DANGER else MUTED
@@ -435,7 +439,7 @@ class OwnInventoryView(
                         row.productId,
                         context.getString(
                             R.string.own_inventory_order_stock_consumption_detail_context,
-                            state.orderStockLoadedAt ?: "—",
+                            state.orderStockConsumptionLoadedAt ?: "—",
                             row.reservationQuantity, row.reservationEventQuantity,
                             row.adjustmentQuantity, row.binReleaseQuantity,
                             row.unmatchedReservationQuantity, row.overConsumedQuantity,

@@ -3922,6 +3922,7 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_inventory_order_stock_resume_missing">হালনাগাদ সমন্বয়ে নির্বাচিত অর্ডার/পণ্যের তথ্য পাওয়া যায়নি।</string>
     <string name="own_inventory_order_stock_resume_retry">সমন্বয় অনুসন্ধান আবার চেষ্টা করুন</string>
     <string name="own_inventory_order_stock_resume_failed">সমন্বয়ের তথ্য লোড হয়নি। নির্বাচিত অর্ডার/পণ্যের পরিচয় রাখা হয়েছে; সংযোগ পাওয়া গেলে আবার চেষ্টা করুন।</string>
+    <string name="own_inventory_order_stock_stale_after_error">নতুন সমন্বয় লোড ব্যর্থ হয়েছে। আগের স্ন্যাপশট দৃশ্যমান আছে, তবে সেটি পুরোনো হতে পারে।</string>
     <string name="own_inventory_order_stock_load_more">আরও অর্ডার/পণ্যের তথ্য দেখুন</string>
     <string name="own_inventory_order_stock_freshness">%1$s • অ্যাপে গ্রহণের সময় %2$s</string>
     <string name="own_inventory_order_stock_snapshot_retained">মেমোরিতে সংরক্ষিত আগের স্ন্যাপশট</string>

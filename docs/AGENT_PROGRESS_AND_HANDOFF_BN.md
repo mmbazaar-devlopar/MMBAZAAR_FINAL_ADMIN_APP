@@ -12468,3 +12468,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Validation restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. All changes remain CODE_WRITTEN_NOT_TESTED.
 - **Current active Business:** OWN BUSINESS ONLY. No Supplier/Reseller feature work started.
 - **Next single task:** Resume the Section 101.3 retrofit-first queue: select the first dependency-ready incomplete Own Business Blueprint feature beyond this reconciliation slice, inspect its source/schema/RLS/RPC/UI contract, then make one targeted coherent retrofit batch. Do not create duplicate functionality and do not start Supplier/Reseller.
+
+## 367. Own Inventory — stale snapshot visibility after failed refresh
+
+- **Updated at:** 2027-01-02 14:00 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory & OMS / reconciliation freshness and failure recovery.
+- **Implemented in this batch:**
+  - Changed the existing order-stock consumption reconciliation refresh to retain the previously loaded snapshot and its receipt timestamp while a new read is in progress and if that read fails.
+  - Added an explicit warning when a fresh reconciliation read fails but a prior snapshot remains available.
+  - The freshness label switches to retained-in-memory status on failure, making the stale data boundary visible instead of silently presenting it as current.
+  - Updated all freshness timestamp bindings to the current order-stock consumption reconciliation state contract.
+  - Preserved pending selected-order/product lookup identity and the explicit retry/cancel controls.
+  - Added Bengali and English stale-snapshot warning copy.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** Retained snapshot is a read-only last-known view; retry remains necessary to obtain a fresh server response. No local snapshot persistence or source-record mutation was added.
+- **Blockers / approvals:** No new blocker. Finance-approved inventory valuation method remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Inventory reconciliation → refresh failure → prior snapshot retained with stale warning and original timestamp → retry or cancel selected evidence lookup.
+- **Next single task:** Add a request-generation guard to prevent a stale failed refresh response from changing the retained snapshot or pending lookup state after a newer retry has started; no build/test/check.
+
