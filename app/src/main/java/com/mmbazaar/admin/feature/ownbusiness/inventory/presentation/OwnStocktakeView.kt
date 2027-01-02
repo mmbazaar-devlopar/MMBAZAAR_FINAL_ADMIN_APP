@@ -134,7 +134,7 @@ class OwnStocktakeView(context: Context, private val actions: Actions) : ScrollV
             eventCard.addView(text(context.getString(eventTitle), 13f, AdminDesignTokens.light.textPrimary, true))
             eventCard.addView(text(event.createdAt, 11f, AdminDesignTokens.light.textSecondary))
             if (event.actorId.isNotBlank()) eventCard.addView(text(
-                context.getString(R.string.own_stocktake_event_actor, event.actorId.take(8)), 11f, AdminDesignTokens.light.textSecondary
+                context.getString(R.string.own_stocktake_event_actor, state.actorLabels[event.actorId] ?: context.getString(R.string.own_stocktake_unknown_actor)), 11f, AdminDesignTokens.light.textSecondary
             ))
             event.quantity?.let { eventCard.addView(text(context.getString(R.string.own_stocktake_event_quantity, it), 11f, AdminDesignTokens.light.textSecondary)) }
             event.reason?.let { eventCard.addView(text(context.getString(R.string.own_stocktake_event_reason, it), 11f, AdminDesignTokens.light.textSecondary)) }
