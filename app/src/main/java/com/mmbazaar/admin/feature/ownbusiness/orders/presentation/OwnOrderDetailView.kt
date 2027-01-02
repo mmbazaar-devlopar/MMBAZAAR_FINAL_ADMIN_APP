@@ -346,17 +346,21 @@ class OwnOrderDetailView(
         focusedReservations.forEach { reservation ->
             cardSection {
                 line(reservation.productTitle, context.getString(R.string.own_order_detail_quantity_multiplication, reservation.quantity))
+                line(context.getString(R.string.own_order_detail_reservation_item_reference, reservation.orderItemId.ifBlank { "—" }))
                 line(context.getString(R.string.own_order_detail_reservation_status), localizedReservationStatus(reservation.status))
                 line(context.getString(R.string.own_order_detail_expiry), reservation.expiresAt)
                 line(context.getString(R.string.own_order_detail_created), reservation.createdAt)
+                focusedStockEvents.filter { it.reservationId == reservation.reservationId }.forEach { event ->
+                    line(
+                        context.getString(R.string.own_order_detail_event_id_reference, event.eventId),
+                        context.getString(R.string.own_order_detail_event_quantity,
+                            localizedOrderEvent(event.eventType), event.quantity, event.createdAt) +
+                            event.reason.takeIf(String::isNotBlank)?.let {
+                                context.getString(R.string.own_order_detail_event_reason_suffix, it)
+                            }.orEmpty()
+                    )
+                }
             }
-        }
-        focusedStockEvents.forEach { event ->
-            content.addView(text(
-                context.getString(R.string.own_order_detail_event_quantity, localizedOrderEvent(event.eventType), event.quantity, event.createdAt) +
-                    event.reason.takeIf(String::isNotBlank)?.let { context.getString(R.string.own_order_detail_event_reason_suffix, it) }.orEmpty(),
-                11f, MUTED
-            ), spaced())
         }
 
         section(context.getString(R.string.own_order_detail_fulfilment))
