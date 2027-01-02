@@ -3824,4 +3824,11 @@ Reason: %4$s</string>
     <string name="own_stocktake_bin_required">Select an active bin first.</string>
     <string name="own_stocktake_start_validation">Select an active bin and enter a reason between 3 and 500 characters.</string>
 
+    <string name="own_stocktake_status_pending">Pending count</string>
+    <string name="own_stocktake_status_recount">Independent recount required</string>
+    <string name="own_stocktake_status_investigation">Investigation required</string>
+    <string name="own_stocktake_status_approval">Awaiting approval</string>
+    <string name="own_stocktake_status_approved">Approved, not applied</string>
+    <string name="own_stocktake_status_applied">Applied</string>
+
 </resources>
