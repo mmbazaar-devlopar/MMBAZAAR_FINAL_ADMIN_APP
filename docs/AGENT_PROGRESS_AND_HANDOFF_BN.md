@@ -12358,3 +12358,24 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Screen/action traceability:** Focused order evidence → return without refresh → retained Inventory snapshot → same selected order/product evidence reopened; explicit refresh remains separate.
 - **Next single task:** Add a concise freshness badge to the Inventory reconciliation status so the retained snapshot and a newly refreshed snapshot are distinguishable at a glance; no build/test/check.
+
+## 364. Own Inventory — reconciliation snapshot freshness indicator
+
+- **Updated at:** 2027-01-02 13:59 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory & OMS / reconciliation freshness visibility.
+- **Implemented in this batch:**
+  - Added a dedicated freshness line beneath the order reservation/consumption reconciliation summary.
+  - Displays the client receipt timestamp for the current in-memory snapshot; no-refresh navigation preserves it and explicit refresh replaces it.
+  - The same timestamp is carried into the focused order evidence header for source/freshness context.
+  - Added Bengali and English labels.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** Timestamp is client receipt time and does not represent a server transaction snapshot or database commit timestamp. The migration remains unapplied.
+- **Blockers / approvals:** No new blocker. Finance-approved inventory valuation method remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Inventory → reconciliation summary and freshness → no-refresh return retains timestamp / explicit refresh records a new receipt timestamp → focused order evidence.
+- **Next single task:** Review the remaining Master Blueprint and project guide sections beyond the current Own Inventory order-ledger work, then select the next coherent implementation batch without running verification; no build/test/check.
