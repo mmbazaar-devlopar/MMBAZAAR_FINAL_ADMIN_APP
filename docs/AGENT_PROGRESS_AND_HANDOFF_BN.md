@@ -13495,3 +13495,41 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Screen/action traceability:** Own Finance settlement/reversal → Create Accounting Journal → exact source metadata → approved mapping version/account-role references or explicit missing mapping notice → manual journal line entry remains unchanged.
 - **Next single task:** Replace the bounded-list lookup dependency with a Finance-authorized source-keyed settlement mapping resolution RPC that resolves settlement/reversal source type, provider and source date server-side, while returning only the approved effective mapping or an explicit missing result. No Supplier/Reseller app work; no build/test/check/verification.
+
+
+## 399. Own Finance / Accounting — source-keyed settlement mapping lookup
+
+- **Updated at:** 2027-01-02 17:16 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Finance & Accounting / settlement mapping source resolution.
+- **Source-first decision:** The server resolves the settlement/reversal record by exact source type and ID, then derives settlement type, provider and source business date from persisted source data. The client no longer relies on a bounded mapping list to decide which policy applies.
+- **Implemented in this batch:**
+  - Added a Finance-authorized, read-only source-keyed mapping RPC for Own collection settlement and settlement reversal.
+  - Settlement source date is derived from persisted created_at in Asia/Dhaka business time; reversal source date is derived from the reversal record while settlement type/provider come from its parent settlement.
+  - Returns one approved mapping only when settlement type, case-insensitive exact provider and inclusive effective date range match; otherwise returns explicit missing/source-not-found/source-metadata-missing resolution.
+  - Added typed repository lookup and source context mapping resolution states (loading, matched, missing, source not found, metadata missing, lookup error).
+  - Source-linked journal context now refreshes the source-keyed lookup on entry and after mapping lifecycle reloads; the bounded mapping list remains only for configuration UI.
+  - No journal lines, debit/credit direction, amount allocation, journal approval or posting is auto-generated.
+- **Changed files:**
+  - `supabase/migrations/20270102580000_own_settlement_account_mapping_source_lookup.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/domain/OwnAccountingContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/data/SupabaseOwnAccountingRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Source lookup RPC: `4837f6db36b007b165786a181fb65c1cfc6f01b9` (business-local date and JSON cleanup: `63494c7d1525e6e5de202535410ce8d20a8e5579`)
+  - Domain resolution contract: `06cc341368a42069a853998d2edd78050f915912` (lookup error state: `72706d7ce8ecfad31403ea20f23191699fcd8518`)
+  - Repository: `8ae724d96d86acd52401b566fec28f796f1a904b`
+  - Controller: `c43921874a60f660a36bac6192d638a9bc2110d8`
+  - View: `05bf62b9a1b3a160e0b1d227eab3d700e1eb9a02`
+  - English resources: `05a111f0408cd76870f68948d309adbd8f15514a`
+  - Bengali resources: `6aecace31f6a5b83c8e8719d741bda31b0cda2f8`
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** The mapping role references are displayed but are not yet copied into a structured, manually editable journal-line suggestion panel. Any such panel must remain an explicit user action and must not decide debit/credit direction or post.
+- **Blockers / approvals:** No blocker. Mapping lookup is read-only and Finance-authorized; journal approval and period governance remain unchanged.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Screen/action traceability:** Own Finance settlement/reversal → source-linked Accounting Journal → server-resolved mapping status/account roles for the exact source → manual journal lines and review remain separate.
+- **Next single task:** Review the Master Blueprint and current accounting contracts for source-journal manual entry requirements, then add an explicit, non-posting account-role suggestion panel that lets Finance copy a selected mapping role into a journal line without auto-selecting debit/credit side or amount. No Supplier/Reseller app work; no build/test/check/verification.
