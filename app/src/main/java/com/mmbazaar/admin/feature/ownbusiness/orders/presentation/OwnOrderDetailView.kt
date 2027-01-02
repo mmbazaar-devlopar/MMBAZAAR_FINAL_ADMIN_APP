@@ -661,12 +661,12 @@ class OwnOrderDetailView(
             cardSection {
                 line(claim.claimCode + " • " + localizedClaimType(claim.claimType), localizedClaimStatus(claim.status))
                 line(context.getString(R.string.own_order_detail_claim_requested),
-                    claim.requestedAmount.toPlainString() + " " + claim.currencyCode)
+                    context.getString(R.string.own_order_detail_claim_amount_currency, claim.requestedAmount.toPlainString(), claim.currencyCode))
                 claim.approvedAmount?.let {
-                    line(context.getString(R.string.own_order_detail_claim_approved), it.toPlainString() + " " + claim.currencyCode)
+                    line(context.getString(R.string.own_order_detail_claim_approved), context.getString(R.string.own_order_detail_claim_amount_currency, it.toPlainString(), claim.currencyCode))
                 }
                 line(context.getString(R.string.own_order_detail_claim_recovered),
-                    claim.recoveredAmount.toPlainString() + " " + claim.currencyCode)
+                    context.getString(R.string.own_order_detail_claim_amount_currency, claim.recoveredAmount.toPlainString(), claim.currencyCode))
                 line(context.getString(R.string.own_order_detail_claim_reason), claim.reason)
                 claim.evidence.forEach { evidence ->
                     line(context.getString(R.string.own_order_detail_claim_evidence), evidence.fileName)
@@ -2376,7 +2376,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -3158,7 +3158,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -3997,7 +3997,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -4779,7 +4779,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -5655,7 +5655,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -6437,7 +6437,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -7276,7 +7276,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -8058,7 +8058,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -8978,7 +8978,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -9760,7 +9760,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -10599,7 +10599,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -11381,7 +11381,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -12257,7 +12257,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -13039,7 +13039,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -13878,7 +13878,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -14660,7 +14660,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -15630,7 +15630,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -16412,7 +16412,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -17251,7 +17251,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -18033,7 +18033,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -18909,7 +18909,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -19691,7 +19691,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -20530,7 +20530,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -21312,7 +21312,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -22232,7 +22232,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -23014,7 +23014,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -23853,7 +23853,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -24635,7 +24635,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -25511,7 +25511,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -26293,7 +26293,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -27132,7 +27132,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
@@ -27914,7 +27914,7 @@ class OwnOrderDetailView(
         val type = android.widget.Spinner(context).apply {
             adapter = android.widget.ArrayAdapter(
                 context, android.R.layout.simple_spinner_dropdown_item,
-                listOf("lost_parcel", "damaged_parcel")
+                listOf("lost_parcel", "damaged_parcel").map(::localizedClaimType)
             )
         }
         val amount = EditText(context).apply {
