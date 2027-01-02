@@ -11303,3 +11303,32 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Finance → Customer payment collections → receipt card → Create source-linked journal draft → Own Accounting open period + manually selected chart accounts + balanced lines → source-linked idempotent draft → journal detail showing gross/refunded/effective receipt amounts → submit/review/post lifecycle.
 - **Next single task:** Extend Own refund source lineage into the journal detail model and draft flow, using the canonical Own refund record and return linkage; keep refund journal lines manually mapped and never treat refund amounts as new revenue or initiate a refund. No Supplier/Reseller work; no build/test/check/audit/verification.
 
+## 324. Own Finance/Accounting — actual customer refund source journal linkage
+
+- **Updated at:** 2027-01-02 13:18 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Finance → Accounting / immutable customer refund source linkage.
+- **Blueprint alignment:** Actual refunds are separate immutable records linked to a delivered-order return, QC, and a specific recorded collection; refund is not new revenue and no payment execution is initiated by Accounting.
+- **Implemented in this batch:**
+  - Added a source-linked journal draft action beside each actual customer refund record in Own order detail, passing the canonical refund ID and refund amount/date to the Own Accounting flow.
+  - Extended the Finance source-journal RPC allowlist and idempotency key to support `own_customer_refund`, retaining same-source/same-payload replay behavior and rejecting changed-payload duplicates.
+  - Extended journal source-reference projection to resolve the immutable refund record and disclose its original return ID, collection ID, reason, actual amount and processing timestamp.
+  - Added typed source lineage fields and English/Bengali UI disclosure. Refund draft creation remains manual-account-mapped and must go through existing journal submission, maker-checker approval and posting.
+  - Preserved the return/QC/refund approval lifecycle, immutable refund ledger, collection effective amount, and Own-only finance authorization. No refund execution, automatic journal posting, account direction or revenue recognition was added.
+- **Changed files:**
+  - `supabase/migrations/20270102170000_own_customer_refund_journal_source.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/domain/OwnAccountingContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/data/SupabaseOwnAccountingRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHA:** recorded by this batch commit.
+- **Remaining work:** Refund journal lines remain manually mapped. No configured accounting policy establishes debit/credit direction or automatic account selection. Migration is written but not applied.
+- **Blockers / approvals:** No blocker for source linkage. Any automatic refund posting or mapping must be governed by explicit chart-account mapping and approved accounting policy; no account mapping is inferred. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Orders → Order detail → Returns & refunds → actual refund record → Create source-linked refund journal draft → Own Accounting open period + manually selected chart accounts and balanced lines → idempotent draft + return/collection/refund lineage → existing approval/post lifecycle.
+- **Next single task:** Extend source-linked accounting drafts to Own supplier payable payment events only after reading the canonical payable/payment contract; keep supplier AP records inside Own Business, use explicit payment channel and external reference, and do not infer supplier ledger app data or initiate payment. No Supplier/Reseller app work; no build/test/check/audit/verification.
+
