@@ -113,6 +113,8 @@ class OwnInventoryController(
     private var nextMovementOffset = 0
     private var reconciliationRequestId = 0L
     private var movementRequestId = 0L
+    private var nextOrderStockOffset = 0
+    private var orderStockRequestId = 0L
 
     fun load() {
         loadReconciliation()
@@ -302,21 +304,66 @@ class OwnInventoryController(
 
     fun loadOrderStockReconciliation() {
         if (mutableState.value.orderStockLoading) return
-        mutableState.value = mutableState.value.copy(orderStockLoading = true, orderStockError = null)
+        val requestId = ++orderStockRequestId
+        nextOrderStockOffset = 0
+        mutableState.value = mutableState.value.copy(
+            orderStockLoading = true, orderStockError = null, orderStockReconciliation = null
+        )
         scope.launch {
             try {
                 val result = repository.fetchOrderStockReconciliation(200, 0)
+                if (requestId != orderStockRequestId) return@launch
+                nextOrderStockOffset = result.rows.size
                 mutableState.value = mutableState.value.copy(
                     orderStockReconciliation = result, orderStockLoading = false, orderStockError = null
                 )
             } catch (cancelled: CancellationException) {
-                mutableState.value = mutableState.value.copy(orderStockLoading = false)
+                if (requestId == orderStockRequestId) {
+                    mutableState.value = mutableState.value.copy(orderStockLoading = false)
+                }
                 throw cancelled
             } catch (failure: Exception) {
-                mutableState.value = mutableState.value.copy(
+                if (requestId == orderStockRequestId) {
+                    mutableState.value = mutableState.value.copy(
+                        orderStockLoading = false,
+                        orderStockError = failure.message ?: "Order stock reconciliation লোড করা যায়নি।"
+                    )
+                }
+            }
+        }
+    }
+
+    fun loadMoreOrderStockReconciliation() {
+        val current = mutableState.value
+        val existing = current.orderStockReconciliation ?: return
+        if (current.orderStockLoading || !existing.hasMore) return
+        val requestId = orderStockRequestId
+        val offset = nextOrderStockOffset
+        mutableState.value = current.copy(orderStockLoading = true, orderStockError = null)
+        scope.launch {
+            try {
+                val page = repository.fetchOrderStockReconciliation(200, offset)
+                if (requestId != orderStockRequestId) return@launch
+                nextOrderStockOffset = offset + page.rows.size
+                val latest = mutableState.value
+                val previous = latest.orderStockReconciliation ?: page
+                mutableState.value = latest.copy(
                     orderStockLoading = false,
-                    orderStockError = failure.message ?: "Order stock reconciliation লোড করা যায়নি।"
+                    orderStockError = null,
+                    orderStockReconciliation = page.copy(rows = previous.rows + page.rows)
                 )
+            } catch (cancelled: CancellationException) {
+                if (requestId == orderStockRequestId) {
+                    mutableState.value = mutableState.value.copy(orderStockLoading = false)
+                }
+                throw cancelled
+            } catch (failure: Exception) {
+                if (requestId == orderStockRequestId) {
+                    mutableState.value = mutableState.value.copy(
+                        orderStockLoading = false,
+                        orderStockError = failure.message ?: "আরও order stock reconciliation লোড করা যায়নি।"
+                    )
+                }
             }
         }
     }
