@@ -3685,7 +3685,7 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_marketing_followup_approved_policy_required">প্রথমে অনুমোদিত স্থবির-অর্ডার ফলো-আপ নীতি খুলুন।</string>
     <string name="own_marketing_followup_customer_key_required">একটি Own গ্রাহক পরিচিতি দিন।</string>
     <string name="own_marketing_followup_calculating">অর্ডার ফলো-আপ যোগ্যতা হিসাব করা হচ্ছে…</string>
-    <string name="own_marketing_followup_policy_card_summary">%1$s • সংস্করণ %2$d • %3$d নিষ্ক্রিয় দিন • %4$d/%5$d দিন</string>
+    <string name="own_marketing_followup_policy_card_summary">%1$s • সংস্করণ %2$d • %3$d দিন অগ্রগতি না হলে • সীমা %4$d বার্তা/%5$d দিন</string>
     <string name="own_marketing_followup_open_policy">অর্ডার ফলো-আপ নীতি খুলুন</string>
     <string name="own_marketing_followup_policy_version">%1$s • সংস্করণ %2$d</string>
     <string name="own_marketing_followup_policy_details">অর্ডারের অগ্রগতি ছাড়া ন্যূনতম দিন: %1$d • সময়সীমায় সর্বোচ্চ বার্তা: %2$d • সময়সীমা: %3$d দিন • চ্যানেল: %4$s</string>
