@@ -218,6 +218,7 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
     fun render(state: OwnOfferPolicyState) {
         selectedPolicy = state.selected
         selectedRetentionPolicy = state.selectedRetentionPolicy
+        selectedFollowupPolicy = state.selectedFollowupPolicy
         retentionPreviewResult.text = state.retentionPreview?.let(::formatRetentionPreview)
             ?: if (state.retentionPreviewLoading) context.getString(R.string.own_marketing_retention_calculating) else ""
         retentionList.removeAllViews()
@@ -257,6 +258,67 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
                 }
             }
             retentionDetail.addView(card, params())
+        }
+        followupPreviewResult.text = state.followupPreview?.let(::formatFollowupPreview)
+            ?: if (state.followupPreviewLoading) context.getString(R.string.own_marketing_followup_calculating) else ""
+        followupList.removeAllViews()
+        state.followupPolicies.forEach { policy ->
+            val card = LinearLayout(context).apply {
+                orientation = VERTICAL
+                setPadding(dp(10), dp(8), dp(10), dp(8))
+                setBackgroundColor(Color.rgb(246, 247, 248))
+            }
+            card.addView(label(policy.name, 14f, true), params())
+            card.addView(label(context.getString(R.string.own_marketing_followup_policy_card_summary,
+                localizedRetentionPolicyStatus(policy.status), policy.version, policy.minimumDaysWithoutProgress,
+                policy.maxCustomerMessagesPerWindow, policy.frequencyWindowDays), 10f), params())
+            card.addView(button(context.getString(R.string.own_marketing_followup_open_policy)) {
+                actions.selectStaleOrderFollowupPolicy(policy.id)
+            }, params())
+            followupList.addView(card, params())
+        }
+        followupDetail.removeAllViews()
+        state.selectedFollowupPolicy?.let { policy ->
+            val card = LinearLayout(context).apply {
+                orientation = VERTICAL
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+                setBackgroundColor(Color.rgb(249, 249, 247))
+            }
+            card.addView(label(policy.name, 15f, true), params())
+            card.addView(label(context.getString(R.string.own_marketing_followup_policy_version,
+                localizedRetentionPolicyStatus(policy.status), policy.version), 11f), params())
+            card.addView(label(context.getString(R.string.own_marketing_followup_policy_details,
+                policy.minimumDaysWithoutProgress, policy.maxCustomerMessagesPerWindow,
+                policy.frequencyWindowDays, policy.allowedChannels.joinToString { localizedRetentionChannel(it) }), 11f), params())
+            policy.events.forEach { event ->
+                card.addView(label(context.getString(R.string.own_marketing_retention_event_summary,
+                    localizedRetentionEvent(event.eventType), localizedRetentionPolicyStatus(event.fromStatus),
+                    localizedRetentionPolicyStatus(event.toStatus), event.reason), 10f), params())
+            }
+            if (!state.followupSaving) {
+                if (policy.status in setOf("draft", "rejected")) {
+                    card.addView(button(context.getString(R.string.own_marketing_retention_edit)) {
+                        showStaleOrderFollowupEditor(policy)
+                    }, params())
+                    card.addView(button(context.getString(R.string.own_marketing_retention_submit)) {
+                        askFollowupReason("submit")
+                    }, params())
+                }
+                if (policy.status == "in_review" && state.canApprove) {
+                    card.addView(button(context.getString(R.string.own_marketing_retention_approve)) {
+                        askFollowupReason("approve")
+                    }, params())
+                    card.addView(button(context.getString(R.string.own_marketing_retention_reject)) {
+                        askFollowupReason("reject")
+                    }, params())
+                }
+                if (policy.status in setOf("draft", "rejected", "approved")) {
+                    card.addView(button(context.getString(R.string.own_marketing_retention_archive)) {
+                        askFollowupReason("archive")
+                    }, params())
+                }
+            }
+            followupDetail.addView(card, params())
         }
         qualificationResult.text = state.qualificationPreview?.let(::formatQualificationPreview)
             ?: if (state.qualificationLoading) "Calculating qualification preview…" else ""
