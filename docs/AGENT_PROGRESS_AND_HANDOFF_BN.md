@@ -11852,3 +11852,32 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Finance → Inventory Cost Baseline → approved coverage summary → missing baseline / quantity mismatch product rows → existing baseline create/submit/review workflow remains separate.
 - **Next single task:** Review the Master Blueprint P1 inventory/finance reconciliation queue after stocktake and baseline coverage, then implement the next missing source-backed reconciliation only; do not invent a valuation policy or run build/test/check.
 
+
+## 345. Own Inventory — customer-return QC, recovery and bin reconciliation
+
+- **Updated at:** 2027-01-02 18:34 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory / Master Blueprint §7.18 return-ledger reconciliation.
+- **Implemented in this batch:**
+  - Added an Own-only, read-only reconciliation RPC joining accepted customer-return QC quantities to canonical consumed-order-item links, customer-return recovery items and immutable recovery-bin assignments.
+  - Reports QC-accepted quantity, recovered quantity, pending recovery, accepted recovery without matching bin assignment, over-recovery and bin-assignment overage.
+  - Added product-level exception rows with deterministic priority ordering; no stock or financial record is mutated.
+  - Added typed domain/repository mapping, controller refresh/loading/error state and a new reconciliation section in the Own Inventory full-page destination.
+  - Added Bengali and English summary and exception labels.
+- **Changed files:**
+  - supabase/migrations/20270102350000_own_customer_return_recovery_reconciliation.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/domain/OwnInventoryModels.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 5b5b4563aed089104d2d4fba23d14e67128218d9; 4a9de4fd85f1e088c8acd0a9d1ca5869a6653fd6; ab89594763df01cfbddbf1c574816e8d902e0716; 638a80828c7919cab44d543c7a81acab9ce2778a; ba86fd6fa3a7a0ed95ad37b03d399408b8db25a9; 9c39f0ca79ec74aea178dd635e138e6828eb6cbc; 3835f6d5e61d16ca1c14cf66955a4fbd447fcd36.
+- **Remaining work:** This read model is limited to customer-return QC/recovery/bin assignment; it does not calculate monetary value or trigger recovery. Transfer and order reservation/consumption reconciliation still require separate source-backed projections where gaps remain.
+- **Blockers / approvals:** Finance-approved inventory valuation method remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Inventory → Inventory reconciliation → customer-return QC-to-recovery summary → per-product pending/unassigned/over-recovered/bin-overage rows → existing return receiving and QC workflow remains authoritative.
+- **Next single task:** Inspect and implement the next missing source-backed reconciliation for Own bin transfers and aggregate allocation ledger, without changing inventory balances or inferring transfer completion. No build/test/check.
+
