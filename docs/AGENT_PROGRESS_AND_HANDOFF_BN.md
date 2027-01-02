@@ -12719,3 +12719,25 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Procurement → GRN detail → inspection evidence timeline → load older → controller page fetch → deduplicated chronological timeline.
 - **Next single task:** Add a stable audit event detail expansion for the inspection timeline so long checklist notes and line-level evidence can be reviewed without making the GRN card excessively tall; no build/test/check.
 
+## 375. Own Procurement — expandable GRN inspection audit events
+
+- **Updated at:** 2027-01-02 14:00 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Procurement / GRN inspection audit evidence.
+- **Blueprint alignment:** Master Blueprint §6.9 and §6.12; extends Progress §372–374.
+- **Implemented in this batch:**
+  - Converted each timeline event into a compact event card with a stable event-ID keyed expand/collapse state.
+  - Actor/time and event action remain visible in the collapsed row; line-level disposition, sample basis, checklist results, notes and event note are shown only when expanded.
+  - Expanded state survives pagination rerenders because it is held by stable audit event IDs in the existing view instance.
+  - Added Bengali and English expand/collapse labels.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** Expansion state is view-instance scoped and intentionally resets when the workspace is recreated. Audit event content remains read-only.
+- **Blockers / approvals:** No new blocker. Category-specific QC templates and quarantine/return disposition require business approval.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Screen/action traceability:** Own Procurement → GRN detail → inspection evidence timeline → collapsed event header → expand/collapse line-level immutable evidence.
+- **Next single task:** Add a clear audit-timeline page boundary indicator (loaded count and remaining-page state) so operators can tell whether they are viewing all or only part of the GRN inspection history; no build/test/check.
+

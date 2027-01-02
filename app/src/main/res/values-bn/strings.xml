@@ -2701,6 +2701,8 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_grn_inspection_timeline_error">পরিদর্শন টাইমলাইন লোড হয়নি: %1$s</string>
     <string name="own_procurement_ui_grn_inspection_timeline_retry">টাইমলাইন আবার লোড করুন</string>
     <string name="own_procurement_ui_grn_inspection_timeline_load_more">আরও পুরোনো পরিদর্শন ইভেন্ট লোড করুন</string>
+    <string name="own_procurement_ui_grn_inspection_event_expand">পরিদর্শনের বিস্তারিত দেখুন</string>
+    <string name="own_procurement_ui_grn_inspection_event_collapse">পরিদর্শনের বিস্তারিত লুকান</string>
     <string name="own_procurement_ui_po_receipt_missing_inventory_posting">Accepted quantity-এর সঙ্গে কোনো linked inventory ledger entry নেই। Reconciliation প্রয়োজন।</string>
     <string name="own_procurement_ui_po_receipt_no_posting_expected">Accepted quantity শূন্য হওয়ায় inventory posting প্রত্যাশিত নয়।</string>
     <string name="own_procurement_ui_po_item_reconciliation">গৃহীত: %1$d • লেজারে পোস্ট: %2$d • বাতিল: %3$d • GRN লাইন: %4$d</string>

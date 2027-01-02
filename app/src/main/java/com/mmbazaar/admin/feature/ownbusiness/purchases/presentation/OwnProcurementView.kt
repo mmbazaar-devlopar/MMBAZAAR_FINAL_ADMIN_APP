@@ -78,6 +78,7 @@ class OwnProcurementView(
     private val details = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private var products: List<OwnProduct> = emptyList()
     private var stateVendors: List<OwnProcurementVendor> = emptyList()
+    private val expandedGoodsReceiptAuditEventIds = mutableSetOf<String>()
 
     init {
         isFillViewport = true
@@ -664,37 +665,55 @@ class OwnProcurementView(
                         "inspection_completed" -> context.getString(R.string.own_procurement_ui_po_receipt_audit_inspected)
                         else -> event.action
                     }
-                    panel.addView(label(context.getString(R.string.own_procurement_ui_po_receipt_audit_event,
+                    val eventCard = card()
+                    eventCard.addView(label(context.getString(
+                        R.string.own_procurement_ui_po_receipt_audit_event,
                         actionLabel, event.occurredAt,
-                        event.actorId.ifBlank { context.getString(R.string.own_procurement_ui_status_unknown) }), 10f, MUTED), spaced())
-                    if (event.note.isNotBlank()) panel.addView(label(
-                        context.getString(R.string.own_procurement_ui_po_receipt_audit_note, event.note), 10f, MUTED))
-                    event.inspectionLines.forEach { snapshot ->
-                        panel.addView(label(context.getString(R.string.own_procurement_ui_grn_line,
-                            snapshot.productTitle, snapshot.receivedQuantity, snapshot.acceptedQuantity,
-                            snapshot.rejectedQuantity, procurementStatusLabel(snapshot.inspectionStatus)), 11f, INK))
-                        snapshot.sampleSize?.let { sampleSize ->
-                            val basis = when (snapshot.sampleBasis) {
-                                "full_count" -> context.getString(R.string.own_procurement_ui_inspection_full_count)
-                                "sampled_count" -> context.getString(R.string.own_procurement_ui_inspection_sampled_count)
-                                else -> context.getString(R.string.own_procurement_ui_inspection_basis_unknown)
-                            }
-                            panel.addView(label(context.getString(R.string.own_procurement_ui_inspection_sample_summary,
-                                sampleSize, snapshot.receivedQuantity, basis), 10f, MUTED))
-                        }
-                        if (snapshot.checklist.isNotEmpty()) {
-                            val checks = snapshot.checklist.joinToString(" • ") { check ->
-                                val result = when (check.result) {
-                                    "pass" -> context.getString(R.string.own_procurement_ui_inspection_pass)
-                                    "fail" -> context.getString(R.string.own_procurement_ui_inspection_fail)
-                                    else -> context.getString(R.string.own_procurement_ui_inspection_not_applicable)
+                        event.actorId.ifBlank { context.getString(R.string.own_procurement_ui_status_unknown) }
+                    ), 10f, MUTED))
+                    val expanded = event.id in expandedGoodsReceiptAuditEventIds
+                    eventCard.addView(button(context.getString(
+                        if (expanded) R.string.own_procurement_ui_grn_inspection_event_collapse
+                        else R.string.own_procurement_ui_grn_inspection_event_expand
+                    )) {
+                        if (expanded) expandedGoodsReceiptAuditEventIds.remove(event.id)
+                        else expandedGoodsReceiptAuditEventIds.add(event.id)
+                        render(state)
+                    }, spaced())
+                    if (expanded) {
+                        if (event.note.isNotBlank()) eventCard.addView(label(
+                            context.getString(R.string.own_procurement_ui_po_receipt_audit_note, event.note), 10f, MUTED
+                        ), spaced())
+                        event.inspectionLines.forEach { snapshot ->
+                            eventCard.addView(label(context.getString(R.string.own_procurement_ui_grn_line,
+                                snapshot.productTitle, snapshot.receivedQuantity, snapshot.acceptedQuantity,
+                                snapshot.rejectedQuantity, procurementStatusLabel(snapshot.inspectionStatus)), 11f, INK), spaced())
+                            snapshot.sampleSize?.let { sampleSize ->
+                                val basis = when (snapshot.sampleBasis) {
+                                    "full_count" -> context.getString(R.string.own_procurement_ui_inspection_full_count)
+                                    "sampled_count" -> context.getString(R.string.own_procurement_ui_inspection_sampled_count)
+                                    else -> context.getString(R.string.own_procurement_ui_inspection_basis_unknown)
                                 }
-                                if (check.note.isBlank()) "${check.label}: $result"
-                                else "${check.label}: $result • ${context.getString(R.string.own_procurement_ui_inspection_check_note_summary, check.note)}"
+                                eventCard.addView(label(context.getString(R.string.own_procurement_ui_inspection_sample_summary,
+                                    sampleSize, snapshot.receivedQuantity, basis), 10f, MUTED))
                             }
-                            panel.addView(label(context.getString(R.string.own_procurement_ui_inspection_checklist_summary, checks), 10f, MUTED))
+                            if (snapshot.checklist.isNotEmpty()) {
+                                val checks = snapshot.checklist.joinToString(" • ") { check ->
+                                    val result = when (check.result) {
+                                        "pass" -> context.getString(R.string.own_procurement_ui_inspection_pass)
+                                        "fail" -> context.getString(R.string.own_procurement_ui_inspection_fail)
+                                        else -> context.getString(R.string.own_procurement_ui_inspection_not_applicable)
+                                    }
+                                    if (check.note.isBlank()) "${check.label}: $result"
+                                    else "${check.label}: $result • ${context.getString(R.string.own_procurement_ui_inspection_check_note_summary, check.note)}"
+                                }
+                                eventCard.addView(label(context.getString(
+                                    R.string.own_procurement_ui_inspection_checklist_summary, checks
+                                ), 10f, MUTED))
+                            }
                         }
                     }
+                    panel.addView(eventCard, spaced())
                 }
             }
             if (state.goodsReceiptAuditLoading) {
