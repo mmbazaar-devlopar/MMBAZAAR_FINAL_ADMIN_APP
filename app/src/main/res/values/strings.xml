@@ -1719,6 +1719,9 @@ This is not customer delivery charge.</string>
     <string name="own_statement_ui_import_summary">Import %1$s • %2$d rows</string>
     <string name="own_statement_ui_select_normalized_csv">Select a normalized CSV first.</string>
     <string name="own_statement_ui_import_metadata">Provider: %1$s
+    <string name="own_statement_ui_aging_summary">Finance review queue: %1$d rows • %2$s • oldest %3$d days</string>
+    <string name="own_statement_ui_aging_status_counts">Candidates %1$d • Unmatched %2$d • Ambiguous %3$d • Amount variance %4$d • Duplicate collisions %5$d</string>
+    <string name="own_statement_ui_aging_buckets">Age: 0–1d %1$d • 2–7d %2$d • 8–30d %3$d • 31+d %4$d</string>
 Account: %2$s
 File: %3$s
 SHA-256: %4$s
