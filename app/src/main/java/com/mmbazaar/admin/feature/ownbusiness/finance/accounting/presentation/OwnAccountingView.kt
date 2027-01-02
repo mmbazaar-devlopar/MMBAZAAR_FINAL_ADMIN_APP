@@ -682,6 +682,16 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
             if (source != null) setText(context.getString(R.string.own_accounting_ui_source_journal_description, source.label))
         }
         val linePanel = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        val mapping = source?.settlementMapping
+        val mappingRoleOptions = mapping?.let {
+            listOf(
+                Triple(context.getString(R.string.own_accounting_ui_mapping_role_settlement_asset), it.settlementAssetAccountId, it.settlementAssetAccountCode),
+                Triple(context.getString(R.string.own_accounting_ui_mapping_role_collection_clearing), it.collectionClearingAccountId, it.collectionClearingAccountCode),
+                Triple(context.getString(R.string.own_accounting_ui_mapping_role_provider_fee), it.providerFeeExpenseAccountId, it.providerFeeExpenseAccountCode),
+                Triple(context.getString(R.string.own_accounting_ui_mapping_role_variance_gain), it.varianceGainAccountId, it.varianceGainAccountCode),
+                Triple(context.getString(R.string.own_accounting_ui_mapping_role_variance_loss), it.varianceLossAccountId, it.varianceLossAccountCode)
+            )
+        }.orEmpty()
         val editors = mutableListOf<JournalLineEditor>()
         fun addLine() {
             val account = spinner(activeAccounts.map { "${it.code} • ${it.name}" })
@@ -699,6 +709,21 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
             }
             row.addView(label(context.getString(R.string.own_accounting_ui_journal_line_account), 11f, MUTED), spaced())
             row.addView(account, spaced())
+            if (mappingRoleOptions.isNotEmpty()) {
+                row.addView(label(context.getString(R.string.own_accounting_ui_journal_mapping_role), 10f, MUTED), spaced())
+                val role = spinner(mappingRoleOptions.map { "${it.first} • ${it.third}" })
+                row.addView(role, spaced())
+                row.addView(button(context.getString(R.string.own_accounting_ui_apply_mapping_role_account)) {
+                    val selectedRole = mappingRoleOptions.getOrNull(role.selectedItemPosition)
+                    val accountIndex = selectedRole?.let { target -> activeAccounts.indexOfFirst { it.id == target.second } } ?: -1
+                    if (accountIndex >= 0) {
+                        account.setSelection(accountIndex)
+                    } else {
+                        status.text = context.getString(R.string.own_accounting_ui_mapping_role_account_unavailable)
+                    }
+                }, spaced())
+                row.addView(label(context.getString(R.string.own_accounting_ui_mapping_role_account_only_notice), 9f, MUTED), spaced())
+            }
             row.addView(debit, spaced())
             row.addView(credit, spaced())
             row.addView(note, spaced())
