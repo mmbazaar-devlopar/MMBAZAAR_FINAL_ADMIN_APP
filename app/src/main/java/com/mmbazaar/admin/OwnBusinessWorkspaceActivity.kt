@@ -821,7 +821,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun onLoadBinTransferReconciliation() = inventoryController.loadBinTransferReconciliation()
             override fun onLoadOrderStockReconciliation() = inventoryController.loadOrderStockReconciliation()
             override fun onLoadMoreOrderStockReconciliation() = inventoryController.loadMoreOrderStockReconciliation()
-            override fun onOpenOrderDetail(orderId: String, productId: String) = showOrderDetail(orderId, productId)
+            override fun onOpenOrderDetail(orderId: String, productId: String, evidenceContext: String) =
+                showOrderDetail(orderId, productId, evidenceContext)
             override fun onLoadOrderStockConsumptionReconciliation() = inventoryController.loadOrderStockConsumptionReconciliation()
             override fun onLoadStocktakeApplicationReconciliation() = inventoryController.loadStocktakeApplicationReconciliation()
             override fun onExportMovements(reason: String) {
@@ -1196,7 +1197,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         orderIntakeController.loadProducts()
     }
 
-    private fun showOrderDetail(orderId: String, focusProductId: String? = null) {
+    private fun showOrderDetail(orderId: String, focusProductId: String? = null, evidenceContext: String? = null) {
         if (!allowed(AdminAction.MANAGE_ORDERS) || orderId.isBlank()) return
         if (allowed(AdminAction.MANAGE_PRODUCTS)) ordersController.loadActiveBins()
         if (courierController.state.value.couriers.isEmpty()) courierController.load()
@@ -1208,6 +1209,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             canManageFinance = allowed(AdminAction.MANAGE_FINANCE),
             courierDirectory = { courierController.state.value.couriers },
             focusProductId = focusProductId,
+            evidenceContext = evidenceContext,
             actions = object : OwnOrderDetailView.Actions {
                 override fun back() = showOrders()
                 override fun retryActiveBins() = ordersController.loadActiveBins()
