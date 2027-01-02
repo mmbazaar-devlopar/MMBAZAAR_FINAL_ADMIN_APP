@@ -2759,6 +2759,16 @@ Actor: %4$s</string>
     <string name="own_procurement_ui_supplier_debit_note_response_input">Supplier response (required except when closing)</string>
     <string name="own_procurement_ui_supplier_debit_note_transition_reason">Internal reason for this status change</string>
     <string name="own_procurement_ui_supplier_debit_note_save_response">Save supplier response</string>
+    <string name="own_procurement_ui_supplier_debit_note_reconciled">Reconciled to payable %1$s using supplier credit note %2$s • BDT %3$s</string>
+    <string name="own_procurement_ui_supplier_debit_note_reconcile">Reconcile accepted debit note to payable</string>
+    <string name="own_procurement_ui_supplier_debit_note_no_payable_title">No eligible supplier payable</string>
+    <string name="own_procurement_ui_supplier_debit_note_no_payable_notice">A same-supplier payable with sufficient outstanding balance is required. Refresh payables or wait for an eligible invoice.</string>
+    <string name="own_procurement_ui_supplier_debit_note_select_payable">Select same-supplier payable</string>
+    <string name="own_procurement_ui_supplier_debit_note_supplier_credit_note_reference">Supplier-issued credit note reference</string>
+    <string name="own_procurement_ui_supplier_debit_note_reconciliation_reason">Finance reconciliation reason</string>
+    <string name="own_procurement_ui_supplier_debit_note_reconcile_title">Reconcile supplier debit note</string>
+    <string name="own_procurement_ui_supplier_debit_note_reconcile_notice">Debit note %1$s → payable invoice %2$s • exact BDT %3$s. This explicit action will record the supplier credit note and reduce payable outstanding by this amount.</string>
+    <string name="own_procurement_ui_supplier_debit_note_reconcile_action">Reconcile payable</string>
     <string name="own_procurement_ui_supplier_return_title">Supplier return custody register</string>
     <string name="own_procurement_ui_supplier_return_refresh">Refresh supplier returns</string>
     <string name="own_procurement_ui_supplier_return_count">%1$d loaded • %2$d total return cases</string>
