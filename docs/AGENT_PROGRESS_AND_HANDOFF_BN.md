@@ -10775,3 +10775,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
 - **Next single task:** Continue Own Order Detail localization by migrating courier claim review/recovery dialogs and claim event summaries to bilingual resources, preserving independent finance approval, amount caps, evidence links and immutable decision/recovery history.
 
+## 100. Own Order Detail courier claim localization completion
+
+- **Updated at:** 2027-01-02 08:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E08 Own Orders → Courier Claim / Finance Recovery
+- **Implemented:**
+  - Reused the existing localized lost-parcel and damaged-parcel claim labels in the claim creation selector while preserving the original claim type codes in requests.
+  - Added a bilingual amount-plus-currency presentation format for requested, approved and confirmed recovered claim amounts.
+  - Retained existing localized claim status, decision actions, review/reject/approve controls, recovery dialog labels, validation messages, evidence requirements and event labels.
+  - Preserved the independent finance approval gate, requested-amount cap, approved-outstanding recovery cap, immutable claim evidence and decision/recovery event history.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Order Detail UI: cd3bbd7d69d3759023319b5c6b9d6db75b3370a5
+  - English resources: 27d8edd91dff54522fe7108a3ff29e8155857143
+  - Bengali resources: aa2cb2c185bf9bd366ae1a73a9e7cdf910a8716a
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** Customer return QC/logistics and refund approval dialogs, shipment/claim audit details, and remaining Order Detail operational copy may still require localization.
+- **Blockers / approvals:** None. No claim amount, currency, claim type, approval permission or recovery rule changed.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
+- **Next single task:** Continue Own Order Detail customer-return logistics and refund approval localization, focusing on remaining raw status/event labels and dialog summaries while preserving return quantity reservations, QC linkage, independent refund approval and actual execution evidence.
+
