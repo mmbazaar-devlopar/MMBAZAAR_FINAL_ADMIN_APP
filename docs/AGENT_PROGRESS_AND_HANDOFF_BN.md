@@ -11460,3 +11460,30 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Finance → Statement import review → pending reconciliation summary → review candidate/unmatched/ambiguous/variance/collision rows → existing settlement/dispute/collision evidence workflow.
 - **Next single task:** Inspect the Blueprint P1 requirement for courier claims/recovery and current Own courier claim ledger; add a source-backed reconciliation view for approved versus recovered amounts only if the canonical claim contract exposes them. Do not initiate provider payments or infer recovery. No Supplier/Reseller app work; no build/test/check/audit/verification.
 
+## 330. Own Finance — courier claim approved-versus-recovered reconciliation
+
+- **Updated at:** 2027-01-02 14:08 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Finance / courier loss-damage claim and recovery reconciliation.
+- **Implemented in this batch:**
+  - Added a Finance-authorized read-only reconciliation RPC over the canonical Own courier claim ledger.
+  - Aggregates all claims by currency and reports requested, approved, actually recovered and outstanding approved amounts separately, plus status counts.
+  - Returns the latest 200 claim records with claim code, Own order, courier, claim type/status, currency and approved/recovered/outstanding values. The UI indicates when row detail is truncated while currency totals still cover the complete ledger.
+  - Added repository/domain mapping, controller loading/error state, Finance dashboard section, refresh action and Bengali/English copy.
+  - Recovery remains the actual-received amount from the immutable claim event workflow. No courier payment, payout instruction, accounting posting, or currency cross-sum is inferred.
+- **Changed files:**
+  - supabase/migrations/20270102230000_own_courier_claim_reconciliation_read_model.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpense.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHA:** recorded by this batch commit.
+- **Remaining work:** Reconciliation is informational; it does not map claim recovery to cash/bank accounts or automatically post journals. Migration is written but not applied.
+- **Blockers / approvals:** No blocker for reporting canonical approved/recovered fields. No financial account mapping, provider payout or accounting entry was inferred. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Finance → Courier claim recovery reconciliation → currency summary → claim-level approved/recovered/outstanding rows → existing claim review/recovery workflow remains authoritative.
+- **Next single task:** Inspect remaining Master Blueprint P1 reconciliation requirements and current implementation for supplier settlement and courier COD claim recovery; if those are covered, move to the next missing P1 Own Finance reconciliation only where the source contract is explicit. No Supplier/Reseller app work; no build/test/check/audit/verification.
+
