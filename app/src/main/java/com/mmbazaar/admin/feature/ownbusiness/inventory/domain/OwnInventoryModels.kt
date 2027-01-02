@@ -131,7 +131,12 @@ data class OwnGrnPurchaseBinReconciliationRow(
     val missingPurchase: Boolean,
     val purchaseMismatch: Boolean,
     val missingBin: Boolean,
-    val binMismatch: Boolean
+    val binMismatch: Boolean,
+    val sourceReplacementShipmentId: String? = null,
+    val replacementShipmentNumber: String? = null,
+    val supplierShipmentReference: String? = null,
+    val replacementShipmentStatus: String? = null,
+    val replacementPostedAt: String? = null
 )
 
 data class OwnGrnPurchaseBinReconciliation(
