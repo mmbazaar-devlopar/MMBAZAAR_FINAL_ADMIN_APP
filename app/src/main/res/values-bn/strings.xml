@@ -3789,4 +3789,40 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_marketing_followup_reason_invalid_activity">সর্বশেষ অর্ডার অগ্রগতির সময় সঠিক নয়।</string>
     <string name="own_marketing_followup_reason_minimum_days">অনুমোদিত নিষ্ক্রিয়তার ন্যূনতম সময় পার হয়নি।</string>
 
+    <string name="route_own_stocktake">ফিজিক্যাল স্টকটেক</string>
+    <string name="own_stocktake_title">ফিজিক্যাল স্টকটেক</string>
+    <string name="own_stocktake_description">যিনি গণনা করবেন তাকে প্রত্যাশিত স্টক দেখানো হবে না। পার্থক্য থাকলে স্বাধীন পুনর্গণনা ও তদন্ত আবশ্যক।</string>
+    <string name="own_stocktake_new">নতুন স্টকটেক</string>
+    <string name="own_stocktake_purpose">স্টকটেকের উদ্দেশ্য / কারণ</string>
+    <string name="own_stocktake_start">স্টকটেক শুরু করুন</string>
+    <string name="own_stocktake_load_bins">সক্রিয় বিনের তালিকা হালনাগাদ</string>
+    <string name="own_stocktake_open_existing">আগের সেশন খুলুন</string>
+    <string name="own_stocktake_session_id">স্টকটেক সেশন আইডি</string>
+    <string name="own_stocktake_open">সেশন খুলুন</string>
+    <string name="own_stocktake_queue">গণনা ও অনুমোদন তালিকা</string>
+    <string name="own_stocktake_empty">কোনো স্টকটেক সেশন খোলা নেই।</string>
+    <string name="own_stocktake_status">অবস্থা: %1$s • %2$dটি পণ্য</string>
+    <string name="own_stocktake_workflow">প্রক্রিয়া: %1$s</string>
+    <string name="own_stocktake_first_count">প্রথম গণনা: %1$d</string>
+    <string name="own_stocktake_recount">পুনর্গণনা: %1$d</string>
+    <string name="own_stocktake_final_count">তদন্তে নির্ধারিত চূড়ান্ত গণনা: %1$d</string>
+    <string name="own_stocktake_approved_count">অনুমোদিত: %1$d</string>
+    <string name="own_stocktake_busy">কাজ চলছে…</string>
+    <string name="own_stocktake_submit_blind">Blind count জমা দিন</string>
+    <string name="own_stocktake_submit_recount">স্বাধীন পুনর্গণনা জমা দিন</string>
+    <string name="own_stocktake_investigate">তদন্ত নিষ্পত্তি করুন</string>
+    <string name="own_stocktake_approve">গণনা অনুমোদন করুন</string>
+    <string name="own_stocktake_apply">অনুমোদিত পার্থক্য প্রয়োগ করুন</string>
+    <string name="own_stocktake_quantity_hint">গণনা করা পরিমাণ (শূন্য বা বেশি)</string>
+    <string name="own_stocktake_investigation_quantity">তদন্তের চূড়ান্ত পরিমাণ</string>
+    <string name="own_stocktake_investigation_reason">তদন্তের কারণ (১০–১০০০ অক্ষর)</string>
+    <string name="own_stocktake_approval_reason">অনুমোদনের কারণ (১০–১০০০ অক্ষর)</string>
+    <string name="own_stocktake_invalid_quantity">শূন্য বা তার বেশি সঠিক পরিমাণ লিখুন।</string>
+    <string name="own_stocktake_invalid_reason">১০ থেকে ১০০০ অক্ষরের মধ্যে কারণ লিখুন।</string>
+    <string name="own_stocktake_cancel">বাতিল</string>
+    <string name="own_stocktake_submit">জমা দিন</string>
+    <string name="own_stocktake_resolve">নিষ্পত্তি করুন</string>
+    <string name="own_stocktake_bin_required">প্রথমে একটি সক্রিয় বিন নির্বাচন করুন।</string>
+    <string name="own_stocktake_start_validation">সক্রিয় বিন নির্বাচন করে ৩–৫০০ অক্ষরের কারণ লিখুন।</string>
+
 </resources>
