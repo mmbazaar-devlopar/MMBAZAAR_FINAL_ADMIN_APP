@@ -26,6 +26,7 @@ class OwnStocktakeView(context: Context, private val actions: Actions) : ScrollV
         fun onInvestigate(lineId: String, quantity: Int, reason: String)
         fun onApprove(lineId: String, reason: String)
         fun onApply(lineId: String)
+        fun onCancelSession(reason: String)
     }
 
     private val content = LinearLayout(context).apply {
@@ -112,6 +113,7 @@ class OwnStocktakeView(context: Context, private val actions: Actions) : ScrollV
                 "line_approved" -> R.string.own_stocktake_event_approved
                 "adjustment_applied" -> R.string.own_stocktake_event_applied
                 "count_confirmed_no_change" -> R.string.own_stocktake_event_no_change
+                "session_cancelled" -> R.string.own_stocktake_event_cancelled
                 else -> R.string.own_stocktake_event_timeline
             }
             val eventCard = LinearLayout(context).apply {
