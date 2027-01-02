@@ -187,7 +187,8 @@ data class OwnOrderStockReconciliation(
     val overConsumedQuantity: Long,
     val adjustmentMismatchCount: Int,
     val binMismatchCount: Int,
-    val rows: List<OwnOrderStockReconciliationRow>
+    val rows: List<OwnOrderStockReconciliationRow>,
+    val hasMore: Boolean
 )
 
 data class OwnReturnRecoveryReconciliationRow(
