@@ -1742,6 +1742,12 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun loadImport(importId: String) = financeController.loadStatementImport(importId)
             override fun loadHistory(query: String) = financeController.loadStatementHistory(query, refresh = true)
             override fun loadMoreHistory() = financeController.loadMoreStatementHistory()
+            override fun exportImport(importId: String, reason: String) = financeController.exportStatementImport(importId, reason)
+            override fun loadExports(importId: String?) = financeController.loadStatementExportHistory(importId, refresh = true)
+            override fun loadMoreExports() = financeController.loadMoreStatementExportHistory()
+            override fun downloadExport(exportId: String) = financeController.downloadStatementExport(exportId) { _, url ->
+                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+            }
             override fun loadCollisionGroup(statementRowId: String) = financeController.loadStatementCollisionGroup(statementRowId)
             override fun resolveCollision(statementRowId: String, reason: String, evidenceReference: String) =
                 financeController.resolveStatementCollision(statementRowId, reason, evidenceReference)
@@ -1850,6 +1856,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         body.addView(view, fill())
         notice.text = "Own Business bank / wallet statement reconciliation"
         financeController.loadStatementHistory()
+        financeController.loadStatementExportHistory(importId = null, refresh = true)
         financeController.loadStatementEvidenceRetentionPolicy()
     }
 
