@@ -237,7 +237,8 @@ class SupabaseOwnInventoryRepository(
             overConsumedQuantity = payload.optLong("over_consumed_quantity"),
             adjustmentMismatchCount = payload.optInt("adjustment_mismatch_count"),
             binMismatchCount = payload.optInt("bin_mismatch_count"),
-            rows = items
+            rows = items,
+            hasMore = payload.optBoolean("has_more", false)
         )
     }
 
