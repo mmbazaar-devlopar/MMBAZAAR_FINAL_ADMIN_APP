@@ -27,6 +27,7 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnLegacyPaymentCha
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnLegacyPaymentChannelEvent
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCashDrawerOverview
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionSettlementOverview
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionSettlementProviderSummary
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnUnsettledCollection
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionSettlementBatch
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCollectionSettlementItem
@@ -869,7 +870,7 @@ class SupabaseOwnExpenseRepository(
         return mapSettlementOverview(JSONObject(response.body))
     }
 
-    private fun mapSettlementOverview(payload: JSONObject, journalLinks: JSONArray): OwnCollectionSettlementOverview {
+    private suspend fun mapSettlementOverview(payload: JSONObject, journalLinks: JSONArray = JSONArray()): OwnCollectionSettlementOverview {
         val unsettledRows = payload.optJSONArray("unsettled_collections") ?: JSONArray()
         val unsettled = buildList {
             for (index in 0 until unsettledRows.length()) {
@@ -985,7 +986,25 @@ class SupabaseOwnExpenseRepository(
                 )
             }
         }
-        return OwnCollectionSettlementOverview(unsettled, batches)
+        val analysisResponse = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = "/rest/v1/rpc/admin_get_own_collection_settlement_fee_analysis", body = "{}"
+        ))
+        requireSuccess(analysisResponse.statusCode)
+        val analysisRows = JSONArray(analysisResponse.body)
+        val providerSummaries = buildList {
+            for (index in 0 until analysisRows.length()) {
+                val row = analysisRows.optJSONObject(index) ?: continue
+                add(OwnCollectionSettlementProviderSummary(
+                    settlementType = row.optString("settlement_type"), provider = row.optString("provider"),
+                    batchCount = row.optInt("batch_count"), grossAllocatedAmount = decimal(row, "gross_allocated_amount"),
+                    actualFeeAmount = decimal(row, "actual_fee_amount"), expectedFeeAmount = decimal(row, "expected_fee_amount"),
+                    feeVarianceAmount = decimal(row, "fee_variance_amount"), expectedNetAmount = decimal(row, "expected_net_amount"),
+                    actualReceivedAmount = decimal(row, "actual_received_amount"), remittanceVarianceAmount = decimal(row, "remittance_variance_amount"),
+                    reversedAllocatedAmount = decimal(row, "reversed_allocated_amount")
+                ))
+            }
+        }
+        return OwnCollectionSettlementOverview(unsettled, batches, providerSummaries)
     }
 
 
