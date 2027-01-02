@@ -7,6 +7,7 @@ import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnReturnRecovery
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnBinTransferReconciliation
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnOrderStockReconciliation
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnOrderStockConsumptionReconciliation
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnStocktakeApplicationReconciliation
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRepository
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySnapshot
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryVariantReference
@@ -79,6 +80,9 @@ data class OwnInventoryState(
     val orderStockReconciliation: OwnOrderStockConsumptionReconciliation? = null,
     val orderStockReconciliationLoading: Boolean = false,
     val orderStockReconciliationError: String? = null,
+    val stocktakeApplicationReconciliation: OwnStocktakeApplicationReconciliation? = null,
+    val stocktakeApplicationLoading: Boolean = false,
+    val stocktakeApplicationError: String? = null,
 ) {
     val visibleProducts
         get() = products.filter {
@@ -116,6 +120,7 @@ class OwnInventoryController(
         loadBinTransferReconciliation()
         loadOrderStockReconciliation()
         loadOrderStockConsumptionReconciliation()
+        loadStocktakeApplicationReconciliation()
         if (mutableState.value.isLoading || mutableState.value.busyProductIds.isNotEmpty()) return
         val movementLoadId = ++movementRequestId
         mutableState.value = mutableState.value.copy(
@@ -226,6 +231,28 @@ class OwnInventoryController(
                         reconciliationError = failure.message ?: "Stock reconciliation লোড করা যায়নি।"
                     )
                 }
+            }
+        }
+    }
+
+    fun loadStocktakeApplicationReconciliation() {
+        if (mutableState.value.stocktakeApplicationLoading) return
+        mutableState.value = mutableState.value.copy(stocktakeApplicationLoading = true, stocktakeApplicationError = null)
+        scope.launch {
+            try {
+                val result = repository.fetchStocktakeApplicationReconciliation(200, 0)
+                mutableState.value = mutableState.value.copy(
+                    stocktakeApplicationReconciliation = result, stocktakeApplicationLoading = false,
+                    stocktakeApplicationError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(stocktakeApplicationLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    stocktakeApplicationLoading = false,
+                    stocktakeApplicationError = failure.message ?: "Stocktake application reconciliation লোড করা যায়নি।"
+                )
             }
         }
     }
