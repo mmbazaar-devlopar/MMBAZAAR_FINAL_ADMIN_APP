@@ -37,6 +37,7 @@ class OwnInventoryView(
         fun onLoadReconciliation()
         fun onLoadReturnRecoveryReconciliation()
         fun onLoadBinTransferReconciliation()
+        fun onLoadOrderStockConsumptionReconciliation()
     }
 
     private val content = LinearLayout(context).apply {
@@ -53,6 +54,8 @@ class OwnInventoryView(
     private val returnRecoveryRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val binTransferStatus = TextView(context)
     private val binTransferRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val orderStockStatus = TextView(context)
+    private val orderStockRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val products = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val movements = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val loadMoreMovementsButton = button(context.getString(R.string.own_inventory_load_more)) { actions.onLoadMoreMovements() }
@@ -98,6 +101,12 @@ class OwnInventoryView(
             actions.onLoadBinTransferReconciliation()
         }, spaced())
         content.addView(binTransferRows, spaced())
+        content.addView(label(context.getString(R.string.own_inventory_order_stock_title), 20f, INK, true), spaced())
+        content.addView(orderStockStatus, spaced())
+        content.addView(button(context.getString(R.string.own_inventory_order_stock_refresh)) {
+            actions.onLoadOrderStockConsumptionReconciliation()
+        }, spaced())
+        content.addView(orderStockRows, spaced())
         val search = EditText(context).apply {
             hint = context.getString(R.string.own_inventory_search_hint)
             setSingleLine(true)
@@ -288,6 +297,41 @@ class OwnInventoryView(
                 R.string.own_inventory_bin_transfer_balance, row.allocationLedgerTotal, row.binBalanceTotal, row.balanceDifference
             ), 12f, if (row.balanceDifference != 0L || row.inconsistentEventCount > 0) DANGER else MUTED))
             binTransferRows.addView(card, spaced())
+        }
+        orderStockStatus.text = when {
+            state.orderStockReconciliationLoading -> context.getString(R.string.own_inventory_order_stock_loading)
+            state.orderStockReconciliationError != null -> context.getString(R.string.own_inventory_order_stock_error, state.orderStockReconciliationError)
+            state.orderStockReconciliation == null -> context.getString(R.string.own_inventory_reconciliation_not_loaded)
+            else -> context.getString(
+                R.string.own_inventory_order_stock_summary,
+                state.orderStockReconciliation.mismatchCount,
+                state.orderStockReconciliation.consumedQuantity,
+                state.orderStockReconciliation.linkedQuantity,
+                state.orderStockReconciliation.adjustmentQuantity,
+                state.orderStockReconciliation.binReleaseQuantity
+            ) + "\n" + context.getString(
+                R.string.own_inventory_order_stock_gaps,
+                state.orderStockReconciliation.reservationLinkGapUnits,
+                state.orderStockReconciliation.adjustmentLinkGapUnits,
+                state.orderStockReconciliation.binReleaseGapUnits
+            )
+        }
+        orderStockStatus.setTextColor(
+            if (state.orderStockReconciliationError != null || (state.orderStockReconciliation?.mismatchCount ?: 0) > 0) DANGER else MUTED
+        )
+        orderStockRows.removeAllViews()
+        state.orderStockReconciliation?.rows?.forEach { row ->
+            val card = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                background = cardBackground()
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+            }
+            card.addView(label(row.productTitle, 14f, INK, true))
+            card.addView(label(context.getString(
+                R.string.own_inventory_order_stock_row, row.orderId,
+                row.consumedQuantity, row.linkedQuantity, row.adjustmentQuantity, row.binReleaseQuantity
+            ), 12f, DANGER))
+            orderStockRows.addView(card, spaced())
         }
         reconciliationRows.removeAllViews()
         state.reconciliation?.products?.forEach { row ->
