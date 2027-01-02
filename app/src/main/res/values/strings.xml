@@ -3861,4 +3861,7 @@ Reason: %4$s</string>
     <string name="own_stocktake_session_status_cancelled">Cancelled</string>
     <string name="own_stocktake_event_status_changed">Session status changed</string>
 
+    <string name="own_stocktake_load_more_history">Load more sessions</string>
+    <string name="own_stocktake_load_more_events">Load more timeline events</string>
+
 </resources>
