@@ -24,7 +24,8 @@ import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRecon
 /** Own Inventory UI. It exposes only current stock and stock-adjustment actions. */
 class OwnInventoryView(
     context: Context,
-    private val actions: Actions
+    private val actions: Actions,
+    private val canManageOrders: Boolean = false
 ) : ScrollView(context) {
     interface Actions {
         fun onReload()
@@ -38,6 +39,7 @@ class OwnInventoryView(
         fun onLoadReturnRecoveryReconciliation()
         fun onLoadBinTransferReconciliation()
         fun onLoadMoreOrderStockReconciliation()
+        fun onOpenOrderDetail(orderId: String)
         fun onLoadOrderStockReconciliation()
         fun onLoadOrderStockConsumptionReconciliation()
         fun onLoadStocktakeApplicationReconciliation()
@@ -356,6 +358,11 @@ class OwnInventoryView(
                 R.string.own_inventory_order_stock_row, row.orderId,
                 row.consumedQuantity, row.linkedQuantity, row.adjustmentQuantity, row.binReleaseQuantity
             ), 12f, DANGER))
+            if (canManageOrders) {
+                card.addView(button(context.getString(R.string.own_inventory_order_stock_open_order)) {
+                    actions.onOpenOrderDetail(row.orderId)
+                }, spaced())
+            }
             orderStockRows.addView(card, spaced())
         }
         orderStockStatus.text = when {
