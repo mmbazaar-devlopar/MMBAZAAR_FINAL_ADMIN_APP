@@ -77,6 +77,7 @@ data class OwnInventoryState(
     val orderStockReconciliation: OwnOrderStockReconciliation? = null,
     val orderStockLoading: Boolean = false,
     val orderStockError: String? = null,
+    val orderStockLoadedAt: String? = null,
     val orderStockReconciliation: OwnOrderStockConsumptionReconciliation? = null,
     val orderStockReconciliationLoading: Boolean = false,
     val orderStockReconciliationError: String? = null,
@@ -307,7 +308,8 @@ class OwnInventoryController(
         val requestId = ++orderStockRequestId
         nextOrderStockOffset = 0
         mutableState.value = mutableState.value.copy(
-            orderStockLoading = true, orderStockError = null, orderStockReconciliation = null
+            orderStockLoading = true, orderStockError = null, orderStockReconciliation = null,
+            orderStockLoadedAt = null
         )
         scope.launch {
             try {
@@ -315,7 +317,8 @@ class OwnInventoryController(
                 if (requestId != orderStockRequestId) return@launch
                 nextOrderStockOffset = result.rows.size
                 mutableState.value = mutableState.value.copy(
-                    orderStockReconciliation = result, orderStockLoading = false, orderStockError = null
+                    orderStockReconciliation = result, orderStockLoading = false, orderStockError = null,
+                    orderStockLoadedAt = java.time.Instant.now().toString()
                 )
             } catch (cancelled: CancellationException) {
                 if (requestId == orderStockRequestId) {
