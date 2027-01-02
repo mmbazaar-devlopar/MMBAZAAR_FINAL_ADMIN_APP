@@ -365,6 +365,7 @@ class OwnInventoryView(
                         row.productId,
                         context.getString(
                             R.string.own_inventory_order_stock_detail_context,
+                            state.orderStockLoadedAt ?: "—",
                             row.reservationQuantity, row.reservationEventQuantity,
                             row.adjustmentQuantity, row.binReleaseQuantity,
                             row.unmatchedReservationQuantity, row.overConsumedQuantity,
