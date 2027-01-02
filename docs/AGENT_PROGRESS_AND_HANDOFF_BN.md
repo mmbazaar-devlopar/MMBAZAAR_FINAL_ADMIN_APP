@@ -11623,3 +11623,32 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Dedicated Own Inventory → Physical Stocktake route → create/open session → count/recount/investigate/approve/apply actions; each maps to the dedicated stocktake repository RPC and route contract.
 - **Next single task:** Add source-backed stocktake session history and operator lifecycle summary, with safe session reopening and status visibility; do not run build/test/check. No Supplier/Reseller app work.
 
+
+## 337. Own Inventory — stocktake session history and queue visibility
+
+- **Updated at:** 2027-01-02 15:34 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory / stocktake session lifecycle visibility.
+- **Implemented in this batch:**
+  - Added a Finance-independent, inventory-authorized read-only session-history RPC with pagination bounds and bin/warehouse context.
+  - Added per-session total line counts and pending, recount, investigation, approval, approved and applied queue counts.
+  - Added typed history summary mapping and controller loading/reload state.
+  - Added a recent-session list to the full-page stocktake destination; operators can reopen an existing session directly from history.
+  - Session history does not expose expected bin quantities or aggregate stock snapshots.
+- **Changed files:**
+  - supabase/migrations/20270102260000_own_stocktake_session_history.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/domain/OwnInventoryModels.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnStocktakeController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnStocktakeView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** d4be3af282c9a90bf8a76926e8aa92cc34b4c5b1; 8b469f25bf728ceafcdb8edb4cf61214810bb2bc; 7df528d2aed7775b28362a391113238cbcc200f3; 6b415e4c49e716e5ba6ebefade45dfda5b75fbe7; 0a2f4fa1cd3c275fee1154eb9d385d9cc44c5744; 7e36cfb247f863f559520eef4f830056a050e29e; d57a7b5f77b6973cde5e0d760636fc4bd4262052.
+- **Remaining work:** History currently loads the first bounded page only; pagination controls and session-level event timeline are not implemented. Session cancellation/close workflow and operator identity labels are not implemented. Backend migrations remain unapplied.
+- **Blockers / approvals:** Finance-approved valuation method remains required for monetary valuation/COGS. No blocker for session history and evidence timeline.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Inventory → Physical Stocktake → recent session history → select session → inspect per-line state and queue → continue count/recount/investigation/approval/application.
+- **Next single task:** Add an immutable stocktake event timeline read model and show the session-level audit trail on the stocktake page; do not run build/test/check. No Supplier/Reseller app work.
+
