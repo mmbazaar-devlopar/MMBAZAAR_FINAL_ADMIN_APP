@@ -2683,6 +2683,12 @@ class OwnProcurementView(
                 12f, MUTED
             ))
             panel.addView(label(shipment.evidenceSummary, 11f, MUTED))
+            if (shipment.expectedArrivalDate.isNotBlank() && shipment.expectedArrivalDate != "null") {
+                panel.addView(label(
+                    context.getString(R.string.own_procurement_ui_replacement_expected_date_summary, shipment.expectedArrivalDate),
+                    11f, MUTED
+                ))
+            }
             if (shipment.receiptNote.isNotBlank()) panel.addView(label(
                 context.getString(R.string.own_procurement_ui_replacement_receipt_note, shipment.receiptNote),
                 11f, MUTED
@@ -2709,9 +2715,14 @@ class OwnProcurementView(
                 context.getString(R.string.own_procurement_ui_replacement_history_truncated), 11f, MUTED
             ))
             when (shipment.status) {
-                "planned" -> panel.addView(button(context.getString(R.string.own_procurement_ui_replacement_mark_in_transit)) {
-                    showSupplierReplacementTransitionDialog(detail, "in_transit")
-                }, spaced())
+                "planned" -> {
+                    panel.addView(button(context.getString(R.string.own_procurement_ui_replacement_mark_in_transit)) {
+                        showSupplierReplacementTransitionDialog(detail, "in_transit")
+                    }, spaced())
+                    panel.addView(button(context.getString(R.string.own_procurement_ui_replacement_cancel)) {
+                        showSupplierReplacementTransitionDialog(detail, "cancelled")
+                    }, spaced())
+                }
                 "in_transit" -> panel.addView(button(context.getString(R.string.own_procurement_ui_replacement_record_receipt)) {
                     showSupplierReplacementReceiptBinPicker(detail, state.activeBins)
                 }, spaced())
