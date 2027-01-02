@@ -11881,3 +11881,32 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Inventory → Inventory reconciliation → customer-return QC-to-recovery summary → per-product pending/unassigned/over-recovered/bin-overage rows → existing return receiving and QC workflow remains authoritative.
 - **Next single task:** Inspect and implement the next missing source-backed reconciliation for Own bin transfers and aggregate allocation ledger, without changing inventory balances or inferring transfer completion. No build/test/check.
 
+
+## 346. Own Inventory — bin transfer ledger reconciliation
+
+- **Updated at:** 2027-01-02 19:02 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory / Master Blueprint §7.18 transfer-ledger reconciliation.
+- **Implemented in this batch:**
+  - Added an inventory-authorized, read-only reconciliation RPC over the immutable Own bin stock event ledger.
+  - Reports transfer event count and units, transfer-event snapshot arithmetic inconsistencies, current bin-balance sum versus allocation/release ledger total, mismatch product count and difference units.
+  - Includes product-level transfer and allocation-vs-bin-balance rows with exception-first ordering.
+  - Added typed domain/repository mapping, controller loading/refresh state and a dedicated section in the Own Inventory reconciliation destination.
+  - Added Bengali and English labels. No transfer, allocation, release or product stock mutation is performed by the reconciliation.
+- **Changed files:**
+  - supabase/migrations/20270102360000_own_bin_transfer_reconciliation.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/domain/OwnInventoryModels.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 2c2f3bbaa926e79477a3170c2e9d724e4ee86fb8; dd7c66a95d96cfa8ac7adc28a4d4f828d0f1241a; 1065d5680963550a08bd97dd3c4fc9c16776d504; 9497cc87fa3088d1fb6406342ec56c1ef5c7b686; 37acf315352ff384807cc97ac85d40b6b8fec987; 9a11d7f20ae0b5e58be63f00a1fd8c47d34f44c7; 45b3388e9fdabb1ae95659ec10e2326ba55c1d3d.
+- **Remaining work:** This reconciliation covers bin-transfer event integrity and aggregate allocation parity. It does not prove source-to-destination physical receipt beyond the immutable bin transfer event. Order reservation/consumption and GRN/transfer end-to-end lineage need separate source-backed review.
+- **Blockers / approvals:** Finance-approved valuation policy remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Inventory → Inventory reconciliation → bin transfer ledger reconciliation → transfer event integrity and bin-balance parity → inspect product-level exceptions.
+- **Next single task:** Implement source-backed reconciliation between Own order stock consumption/reservation ledger and inventory adjustment/bin allocation events, preserving the order/line identity and reporting unmatched or over-consumed quantities only. No build/test/check.
+
