@@ -777,6 +777,8 @@
     <string name="own_order_detail_qc_fail">QC Fail</string>
     <string name="own_order_detail_picked_complete">সব item pick এবং required pack check সম্পন্ন। এখনই stock বা payment পরিবর্তন হবে না।</string>
     <string name="own_order_detail_packing_complete">Packing সম্পন্ন করে Packed status দিন</string>
+    <string name="own_order_detail_packing_completion_title">প্যাকিং সম্পন্ন করুন</string>
+    <string name="own_order_detail_packing_completion_reason_hint">প্যাকিং সম্পন্ন করার অডিট কারণ (আবশ্যক)</string>
     <string name="own_order_detail_shipment_missing">Shipment তৈরি হয়নি। Packed status-এর পরে manual carrier বা courier record যোগ করা যাবে।</string>
     <string name="own_order_detail_assign_carrier">Carrier / shipment assign করুন</string>
     <string name="own_order_detail_edit_shipment">Shipment assignment সম্পাদনা</string>
@@ -911,8 +913,8 @@
     <string name="own_order_detail_evidence_reference_note">উৎস: %1$s। Evidence reference আগে থেকে authorized storage-এর file/path নির্দেশ করবে; এই form-এ file upload হয় না।</string>
     <string name="own_order_detail_stock_qc_validation">সঠিক পরিমাণ, মান যাচাইয়ের অবস্থা, কারণ এবং প্রযোজ্য প্রমাণের রেফারেন্স দিন।</string>
     <string name="own_order_detail_cancel_title">নিজস্ব অর্ডার বাতিল</string>
-    <string name="own_order_detail_cancel_policy">শুধু dispatch-এর আগের অর্ডার বাতিল করা যাবে। Active stock reservation একই transaction-এ release/expire হবে। Dispatched shipment এই action দিয়ে বাতিল করা যাবে না।</string>
-    <string name="own_order_detail_cancel_reason">Cancellation reason আবশ্যক।</string>
+    <string name="own_order_detail_cancel_policy">শুধু পাঠানোর আগের অর্ডার বাতিল করা যাবে। সক্রিয় স্টক সংরক্ষণ একই লেনদেনে মুক্ত বা মেয়াদোত্তীর্ণ হবে। পাঠানো চালান এই কাজের মাধ্যমে বাতিল করা যাবে না।</string>
+    <string name="own_order_detail_cancel_reason">বাতিলের কারণ আবশ্যক।</string>
     <string name="own_order_detail_receiver_name">Receiver / recipient name (Delivered হলে আবশ্যক)</string>
     <string name="own_order_detail_receiver_phone">Receiver phone (ঐচ্ছিক)</string>
     <string name="own_order_detail_delivery_note">Delivery note (ঐচ্ছিক)</string>
