@@ -978,6 +978,79 @@ class SupabaseOwnProcurementRepository(
             .put("p_expected_updated_at", input.expectedUpdatedAt))
     }
 
+    override suspend fun fetchSupplierReturnCases(offset: Int, limit: Int): OwnSupplierReturnCasePage {
+        require(offset >= 0 && limit in 1..100)
+        val payload = JSONObject(callJson(SUPPLIER_RETURN_CASES_RPC, JSONObject()
+            .put("p_offset", offset).put("p_limit", limit)))
+        val rows = payload.optJSONArray("items") ?: JSONArray()
+        val cases = buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                if (row.optString("id").isBlank()) continue
+                add(mapSupplierReturnCase(row))
+            }
+        }
+        return OwnSupplierReturnCasePage(
+            cases = cases,
+            totalCount = payload.optInt("total_count"),
+            hasMore = payload.optBoolean("has_more"),
+            nextOffset = payload.optInt("next_offset", offset + cases.size)
+        )
+    }
+
+    override suspend fun fetchSupplierReturnCaseDetail(id: String): OwnSupplierReturnCaseDetail {
+        require(id.isNotBlank()) { "Supplier return case ID is required." }
+        val row = JSONObject(callJson(SUPPLIER_RETURN_CASE_DETAIL_RPC, JSONObject().put("p_return_case_id", id)))
+        val returnCase = mapSupplierReturnCase(row)
+        val eventRows = row.optJSONArray("events") ?: JSONArray()
+        val events = buildList {
+            for (index in 0 until eventRows.length()) {
+                val event = eventRows.optJSONObject(index) ?: continue
+                val eventId = event.optString("id").trim()
+                if (eventId.isBlank()) continue
+                add(OwnSupplierReturnCaseEvent(
+                    id = eventId,
+                    eventType = event.optString("event_type"),
+                    previousStatus = event.optString("previous_status"),
+                    nextStatus = event.optString("next_status"),
+                    reason = event.optString("reason"),
+                    supplierReference = event.optString("supplier_reference"),
+                    supplierResponse = event.optString("supplier_response"),
+                    actorId = event.optString("actor_id"),
+                    createdAt = event.optString("created_at")
+                ))
+            }
+        }
+        return OwnSupplierReturnCaseDetail(returnCase, events, row.optBoolean("events_has_more"))
+    }
+
+    override suspend fun createSupplierReturnCase(input: OwnSupplierReturnCaseCreateInput): String {
+        require(input.claimId.isNotBlank() && input.returnQuantity > 0 && input.custodyBinId.isNotBlank())
+        require(input.custodyNote.trim().length in 3..2000)
+        require(input.reason.trim().length in 3..2000 && input.expectedClaimUpdatedAt.isNotBlank())
+        return callScalar(CREATE_SUPPLIER_RETURN_CASE_RPC, JSONObject()
+            .put("p_claim_id", input.claimId)
+            .put("p_return_quantity", input.returnQuantity)
+            .put("p_custody_bin_id", input.custodyBinId)
+            .put("p_custody_note", input.custodyNote.trim())
+            .put("p_reason", input.reason.trim())
+            .put("p_expected_claim_updated_at", input.expectedClaimUpdatedAt))
+    }
+
+    override suspend fun transitionSupplierReturnCase(input: OwnSupplierReturnCaseTransitionInput): String {
+        require(input.returnCaseId.isNotBlank() && input.expectedUpdatedAt.isNotBlank())
+        require(input.targetStatus in setOf("approved", "rejected", "packed", "dispatched", "supplier_received", "disputed", "closed", "cancelled"))
+        require(input.reason.trim().length in 3..2000)
+        require(input.supplierReference.length <= 200 && input.supplierResponse.length <= 2000)
+        return callScalar(TRANSITION_SUPPLIER_RETURN_CASE_RPC, JSONObject()
+            .put("p_return_case_id", input.returnCaseId)
+            .put("p_target_status", input.targetStatus)
+            .put("p_supplier_reference", input.supplierReference.trim())
+            .put("p_supplier_response", input.supplierResponse.trim())
+            .put("p_reason", input.reason.trim())
+            .put("p_expected_updated_at", input.expectedUpdatedAt))
+    }
+
     override suspend fun fetchSupplierPayableDetail(id: String): OwnSupplierPayableDetail {
         require(id.isNotBlank()) { "Supplier payable ID is required." }
         val row = JSONObject(callJson(PAYABLE_DETAIL_RPC, JSONObject().put("p_payable_id", id)))
@@ -1028,6 +1101,37 @@ class SupabaseOwnProcurementRepository(
             creditNoteEventCount = creditNoteReconciliation.optInt("credit_note_event_count"),
             creditNoteEventDelta = decimal(creditNoteReconciliation, "credit_note_event_delta"),
             creditNoteEventsReconciled = creditNoteReconciliation.optBoolean("is_reconciled")
+        )
+    }
+
+    private fun mapSupplierReturnCase(row: JSONObject): OwnSupplierReturnCase {
+        val evidence = row.optJSONObject("evidence_snapshot") ?: JSONObject()
+        val summary = "Rejected source quantity ${evidence.optInt("rejected_quantity")} • Return quantity ${row.optInt("return_quantity")} • Custody bin ${evidence.optString("custody_bin_code")}"
+        val latest = row.optJSONObject("latest_event") ?: JSONObject()
+        return OwnSupplierReturnCase(
+            id = row.optString("id"),
+            returnNumber = row.optString("return_no"),
+            claimId = row.optString("claim_id"),
+            goodsReceiptId = row.optString("goods_receipt_id"),
+            goodsReceiptItemId = row.optString("goods_receipt_item_id"),
+            vendorName = row.optString("vendor_name_snapshot"),
+            purchaseOrderId = row.optString("purchase_order_id"),
+            productId = row.optString("product_id"),
+            productTitle = row.optString("product_title_snapshot"),
+            returnQuantity = row.optInt("return_quantity"),
+            warehouseId = row.optString("warehouse_id"),
+            custodyBinId = row.optString("custody_bin_id"),
+            custodyNote = row.optString("custody_note"),
+            reason = row.optString("reason"),
+            evidenceSummary = summary,
+            status = row.optString("status"),
+            supplierReference = row.optString("supplier_reference"),
+            supplierResponse = row.optString("supplier_response"),
+            requestedBy = row.optString("requested_by"),
+            requestedAt = row.optString("requested_at"),
+            updatedAt = row.optString("updated_at"),
+            latestEventType = latest.optString("event_type"),
+            latestEventAt = latest.optString("created_at")
         )
     }
 
@@ -1234,5 +1338,9 @@ class SupabaseOwnProcurementRepository(
         const val SUPPLIER_DEBIT_NOTE_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_supplier_debit_note_detail"
         const val CREATE_SUPPLIER_DEBIT_NOTE_RPC = "/rest/v1/rpc/admin_create_own_supplier_debit_note"
         const val TRANSITION_SUPPLIER_DEBIT_NOTE_RPC = "/rest/v1/rpc/admin_transition_own_supplier_debit_note"
+        const val SUPPLIER_RETURN_CASES_RPC = "/rest/v1/rpc/admin_get_own_supplier_return_cases"
+        const val SUPPLIER_RETURN_CASE_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_supplier_return_case_detail"
+        const val CREATE_SUPPLIER_RETURN_CASE_RPC = "/rest/v1/rpc/admin_create_own_supplier_return_case"
+        const val TRANSITION_SUPPLIER_RETURN_CASE_RPC = "/rest/v1/rpc/admin_transition_own_supplier_return_case"
     }
 }
