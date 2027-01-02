@@ -660,7 +660,11 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
                     Triple(item, value, if (value.isBlank()) null else runCatching { java.math.BigDecimal(value) }.getOrNull())
                         .also { if (it.third != null && it.third!! > remaining) field.error = context.getString(R.string.own_finance_ui_settlement_reversal_exceeds) }
                 }
-                val invalid = parsed.any { (_, raw, amount) -> raw.isNotBlank() && (amount == null || amount <= java.math.BigDecimal.ZERO || amount.scale() > 2) }
+                val invalid = parsed.any { (item, raw, amount) ->
+                    val remaining = item.effectiveAllocatedAmount ?: item.allocatedAmount.subtract(item.reversedAmount)
+                    raw.isNotBlank() && (amount == null || amount <= java.math.BigDecimal.ZERO ||
+                        amount.scale() > 2 || amount > remaining)
+                }
                 val allocations = parsed.mapNotNull { (item, raw, amount) ->
                     if (raw.isBlank() || amount == null) null
                     else OwnSettlementReversalAllocationRequest(item.settlementItemId, amount)
