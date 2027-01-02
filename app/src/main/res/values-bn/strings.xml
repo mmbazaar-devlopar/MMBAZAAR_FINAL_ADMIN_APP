@@ -3862,4 +3862,7 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_stocktake_session_status_cancelled">বাতিল</string>
     <string name="own_stocktake_event_status_changed">সেশনের অবস্থা পরিবর্তন</string>
 
+    <string name="own_stocktake_load_more_history">আরও সেশন দেখুন</string>
+    <string name="own_stocktake_load_more_events">আরও টাইমলাইন ইভেন্ট দেখুন</string>
+
 </resources>
