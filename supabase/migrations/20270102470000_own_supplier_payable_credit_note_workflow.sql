@@ -136,7 +136,25 @@ begin
     request_id,payable_id,event_type,amount,reference,reason,actor_id,external_reference
   ) values (
     p_request_id,p_payable_id,'credit_note',p_amount,v_reference,v_reason,auth.uid(),v_reference
-  ) returning id into v_event_id;
+  ) on conflict(request_id) where request_id is not null do nothing
+  returning id into v_event_id;
+
+  if v_event_id is null then
+    select * into v_existing
+    from own_business.supplier_payable_events
+    where request_id=p_request_id;
+    if not found
+       or v_existing.payable_id<>p_payable_id
+       or v_existing.event_type<>'credit_note'
+       or v_existing.amount<>p_amount
+       or v_existing.reference<>v_reference
+       or v_existing.reason<>v_reason
+       or v_existing.actor_id is distinct from auth.uid() then
+      raise exception 'Credit-note request ID was already used with different note or audit data'
+        using errcode='23505';
+    end if;
+    return v_existing.id;
+  end if;
 
   update own_business.supplier_payables set
     credit_note_amount=credit_note_amount+p_amount,
