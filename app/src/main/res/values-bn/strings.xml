@@ -1720,6 +1720,9 @@ Collection রেকর্ড: %4$d • Expense রেকর্ড: %5$d • Del
     <string name="own_statement_ui_import_summary">Import %1$s • %2$dটি row</string>
     <string name="own_statement_ui_select_normalized_csv">প্রথমে normalized CSV নির্বাচন করুন।</string>
     <string name="own_statement_ui_import_metadata">Provider: %1$s
+    <string name="own_statement_ui_aging_summary">Finance পর্যালোচনা queue: %1$dটি row • %2$s • সর্বোচ্চ %3$d দিন</string>
+    <string name="own_statement_ui_aging_status_counts">Candidate %1$d • অমিল %2$d • দ্ব্যর্থক %3$d • পরিমাণের পার্থক্য %4$d • Duplicate collision %5$d</string>
+    <string name="own_statement_ui_aging_buckets">বয়স: ০–১ দিন %1$d • ২–৭ দিন %2$d • ৮–৩০ দিন %3$d • ৩১+ দিন %4$d</string>
 Account: %2$s
 ফাইল: %3$s
 SHA-256: %4$s
