@@ -107,7 +107,11 @@ data class OwnJournalSourceContext(
     val sourceId: String,
     val label: String,
     val sourceAmount: BigDecimal? = null,
-    val sourceDate: String = ""
+    val sourceDate: String = "",
+    val settlementType: String = "",
+    val provider: String = "",
+    val settlementMapping: OwnSettlementAccountMapping? = null,
+    val settlementMappingResolution: String = "not_applicable"
 )
 
 data class OwnJournalSummary(
