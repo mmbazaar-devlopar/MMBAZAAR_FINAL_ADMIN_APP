@@ -445,7 +445,10 @@ class OwnInventoryView(
                 if (row.missingBin) add(context.getString(R.string.own_inventory_grn_issue_missing_bin))
                 if (row.binMismatch) add(context.getString(R.string.own_inventory_grn_issue_bin_mismatch))
             }.joinToString(" • ")
-            card.addView(label(issues, 12f, DANGER))
+            card.addView(label(
+                issues.ifBlank { context.getString(R.string.own_inventory_grn_reconciliation_no_issue) },
+                12f, if (issues.isBlank()) MUTED else DANGER
+            ))
             grnPurchaseBinRows.addView(card, spaced())
         }
         grnPurchaseBinLoadMoreButton.visibility =
