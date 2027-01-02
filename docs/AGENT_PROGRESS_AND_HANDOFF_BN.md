@@ -13211,3 +13211,45 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Screen/action traceability:** Own Procurement → accepted quality-rejection claim → Create supplier return → select active bin in the source PO warehouse → enter return quantity/custody note/reason → return authorization/packing/dispatch/supplier receipt history. Inventory remains untouched.
 - **Next single task:** Add supplier replacement shipment records linked to approved supplier return cases, with expected quantity/reference/date and separately recorded received/accepted/rejected inspection evidence; do not post stock or auto-create a GRN. No Supplier/Reseller app work; no build/test/check/verification.
+
+
+## 392. Own Procurement / Warehouse — replacement shipment, receipt and inspection evidence
+
+- **Updated at:** 2027-01-02 17:16 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Procurement & Warehouse / Master Blueprint §6.13 supplier replacement shipment.
+- **Source-first decision:** Replacement shipments can be created only against approved/packed/dispatched/supplier-received return cases. Multiple supplier shipments may cover one return, but cumulative expected quantity cannot exceed the approved return quantity.
+- **Implemented in this batch:**
+  - Added supplier replacement shipment and append-only shipment event tables, with RLS enabled and direct table access revoked.
+  - Added Finance/Product-authorized shipment planning with supplier shipment reference, explicit expected quantity, optional expected arrival date and reason.
+  - Added planned → in-transit/cancelled lifecycle; receipt is a separate Warehouse/Product-authorized operation.
+  - Added physical receipt evidence: received quantity, active receipt custody bin in the source PO warehouse, receipt note, receiver and timestamp.
+  - Added separate quality inspection evidence: accepted/rejected quantities must exactly equal received quantity; resulting status is accepted, partially accepted or rejected.
+  - Receipt and inspection evidence become immutable once recorded. All status, receipt and inspection operations append events and procurement audit records.
+  - Added bounded shipment list/detail read models, typed contracts, repository mapping, controller guards, shipment planning/receipt/inspection dialogs and Bengali/English copy.
+  - No GRN is auto-created. No accepted quantity is posted to stock, no inventory allocation or stock movement is performed, and rejected quantity is not silently converted into stock.
+- **Changed files:**
+  - `supabase/migrations/20270102520000_own_supplier_replacement_shipment_register.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Replacement schema/RPC: `c48e576397c285441afcfdaa1573cb9ce314f119`
+  - Domain: `20d49251fec4b32550e22cc502cd79ba8fc3cfe1`
+  - Repository: `7d475663ad24575d48bae5182f74c167ba96f484`
+  - Controller: `ad7f274720ab3ae9eef62a97a122c1a81811e7da`
+  - View: `0c295d6d614f2f40b08e62ff0383e41a3c6b5904` (planning/receipt/inspection dialogs: `ec5d07d579e2a8d3180f1699ac605a443e4accef`; arrival date/cancel action: `23ee1440baa2cc29d71d5870d5f1d8d622842c8b`)
+  - Workspace wiring: `749c4afb3944e6d65f0fa9e71d7a0e181ca9e921`
+  - English resources: `9d245cd3fa834bbcfe54440c78bf4d29b8ae5503` (arrival/cancel labels: `175a9c0accfb83ef31a2d4d83a8ca9547c78db61`)
+  - Bengali resources: `67bafc4215e81aeabb181c6701dbeec09ebeb412` (arrival/cancel labels: `5768db4b4955e4a3eb8c8b764dc62af6a4bc4e51`)
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** Supplier debit-note acceptance is not yet reconciled to a supplier-issued credit note and the relevant supplier payable. Replacement inspection evidence remains a separate record until an authorized GRN/stock movement workflow is deliberately initiated.
+- **Blockers / approvals:** Finance must explicitly reconcile an accepted buyer debit note to a supplier credit note and a matching payable. Warehouse must separately approve any inventory posting; replacement receipt evidence alone must never change stock.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Screen/action traceability:** Own Procurement → approved supplier return → plan replacement shipment → mark in transit → select active bin in source PO warehouse → record physical receipt → inspect accepted/rejected quantities → immutable evidence history. No automatic GRN or stock movement.
+- **Next single task:** Add an explicit Finance reconciliation from an accepted buyer debit note to a supplier-issued credit note and matching supplier payable, with exact amount/vendor checks, one-time idempotent linkage and an immutable reconciliation event; only this explicit action may reduce payable outstanding. No Supplier/Reseller app work; no build/test/check/verification.
