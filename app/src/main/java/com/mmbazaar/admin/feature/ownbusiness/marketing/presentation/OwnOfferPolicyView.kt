@@ -17,6 +17,8 @@ import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnReferralAttrib
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCustomerContactVerificationDraft
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnRepeatPurchaseReminderDraft
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnRepeatPurchaseReminderPolicy
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnStaleOrderFollowupDraft
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnStaleOrderFollowupPolicy
 import java.util.UUID
 
 class OwnOfferPolicyView(context: Context, private val actions: Actions) : LinearLayout(context) {
@@ -36,6 +38,11 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
         fun saveRepeatPurchasePolicy(policyId: String?, expectedVersion: Long?, draft: OwnRepeatPurchaseReminderDraft)
         fun transitionRepeatPurchasePolicy(action: String, reason: String)
         fun previewRepeatPurchaseReminder(policyId: String, customerKey: String, channel: String)
+        fun reloadStaleOrderFollowupPolicies()
+        fun selectStaleOrderFollowupPolicy(policyId: String)
+        fun saveStaleOrderFollowupPolicy(policyId: String?, expectedVersion: Long?, draft: OwnStaleOrderFollowupDraft)
+        fun transitionStaleOrderFollowupPolicy(action: String, reason: String)
+        fun previewStaleOrderFollowup(policyId: String, customerKey: String, channel: String)
         fun clearSelection()
     }
 
@@ -78,6 +85,20 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
     }
     private val retentionPreviewResult = TextView(context).apply { setTextColor(Color.rgb(45, 50, 55)); textSize = 12f }
     private var selectedRetentionPolicy: OwnRepeatPurchaseReminderPolicy? = null
+    private val followupList = LinearLayout(context).apply { orientation = VERTICAL }
+    private val followupDetail = LinearLayout(context).apply { orientation = VERTICAL }
+    private val followupCustomerKey = EditText(context).apply { hint = context.getString(R.string.own_marketing_followup_customer_key_hint); singleLine = true }
+    private val followupChannel = Spinner(context).apply {
+        adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, listOf(
+            context.getString(R.string.own_marketing_retention_select_channel),
+            context.getString(R.string.own_marketing_retention_channel_email),
+            context.getString(R.string.own_marketing_retention_channel_sms),
+            context.getString(R.string.own_marketing_retention_channel_whatsapp),
+            context.getString(R.string.own_marketing_retention_channel_push)
+        ))
+    }
+    private val followupPreviewResult = TextView(context).apply { setTextColor(Color.rgb(45, 50, 55)); textSize = 12f }
+    private var selectedFollowupPolicy: OwnStaleOrderFollowupPolicy? = null
 
     init {
         orientation = VERTICAL
@@ -157,6 +178,27 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
             } else actions.previewRepeatPurchaseReminder(policy.id, customerKey, channel)
         }, params())
         addView(retentionPreviewResult, params())
+        addView(label(context.getString(R.string.own_marketing_followup_section_title), 16f, true), params())
+        addView(label(context.getString(R.string.own_marketing_followup_section_note), 11f), params())
+        addView(button(context.getString(R.string.own_marketing_followup_refresh)) { actions.reloadStaleOrderFollowupPolicies() }, params())
+        addView(button(context.getString(R.string.own_marketing_followup_create)) { showStaleOrderFollowupEditor(null) }, params())
+        addView(followupList, params())
+        addView(followupDetail, params())
+        addView(followupCustomerKey, params())
+        addView(followupChannel, params())
+        addView(button(context.getString(R.string.own_marketing_followup_preview)) {
+            val policy = selectedFollowupPolicy
+            val customerKey = followupCustomerKey.text.toString().trim()
+            val channel = listOf("email", "sms", "whatsapp", "push").getOrNull(followupChannel.selectedItemPosition - 1)
+            if (policy == null || policy.status != "approved") {
+                android.widget.Toast.makeText(context, context.getString(R.string.own_marketing_followup_approved_policy_required), android.widget.Toast.LENGTH_LONG).show()
+            } else if (customerKey.isBlank()) {
+                android.widget.Toast.makeText(context, context.getString(R.string.own_marketing_followup_customer_key_required), android.widget.Toast.LENGTH_LONG).show()
+            } else if (channel == null) {
+                android.widget.Toast.makeText(context, context.getString(R.string.own_marketing_retention_select_channel), android.widget.Toast.LENGTH_LONG).show()
+            } else actions.previewStaleOrderFollowup(policy.id, customerKey, channel)
+        }, params())
+        addView(followupPreviewResult, params())
         kindFilter.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
             override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
