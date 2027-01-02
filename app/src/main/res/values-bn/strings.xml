@@ -2760,6 +2760,16 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_supplier_debit_note_response_input">Supplier-এর উত্তর (বন্ধ করার সময় ছাড়া বাধ্যতামূলক)</string>
     <string name="own_procurement_ui_supplier_debit_note_transition_reason">এই status পরিবর্তনের অভ্যন্তরীণ কারণ</string>
     <string name="own_procurement_ui_supplier_debit_note_save_response">Supplier response সংরক্ষণ করুন</string>
+    <string name="own_procurement_ui_supplier_debit_note_reconciled">Payable %1$s-এর সঙ্গে reconcile হয়েছে; supplier credit note %2$s • BDT %3$s</string>
+    <string name="own_procurement_ui_supplier_debit_note_reconcile">Accepted debit note payable-এর সঙ্গে reconcile করুন</string>
+    <string name="own_procurement_ui_supplier_debit_note_no_payable_title">উপযুক্ত supplier payable নেই</string>
+    <string name="own_procurement_ui_supplier_debit_note_no_payable_notice">একই supplier-এর পর্যাপ্ত outstanding balance-সহ payable প্রয়োজন। Payable refresh করুন অথবা উপযুক্ত invoice আসা পর্যন্ত অপেক্ষা করুন।</string>
+    <string name="own_procurement_ui_supplier_debit_note_select_payable">একই supplier-এর payable নির্বাচন করুন</string>
+    <string name="own_procurement_ui_supplier_debit_note_supplier_credit_note_reference">Supplier-issued credit note reference</string>
+    <string name="own_procurement_ui_supplier_debit_note_reconciliation_reason">Finance reconciliation-এর কারণ</string>
+    <string name="own_procurement_ui_supplier_debit_note_reconcile_title">Supplier debit note reconcile করুন</string>
+    <string name="own_procurement_ui_supplier_debit_note_reconcile_notice">Debit note %1$s → payable invoice %2$s • সঠিক BDT %3$s। এই explicit action supplier credit note রেকর্ড করবে এবং একই পরিমাণ payable outstanding কমাবে।</string>
+    <string name="own_procurement_ui_supplier_debit_note_reconcile_action">Payable reconcile করুন</string>
     <string name="own_procurement_ui_supplier_return_title">Supplier Return Custody Register</string>
     <string name="own_procurement_ui_supplier_return_refresh">Supplier return refresh করুন</string>
     <string name="own_procurement_ui_supplier_return_count">%1$dটি লোড হয়েছে • মোট %2$dটি return case</string>
