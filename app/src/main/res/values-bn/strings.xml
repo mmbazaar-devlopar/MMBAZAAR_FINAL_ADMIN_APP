@@ -3512,6 +3512,11 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_accounting_ui_accounts">হিসাবের চার্ট</string>
     <string name="own_accounting_ui_settlement_mappings">Settlement Account Mapping Policy</string>
     <string name="own_accounting_ui_settlement_mappings_notice">এটি শুধু configuration। কোনো journal তৈরি বা post হবে না। Manual Finance review এবং accounting-period control বাধ্যতামূলক থাকবে।</string>
+    <string name="own_accounting_ui_source_mapping_matched">অনুমোদিত mapping: %1$s • %2$s • Version %3$d • কার্যকর %4$s থেকে %5$s</string>
+    <string name="own_accounting_ui_source_mapping_accounts">Settlement asset: %1$s %2$s • Collection clearing: %3$s %4$s • Fee: %5$s %6$s • Variance gain: %7$s %8$s • Variance loss: %9$s %10$s</string>
+    <string name="own_accounting_ui_source_mapping_missing">%1$s • %2$s • source date %3$s-এর জন্য কোনো approved mapping নেই। Account-role guidance ব্যবহারের আগে mapping তৈরি/review করুন।</string>
+    <string name="own_accounting_ui_source_mapping_metadata_missing">Settlement type, provider বা source date নেই; কোনো mapping অনুমান করা হয়নি।</string>
+    <string name="own_accounting_ui_source_mapping_manual_only">Account role শুধু reference guidance। Finance-কে debit/credit line নিজে নির্বাচন, balance, submit, review ও open period-এর মধ্যে post করতে হবে।</string>
     <string name="own_accounting_ui_add_settlement_mapping">Settlement mapping version তৈরি করুন</string>
     <string name="own_accounting_ui_no_settlement_mappings">এখনও কোনো settlement account mapping configure করা হয়নি।</string>
     <string name="own_accounting_ui_settlement_mapping_heading">%1$s • %2$s • Version %3$d</string>
