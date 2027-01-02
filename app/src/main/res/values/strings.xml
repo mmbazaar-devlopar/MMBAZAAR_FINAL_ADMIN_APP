@@ -2817,6 +2817,8 @@ Actor: %4$s</string>
     <string name="own_procurement_ui_replacement_history">Immutable shipment, receipt and inspection history</string>
     <string name="own_procurement_ui_replacement_event_reason">Reason/evidence: %1$s</string>
     <string name="own_procurement_ui_replacement_history_truncated">Showing the latest 50 events. Older history remains stored.</string>
+    <string name="own_procurement_ui_replacement_expected_date_summary">Expected arrival: %1$s</string>
+    <string name="own_procurement_ui_replacement_cancel">Cancel planned replacement shipment</string>
     <string name="own_procurement_ui_replacement_mark_in_transit">Mark supplier shipment in transit</string>
     <string name="own_procurement_ui_replacement_record_receipt">Record physical receipt</string>
     <string name="own_procurement_ui_replacement_record_inspection">Record quality inspection</string>
