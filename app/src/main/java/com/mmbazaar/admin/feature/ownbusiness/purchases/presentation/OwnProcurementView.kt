@@ -81,6 +81,13 @@ class OwnProcurementView(
         fun transitionSupplierReturnCase(input: OwnSupplierReturnCaseTransitionInput)
         fun refreshSupplierReturnCases()
         fun loadMoreSupplierReturnCases()
+        fun createSupplierReplacementShipment(input: OwnSupplierReplacementShipmentCreateInput)
+        fun openSupplierReplacementShipment(id: String)
+        fun transitionSupplierReplacementShipment(input: OwnSupplierReplacementShipmentTransitionInput)
+        fun recordSupplierReplacementReceipt(input: OwnSupplierReplacementReceiptInput)
+        fun inspectSupplierReplacementShipment(input: OwnSupplierReplacementInspectionInput)
+        fun refreshSupplierReplacementShipments()
+        fun loadMoreSupplierReplacementShipments()
         fun loadMorePayableEvents()
         fun loadMoreRequisitionTimeline()
         fun backToPurchases()
@@ -157,6 +164,7 @@ class OwnProcurementView(
             sectionSupplierClaims(metrics, state)
             sectionSupplierDebitNotes(metrics, state)
             sectionSupplierReturnCases(metrics, state)
+            sectionSupplierReplacementShipments(metrics, state)
         } else if (!state.loading) {
             metrics.addView(label(context.getString(R.string.own_procurement_ui_overview_empty), 13f, MUTED))
         }
@@ -2478,8 +2486,123 @@ class OwnProcurementView(
             if (targets.isNotEmpty()) panel.addView(button(
                 context.getString(R.string.own_procurement_ui_supplier_return_update_status)
             ) { showSupplierReturnTransitionOptions(detail, targets) }, spaced())
+            if (returnCase.status in setOf("approved", "packed", "dispatched", "supplier_received")) {
+                panel.addView(button(context.getString(R.string.own_procurement_ui_replacement_create)) {
+                    showSupplierReplacementCreateDialog(returnCase)
+                }, spaced())
+            }
             parent.addView(panel, spaced())
         }
+    }
+
+    private fun sectionSupplierReplacementShipments(parent: LinearLayout, state: OwnProcurementState) {
+        parent.addView(label(context.getString(R.string.own_procurement_ui_replacement_title), 14f, INK, true), spaced())
+        parent.addView(button(context.getString(R.string.own_procurement_ui_replacement_refresh)) {
+            actions.refreshSupplierReplacementShipments()
+        }, spaced())
+        parent.addView(label(context.getString(
+            R.string.own_procurement_ui_replacement_count,
+            state.supplierReplacementShipments.size, state.supplierReplacementShipmentsTotalCount
+        ), 11f, MUTED), spaced())
+        if (state.supplierReplacementShipmentsLoading && state.supplierReplacementShipments.isEmpty()) {
+            parent.addView(label(context.getString(R.string.own_procurement_ui_replacement_loading), 12f, MUTED))
+        } else if (state.supplierReplacementShipmentsError != null) {
+            parent.addView(label(
+                context.getString(R.string.own_procurement_ui_replacement_error, state.supplierReplacementShipmentsError),
+                12f, DANGER
+            ), spaced())
+        } else if (state.supplierReplacementShipments.isEmpty()) {
+            parent.addView(label(context.getString(R.string.own_procurement_ui_replacement_empty), 12f, MUTED))
+        }
+        state.supplierReplacementShipments.forEach { shipment ->
+            val item = card()
+            item.addView(label("${shipment.shipmentNumber} • ${shipment.supplierShipmentReference}", 13f, INK, true))
+            item.addView(label(
+                "${shipment.vendorName} • ${shipment.productTitle} • ${shipment.expectedQuantity} • ${replacementStatusLabel(shipment.status)}",
+                11f, MUTED
+            ))
+            item.addView(label(shipment.evidenceSummary, 11f, MUTED))
+            item.addView(button(context.getString(R.string.own_procurement_ui_replacement_open_action)) {
+                actions.openSupplierReplacementShipment(shipment.id)
+            }, spaced())
+            parent.addView(item, spaced())
+        }
+        if (state.supplierReplacementShipmentsHasMore) {
+            parent.addView(button(context.getString(R.string.own_procurement_ui_replacement_load_more)) {
+                actions.loadMoreSupplierReplacementShipments()
+            }, spaced())
+        }
+        if (state.supplierReplacementShipmentDetailLoading) {
+            parent.addView(label(context.getString(R.string.own_procurement_ui_replacement_detail_loading), 12f, MUTED), spaced())
+        }
+        state.supplierReplacementShipmentDetailError?.let {
+            parent.addView(label(context.getString(R.string.own_procurement_ui_replacement_error, it), 12f, DANGER), spaced())
+        }
+        state.supplierReplacementShipmentDetail?.let { detail ->
+            val shipment = detail.shipment
+            val panel = card()
+            panel.addView(label(
+                context.getString(R.string.own_procurement_ui_replacement_detail_title, shipment.shipmentNumber),
+                14f, INK, true
+            ))
+            panel.addView(label(
+                "${shipment.vendorName} • ${shipment.productTitle} • ${replacementStatusLabel(shipment.status)}",
+                12f, MUTED
+            ))
+            panel.addView(label(shipment.evidenceSummary, 11f, MUTED))
+            if (shipment.receiptNote.isNotBlank()) panel.addView(label(
+                context.getString(R.string.own_procurement_ui_replacement_receipt_note, shipment.receiptNote),
+                11f, MUTED
+            ))
+            if (shipment.inspectionNote.isNotBlank()) panel.addView(label(
+                context.getString(R.string.own_procurement_ui_replacement_inspection_note, shipment.inspectionNote),
+                11f, MUTED
+            ))
+            panel.addView(label(context.getString(R.string.own_procurement_ui_replacement_history), 13f, INK, true), spaced())
+            detail.events.forEach { event ->
+                panel.addView(label(
+                    "${event.eventType.replace('_', ' ')} • ${event.previousStatus} → ${event.nextStatus} • ${event.createdAt}",
+                    11f, MUTED
+                ))
+                panel.addView(label(
+                    context.getString(R.string.own_procurement_ui_replacement_event_reason, event.reason),
+                    11f, MUTED
+                ))
+                if (event.evidenceSummary.isNotBlank() && event.evidenceSummary != "{}") {
+                    panel.addView(label(event.evidenceSummary, 10f, MUTED))
+                }
+            }
+            if (detail.eventsHasMore) panel.addView(label(
+                context.getString(R.string.own_procurement_ui_replacement_history_truncated), 11f, MUTED
+            ))
+            when (shipment.status) {
+                "planned" -> panel.addView(button(context.getString(R.string.own_procurement_ui_replacement_mark_in_transit)) {
+                    showSupplierReplacementTransitionDialog(detail, "in_transit")
+                }, spaced())
+                "in_transit" -> panel.addView(button(context.getString(R.string.own_procurement_ui_replacement_record_receipt)) {
+                    showSupplierReplacementReceiptBinPicker(detail, state.activeBins)
+                }, spaced())
+                "received" -> panel.addView(button(context.getString(R.string.own_procurement_ui_replacement_record_inspection)) {
+                    showSupplierReplacementInspectionDialog(detail)
+                }, spaced())
+                "accepted", "partially_accepted", "rejected" -> panel.addView(button(
+                    context.getString(R.string.own_procurement_ui_replacement_close)
+                ) { showSupplierReplacementTransitionDialog(detail, "closed") }, spaced())
+            }
+            parent.addView(panel, spaced())
+        }
+    }
+
+    private fun replacementStatusLabel(status: String): String = when (status) {
+        "planned" -> context.getString(R.string.own_procurement_ui_replacement_status_planned)
+        "in_transit" -> context.getString(R.string.own_procurement_ui_replacement_status_in_transit)
+        "received" -> context.getString(R.string.own_procurement_ui_replacement_status_received)
+        "accepted" -> context.getString(R.string.own_procurement_ui_replacement_status_accepted)
+        "partially_accepted" -> context.getString(R.string.own_procurement_ui_replacement_status_partially_accepted)
+        "rejected" -> context.getString(R.string.own_procurement_ui_replacement_status_rejected)
+        "closed" -> context.getString(R.string.own_procurement_ui_replacement_status_closed)
+        "cancelled" -> context.getString(R.string.own_procurement_ui_replacement_status_cancelled)
+        else -> status.replace('_', ' ')
     }
 
     private fun supplierReturnStatusLabel(status: String): String = when (status) {
