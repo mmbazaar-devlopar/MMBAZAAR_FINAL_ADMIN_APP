@@ -15,6 +15,8 @@ import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySnaps
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySummary
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryVariantReference
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryMovementExport
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnOrderStockReconciliation
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnOrderStockReconciliationRow
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnStocktakeLine
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnStocktakeLineStatus
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnStocktakeSession
@@ -158,6 +160,50 @@ class SupabaseOwnInventoryRepository(
             inconsistentTransferEventCount = payload.optLong("inconsistent_transfer_event_count"),
             binBalanceMismatchCount = payload.optInt("bin_balance_mismatch_count"),
             binBalanceDifferenceUnits = payload.optLong("bin_balance_difference_units"),
+            rows = items
+        )
+    }
+
+    override suspend fun fetchOrderStockReconciliation(limit: Int, offset: Int): OwnOrderStockReconciliation {
+        require(limit in 1..500 && offset >= 0)
+        val payload = stocktakeRpc(
+            "/rest/v1/rpc/admin_get_own_order_inventory_consumption_reconciliation",
+            JSONObject().put("p_limit", limit).put("p_offset", offset)
+        )
+        val rows = payload.optJSONArray("rows") ?: JSONArray()
+        val items = buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val orderId = row.optString("order_id").trim()
+                val productId = row.optString("product_id").trim()
+                if (orderId.isBlank() || productId.isBlank()) continue
+                add(OwnOrderStockReconciliationRow(
+                    orderId = orderId, productId = productId,
+                    productTitle = row.optString("product_title"),
+                    orderItemCount = row.optInt("order_item_count"),
+                    reservationQuantity = row.optLong("reservation_quantity"),
+                    reservationEventQuantity = row.optLong("reservation_event_quantity"),
+                    adjustmentQuantity = row.optLong("adjustment_quantity"),
+                    binReleaseQuantity = row.optLong("bin_release_quantity"),
+                    unmatchedReservationQuantity = row.optLong("unmatched_reservation_quantity"),
+                    overConsumedQuantity = row.optLong("over_consumed_quantity"),
+                    reservationEventDifference = row.optLong("reservation_event_difference"),
+                    adjustmentDifference = row.optLong("adjustment_difference"),
+                    binDifference = row.optLong("bin_difference")
+                ))
+            }
+        }
+        return OwnOrderStockReconciliation(
+            orderProductPairCount = payload.optInt("order_product_pair_count"),
+            affectedPairCount = payload.optInt("affected_pair_count"),
+            reservationQuantity = payload.optLong("reservation_quantity"),
+            reservationEventQuantity = payload.optLong("reservation_event_quantity"),
+            adjustmentQuantity = payload.optLong("adjustment_quantity"),
+            binReleaseQuantity = payload.optLong("bin_release_quantity"),
+            unmatchedReservationQuantity = payload.optLong("unmatched_reservation_quantity"),
+            overConsumedQuantity = payload.optLong("over_consumed_quantity"),
+            adjustmentMismatchCount = payload.optInt("adjustment_mismatch_count"),
+            binMismatchCount = payload.optInt("bin_mismatch_count"),
             rows = items
         )
     }
