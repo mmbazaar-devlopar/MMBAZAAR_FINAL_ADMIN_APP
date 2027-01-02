@@ -69,6 +69,8 @@ import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductAttribut
 import com.mmbazaar.admin.feature.ownbusiness.products.domain.OwnProductMedia
 import com.mmbazaar.admin.feature.ownbusiness.inventory.presentation.OwnInventoryController
 import com.mmbazaar.admin.feature.ownbusiness.inventory.presentation.OwnInventoryView
+import com.mmbazaar.admin.feature.ownbusiness.inventory.presentation.OwnStocktakeController
+import com.mmbazaar.admin.feature.ownbusiness.inventory.presentation.OwnStocktakeView
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.presentation.OwnWarehouseController
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.presentation.OwnWarehouseView
 import com.mmbazaar.admin.feature.ownbusiness.warehouses.presentation.OwnWarehouseLocationController
@@ -123,6 +125,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private var pendingStatementDisputeManifest: String? = null
     private var pendingOwnInventoryExportCsv: String? = null
     private var inventoryView: OwnInventoryView? = null
+    private var stocktakeObserver: Job? = null
     private var warehouseView: OwnWarehouseView? = null
     private var warehouseLocationView: OwnWarehouseLocationView? = null
     private var binStockView: OwnBinStockView? = null
@@ -170,6 +173,9 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     }
     private val inventoryController by lazy {
         OwnInventoryController(requireNotNull(app.ownInventoryRepository), scope)
+    }
+    private val stocktakeController by lazy {
+        OwnStocktakeController(requireNotNull(app.ownInventoryRepository), scope)
     }
     private val warehouseController by lazy {
         OwnWarehouseController(requireNotNull(app.ownWarehouseRepository), scope)
@@ -352,6 +358,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         }
         if (routeAllowed("own.inventory.overview")) {
             drawerItem(content, getString(R.string.own_nav_inventory), "own.inventory.overview") { drawer.dismiss(); showInventory() }
+            drawerItem(content, "Physical Stocktake", "own.inventory.overview") { drawer.dismiss(); showStocktake() }
         }
         if (routeAllowed("own.inventory.warehouses")) {
             drawerItem(content, getString(R.string.own_warehouse_title), "own.inventory.warehouses") { drawer.dismiss(); showWarehouses() }
@@ -824,6 +831,27 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         body.addView(view, fill())
         notice.text = getString(R.string.own_notice_inventory)
         inventoryController.load()
+    }
+
+    private fun showStocktake() {
+        if (!allowed(AdminAction.MANAGE_PRODUCTS) || !routeAllowed("own.inventory.overview")) return
+        body.removeAllViews()
+        val view = OwnStocktakeView(this, object : OwnStocktakeView.Actions {
+            override fun onLoadBins() = stocktakeController.loadBins()
+            override fun onStart(binId: String, purpose: String) = stocktakeController.start(binId, purpose)
+            override fun onOpen(sessionId: String) = stocktakeController.open(sessionId)
+            override fun onBlindCount(lineId: String, quantity: Int) = stocktakeController.submitBlindCount(lineId, quantity)
+            override fun onRecount(lineId: String, quantity: Int) = stocktakeController.submitRecount(lineId, quantity)
+            override fun onInvestigate(lineId: String, quantity: Int, reason: String) =
+                stocktakeController.resolveInvestigation(lineId, quantity, reason)
+            override fun onApprove(lineId: String, reason: String) = stocktakeController.approve(lineId, reason)
+            override fun onApply(lineId: String) = stocktakeController.apply(lineId)
+        })
+        stocktakeObserver?.cancel()
+        stocktakeObserver = scope.launch { stocktakeController.state.collect { view.render(it) } }
+        body.addView(view, fill())
+        notice.text = "Own Business • Physical Stocktake"
+        stocktakeController.loadBins()
     }
 
     private fun showWarehouses() {
