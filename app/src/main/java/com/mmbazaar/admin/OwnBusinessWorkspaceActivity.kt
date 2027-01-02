@@ -1648,6 +1648,13 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 settlementId: String, reversalReference: String, reason: String,
                 items: List<com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSettlementReversalAllocationRequest>
             ) = financeController.reverseCollectionSettlement(settlementId, reversalReference, reason, items)
+            override fun createAccountingJournal(
+                context: com.mmbazaar.admin.feature.ownbusiness.finance.accounting.domain.OwnJournalSourceContext
+            ) {
+                if (!allowed(AdminAction.MANAGE_FINANCE)) return
+                accountingController.prepareJournalSource(context)
+                showAccounting()
+            }
         })
         financeView = view
         body.addView(view, fill())
