@@ -118,6 +118,33 @@ create trigger own_settlement_account_mapping_guard
 before update or delete on own_business.settlement_account_mappings
 for each row execute function private.guard_own_settlement_account_mapping();
 
+create or replace function private.guard_own_settlement_mapping_account_archive()
+returns trigger language plpgsql security definer
+set search_path=pg_catalog,public,private,own_business,pg_temp
+as $
+begin
+  if old.status='active' and new.status<>'active' and exists (
+    select 1 from own_business.settlement_account_mappings m
+    where m.status='approved'
+      and old.id in (
+        m.settlement_asset_account_id,m.collection_clearing_account_id,
+        m.provider_fee_expense_account_id,m.variance_gain_account_id,m.variance_loss_account_id
+      )
+  ) then
+    raise exception 'Retire every approved settlement mapping using this account before archiving it'
+      using errcode='55000';
+  end if;
+  return new;
+end;
+$;
+revoke all on function private.guard_own_settlement_mapping_account_archive()
+from public,anon,authenticated;
+drop trigger if exists own_settlement_mapping_account_archive_guard
+  on own_business.chart_of_accounts;
+create trigger own_settlement_mapping_account_archive_guard
+before update of status on own_business.chart_of_accounts
+for each row execute function private.guard_own_settlement_mapping_account_archive();
+
 create or replace function private.prevent_own_settlement_account_mapping_event_mutation()
 returns trigger language plpgsql security definer
 set search_path=pg_catalog,public,private,own_business,pg_temp
