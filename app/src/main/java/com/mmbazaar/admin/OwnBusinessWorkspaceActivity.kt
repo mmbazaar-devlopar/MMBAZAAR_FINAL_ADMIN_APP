@@ -358,7 +358,9 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         }
         if (routeAllowed("own.inventory.overview")) {
             drawerItem(content, getString(R.string.own_nav_inventory), "own.inventory.overview") { drawer.dismiss(); showInventory() }
-            drawerItem(content, "Physical Stocktake", "own.inventory.overview") { drawer.dismiss(); showStocktake() }
+            if (routeAllowed("own.inventory.stocktake")) {
+                drawerItem(content, getString(R.string.route_own_stocktake), "own.inventory.stocktake") { drawer.dismiss(); showStocktake() }
+            }
         }
         if (routeAllowed("own.inventory.warehouses")) {
             drawerItem(content, getString(R.string.own_warehouse_title), "own.inventory.warehouses") { drawer.dismiss(); showWarehouses() }
