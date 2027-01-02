@@ -841,6 +841,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         val view = OwnStocktakeView(this, object : OwnStocktakeView.Actions {
             override fun onLoadBins() = stocktakeController.loadBins()
             override fun onLoadHistory() = stocktakeController.loadHistory()
+            override fun onLoadMoreHistory() = stocktakeController.loadMoreHistory()
+            override fun onLoadMoreEvents() = stocktakeController.loadMoreEvents()
             override fun onStart(binId: String, purpose: String) = stocktakeController.start(binId, purpose)
             override fun onOpen(sessionId: String) = stocktakeController.open(sessionId)
             override fun onBlindCount(lineId: String, quantity: Int) = stocktakeController.submitBlindCount(lineId, quantity)
