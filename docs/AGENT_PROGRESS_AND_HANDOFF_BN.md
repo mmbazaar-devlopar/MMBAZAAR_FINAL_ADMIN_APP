@@ -13166,3 +13166,48 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Screen/action traceability:** Own Procurement → accepted supplier claim → Issue buyer debit note → explicit BDT amount + document reference + Finance reason → immutable debit-note evidence/status history → manually captured supplier response. No payable or stock side effect.
 - **Next single task:** Implement a source-linked supplier return and replacement-shipment register for accepted quality claims, with explicit warehouse custody and receiving/inspection evidence; do not decrement inventory or create replacement stock until an authorized warehouse movement is separately recorded. No Supplier/Reseller app work; no build/test/check/verification.
+
+
+## 391. Own Procurement / Warehouse — source-linked supplier return custody register
+
+- **Updated at:** 2027-01-02 17:16 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Procurement & Warehouse / Master Blueprint §6.13 supplier return and warehouse custody.
+- **Source-first decision:** Return cases are allowed only from an accepted quality-rejection claim backed by a GRN item with rejected quantity. Return quantity is explicitly entered and cannot exceed the persisted rejected quantity. The physical custody bin must be active and belong to the source PO's recorded warehouse.
+- **Implemented in this batch:**
+  - Added immutable supplier return case and append-only return status event tables with RLS and direct table access revoked.
+  - Added Finance/Product-authorized return request creation from accepted GRN quality claims only.
+  - Captures GRN item, PO, vendor, product, return quantity, warehouse, active custody bin, custody note, reason and server-derived source evidence.
+  - Reuses the PO's explicit warehouse snapshot; no default warehouse is inferred. UI lists only active bins belonging to that warehouse.
+  - Added return lifecycle: requested → approved/rejected/cancelled; approved → packed/cancelled; packed → dispatched/cancelled; dispatched → supplier_received/disputed; disputed → supplier_received/closed; supplier_received → closed.
+  - Requires manually recorded supplier response evidence for supplier receipt/dispute; all transitions are stale-snapshot guarded and audited.
+  - Added bounded return case list/detail, immutable event history, typed contracts, repository mapping, controller paging, return request and status UI, and Bengali/English copy.
+  - Reopening a return request for a source claim returns its existing case; it does not overwrite the original custody/quantity evidence.
+  - This is a physical custody register only. Rejected GRN quantity was not posted as accepted stock, and no inventory decrement, bin allocation, transfer or stock adjustment is performed.
+- **Changed files:**
+  - `supabase/migrations/20270102510000_own_supplier_return_custody_register.sql`
+  - `supabase/migrations/20270102490000_own_supplier_claim_register.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Return schema/RPC: `6d60c824f9bd378d84484b93e62101af2cc5c2b3` (PO item identity correction: `4222677a824a1756e9eb03f617a5e4ee25599a29`; explicit warehouse/bin snapshot and idempotent reopen: `7c1c04ba87e404aafd32606e8d26ccc2ed41180b`)
+  - Claim evidence warehouse fields: `5354b7ac51f9f2a8ce9b6986b3c0dadecf788702`
+  - Domain: `bfa241cfb5179c2187fd2c09a9299a2f3804b139`
+  - Repository: `75ebdbc473dd7d8aa50205756990d65b32d090fa` (claim warehouse/rejected quantity mapping: `96793f4dd45095bf39d043f477fb23388af07d2e`; return custody summary: `04fd8b655abf6bcfb49d49c05948473f97b8026e`)
+  - Controller: `dbc8056c3c451f06b73bc6ee19fcdb9db91dab81`
+  - View: `5001b088a0e4b8f51cc629c499fa2f44e0652409` (custody/status dialogs: `ba75f98f41d2a410e76119336c0c184f5a755b49`)
+  - Workspace wiring: `8da7e3f35f901e1c92546ce65d4ac7044b0dbbb4`
+  - English resources: `71e83e3d6b61e1991bd79f3dcbe58799e91406f3`
+  - Bengali resources: `23caca7f931e050b929b6de02dc97eae764835dd`
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** Replacement shipment tracking, replacement receipt and quality inspection evidence are not yet implemented. The return case currently records physical custody and supplier return lifecycle only.
+- **Blockers / approvals:** A replacement must be a separate supplier-confirmed shipment record. Replacement receipt/inspection must not automatically create accepted stock; only the existing authorized GRN/bin movement workflow may post stock.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Screen/action traceability:** Own Procurement → accepted quality-rejection claim → Create supplier return → select active bin in the source PO warehouse → enter return quantity/custody note/reason → return authorization/packing/dispatch/supplier receipt history. Inventory remains untouched.
+- **Next single task:** Add supplier replacement shipment records linked to approved supplier return cases, with expected quantity/reference/date and separately recorded received/accepted/rejected inspection evidence; do not post stock or auto-create a GRN. No Supplier/Reseller app work; no build/test/check/verification.
