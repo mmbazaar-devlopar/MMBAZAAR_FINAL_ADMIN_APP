@@ -3675,4 +3675,39 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_marketing_retention_reason_frequency_cap">গ্রাহক-বার্তার নির্ধারিত সীমা পূর্ণ হয়েছে।</string>
     <string name="own_marketing_retention_reason_order_not_qualified">সর্বশেষ Own অর্ডার ডেলিভারি ও সংগ্রহের হিসাব মেলানোর শর্ত পূরণ করেনি।</string>
 
+
+    <string name="own_marketing_followup_section_title">স্থবির Own অর্ডার ফলো-আপ যোগ্যতা (শুধু প্রিভিউ)</string>
+    <string name="own_marketing_followup_section_note">শুধু অর্ডারভিত্তিক প্রিভিউ। সর্বশেষ মূল Own অর্ডার pending বা confirmed থাকলে, নির্ধারিত নিষ্ক্রিয়তার সময়, বর্তমান চ্যানেল সম্মতি এবং সব গ্রাহক-বার্তার সীমা যাচাই করা হয়। কোনো কার্ট অনুমান করা হয় না; বার্তা কিউ বা পাঠানো হয় না।</string>
+    <string name="own_marketing_followup_refresh">অর্ডার ফলো-আপ নীতি হালনাগাদ করুন</string>
+    <string name="own_marketing_followup_create">অর্ডার ফলো-আপ নীতি তৈরি করুন</string>
+    <string name="own_marketing_followup_customer_key_hint">বিদ্যমান Own গ্রাহক পরিচিতি (ইউজার, ফোন বা অর্ডার)</string>
+    <string name="own_marketing_followup_preview">অর্ডার ফলো-আপ যোগ্যতা প্রিভিউ</string>
+    <string name="own_marketing_followup_approved_policy_required">প্রথমে অনুমোদিত স্থবির-অর্ডার ফলো-আপ নীতি খুলুন।</string>
+    <string name="own_marketing_followup_customer_key_required">একটি Own গ্রাহক পরিচিতি দিন।</string>
+    <string name="own_marketing_followup_calculating">অর্ডার ফলো-আপ যোগ্যতা হিসাব করা হচ্ছে…</string>
+    <string name="own_marketing_followup_policy_card_summary">%1$s • সংস্করণ %2$d • %3$d নিষ্ক্রিয় দিন • %4$d/%5$d দিন</string>
+    <string name="own_marketing_followup_open_policy">অর্ডার ফলো-আপ নীতি খুলুন</string>
+    <string name="own_marketing_followup_policy_version">%1$s • সংস্করণ %2$d</string>
+    <string name="own_marketing_followup_policy_details">অর্ডারের অগ্রগতি ছাড়া ন্যূনতম দিন: %1$d • সময়সীমায় সর্বোচ্চ বার্তা: %2$d • সময়সীমা: %3$d দিন • চ্যানেল: %4$s</string>
+    <string name="own_marketing_followup_editor_name">নীতির নাম</string>
+    <string name="own_marketing_followup_editor_minimum_days">অর্ডারের অগ্রগতি ছাড়া ন্যূনতম দিন (আবশ্যক)</string>
+    <string name="own_marketing_followup_editor_new_title">নতুন স্থবির-অর্ডার ফলো-আপ নীতি</string>
+    <string name="own_marketing_followup_editor_edit_title">স্থবির-অর্ডার ফলো-আপ নীতির খসড়া সম্পাদনা</string>
+    <string name="own_marketing_followup_editor_note">এই নীতি শুধু pending বা confirmed অবস্থায় থাকা মূল Own অর্ডারের যোগ্যতা প্রিভিউ করে। এটি কার্ট শনাক্ত করে না, অনুস্মারক নির্ধারণ করে না, বার্তা কিউ বা পাঠায় না। কোনো সময়সীমা, বার্তার সীমা বা চ্যানেল আগে থেকে নির্বাচিত নেই।</string>
+    <string name="own_marketing_followup_editor_validation">সীমার মধ্যে সঠিক মান, স্পষ্টভাবে নির্বাচিত অন্তত একটি চ্যানেল এবং কারণ দিন।</string>
+    <string name="own_marketing_followup_preview_eligible">অর্ডার ফলো-আপের যোগ্য (শুধু প্রিভিউ)</string>
+    <string name="own_marketing_followup_preview_blocked">অর্ডার ফলো-আপ অনুমোদিত নয়</string>
+    <string name="own_marketing_followup_preview_latest_order">সর্বশেষ Own অর্ডার: %1$s</string>
+    <string name="own_marketing_followup_preview_last_activity">অর্ডারের সর্বশেষ অগ্রগতি: %1$s</string>
+    <string name="own_marketing_followup_preview_days_since_activity">অগ্রগতি ছাড়া দিন: %1$s</string>
+    <string name="own_marketing_followup_frequency_note">নির্বাচিত চ্যানেলের সব গ্রাহক-দৃশ্যমান সাপোর্ট বার্তা গণনায় অন্তর্ভুক্ত; শুধু অর্ডার ফলো-আপ নয়।</string>
+    <string name="own_marketing_followup_reason_eligible">সর্বশেষ Own অর্ডার pending বা confirmed আছে, অনুমোদিত নিষ্ক্রিয়তার সময় পার হয়েছে, বর্তমান চ্যানেল সম্মতি আছে এবং বার্তার সীমা অতিক্রম করেনি।</string>
+    <string name="own_marketing_followup_reason_channel_not_allowed">অনুমোদিত ফলো-আপ নীতিতে নির্বাচিত চ্যানেল অনুমোদিত নয়।</string>
+    <string name="own_marketing_followup_reason_no_order">এই গ্রাহকের কোনো মূল Own অর্ডার পাওয়া যায়নি।</string>
+    <string name="own_marketing_followup_reason_lifecycle_missing">সর্বশেষ Own অর্ডারের মূল lifecycle record নেই।</string>
+    <string name="own_marketing_followup_reason_not_own">সর্বশেষ অর্ডারে Own পণ্যের মালিকানার প্রমাণ মিশ্র বা অসম্পূর্ণ।</string>
+    <string name="own_marketing_followup_reason_not_open">সর্বশেষ অর্ডার আর pending বা confirmed অবস্থায় নেই।</string>
+    <string name="own_marketing_followup_reason_invalid_activity">সর্বশেষ অর্ডার অগ্রগতির সময় সঠিক নয়।</string>
+    <string name="own_marketing_followup_reason_minimum_days">অনুমোদিত নিষ্ক্রিয়তার ন্যূনতম সময় পার হয়নি।</string>
+
 </resources>
