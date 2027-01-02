@@ -406,29 +406,104 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
     }
 
     private fun askRetentionReason(action: String) {
-        val reason = EditText(context).apply { hint = "Reason (minimum 4 characters)"; minLines = 2; gravity = android.view.Gravity.TOP }
-        AlertDialog.Builder(context).setTitle("${action.replaceFirstChar { it.uppercase() }} reminder policy")
-            .setView(reason).setNegativeButton("Cancel", null)
-            .setPositiveButton("Continue") { _, _ -> actions.transitionRepeatPurchasePolicy(action, reason.text.toString()) }.show()
+        val reason = EditText(context).apply {
+            hint = context.getString(R.string.own_marketing_retention_editor_reason_hint)
+            minLines = 2
+            gravity = android.view.Gravity.TOP
+        }
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_marketing_retention_action_title, localizedRetentionAction(action)))
+            .setView(reason)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_marketing_retention_continue)) { _, _ ->
+                actions.transitionRepeatPurchasePolicy(action, reason.text.toString())
+            }.show()
     }
 
     private fun formatRetentionPreview(result: JSONObject): String = buildString {
-        append(if (result.optBoolean("eligible")) "Eligible for reminder (preview only)" else "Reminder blocked")
-        append("\nReason: ").append(result.optString("reason"))
-        append("\nCustomer: ").append(result.optString("customer_key"))
-        append(" • Channel: ").append(result.optString("channel"))
-        append("\nLatest Own order: ").append(result.optString("last_order_id"))
-        append(" • Status: ").append(result.optString("last_order_status"))
-        append("\nDelivered at: ").append(result.optString("delivered_at"))
-        append(" • Days since delivery: ").append(result.optString("days_since_delivery"))
-        append("\nCustomer messages in window: ").append(result.optInt("customer_messages_in_window"))
-        append(" / ").append(result.optInt("max_customer_messages_per_window"))
-        append(" • Window days: ").append(result.optInt("frequency_window_days"))
+        val previewStatus = result.optString("status")
+        append(context.getString(if (result.optBoolean("eligible"))
+            R.string.own_marketing_retention_preview_eligible
+        else R.string.own_marketing_retention_preview_blocked))
+        val reason = localizedRetentionPreviewReason(previewStatus).ifBlank { result.optString("reason") }
+        append("\\n").append(context.getString(R.string.own_marketing_retention_preview_reason, reason))
+        append("\\n").append(context.getString(R.string.own_marketing_retention_preview_customer, result.optString("customer_key")))
+        append(" • ").append(context.getString(R.string.own_marketing_retention_preview_channel, localizedRetentionChannel(result.optString("channel"))))
+        append("\\n").append(context.getString(R.string.own_marketing_retention_preview_latest_order, result.optString("last_order_id")))
+        append(" • ").append(context.getString(R.string.own_marketing_retention_preview_order_status,
+            localizedRetentionOrderStatus(result.optString("last_order_status"))))
+        append("\\n").append(context.getString(R.string.own_marketing_retention_preview_delivered_at, result.optString("delivered_at")))
+        append(" • ").append(context.getString(R.string.own_marketing_retention_preview_days_since_delivery, result.optString("days_since_delivery")))
+        append("\\n").append(context.getString(R.string.own_marketing_retention_preview_frequency,
+            result.optInt("customer_messages_in_window"), result.optInt("max_customer_messages_per_window"),
+            result.optInt("frequency_window_days")))
         val consent = result.optJSONObject("latest_channel_consent")
-        append("\nLatest channel consent: ").append(if (consent == null) "missing" else if (consent.optBoolean("granted")) "granted" else "revoked")
-        append("\nExecution: ").append(result.optString("execution_status"))
-        append("\n\nFrequency count includes all customer-visible support notifications in this channel, not only repeat-purchase reminders.")
-        append("\nPreview only. No message was queued or sent.")
+        val consentLabel = if (consent == null) context.getString(R.string.own_marketing_retention_consent_missing)
+            else if (consent.optBoolean("granted")) context.getString(R.string.own_marketing_retention_consent_granted)
+            else context.getString(R.string.own_marketing_retention_consent_revoked)
+        append("\\n").append(context.getString(R.string.own_marketing_retention_preview_consent, consentLabel))
+        append("\\n").append(context.getString(R.string.own_marketing_retention_preview_execution,
+            context.getString(R.string.own_marketing_retention_not_enqueued)))
+        append("\\n\\n").append(context.getString(R.string.own_marketing_retention_frequency_note))
+        append("\\n").append(context.getString(R.string.own_marketing_retention_preview_only_note))
+    }
+
+    private fun localizedRetentionPolicyStatus(value: String): String = context.getString(when (value) {
+        "draft" -> R.string.own_marketing_retention_status_draft
+        "in_review" -> R.string.own_marketing_retention_status_in_review
+        "approved" -> R.string.own_marketing_retention_status_approved
+        "rejected" -> R.string.own_marketing_retention_status_rejected
+        "archived" -> R.string.own_marketing_retention_status_archived
+        else -> return value
+    })
+
+    private fun localizedRetentionChannel(value: String): String = context.getString(when (value) {
+        "email" -> R.string.own_marketing_retention_channel_email
+        "sms" -> R.string.own_marketing_retention_channel_sms
+        "whatsapp" -> R.string.own_marketing_retention_channel_whatsapp
+        "push" -> R.string.own_marketing_retention_channel_push
+        else -> return value
+    })
+
+    private fun localizedRetentionAction(value: String): String = context.getString(when (value) {
+        "submit" -> R.string.own_marketing_retention_action_submit
+        "approve" -> R.string.own_marketing_retention_action_approve
+        "reject" -> R.string.own_marketing_retention_action_reject
+        "archive" -> R.string.own_marketing_retention_action_archive
+        else -> return value
+    })
+
+    private fun localizedRetentionEvent(value: String): String = context.getString(when (value) {
+        "created" -> R.string.own_marketing_retention_event_created
+        "updated" -> R.string.own_marketing_retention_event_updated
+        "submit" -> R.string.own_marketing_retention_action_submit
+        "approve" -> R.string.own_marketing_retention_action_approve
+        "reject" -> R.string.own_marketing_retention_action_reject
+        "archive" -> R.string.own_marketing_retention_action_archive
+        else -> return value
+    })
+
+    private fun localizedRetentionOrderStatus(value: String): String = context.getString(when (value) {
+        "pending" -> R.string.own_marketing_retention_order_pending
+        "confirmed" -> R.string.own_marketing_retention_order_confirmed
+        "processing" -> R.string.own_marketing_retention_order_processing
+        "packed" -> R.string.own_marketing_retention_order_packed
+        "dispatched" -> R.string.own_marketing_retention_order_dispatched
+        "delivered" -> R.string.own_marketing_retention_order_delivered
+        "cancelled" -> R.string.own_marketing_retention_order_cancelled
+        else -> return value
+    })
+
+    private fun localizedRetentionPreviewReason(value: String): String = when (value) {
+        "eligible_preview_only" -> context.getString(R.string.own_marketing_retention_reason_eligible)
+        "channel_not_allowed" -> context.getString(R.string.own_marketing_retention_reason_channel_not_allowed)
+        "no_own_order" -> context.getString(R.string.own_marketing_retention_reason_no_order)
+        "delivery_timestamp_missing" -> context.getString(R.string.own_marketing_retention_reason_delivery_timestamp_missing)
+        "minimum_days_not_elapsed" -> context.getString(R.string.own_marketing_retention_reason_minimum_days)
+        "channel_consent_missing_or_revoked" -> context.getString(R.string.own_marketing_retention_reason_consent_missing)
+        "customer_message_frequency_cap_reached" -> context.getString(R.string.own_marketing_retention_reason_frequency_cap)
+        "latest_order_not_qualified" -> context.getString(R.string.own_marketing_retention_reason_order_not_qualified)
+        else -> ""
     }
     private fun formatQualificationPreview(result: JSONObject): String = buildString {
         val kind = result.optString("kind")
