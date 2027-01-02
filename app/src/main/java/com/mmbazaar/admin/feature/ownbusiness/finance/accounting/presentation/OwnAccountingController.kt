@@ -94,7 +94,7 @@ class OwnAccountingController(
     }
 
     fun prepareJournalSource(context: OwnJournalSourceContext) {
-        require(context.sourceType in setOf("own_collection_settlement", "own_collection_settlement_reversal", "own_customer_collection"))
+        require(context.sourceType in setOf("own_collection_settlement", "own_collection_settlement_reversal", "own_customer_collection", "own_customer_refund"))
         require(context.sourceId.isNotBlank() && context.label.isNotBlank())
         mutable.value = mutable.value.copy(
             journalSourceContext = context,
