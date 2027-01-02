@@ -180,7 +180,8 @@ data class OwnOrderStockReservation(
     val quantity: Int,
     val status: String,
     val expiresAt: String,
-    val createdAt: String
+    val createdAt: String,
+    val orderItemId: String = ""
 )
 
 data class OwnOrderStockEvent(
