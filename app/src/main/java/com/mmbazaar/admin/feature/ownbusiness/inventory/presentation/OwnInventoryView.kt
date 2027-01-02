@@ -430,6 +430,15 @@ class OwnInventoryView(
                 row.destinationBinCode ?: row.destinationBinId ?: "—",
                 row.receiptItemId
             ), 12f, MUTED))
+            if (!row.sourceReplacementShipmentId.isNullOrBlank()) {
+                card.addView(label(context.getString(
+                    R.string.own_inventory_grn_reconciliation_replacement_source,
+                    row.replacementShipmentNumber ?: row.sourceReplacementShipmentId,
+                    row.supplierShipmentReference.orEmpty(),
+                    row.replacementShipmentStatus.orEmpty(),
+                    row.replacementPostedAt.orEmpty()
+                ), 11f, INK))
+            }
             val issues = buildList {
                 if (row.missingPurchase) add(context.getString(R.string.own_inventory_grn_issue_missing_purchase))
                 if (row.purchaseMismatch) add(context.getString(R.string.own_inventory_grn_issue_purchase_mismatch))
