@@ -12137,3 +12137,23 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Screen/action traceability:** Own Inventory → selected order/product → Own Order Detail → immutable bin-release event → friendly warehouse/location label plus stable bin ID.
 - **Next single task:** Ensure the order-detail navigation path can populate the active-bin directory without loading the full order queue, preserving permission checks and bounded reads; no build/test/check.
+
+## 354. Own Orders — bounded active-bin directory load for evidence navigation
+
+- **Updated at:** 2027-01-02 13:59 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory & OMS / order evidence directory dependency.
+- **Implemented in this batch:**
+  - Added an independent active-bin directory load operation to Own Orders controller, reusing the existing directory contract and loading/error state.
+  - Order-detail navigation requests this directory only when the current principal has Own product-management permission.
+  - This avoids loading the full orders queue merely to resolve a bin label when navigation starts from Inventory reconciliation.
+  - Existing order-detail and bin-release RPC authorization remain authoritative; the directory read is bounded to the active-bin projection.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrdersController.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** If the active-bin directory request fails, event display falls back to stable bin IDs. No retry action is exposed within the evidence section yet. Migration remains unapplied.
+- **Blockers / approvals:** No new blocker. Finance-approved inventory valuation method remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Inventory → order/product evidence → Own Order Detail → independently load active-bin directory → resolve warehouse/location labels; no order-list fetch.
+- **Next single task:** Add a retry affordance for active-bin directory resolution errors in the selected-product evidence section without reloading the order queue; no build/test/check.
