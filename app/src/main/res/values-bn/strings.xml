@@ -2676,6 +2676,24 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_payable_event_request_id">Request ID: %1$s</string>
     <string name="own_procurement_ui_payable_events_loading">পুরোনো পেমেন্ট ইভেন্ট লোড হচ্ছে…</string>
     <string name="own_procurement_ui_payable_events_load_more">আরও পুরোনো ইভেন্ট দেখুন</string>
+    <string name="own_procurement_ui_supplier_discrepancy_title">Supplier Discrepancy Queue</string>
+    <string name="own_procurement_ui_supplier_discrepancy_refresh">Discrepancy Queue refresh করুন</string>
+    <string name="own_procurement_ui_supplier_discrepancy_count">%1$dটি লোড হয়েছে • মোট %2$dটি discrepancy row</string>
+    <string name="own_procurement_ui_supplier_discrepancy_loading">Supplier discrepancy evidence লোড হচ্ছে…</string>
+    <string name="own_procurement_ui_supplier_discrepancy_error">Discrepancy evidence লোড হয়নি: %1$s</string>
+    <string name="own_procurement_ui_supplier_discrepancy_retry">আবার discrepancy লোড করুন</string>
+    <string name="own_procurement_ui_supplier_discrepancy_empty">বর্তমানে কোনো rejected GRN line বা invoice three-way-match variance দৃশ্যমান নেই।</string>
+    <string name="own_procurement_ui_supplier_discrepancy_grn">Rejected GRN line</string>
+    <string name="own_procurement_ui_supplier_discrepancy_invoice">Invoice three-way-match variance</string>
+    <string name="own_procurement_ui_supplier_discrepancy_grn_summary">Received: %1$d • Accepted: %2$d • Rejected: %3$d</string>
+    <string name="own_procurement_ui_supplier_discrepancy_inspection_status">Inspection: %1$s</string>
+    <string name="own_procurement_ui_supplier_discrepancy_inspection_note">Inspection note: %1$s</string>
+    <string name="own_procurement_ui_supplier_discrepancy_invoice_summary">Invoice qty: %1$d • PO qty: %2$s • Accepted GRN: %3$d • Invoice cost: %4$s • PO cost: %5$s</string>
+    <string name="own_procurement_ui_supplier_discrepancy_invoice_status">Invoice status: %1$s</string>
+    <string name="own_procurement_ui_supplier_discrepancy_receipt">GRN %1$s • Received: %2$d • Accepted: %3$d • Rejected: %4$d</string>
+    <string name="own_procurement_ui_supplier_discrepancy_open_grn">GRN evidence খুলুন</string>
+    <string name="own_procurement_ui_supplier_discrepancy_open_invoice">Invoice evidence খুলুন</string>
+    <string name="own_procurement_ui_supplier_discrepancy_load_more">আরও discrepancy row লোড করুন</string>
 
     <string name="own_procurement_ui_requisition_timeline_title">Requisition সিদ্ধান্তের টাইমলাইন</string>
     <string name="own_procurement_ui_requisition_timeline_empty">সংরক্ষিত সিদ্ধান্ত বা রূপান্তরের কোনো ইভেন্ট পাওয়া যায়নি।</string>
