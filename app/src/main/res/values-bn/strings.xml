@@ -719,6 +719,8 @@
     <string name="own_order_pod_evidence_loading">প্রমাণের তথ্য লোড হচ্ছে…</string>
     <string name="own_order_pod_evidence_empty">এই অর্ডারে কোনো ব্যক্তিগত প্রমাণ সংযুক্ত নেই। ডেলিভারি নিশ্চিত করার আগে অর্ডারের প্রমাণ আপলোড করুন।</string>
     <string name="own_order_pod_evidence_item_format">%1$s • %2$s • %3$d bytes\nসংযুক্তি ID: %4$s</string>
+    <string name="own_order_pod_evidence_load_error">ব্যক্তিগত সংযুক্তির তথ্য লোড করা যায়নি: %1$s</string>
+    <string name="own_order_pod_evidence_action_error">ব্যক্তিগত সংযুক্তির কাজ সম্পন্ন হয়নি: %1$s</string>
     <string name="own_order_pod_evidence_select">POD প্রমাণ হিসেবে ব্যবহার করুন</string>
     <string name="own_order_pod_evidence_selected">POD প্রমাণ হিসেবে নির্বাচিত</string>
     <string name="own_order_pod_evidence_input_hint">আপলোড করা অর্ডার প্রমাণের সংযুক্তি ID (Delivered-এর জন্য আবশ্যক)</string>
