@@ -821,6 +821,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun onLoadBinTransferReconciliation() = inventoryController.loadBinTransferReconciliation()
             override fun onLoadOrderStockReconciliation() = inventoryController.loadOrderStockReconciliation()
             override fun onLoadOrderStockConsumptionReconciliation() = inventoryController.loadOrderStockConsumptionReconciliation()
+            override fun onLoadStocktakeApplicationReconciliation() = inventoryController.loadStocktakeApplicationReconciliation()
             override fun onExportMovements(reason: String) {
                 inventoryController.exportMovements(reason) { csv ->
                     pendingOwnInventoryExportCsv = csv
