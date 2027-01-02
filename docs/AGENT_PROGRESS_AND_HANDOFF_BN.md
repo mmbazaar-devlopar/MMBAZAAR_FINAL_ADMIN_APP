@@ -13458,3 +13458,40 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Screen/action traceability:** Own Accounting → Settlement Account Mapping Policy → create version → select active chart accounts for settlement asset/clearing/fee/variance roles → second Finance user approves/rejects → retire approved mapping; no journal is auto-created.
 - **Next single task:** Resolve the exact approved mapping for a source-linked Own settlement/reversal by settlement type, provider and source date, then display the mapped account-role references in the manual journal source context without auto-filling debit/credit lines or posting. No Supplier/Reseller app work; no build/test/check/verification.
+
+
+## 398. Own Finance / Accounting — resolve approved settlement mapping in manual source journal context
+
+- **Updated at:** 2027-01-02 17:16 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Finance & Accounting / settlement mapping consumption and source traceability.
+- **Source-first decision:** Settlement mapping is resolved only for Own collection settlement/reversal sources using the explicit settlement type, exact provider and source-created date. No provider/type/date is inferred from amount or journal text.
+- **Implemented in this batch:**
+  - Extended the typed manual journal source context with settlement type/provider and optional approved mapping resolution.
+  - Settlement and reversal source actions now pass their parent settlement type/provider and their own source timestamp into Accounting.
+  - Accounting resolves an approved mapping by settlement type, case-insensitive exact provider and inclusive effective date range; missing or incomplete source metadata is explicitly surfaced.
+  - The source journal context displays the matching mapping version and five configured account roles: settlement asset, collection clearing, provider fee expense, positive variance and negative variance.
+  - If no approved effective mapping exists, the UI explains the exact source key/date gap; no fallback mapping is inferred.
+  - Mapping roles remain reference guidance only. Finance still manually chooses debit/credit sides and amounts, balances the journal, submits/reviews/posts it, and observes accounting-period governance.
+  - Mapping creation/approval/retirement reloads the mapping list and re-resolves the current source context.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/domain/OwnAccountingContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Source context contract: `b4132ff90d40536881cec5745067d5a0980553fa`
+  - Mapping resolver/controller: `aee1d515d01d72be4fb69305b49d2b912056983b`
+  - Settlement/reversal source metadata: `96047bf21840c91a48b15042e0647fb54ed4b868`
+  - Accounting source mapping UI: `1161bbfd1ddb3d240bfedba625859c44dffa84b8`
+  - English resources: `b4018ec183916ddcf7c39f995bfb3a853e220e81`
+  - Bengali resources: `4899ac770e6c5c26f56c26b4f013c3b5ed97d567`
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** The current lookup uses the bounded Finance mapping list projection. A dedicated source-keyed mapping lookup would avoid list-limit dependence if mapping history grows beyond the list cap.
+- **Blockers / approvals:** No blocker. Mapping selection is informational and does not bypass Finance journal review, posting permission or open-period controls.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Screen/action traceability:** Own Finance settlement/reversal → Create Accounting Journal → exact source metadata → approved mapping version/account-role references or explicit missing mapping notice → manual journal line entry remains unchanged.
+- **Next single task:** Replace the bounded-list lookup dependency with a Finance-authorized source-keyed settlement mapping resolution RPC that resolves settlement/reversal source type, provider and source date server-side, while returning only the approved effective mapping or an explicit missing result. No Supplier/Reseller app work; no build/test/check/verification.
