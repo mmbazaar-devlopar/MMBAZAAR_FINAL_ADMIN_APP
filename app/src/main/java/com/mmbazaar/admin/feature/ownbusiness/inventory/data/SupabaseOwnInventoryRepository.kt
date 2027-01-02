@@ -266,6 +266,89 @@ class SupabaseOwnInventoryRepository(
         )
     }
 
+    override suspend fun startStocktake(binId: String, purpose: String): OwnStocktakeStartResult {
+        require(UUID.fromString(binId).toString() == binId.lowercase())
+        require(purpose.trim().length in 3..500)
+        val payload = stocktakeRpc("/rest/v1/rpc/admin_start_own_stocktake",
+            JSONObject().put("p_bin_id", binId).put("p_purpose", purpose.trim()))
+        return OwnStocktakeStartResult(payload.getString("session_id"), payload.optInt("line_count"))
+    }
+
+    override suspend fun fetchStocktake(sessionId: String): OwnStocktakeSession {
+        require(UUID.fromString(sessionId).toString() == sessionId.lowercase())
+        val payload = stocktakeRpc("/rest/v1/rpc/admin_get_own_stocktake", JSONObject().put("p_session_id", sessionId))
+        val session = payload.getJSONObject("session")
+        val rows = payload.optJSONArray("lines") ?: JSONArray()
+        val lines = buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("line_id").trim()
+                if (id.isBlank()) continue
+                val status = when (row.optString("status")) {
+                    "recount" -> OwnStocktakeLineStatus.RECOUNT
+                    "investigation" -> OwnStocktakeLineStatus.INVESTIGATION
+                    "approval" -> OwnStocktakeLineStatus.APPROVAL
+                    "approved" -> OwnStocktakeLineStatus.APPROVED
+                    "applied" -> OwnStocktakeLineStatus.APPLIED
+                    else -> OwnStocktakeLineStatus.PENDING
+                }
+                add(OwnStocktakeLine(
+                    id = id,
+                    productId = row.optString("product_id"),
+                    productTitle = row.optString("product_title"),
+                    status = status,
+                    firstCount = if (row.isNull("first_count")) null else row.optInt("first_count"),
+                    recount = if (row.isNull("recount")) null else row.optInt("recount"),
+                    finalCount = if (row.isNull("final_count")) null else row.optInt("final_count"),
+                    approvedCount = if (row.isNull("approved_count")) null else row.optInt("approved_count")
+                ))
+            }
+        }
+        return OwnStocktakeSession(
+            id = session.optString("id"),
+            binId = session.optString("bin_id"),
+            status = session.optString("status"),
+            purpose = session.optString("purpose"),
+            lines = lines
+        )
+    }
+
+    override suspend fun submitBlindCount(lineId: String, quantity: Int) {
+        require(quantity >= 0)
+        stocktakeRpc("/rest/v1/rpc/admin_submit_own_stocktake_count",
+            JSONObject().put("p_line_id", lineId).put("p_quantity", quantity))
+    }
+
+    override suspend fun submitIndependentRecount(lineId: String, quantity: Int) {
+        require(quantity >= 0)
+        stocktakeRpc("/rest/v1/rpc/admin_submit_own_stocktake_recount",
+            JSONObject().put("p_line_id", lineId).put("p_quantity", quantity))
+    }
+
+    override suspend fun resolveInvestigation(lineId: String, finalQuantity: Int, reason: String) {
+        require(finalQuantity >= 0 && reason.trim().length in 10..1000)
+        stocktakeRpc("/rest/v1/rpc/admin_resolve_own_stocktake_investigation",
+            JSONObject().put("p_line_id", lineId).put("p_final_quantity", finalQuantity).put("p_reason", reason.trim()))
+    }
+
+    override suspend fun approveStocktakeLine(lineId: String, reason: String) {
+        require(reason.trim().length in 10..1000)
+        stocktakeRpc("/rest/v1/rpc/admin_approve_own_stocktake_line",
+            JSONObject().put("p_line_id", lineId).put("p_reason", reason.trim()))
+    }
+
+    override suspend fun applyStocktakeLine(lineId: String) {
+        stocktakeRpc("/rest/v1/rpc/admin_apply_own_stocktake_line", JSONObject().put("p_line_id", lineId))
+    }
+
+    private suspend fun stocktakeRpc(path: String, body: JSONObject): JSONObject {
+        val response = gateway.executeAuthenticated(
+            AuthenticatedSupabaseRequest(method = "POST", pathAndQuery = path, body = body.toString())
+        )
+        requireSuccess(response.statusCode)
+        return JSONObject(response.body)
+    }
+
     private fun csvCell(value: String): String =
         "\"" + value.replace("\"", "\"\"").replace("\r", " ").replace("\n", " ") + "\""
 
