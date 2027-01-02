@@ -837,6 +837,75 @@ class SupabaseOwnProcurementRepository(
             .put("p_reason", input.reason.trim()))
     }
 
+    override suspend fun fetchSupplierClaims(offset: Int, limit: Int): OwnSupplierClaimPage {
+        require(offset >= 0 && limit in 1..100)
+        val payload = JSONObject(callJson(SUPPLIER_CLAIMS_RPC, JSONObject()
+            .put("p_offset", offset).put("p_limit", limit)))
+        val rows = payload.optJSONArray("items") ?: JSONArray()
+        val claims = buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                if (row.optString("id").isBlank()) continue
+                add(mapSupplierClaim(row))
+            }
+        }
+        return OwnSupplierClaimPage(
+            claims = claims,
+            totalCount = payload.optInt("total_count"),
+            hasMore = payload.optBoolean("has_more"),
+            nextOffset = payload.optInt("next_offset", offset + claims.size)
+        )
+    }
+
+    override suspend fun fetchSupplierClaimDetail(id: String): OwnSupplierClaimDetail {
+        require(id.isNotBlank()) { "Supplier claim ID is required." }
+        val row = JSONObject(callJson(SUPPLIER_CLAIM_DETAIL_RPC, JSONObject().put("p_claim_id", id)))
+        val claim = mapSupplierClaim(row)
+        val eventRows = row.optJSONArray("events") ?: JSONArray()
+        val events = buildList {
+            for (index in 0 until eventRows.length()) {
+                val event = eventRows.optJSONObject(index) ?: continue
+                val eventId = event.optString("id").trim()
+                if (eventId.isBlank()) continue
+                add(OwnSupplierClaimEvent(
+                    id = eventId,
+                    eventType = event.optString("event_type"),
+                    previousStatus = event.optString("previous_status"),
+                    nextStatus = event.optString("next_status"),
+                    reason = event.optString("reason"),
+                    supplierReference = event.optString("supplier_reference"),
+                    supplierResponse = event.optString("supplier_response"),
+                    actorId = event.optString("actor_id"),
+                    createdAt = event.optString("created_at")
+                ))
+            }
+        }
+        return OwnSupplierClaimDetail(claim, events, row.optBoolean("events_has_more"))
+    }
+
+    override suspend fun createSupplierClaim(sourceType: String, sourceLineId: String, reason: String): String {
+        require(sourceType in setOf("goods_receipt_item", "supplier_invoice_item"))
+        require(sourceLineId.isNotBlank() && reason.trim().length in 3..2000)
+        return callScalar(CREATE_SUPPLIER_CLAIM_RPC, JSONObject()
+            .put("p_source_type", sourceType)
+            .put("p_source_line_id", sourceLineId)
+            .put("p_reason", reason.trim()))
+    }
+
+    override suspend fun transitionSupplierClaim(input: OwnSupplierClaimTransitionInput): String {
+        require(input.claimId.isNotBlank() && input.expectedUpdatedAt.isNotBlank())
+        require(input.targetStatus in setOf("acknowledged", "disputed", "accepted", "rejected", "closed"))
+        require(input.reason.trim().length in 3..2000)
+        require(input.supplierReference.length <= 200 && input.supplierResponse.length <= 2000)
+        return callScalar(TRANSITION_SUPPLIER_CLAIM_RPC, JSONObject()
+            .put("p_claim_id", input.claimId)
+            .put("p_target_status", input.targetStatus)
+            .put("p_supplier_reference", input.supplierReference.trim())
+            .put("p_supplier_response", input.supplierResponse.trim())
+            .put("p_reason", input.reason.trim())
+            .put("p_expected_updated_at", input.expectedUpdatedAt))
+    }
+
     override suspend fun fetchSupplierPayableDetail(id: String): OwnSupplierPayableDetail {
         require(id.isNotBlank()) { "Supplier payable ID is required." }
         val row = JSONObject(callJson(PAYABLE_DETAIL_RPC, JSONObject().put("p_payable_id", id)))
@@ -887,6 +956,40 @@ class SupabaseOwnProcurementRepository(
             creditNoteEventCount = creditNoteReconciliation.optInt("credit_note_event_count"),
             creditNoteEventDelta = decimal(creditNoteReconciliation, "credit_note_event_delta"),
             creditNoteEventsReconciled = creditNoteReconciliation.optBoolean("is_reconciled")
+        )
+    }
+
+    private fun mapSupplierClaim(row: JSONObject): OwnSupplierClaim {
+        val evidence = row.optJSONObject("evidence_snapshot") ?: JSONObject()
+        val sourceType = row.optString("source_type")
+        val evidenceSummary = if (sourceType == "goods_receipt_item") {
+            "Received ${evidence.optInt("received_quantity")} • Accepted ${evidence.optInt("accepted_quantity")} • Rejected ${evidence.optInt("rejected_quantity")} • Inspection ${evidence.optString("inspection_status")}"
+        } else {
+            "Invoice qty ${evidence.optInt("invoice_quantity")} • PO qty ${evidence.optString("po_quantity")} • Accepted GRN ${evidence.optInt("accepted_grn_quantity")} • ${evidence.optString("discrepancy_code")}"
+        }
+        val latest = row.optJSONObject("latest_event") ?: JSONObject()
+        return OwnSupplierClaim(
+            id = row.optString("id"),
+            claimNumber = row.optString("claim_no"),
+            sourceType = sourceType,
+            sourceId = row.optString("source_id"),
+            sourceLineId = row.optString("source_line_id"),
+            claimType = row.optString("claim_type"),
+            vendorName = row.optString("vendor_name_snapshot"),
+            purchaseOrderId = row.optString("purchase_order_id"),
+            productId = row.optString("product_id"),
+            productTitle = row.optString("product_title_snapshot"),
+            sourceReference = row.optString("source_reference"),
+            reason = row.optString("reason"),
+            evidenceSummary = evidenceSummary,
+            status = row.optString("status"),
+            supplierReference = row.optString("supplier_reference"),
+            supplierResponse = row.optString("supplier_response"),
+            submittedBy = row.optString("submitted_by"),
+            submittedAt = row.optString("submitted_at"),
+            updatedAt = row.optString("updated_at"),
+            latestEventType = latest.optString("event_type"),
+            latestEventAt = latest.optString("created_at")
         )
     }
 
@@ -1020,5 +1123,9 @@ class SupabaseOwnProcurementRepository(
         const val RECORD_PAYABLE_PAYMENT_RPC = "/rest/v1/rpc/admin_record_own_supplier_payable_payment"
         const val RECORD_PAYABLE_CREDIT_NOTE_RPC = "/rest/v1/rpc/admin_record_own_supplier_payable_credit_note"
         const val SUPPLIER_DISCREPANCY_PAGE_RPC = "/rest/v1/rpc/admin_get_own_supplier_discrepancy_page"
+        const val SUPPLIER_CLAIMS_RPC = "/rest/v1/rpc/admin_get_own_supplier_claims"
+        const val SUPPLIER_CLAIM_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_supplier_claim_detail"
+        const val CREATE_SUPPLIER_CLAIM_RPC = "/rest/v1/rpc/admin_create_own_supplier_claim"
+        const val TRANSITION_SUPPLIER_CLAIM_RPC = "/rest/v1/rpc/admin_transition_own_supplier_claim"
     }
 }
