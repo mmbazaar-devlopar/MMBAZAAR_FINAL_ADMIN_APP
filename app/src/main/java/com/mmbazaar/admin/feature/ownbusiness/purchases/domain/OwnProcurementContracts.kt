@@ -118,6 +118,10 @@ interface OwnProcurementRepository {
     suspend fun fetchSupplierClaimDetail(id: String): OwnSupplierClaimDetail
     suspend fun createSupplierClaim(sourceType: String, sourceLineId: String, reason: String): String
     suspend fun transitionSupplierClaim(input: OwnSupplierClaimTransitionInput): String
+    suspend fun fetchSupplierDebitNotes(offset: Int = 0, limit: Int = 50): OwnSupplierDebitNotePage
+    suspend fun fetchSupplierDebitNoteDetail(id: String): OwnSupplierDebitNoteDetail
+    suspend fun createSupplierDebitNote(input: OwnSupplierDebitNoteCreateInput): String
+    suspend fun transitionSupplierDebitNote(input: OwnSupplierDebitNoteTransitionInput): String
     suspend fun fetchSupplierPayableDetail(id: String): OwnSupplierPayableDetail
     suspend fun fetchSupplierPayableEventPage(payableId: String, beforeCreatedAt: String? = null, beforeId: String? = null, limit: Int = 30): OwnSupplierPayableEventPage
     suspend fun recordSupplierPayablePayment(input: OwnSupplierPayablePaymentInput): String
@@ -654,6 +658,69 @@ data class OwnSupplierClaimDetail(
 
 data class OwnSupplierClaimTransitionInput(
     val claimId: String,
+    val targetStatus: String,
+    val supplierReference: String,
+    val supplierResponse: String,
+    val reason: String,
+    val expectedUpdatedAt: String
+)
+
+data class OwnSupplierDebitNotePage(
+    val notes: List<OwnSupplierDebitNote>,
+    val totalCount: Int,
+    val hasMore: Boolean,
+    val nextOffset: Int
+)
+
+data class OwnSupplierDebitNote(
+    val id: String,
+    val debitNoteNumber: String,
+    val claimId: String,
+    val vendorName: String,
+    val sourceReference: String,
+    val documentReference: String,
+    val amount: BigDecimal,
+    val currencyCode: String,
+    val reason: String,
+    val evidenceSummary: String,
+    val status: String,
+    val supplierReference: String,
+    val supplierResponse: String,
+    val issuedBy: String,
+    val issuedAt: String,
+    val updatedAt: String,
+    val latestEventType: String,
+    val latestEventAt: String
+)
+
+data class OwnSupplierDebitNoteEvent(
+    val id: String,
+    val eventType: String,
+    val previousStatus: String,
+    val nextStatus: String,
+    val reason: String,
+    val supplierReference: String,
+    val supplierResponse: String,
+    val actorId: String,
+    val createdAt: String
+)
+
+data class OwnSupplierDebitNoteDetail(
+    val note: OwnSupplierDebitNote,
+    val events: List<OwnSupplierDebitNoteEvent>,
+    val eventsHasMore: Boolean
+)
+
+data class OwnSupplierDebitNoteCreateInput(
+    val claimId: String,
+    val amount: BigDecimal,
+    val documentReference: String,
+    val reason: String,
+    val expectedClaimUpdatedAt: String
+)
+
+data class OwnSupplierDebitNoteTransitionInput(
+    val debitNoteId: String,
     val targetStatus: String,
     val supplierReference: String,
     val supplierResponse: String,
