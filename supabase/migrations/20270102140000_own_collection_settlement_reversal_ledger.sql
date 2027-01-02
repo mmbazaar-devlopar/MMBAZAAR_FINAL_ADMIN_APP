@@ -99,6 +99,16 @@ begin
   where id=p_settlement_id for update;
   if not found then raise exception 'Settlement batch was not found' using errcode='P0002'; end if;
   perform pg_advisory_xact_lock(hashtextextended('own:settlement:'||p_settlement_id::text,0));
+  perform 1
+  from own_business.customer_collections c
+  join own_business.customer_collection_settlement_items si on si.collection_id=c.id
+  where si.settlement_id=p_settlement_id
+    and si.id in (
+      select (x->>'settlement_item_id')::uuid
+      from jsonb_array_elements(p_items) x
+    )
+  order by c.id
+  for update of c;
   for v_item in
     select (x->>'settlement_item_id')::uuid settlement_item_id,
            (x->>'reversed_amount')::numeric(14,2) reversed_amount
