@@ -113,6 +113,7 @@ interface OwnProcurementRepository {
     suspend fun fetchSupplierInvoiceMatchEvidence(id: String): List<OwnSupplierInvoiceMatchLine>
     suspend fun fetchRfqDetail(id: String): OwnPurchaseRfqDetail
     suspend fun fetchSupplierPayables(status: String = "all", offset: Int = 0, limit: Int = 50): List<OwnSupplierPayable>
+    suspend fun fetchSupplierDiscrepancyPage(offset: Int = 0, limit: Int = 50): OwnSupplierDiscrepancyPage
     suspend fun fetchSupplierPayableDetail(id: String): OwnSupplierPayableDetail
     suspend fun fetchSupplierPayableEventPage(payableId: String, beforeCreatedAt: String? = null, beforeId: String? = null, limit: Int = 30): OwnSupplierPayableEventPage
     suspend fun recordSupplierPayablePayment(input: OwnSupplierPayablePaymentInput): String
@@ -548,6 +549,55 @@ data class OwnSupplierPayable(
     val creditNoteAmount: BigDecimal = BigDecimal.ZERO
 )
 
+
+data class OwnSupplierDiscrepancyPage(
+    val rows: List<OwnSupplierDiscrepancyRow>,
+    val totalCount: Int,
+    val hasMore: Boolean,
+    val nextOffset: Int
+)
+
+data class OwnSupplierDiscrepancyRow(
+    val kind: String,
+    val sourceId: String,
+    val lineId: String,
+    val sourceReference: String,
+    val vendorName: String,
+    val purchaseOrderId: String,
+    val purchaseOrderNumber: String,
+    val goodsReceiptId: String?,
+    val goodsReceiptNumber: String?,
+    val supplierInvoiceId: String?,
+    val supplierInvoiceNumber: String?,
+    val invoiceStatus: String,
+    val productId: String,
+    val productTitle: String,
+    val receivedQuantity: Int,
+    val acceptedQuantity: Int,
+    val rejectedQuantity: Int,
+    val invoiceQuantity: Int?,
+    val orderedQuantity: Int?,
+    val invoiceUnitCost: BigDecimal?,
+    val purchaseOrderUnitCost: BigDecimal?,
+    val discrepancyCode: String,
+    val inspectionStatus: String,
+    val inspectionNote: String,
+    val inspectionSampleSize: Int?,
+    val inspectionSampleBasis: String,
+    val inspectionChecklist: List<OwnProcurementInspectionCheck>,
+    val receiptEvidence: List<OwnSupplierDiscrepancyReceiptEvidence>,
+    val occurredAt: String
+)
+
+data class OwnSupplierDiscrepancyReceiptEvidence(
+    val goodsReceiptId: String,
+    val goodsReceiptNumber: String,
+    val goodsReceiptItemId: String,
+    val receivedQuantity: Int,
+    val acceptedQuantity: Int,
+    val rejectedQuantity: Int,
+    val inspectionStatus: String
+)
 
 data class OwnSupplierInvoiceSnapshotReconciliation(
     val state: String,
