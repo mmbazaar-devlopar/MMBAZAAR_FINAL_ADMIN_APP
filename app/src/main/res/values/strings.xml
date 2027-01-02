@@ -1029,6 +1029,9 @@
     <string name="own_order_detail_section_order_lifecycle">Order lifecycle</string>
     <string name="own_order_detail_reservation_item_reference">Order item ID: %1$s</string>
     <string name="own_order_detail_event_id_reference">Reservation event: %1$s</string>
+    <string name="own_order_detail_bin_release_evidence">Immutable bin-release evidence</string>
+    <string name="own_order_detail_bin_release_event">Event %1$s • Bin %2$s • Quantity %3$d • Balance %4$d → %5$d • %6$s</string>
+    <string name="own_order_detail_event_reason">Reason: %1$s</string>
     <string name="own_order_detail_stock_focus_product">Stock evidence filtered to product: %1$s</string>
     <string name="own_order_detail_section_stock_reservation">Stock reservation and availability</string>
     <string name="own_order_detail_section_fulfilment">Picking, packing and quality control</string>
