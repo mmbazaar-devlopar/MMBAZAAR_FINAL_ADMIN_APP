@@ -328,6 +328,9 @@ class OwnOrderDetailView(
         val focusedStockEvents = detail.stock.events.filter {
             focusProductId.isNullOrBlank() || it.reservationId in focusedReservationIds
         }
+        val focusedBinReleaseEvents = detail.stock.binReleaseEvents.filter {
+            focusProductId.isNullOrBlank() || it.productId == focusProductId
+        }
         if (!focusProductId.isNullOrBlank()) {
             val focusedTitle = detail.items.firstOrNull { it.productId == focusProductId }?.productTitle ?: focusProductId
             content.addView(text(context.getString(R.string.own_order_detail_stock_focus_product, focusedTitle), 12f, MUTED), spaced())
@@ -359,6 +362,21 @@ class OwnOrderDetailView(
                                 context.getString(R.string.own_order_detail_event_reason_suffix, it)
                             }.orEmpty()
                     )
+                }
+            }
+        }
+        if (focusedBinReleaseEvents.isNotEmpty()) {
+            section(context.getString(R.string.own_order_detail_bin_release_evidence))
+            focusedBinReleaseEvents.forEach { event ->
+                cardSection {
+                    line(context.getString(
+                        R.string.own_order_detail_bin_release_event,
+                        event.eventId, event.binId.ifBlank { "—" }, event.quantity,
+                        event.balanceBefore, event.balanceAfter, event.createdAt
+                    ))
+                    if (event.reason.isNotBlank()) {
+                        line(context.getString(R.string.own_order_detail_event_reason), event.reason)
+                    }
                 }
             }
         }
