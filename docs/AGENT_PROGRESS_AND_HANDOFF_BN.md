@@ -11360,3 +11360,31 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Finance → Own supplier payable detail → immutable payment_recorded event → Create source-linked journal draft → Own Accounting manual chart-account and period selection → idempotent draft + payment evidence detail → existing approval/post lifecycle.
 - **Next single task:** Continue Own Accounting source-lineage work with Own delivery-expense events after reading the canonical actual delivery-cost evidence and payment/settlement ownership contract; keep payment-provider execution disabled and account mapping manual. No Supplier/Reseller app work; no build/test/check/audit/verification.
 
+## 326. Own Finance/Accounting — actual delivery-cost source journal and immutable evidence boundary
+
+- **Updated at:** 2027-01-02 13:34 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Finance → Accounting / actual incurred delivery-cost source linkage.
+- **Blueprint alignment:** Own delivery expense is the actual incurred courier/provider cost ledger, separate from customer delivery charges, collection settlement and supplier payable/payment.
+- **Implemented in this batch:**
+  - Added a source-linked journal draft action to each Own delivery-expense record, carrying its immutable delivery-expense ID, order, amount and incurred timestamp.
+  - Added append-only update/delete protection to canonical Own delivery-expense facts; no edit or delete flow is introduced.
+  - Extended the source-journal allowlist and read-only journal source projection to resolve delivery-expense ID, provider, tracking reference, note, recorder, amount and incurred timestamp.
+  - Added typed metadata and English/Bengali journal-detail labels. The source is explicitly described as incurred delivery cost; it does not assert that the provider was already paid.
+  - Preserved manual chart-account mapping, balanced draft validation, open-period governance, Finance permission, maker-checker review and explicit posting. No provider transfer, payment status, customer charge, settlement or supplier-app ledger was inferred.
+- **Changed files:**
+  - `supabase/migrations/20270102190000_own_delivery_expense_journal_source.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/domain/OwnAccountingContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/data/SupabaseOwnAccountingRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHA:** recorded by this batch commit.
+- **Remaining work:** Delivery expense source linkage is a draft only; payment/accrual treatment and account direction remain manual Finance decisions. Migration is written but not applied.
+- **Blockers / approvals:** No blocker for linking the existing actual-cost record. No payment/settlement contract is present in the delivery-expense table; do not infer paid status. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Finance → Actual delivery expenses → delivery expense row → Create delivery-cost journal draft → Own Accounting open period + manually selected accounts and balanced lines → source-linked draft and evidence detail → existing review/post lifecycle.
+- **Next single task:** Continue Own Accounting source lineage with general Own expenses only after inspecting the expense lifecycle and evidence contracts; preserve expense approval/rejection state, source evidence, and avoid treating a submitted or rejected expense as a posted payment. No Supplier/Reseller app work; no build/test/check/audit/verification.
+
