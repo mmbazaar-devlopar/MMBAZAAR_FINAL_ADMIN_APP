@@ -647,6 +647,19 @@ class OwnStatementImportView(
                 context.getString(R.string.own_statement_ui_history_summary, settlementChannelLabel(item.settlementChannel), item.importedRowCount, item.collisionRowCount, item.importedAt),
                 11f, MUTED
             ))
+            if (item.sourceEvidenceCount > 0) {
+                card.addView(text(
+                    context.getString(
+                        R.string.own_statement_ui_history_source_evidence,
+                        item.sourceEvidenceCount,
+                        item.latestSourceEvidenceFileName.ifBlank { context.getString(R.string.own_statement_ui_not_available) },
+                        item.latestSourceEvidenceVerifiedAt.ifBlank { context.getString(R.string.own_statement_ui_not_available) }
+                    ),
+                    11f, MUTED
+                ))
+            } else {
+                card.addView(text(context.getString(R.string.own_statement_ui_history_no_source_evidence), 11f, MUTED))
+            }
             card.addView(button(context.getString(R.string.own_statement_ui_history_import_open)) { actions.loadImport(item.importId) })
             historyRows.addView(card, spaced())
         }
