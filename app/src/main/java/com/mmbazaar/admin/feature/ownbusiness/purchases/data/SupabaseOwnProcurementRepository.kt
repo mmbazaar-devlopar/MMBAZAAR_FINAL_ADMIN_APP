@@ -408,6 +408,8 @@ class SupabaseOwnProcurementRepository(
         )
         return OwnGoodsReceiptDetail(
             id = row.optString("id"), purchaseOrderId = row.optString("purchase_order_id"),
+            sourceReplacementShipmentId = row.optString("source_replacement_shipment_id")
+                .takeIf { it.isNotBlank() && it != "null" }.orEmpty(),
             grnNumber = row.optString("grn_no"),
             status = row.optString("status"), items = lines,
             inventoryProvenanceSummary = summary,
