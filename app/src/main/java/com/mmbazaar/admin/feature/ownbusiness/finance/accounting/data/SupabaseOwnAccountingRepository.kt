@@ -29,6 +29,110 @@ class SupabaseOwnAccountingRepository(
         }
     }
 
+    override suspend fun fetchSettlementAccountMappings(limit: Int): List<OwnSettlementAccountMapping> {
+        require(limit in 1..200)
+        val rows = JSONArray(callJson(SETTLEMENT_ACCOUNT_MAPPINGS_RPC, JSONObject().put("p_limit", limit)))
+        return buildList {
+            for (i in 0 until rows.length()) {
+                val row = rows.optJSONObject(i) ?: continue
+                val id = row.optString("id").trim()
+                if (id.isBlank()) continue
+                val eventRows = row.optJSONArray("events") ?: JSONArray()
+                val events = buildList {
+                    for (index in 0 until eventRows.length()) {
+                        val event = eventRows.optJSONObject(index) ?: continue
+                        val eventId = event.optString("id").trim()
+                        if (eventId.isBlank()) continue
+                        add(OwnSettlementAccountMappingEvent(
+                            id = eventId,
+                            eventType = event.optString("event_type"),
+                            previousStatus = event.optString("previous_status"),
+                            nextStatus = event.optString("next_status"),
+                            reason = event.optString("reason"),
+                            actorId = event.optString("actor_id"),
+                            createdAt = event.optString("created_at")
+                        ))
+                    }
+                }
+                add(OwnSettlementAccountMapping(
+                    id = id,
+                    settlementType = row.optString("settlement_type"),
+                    provider = row.optString("provider"),
+                    version = row.optInt("version"),
+                    settlementAssetAccountId = row.optString("settlement_asset_account_id"),
+                    settlementAssetAccountCode = row.optString("settlement_asset_account_code"),
+                    settlementAssetAccountName = row.optString("settlement_asset_account_name"),
+                    collectionClearingAccountId = row.optString("collection_clearing_account_id"),
+                    collectionClearingAccountCode = row.optString("collection_clearing_account_code"),
+                    collectionClearingAccountName = row.optString("collection_clearing_account_name"),
+                    providerFeeExpenseAccountId = row.optString("provider_fee_expense_account_id"),
+                    providerFeeExpenseAccountCode = row.optString("provider_fee_expense_account_code"),
+                    providerFeeExpenseAccountName = row.optString("provider_fee_expense_account_name"),
+                    varianceGainAccountId = row.optString("variance_gain_account_id"),
+                    varianceGainAccountCode = row.optString("variance_gain_account_code"),
+                    varianceGainAccountName = row.optString("variance_gain_account_name"),
+                    varianceLossAccountId = row.optString("variance_loss_account_id"),
+                    varianceLossAccountCode = row.optString("variance_loss_account_code"),
+                    varianceLossAccountName = row.optString("variance_loss_account_name"),
+                    effectiveFrom = row.optString("effective_from"),
+                    effectiveTo = row.optString("effective_to"),
+                    status = row.optString("status"),
+                    reason = row.optString("reason"),
+                    createdBy = row.optString("created_by"),
+                    createdAt = row.optString("created_at"),
+                    approvedBy = row.optString("approved_by"),
+                    approvedAt = row.optString("approved_at"),
+                    approvalReason = row.optString("approval_reason"),
+                    rejectedBy = row.optString("rejected_by"),
+                    rejectedAt = row.optString("rejected_at"),
+                    rejectionReason = row.optString("rejection_reason"),
+                    retiredBy = row.optString("retired_by"),
+                    retiredAt = row.optString("retired_at"),
+                    retirementReason = row.optString("retirement_reason"),
+                    updatedAt = row.optString("updated_at"),
+                    events = events
+                ))
+            }
+        }
+    }
+
+    override suspend fun createSettlementAccountMapping(draft: OwnSettlementAccountMappingDraft): String {
+        require(draft.settlementType in setOf("cod_courier", "bank", "mobile_wallet"))
+        require(draft.provider.trim().length in 1..120)
+        require(listOf(
+            draft.settlementAssetAccountId, draft.collectionClearingAccountId,
+            draft.providerFeeExpenseAccountId, draft.varianceGainAccountId, draft.varianceLossAccountId
+        ).all(String::isNotBlank))
+        require(draft.effectiveFrom.matches(Regex("\\d{4}-\\d{2}-\\d{2}")))
+        require(draft.effectiveTo.isNullOrBlank() || draft.effectiveTo.matches(Regex("\\d{4}-\\d{2}-\\d{2}")))
+        require(draft.reason.trim().length in 3..2000)
+        return scalar(CREATE_SETTLEMENT_ACCOUNT_MAPPING_RPC, JSONObject()
+            .put("p_settlement_type", draft.settlementType)
+            .put("p_provider", draft.provider.trim())
+            .put("p_settlement_asset_account_id", draft.settlementAssetAccountId)
+            .put("p_collection_clearing_account_id", draft.collectionClearingAccountId)
+            .put("p_provider_fee_expense_account_id", draft.providerFeeExpenseAccountId)
+            .put("p_variance_gain_account_id", draft.varianceGainAccountId)
+            .put("p_variance_loss_account_id", draft.varianceLossAccountId)
+            .put("p_effective_from", draft.effectiveFrom)
+            .put("p_effective_to", draft.effectiveTo?.takeIf(String::isNotBlank) ?: JSONObject.NULL)
+            .put("p_reason", draft.reason.trim()))
+    }
+
+    override suspend fun reviewSettlementAccountMapping(id: String, approve: Boolean, reason: String): String {
+        require(id.isNotBlank() && reason.trim().length in 3..2000)
+        return scalar(REVIEW_SETTLEMENT_ACCOUNT_MAPPING_RPC, JSONObject()
+            .put("p_mapping_id", id)
+            .put("p_decision", if (approve) "approve" else "reject")
+            .put("p_reason", reason.trim()))
+    }
+
+    override suspend fun retireSettlementAccountMapping(id: String, reason: String): String {
+        require(id.isNotBlank() && reason.trim().length in 3..2000)
+        return scalar(RETIRE_SETTLEMENT_ACCOUNT_MAPPING_RPC, JSONObject()
+            .put("p_mapping_id", id).put("p_reason", reason.trim()))
+    }
+
     override suspend fun saveAccount(account: OwnChartAccountDraft): String = scalar(
         "/rest/v1/rpc/admin_save_own_chart_account",
         JSONObject().put("p_account_id", account.id).put("p_account_code", account.code.trim())
@@ -347,6 +451,13 @@ class SupabaseOwnAccountingRepository(
         )
         if (response.statusCode !in 200..299) throw SupabaseHttpException(response.statusCode)
         return response.body
+    }
+
+    companion object {
+        private const val SETTLEMENT_ACCOUNT_MAPPINGS_RPC = "/rest/v1/rpc/admin_get_own_settlement_account_mappings"
+        private const val CREATE_SETTLEMENT_ACCOUNT_MAPPING_RPC = "/rest/v1/rpc/admin_create_own_settlement_account_mapping"
+        private const val REVIEW_SETTLEMENT_ACCOUNT_MAPPING_RPC = "/rest/v1/rpc/admin_review_own_settlement_account_mapping"
+        private const val RETIRE_SETTLEMENT_ACCOUNT_MAPPING_RPC = "/rest/v1/rpc/admin_retire_own_settlement_account_mapping"
     }
 
     private fun decimal(row: JSONObject, key: String): BigDecimal =
