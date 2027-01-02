@@ -162,6 +162,7 @@ interface OwnStocktakeRepository {
     suspend fun fetchStocktake(sessionId: String): OwnStocktakeSession
     suspend fun fetchStocktakeSessions(limit: Int, offset: Int): List<OwnStocktakeSessionSummary>
     suspend fun fetchStocktakeEvents(sessionId: String, limit: Int, offset: Int): OwnStocktakeEventPage
+    suspend fun fetchStocktakeActorLabels(actorIds: Set<String>): Map<String, String>
     suspend fun cancelStocktakeSession(sessionId: String, reason: String)
     suspend fun submitBlindCount(lineId: String, quantity: Int)
     suspend fun submitIndependentRecount(lineId: String, quantity: Int)
