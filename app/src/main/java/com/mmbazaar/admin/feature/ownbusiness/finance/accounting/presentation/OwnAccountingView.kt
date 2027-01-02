@@ -117,9 +117,23 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
                             mapping.varianceLossAccountCode, mapping.varianceLossAccountName
                         ), 11f, MUTED))
                     }
+                    "loading" -> sourceCard.addView(label(
+                        context.getString(R.string.own_accounting_ui_source_mapping_loading),
+                        11f, MUTED
+                    ), spaced())
                     "source_metadata_missing" -> sourceCard.addView(label(
                         context.getString(R.string.own_accounting_ui_source_mapping_metadata_missing),
                         11f, WARNING
+                    ), spaced())
+                    "source_not_found" -> sourceCard.addView(label(
+                        context.getString(R.string.own_accounting_ui_source_mapping_source_not_found),
+                        11f, WARNING
+                    ), spaced())
+                    "lookup_error" -> sourceCard.addView(label(
+                        context.getString(
+                            R.string.own_accounting_ui_source_mapping_lookup_error,
+                            source.settlementMappingError
+                        ), 11f, WARNING
                     ), spaced())
                     else -> sourceCard.addView(label(
                         context.getString(
