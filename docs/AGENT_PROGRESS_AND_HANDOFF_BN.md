@@ -10699,3 +10699,29 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
 - **Next single task:** Localize the Own Order Detail stock recovery dialog and its source-specific evidence/quantity/bin controls in English and Bengali, preserving accepted/rejected quantity rules, explicit active-Bin selection, recovery idempotency and the canonical inventory ledger.
 
+## 97. Own Order Detail stock recovery dialog localization
+
+- **Updated at:** 2027-01-02 08:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E08 Own Orders → Stock Recovery / Return Receiving / QC
+- **Implemented:**
+  - Added localized English/Bengali labels for stock-recovery QC conditions: good, damaged, missing, incomplete and other.
+  - The recovery condition spinner displays localized labels but sends the original condition code in the recovery request.
+  - Retained resource-backed source-specific evidence requirements, received/accepted quantity fields, active destination Bin picker, reason capture and validation messages.
+  - Improved Bengali stock recovery terminology for QC condition, stock-return note, quantity validation, Bin selection and accepted-stock allocation guidance.
+  - Preserved accepted/rejected quantity constraints, required active Bin selection for accepted quantities, recovery idempotency and canonical inventory/bin ledgers.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Order Detail UI: 92e5ffad3538bc452ab20c1bd841dd8c24071c68
+  - English resources: ea691b9fe733118a40d98780233f3a4fc42f7d07
+  - Bengali resources: cd8f023a6ffaa825c2f93d221f9f4aecfd3ca864
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** Order attachment preview/download and the remaining attachment, shipment, claim, return, refund and lifecycle audit/dialog copy remain in the Own Order Detail screen.
+- **Blockers / approvals:** None. No stock recovery quantity, QC decision, destination Bin, ledger or permission contract changed.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
+- **Next single task:** Localize Own Order Detail private attachment list, preview/download actions, file metadata and attachment error/empty states in English and Bengali. Preserve private storage, MIME/size limits, authenticated signed access, order ownership and evidence references.
+
