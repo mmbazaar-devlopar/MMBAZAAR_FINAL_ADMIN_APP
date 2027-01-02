@@ -12972,3 +12972,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Screen/action traceability:** Own Procurement → GRN detail → Share inspection evidence (CSV) → partial-history confirmation when needed → CSV metadata row with UTC export timestamp + stable schema ID/version → Android share chooser.
 - **Next single task:** Add an explicit, stable GRN export filename suggestion containing the GRN number and UTC export date, while retaining the existing Android share chooser and avoiding local file/storage writes; no build/test/check/verification.
+
+
+## 386. Own Procurement — deterministic GRN evidence export filename metadata
+
+- **Updated at:** 2027-01-02 17:16 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Procurement / GRN quality inspection evidence export.
+- **Blueprint alignment:** Master Blueprint §6.9 and §6.12; extends Progress §383–385.
+- **Implemented in this batch:**
+  - Added a deterministic suggested filename to the GRN inspection CSV metadata: `GRN-{sanitized-grn-number}-inspection-evidence-{UTC-YYYYMMDD}.csv`.
+  - Sanitizes the GRN reference for a portable filename and uses a safe fallback when the reference has no filename-safe characters.
+  - Derives the date from the same UTC export timestamp recorded in the metadata row, so the filename date and export timestamp cannot disagree.
+  - Added the `suggested_filename` metadata column. Current-line and audit-snapshot rows leave export-only metadata columns blank.
+  - Kept the Android share chooser and CSV text payload unchanged; no local file, content URI, storage permission or server export record was introduced.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Suggested filename metadata: `9e60ed850b6ca4b266c94c75eba16709115681a7`
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** The suggested filename is metadata inside the shared CSV text; Android receivers are not guaranteed to use it as an attachment filename because this flow deliberately does not create a file or URI. Export remains limited to currently loaded audit pages, with the existing partial-history confirmation.
+- **Blockers / approvals:** None for deterministic naming. No persistent export archive or file-write capability was added.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Screen/action traceability:** Own Procurement → GRN detail → Share inspection evidence (CSV) → partial-history confirmation when needed → CSV metadata with UTC timestamp, schema/version and suggested filename → Android share chooser.
+- **Next single task:** Inspect the remaining Own Procurement P1 Blueprint requirements and canonical source contracts for supplier-return/debit-note and purchase-quality exception handling; implement the next source-backed workflow without inventing quarantine, supplier-return or payable-adjustment policy. No Supplier/Reseller app work; no build/test/check/verification.
