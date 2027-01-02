@@ -2833,6 +2833,13 @@ Actor: %4$s</string>
     <string name="own_procurement_ui_replacement_record_receipt">Record physical receipt</string>
     <string name="own_procurement_ui_replacement_record_inspection">Record quality inspection</string>
     <string name="own_procurement_ui_replacement_close">Close replacement record</string>
+    <string name="own_procurement_ui_replacement_posted_grn">Accepted replacement quantity posted through GRN %1$s</string>
+    <string name="own_procurement_ui_replacement_post_stock">Post accepted replacement quantity to stock</string>
+    <string name="own_procurement_ui_replacement_select_stock_bin">Select explicit destination stock bin</string>
+    <string name="own_procurement_ui_replacement_stock_post_reason">Authorized stock-posting reason</string>
+    <string name="own_procurement_ui_replacement_stock_post_title">Post replacement stock through GRN</string>
+    <string name="own_procurement_ui_replacement_stock_post_notice">Shipment %1$s • accepted quantity %2$d • destination bin %3$s. This creates one linked GRN and uses the existing accepted-only stock ledger.</string>
+    <string name="own_procurement_ui_replacement_stock_post_action">Create linked GRN and post stock</string>
     <string name="own_procurement_ui_replacement_status_planned">Planned</string>
     <string name="own_procurement_ui_replacement_status_in_transit">In transit</string>
     <string name="own_procurement_ui_replacement_status_received">Received</string>
