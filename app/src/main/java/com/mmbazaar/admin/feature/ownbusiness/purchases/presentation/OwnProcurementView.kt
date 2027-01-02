@@ -1577,6 +1577,139 @@ class OwnProcurementView(
         dialog.show()
     }
 
+    private fun showSupplierReplacementCreateDialog(returnCase: OwnSupplierReturnCase) {
+        val quantity = input(
+            context.getString(R.string.own_procurement_ui_replacement_expected_quantity),
+            InputType.TYPE_CLASS_NUMBER
+        ).apply { setText(returnCase.returnQuantity.toString()) }
+        val reference = input(context.getString(R.string.own_procurement_ui_replacement_supplier_reference))
+        val expectedDate = input(context.getString(R.string.own_procurement_ui_replacement_expected_date))
+        val reason = input(context.getString(R.string.own_procurement_ui_replacement_reason))
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_procurement_ui_replacement_create_title))
+            .setMessage(context.getString(
+                R.string.own_procurement_ui_replacement_create_notice,
+                returnCase.returnNumber, returnCase.returnQuantity
+            ))
+            .setView(form(listOf(quantity, reference, expectedDate, reason)))
+            .setNegativeButton(context.getString(R.string.own_procurement_ui_close), null)
+            .setPositiveButton(context.getString(R.string.own_procurement_ui_replacement_create)) { _, _ ->
+                actions.createSupplierReplacementShipment(OwnSupplierReplacementShipmentCreateInput(
+                    returnCaseId = returnCase.id,
+                    expectedQuantity = quantity.text.toString().trim().toIntOrNull() ?: 0,
+                    supplierShipmentReference = reference.text.toString().trim(),
+                    expectedArrivalDate = expectedDate.text.toString().trim().takeIf(String::isNotBlank),
+                    reason = reason.text.toString().trim(),
+                    expectedReturnUpdatedAt = returnCase.updatedAt
+                ))
+            }
+            .show()
+    }
+
+    private fun showSupplierReplacementTransitionDialog(
+        detail: OwnSupplierReplacementShipmentDetail,
+        targetStatus: String
+    ) {
+        val reason = input(context.getString(R.string.own_procurement_ui_replacement_transition_reason))
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(
+                R.string.own_procurement_ui_replacement_transition_title,
+                replacementStatusLabel(targetStatus)
+            ))
+            .setView(form(listOf(reason)))
+            .setNegativeButton(context.getString(R.string.own_procurement_ui_close), null)
+            .setPositiveButton(context.getString(R.string.own_procurement_ui_replacement_save_status)) { _, _ ->
+                actions.transitionSupplierReplacementShipment(OwnSupplierReplacementShipmentTransitionInput(
+                    shipmentId = detail.shipment.id,
+                    targetStatus = targetStatus,
+                    reason = reason.text.toString().trim(),
+                    expectedUpdatedAt = detail.shipment.updatedAt
+                ))
+            }
+            .show()
+    }
+
+    private fun showSupplierReplacementReceiptBinPicker(
+        detail: OwnSupplierReplacementShipmentDetail,
+        activeBins: List<OwnActiveBinOption>
+    ) {
+        val shipment = detail.shipment
+        val eligibleBins = activeBins.filter { it.warehouseId == shipment.warehouseId }
+        if (eligibleBins.isEmpty()) {
+            AlertDialog.Builder(context)
+                .setTitle(context.getString(R.string.own_procurement_ui_replacement_no_bin_title))
+                .setMessage(context.getString(R.string.own_procurement_ui_replacement_no_bin_notice))
+                .setPositiveButton(context.getString(R.string.own_procurement_ui_close), null)
+                .show()
+            return
+        }
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_procurement_ui_replacement_select_receipt_bin))
+            .setItems(eligibleBins.map { it.displayName }.toTypedArray()) { _, index ->
+                showSupplierReplacementReceiptDialog(detail, eligibleBins[index])
+            }
+            .setNegativeButton(context.getString(R.string.own_procurement_ui_close), null)
+            .show()
+    }
+
+    private fun showSupplierReplacementReceiptDialog(
+        detail: OwnSupplierReplacementShipmentDetail,
+        bin: OwnActiveBinOption
+    ) {
+        val quantity = input(
+            context.getString(R.string.own_procurement_ui_replacement_received_quantity),
+            InputType.TYPE_CLASS_NUMBER
+        ).apply { setText(detail.shipment.expectedQuantity.toString()) }
+        val note = input(context.getString(R.string.own_procurement_ui_replacement_receipt_note_input))
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_procurement_ui_replacement_receipt_title))
+            .setMessage(context.getString(
+                R.string.own_procurement_ui_replacement_receipt_notice, bin.displayName
+            ))
+            .setView(form(listOf(quantity, note)))
+            .setNegativeButton(context.getString(R.string.own_procurement_ui_close), null)
+            .setPositiveButton(context.getString(R.string.own_procurement_ui_replacement_save_receipt)) { _, _ ->
+                actions.recordSupplierReplacementReceipt(OwnSupplierReplacementReceiptInput(
+                    shipmentId = detail.shipment.id,
+                    receivedQuantity = quantity.text.toString().trim().toIntOrNull() ?: 0,
+                    receiptBinId = bin.id,
+                    receiptNote = note.text.toString().trim(),
+                    expectedUpdatedAt = detail.shipment.updatedAt
+                ))
+            }
+            .show()
+    }
+
+    private fun showSupplierReplacementInspectionDialog(detail: OwnSupplierReplacementShipmentDetail) {
+        val accepted = input(
+            context.getString(R.string.own_procurement_ui_replacement_accepted_quantity),
+            InputType.TYPE_CLASS_NUMBER
+        ).apply { setText(detail.shipment.receivedQuantity.toString()) }
+        val rejected = input(
+            context.getString(R.string.own_procurement_ui_replacement_rejected_quantity),
+            InputType.TYPE_CLASS_NUMBER
+        ).apply { setText("0") }
+        val note = input(context.getString(R.string.own_procurement_ui_replacement_inspection_note_input))
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_procurement_ui_replacement_inspection_title))
+            .setMessage(context.getString(
+                R.string.own_procurement_ui_replacement_inspection_notice,
+                detail.shipment.receivedQuantity
+            ))
+            .setView(form(listOf(accepted, rejected, note)))
+            .setNegativeButton(context.getString(R.string.own_procurement_ui_close), null)
+            .setPositiveButton(context.getString(R.string.own_procurement_ui_replacement_save_inspection)) { _, _ ->
+                actions.inspectSupplierReplacementShipment(OwnSupplierReplacementInspectionInput(
+                    shipmentId = detail.shipment.id,
+                    acceptedQuantity = accepted.text.toString().trim().toIntOrNull() ?: -1,
+                    rejectedQuantity = rejected.text.toString().trim().toIntOrNull() ?: -1,
+                    inspectionNote = note.text.toString().trim(),
+                    expectedUpdatedAt = detail.shipment.updatedAt
+                ))
+            }
+            .show()
+    }
+
     private fun showSupplierReturnBinPicker(
         claim: OwnSupplierClaim,
         activeBins: List<OwnActiveBinOption>
