@@ -39,6 +39,7 @@ class OwnInventoryView(
         fun onLoadBinTransferReconciliation()
         fun onLoadOrderStockReconciliation()
         fun onLoadOrderStockConsumptionReconciliation()
+        fun onLoadStocktakeApplicationReconciliation()
     }
 
     private val content = LinearLayout(context).apply {
@@ -57,6 +58,8 @@ class OwnInventoryView(
     private val binTransferRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val orderStockStatus = TextView(context)
     private val orderStockRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val stocktakeApplicationStatus = TextView(context)
+    private val stocktakeApplicationRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val orderStockStatus = TextView(context)
     private val orderStockRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val products = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -110,6 +113,12 @@ class OwnInventoryView(
             actions.onLoadOrderStockReconciliation()
         }, spaced())
         content.addView(orderStockRows, spaced())
+        content.addView(label(context.getString(R.string.own_inventory_stocktake_application_title), 20f, INK, true), spaced())
+        content.addView(stocktakeApplicationStatus, spaced())
+        content.addView(button(context.getString(R.string.own_inventory_stocktake_application_refresh)) {
+            actions.onLoadStocktakeApplicationReconciliation()
+        }, spaced())
+        content.addView(stocktakeApplicationRows, spaced())
         content.addView(label(context.getString(R.string.own_inventory_order_stock_title), 20f, INK, true), spaced())
         content.addView(orderStockStatus, spaced())
         content.addView(button(context.getString(R.string.own_inventory_order_stock_refresh)) {
@@ -379,6 +388,45 @@ class OwnInventoryView(
             ), 12f, if (row.unmatchedReservationQuantity > 0 || row.overConsumedQuantity > 0 ||
                 row.reservationEventDifference != 0L || row.adjustmentDifference != 0L || row.binDifference != 0L) DANGER else MUTED))
             orderStockRows.addView(card, spaced())
+        }
+        stocktakeApplicationStatus.text = when {
+            state.stocktakeApplicationLoading -> context.getString(R.string.own_inventory_stocktake_application_loading)
+            state.stocktakeApplicationError != null -> context.getString(R.string.own_inventory_stocktake_application_error, state.stocktakeApplicationError)
+            state.stocktakeApplicationReconciliation == null -> context.getString(R.string.own_inventory_reconciliation_not_loaded)
+            else -> context.getString(
+                R.string.own_inventory_stocktake_application_summary,
+                state.stocktakeApplicationReconciliation.appliedLineCount,
+                state.stocktakeApplicationReconciliation.approvedPendingApplicationCount,
+                state.stocktakeApplicationReconciliation.staleLineCount,
+                state.stocktakeApplicationReconciliation.supersededLineCount,
+                state.stocktakeApplicationReconciliation.missingBinEventCount,
+                state.stocktakeApplicationReconciliation.mismatchedBinEventCount
+            )
+        }
+        stocktakeApplicationStatus.setTextColor(
+            if (state.stocktakeApplicationError != null ||
+                (state.stocktakeApplicationReconciliation?.missingBinEventCount ?: 0) > 0 ||
+                (state.stocktakeApplicationReconciliation?.mismatchedBinEventCount ?: 0) > 0) DANGER else MUTED
+        )
+        stocktakeApplicationRows.removeAllViews()
+        state.stocktakeApplicationReconciliation?.rows?.forEach { row ->
+            val issue = when (row.issue) {
+                "applied_event_mismatch" -> R.string.own_inventory_stocktake_application_issue_mismatch
+                "stale_requires_new_revision" -> R.string.own_inventory_stocktake_application_issue_stale
+                else -> R.string.own_inventory_stocktake_application_issue_pending
+            }
+            val card = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                background = cardBackground()
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+            }
+            card.addView(label(row.productTitle, 14f, INK, true))
+            card.addView(label(context.getString(
+                R.string.own_inventory_stocktake_application_row, row.sessionId.take(8), row.revision,
+                row.binSnapshot, row.approvedCount?.toString() ?: "—", row.delta
+            ), 12f, MUTED))
+            card.addView(label(context.getString(issue), 12f, DANGER))
+            stocktakeApplicationRows.addView(card, spaced())
         }
         reconciliationRows.removeAllViews()
         state.reconciliation?.products?.forEach { row ->
