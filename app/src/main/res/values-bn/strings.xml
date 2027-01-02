@@ -2834,6 +2834,13 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_replacement_record_receipt">Physical receipt রেকর্ড করুন</string>
     <string name="own_procurement_ui_replacement_record_inspection">Quality inspection রেকর্ড করুন</string>
     <string name="own_procurement_ui_replacement_close">Replacement record বন্ধ করুন</string>
+    <string name="own_procurement_ui_replacement_posted_grn">Accepted replacement quantity GRN %1$s-এর মাধ্যমে stock-এ পোস্ট হয়েছে</string>
+    <string name="own_procurement_ui_replacement_post_stock">Accepted replacement quantity stock-এ পোস্ট করুন</string>
+    <string name="own_procurement_ui_replacement_select_stock_bin">নির্দিষ্ট destination stock bin নির্বাচন করুন</string>
+    <string name="own_procurement_ui_replacement_stock_post_reason">অনুমোদিত stock-posting-এর কারণ</string>
+    <string name="own_procurement_ui_replacement_stock_post_title">GRN-এর মাধ্যমে replacement stock পোস্ট করুন</string>
+    <string name="own_procurement_ui_replacement_stock_post_notice">Shipment %1$s • accepted quantity %2$d • destination bin %3$s। এটি একটি linked GRN তৈরি করে existing accepted-only stock ledger ব্যবহার করবে।</string>
+    <string name="own_procurement_ui_replacement_stock_post_action">Linked GRN তৈরি করে stock পোস্ট করুন</string>
     <string name="own_procurement_ui_replacement_status_planned">পরিকল্পিত</string>
     <string name="own_procurement_ui_replacement_status_in_transit">পথে আছে</string>
     <string name="own_procurement_ui_replacement_status_received">গ্রহণ করা হয়েছে</string>
