@@ -48,6 +48,7 @@ class OwnOrderDetailView(
     interface Actions {
         fun back()
         fun retryActiveBins()
+        fun refreshInventoryReconciliation()
         fun reload(orderId: String)
         fun recordOrderAttributionTouch(orderId: String, draft: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderAttributionTouchDraft)
         fun loadOrderAttachments(orderId: String)
@@ -337,6 +338,11 @@ class OwnOrderDetailView(
             val focusedTitle = detail.items.firstOrNull { it.productId == focusProductId }?.productTitle ?: focusProductId
             content.addView(text(context.getString(R.string.own_order_detail_stock_focus_product, focusedTitle), 12f, MUTED), spaced())
             evidenceContext?.takeIf(String::isNotBlank)?.let { content.addView(text(it, 12f, MUTED), spaced()) }
+            if (!evidenceContext.isNullOrBlank()) {
+                content.addView(button(context.getString(R.string.own_order_detail_refresh_inventory_reconciliation)) {
+                    actions.refreshInventoryReconciliation()
+                }, spaced())
+            }
         }
         if (focusedStockProjection.isEmpty()) {
             content.addView(text(context.getString(R.string.own_order_detail_no_stock_projection), 12f, MUTED), spaced())
