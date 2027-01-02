@@ -25,7 +25,9 @@ import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRecon
 class OwnInventoryView(
     context: Context,
     private val actions: Actions,
-    private val canManageOrders: Boolean = false
+    private val canManageOrders: Boolean = false,
+    pendingEvidenceOrderId: String? = null,
+    pendingEvidenceProductId: String? = null
 ) : ScrollView(context) {
     interface Actions {
         fun onReload()
@@ -180,9 +182,44 @@ class OwnInventoryView(
     }
 
     private var stateSnapshot: com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySnapshot? = null
+    private var pendingEvidenceOrderId: String? = pendingEvidenceOrderId
+    private var pendingEvidenceProductId: String? = pendingEvidenceProductId
+    private var pendingEvidenceNotFound = false
 
     fun render(state: OwnInventoryState) {
         stateSnapshot = state.snapshot
+        val pendingOrderId = pendingEvidenceOrderId
+        val pendingProductId = pendingEvidenceProductId
+        if (canManageOrders && !pendingOrderId.isNullOrBlank() && !pendingProductId.isNullOrBlank() &&
+            !state.orderStockLoading && state.orderStockReconciliation != null
+        ) {
+            val pendingRow = state.orderStockReconciliation.rows.firstOrNull {
+                it.orderId == pendingOrderId && it.productId == pendingProductId
+            }
+            if (pendingRow != null) {
+                pendingEvidenceOrderId = null
+                pendingEvidenceProductId = null
+                pendingEvidenceNotFound = false
+                actions.onOpenOrderDetail(
+                    pendingRow.orderId,
+                    pendingRow.productId,
+                    context.getString(
+                        R.string.own_inventory_order_stock_detail_context,
+                        state.orderStockLoadedAt ?: "—",
+                        pendingRow.reservationQuantity, pendingRow.reservationEventQuantity,
+                        pendingRow.adjustmentQuantity, pendingRow.binReleaseQuantity,
+                        pendingRow.unmatchedReservationQuantity, pendingRow.overConsumedQuantity,
+                        pendingRow.adjustmentDifference, pendingRow.binDifference
+                    )
+                )
+            } else if (state.orderStockReconciliation.hasMore) {
+                actions.onLoadMoreOrderStockReconciliation()
+            } else {
+                pendingEvidenceOrderId = null
+                pendingEvidenceProductId = null
+                pendingEvidenceNotFound = true
+            }
+        }
         if (state.movementFilterErrorMessage == null) {
             if (movementFromDateInput.text.toString() != state.movementFromDate) {
                 movementFromDateInput.setText(state.movementFromDate)
@@ -340,6 +377,9 @@ class OwnInventoryView(
                 state.orderStockReconciliation.adjustmentLinkGapUnits,
                 state.orderStockReconciliation.binReleaseGapUnits
             )
+        }
+        if (pendingEvidenceNotFound) {
+            orderStockStatus.append("\n" + context.getString(R.string.own_inventory_order_stock_resume_missing))
         }
         orderStockStatus.setTextColor(
             if (state.orderStockReconciliationError != null || (state.orderStockReconciliation?.mismatchCount ?: 0) > 0) DANGER else MUTED
