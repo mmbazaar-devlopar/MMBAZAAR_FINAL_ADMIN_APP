@@ -87,6 +87,7 @@ class OwnProcurementView(
         fun transitionSupplierReplacementShipment(input: OwnSupplierReplacementShipmentTransitionInput)
         fun recordSupplierReplacementReceipt(input: OwnSupplierReplacementReceiptInput)
         fun inspectSupplierReplacementShipment(input: OwnSupplierReplacementInspectionInput)
+        fun postSupplierReplacementToStock(input: OwnSupplierReplacementStockPostInput)
         fun refreshSupplierReplacementShipments()
         fun loadMoreSupplierReplacementShipments()
         fun loadMorePayableEvents()
@@ -1578,6 +1579,55 @@ class OwnProcurementView(
         dialog.show()
     }
 
+    private fun showSupplierReplacementStockBinPicker(
+        detail: OwnSupplierReplacementShipmentDetail,
+        activeBins: List<OwnActiveBinOption>
+    ) {
+        val shipment = detail.shipment
+        val eligibleBins = activeBins.filter { it.warehouseId == shipment.warehouseId }
+        if (eligibleBins.isEmpty()) {
+            AlertDialog.Builder(context)
+                .setTitle(context.getString(R.string.own_procurement_ui_replacement_no_bin_title))
+                .setMessage(context.getString(R.string.own_procurement_ui_replacement_no_bin_notice))
+                .setPositiveButton(context.getString(R.string.own_procurement_ui_close), null)
+                .show()
+            return
+        }
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_procurement_ui_replacement_select_stock_bin))
+            .setItems(eligibleBins.map { it.displayName }.toTypedArray()) { _, index ->
+                showSupplierReplacementStockPostDialog(detail, eligibleBins[index])
+            }
+            .setNegativeButton(context.getString(R.string.own_procurement_ui_close), null)
+            .show()
+    }
+
+    private fun showSupplierReplacementStockPostDialog(
+        detail: OwnSupplierReplacementShipmentDetail,
+        bin: OwnActiveBinOption
+    ) {
+        val reason = input(context.getString(R.string.own_procurement_ui_replacement_stock_post_reason))
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_procurement_ui_replacement_stock_post_title))
+            .setMessage(context.getString(
+                R.string.own_procurement_ui_replacement_stock_post_notice,
+                detail.shipment.shipmentNumber,
+                detail.shipment.acceptedQuantity,
+                bin.displayName
+            ))
+            .setView(form(listOf(reason)))
+            .setNegativeButton(context.getString(R.string.own_procurement_ui_close), null)
+            .setPositiveButton(context.getString(R.string.own_procurement_ui_replacement_stock_post_action)) { _, _ ->
+                actions.postSupplierReplacementToStock(OwnSupplierReplacementStockPostInput(
+                    shipmentId = detail.shipment.id,
+                    binId = bin.id,
+                    expectedUpdatedAt = detail.shipment.updatedAt,
+                    reason = reason.text.toString().trim()
+                ))
+            }
+            .show()
+    }
+
     private fun showSupplierReplacementCreateDialog(returnCase: OwnSupplierReturnCase) {
         val quantity = input(
             context.getString(R.string.own_procurement_ui_replacement_expected_quantity),
@@ -2761,6 +2811,16 @@ class OwnProcurementView(
                 context.getString(R.string.own_procurement_ui_replacement_inspection_note, shipment.inspectionNote),
                 11f, MUTED
             ))
+            if (shipment.postedGrnNumber.isNotBlank()) {
+                panel.addView(label(
+                    context.getString(R.string.own_procurement_ui_replacement_posted_grn, shipment.postedGrnNumber),
+                    12f, INK, true
+                ), spaced())
+            } else if (shipment.status in setOf("accepted", "partially_accepted") && shipment.acceptedQuantity > 0) {
+                panel.addView(button(context.getString(R.string.own_procurement_ui_replacement_post_stock)) {
+                    showSupplierReplacementStockBinPicker(detail, state.activeBins)
+                }, spaced())
+            }
             panel.addView(label(context.getString(R.string.own_procurement_ui_replacement_history), 13f, INK, true), spaced())
             detail.events.forEach { event ->
                 panel.addView(label(
