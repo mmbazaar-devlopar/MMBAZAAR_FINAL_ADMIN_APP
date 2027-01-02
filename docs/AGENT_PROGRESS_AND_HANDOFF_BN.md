@@ -10725,3 +10725,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
 - **Next single task:** Localize Own Order Detail private attachment list, preview/download actions, file metadata and attachment error/empty states in English and Bengali. Preserve private storage, MIME/size limits, authenticated signed access, order ownership and evidence references.
 
+## 98. Own Order Detail private attachment localization
+
+- **Updated at:** 2027-01-02 08:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E08 Own Orders → Private Evidence / Attachment Presentation
+- **Implemented:**
+  - Reused the existing bilingual attachment metadata format for the order evidence list and return evidence cards, including file name, MIME type, byte size and attachment ID.
+  - Wrapped attachment-list and per-file action errors with localized English/Bengali context while retaining the underlying diagnostic message.
+  - Kept the existing localized loading/empty states, POD selection, preview/download actions, image/PDF preview titles, unsupported-format and 8 MB preview-size messages.
+  - Preserved private attachment ownership, authenticated preview/download calls, MIME/size restrictions, POD selection and return/courier evidence references.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Order Detail UI: 2a35e7e6575d7abe7a88d2f5c5f8bc1ff720c554
+  - English resources: dc40428aa8c97483c7e9c86d3a2286b7e96fe7bf
+  - Bengali resources: 06eab32e2836faa95c4420febd87718ac48da1e3
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** Remaining Own Order Detail shipment, claim, return, refund and lifecycle audit/dialog copy may still need localization. This batch covers the private attachment surfaces and does not claim full Order Detail localization.
+- **Blockers / approvals:** None. No attachment storage, ownership, permission, signed-access, MIME/size or evidence contract changed.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
+- **Next single task:** Localize the Own Order Detail shipment tracking, package delivery attempt and RTO reattempt dialogs/timeline metadata in English and Bengali, preserving all provider event codes, package/version guards, evidence requirements and immutable event history.
+
