@@ -3517,6 +3517,9 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_accounting_ui_source_mapping_missing">%1$s • %2$s • source date %3$s-এর জন্য কোনো approved mapping নেই। Account-role guidance ব্যবহারের আগে mapping তৈরি/review করুন।</string>
     <string name="own_accounting_ui_source_mapping_metadata_missing">Settlement type, provider বা source date নেই; কোনো mapping অনুমান করা হয়নি।</string>
     <string name="own_accounting_ui_source_mapping_manual_only">Account role শুধু reference guidance। Finance-কে debit/credit line নিজে নির্বাচন, balance, submit, review ও open period-এর মধ্যে post করতে হবে।</string>
+    <string name="own_accounting_ui_source_mapping_loading">এই নির্দিষ্ট settlement source-এর approved mapping খোঁজা হচ্ছে…</string>
+    <string name="own_accounting_ui_source_mapping_source_not_found">Settlement বা reversal source record পাওয়া যায়নি। Source refresh করে আবার চেষ্টা করুন।</string>
+    <string name="own_accounting_ui_source_mapping_lookup_error">Mapping lookup সম্পন্ন হয়নি: %1$s</string>
     <string name="own_accounting_ui_add_settlement_mapping">Settlement mapping version তৈরি করুন</string>
     <string name="own_accounting_ui_no_settlement_mappings">এখনও কোনো settlement account mapping configure করা হয়নি।</string>
     <string name="own_accounting_ui_settlement_mapping_heading">%1$s • %2$s • Version %3$d</string>
