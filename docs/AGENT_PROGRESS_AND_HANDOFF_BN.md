@@ -11735,3 +11735,32 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Inventory → Physical Stocktake → count-line lifecycle → derived session status and timeline → explicit approval/application; no implicit inventory mutation.
 - **Next single task:** Implement paginated stocktake session history and bounded event timeline continuation with clear truncation/next-page state; do not run build/test/check. No Supplier/Reseller app work.
 
+
+## 341. Own Inventory — paginated stocktake history and audit timeline
+
+- **Updated at:** 2027-01-02 16:58 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory / stocktake history and audit evidence.
+- **Implemented in this batch:**
+  - Added offset pagination to the immutable event timeline RPC, with bounded page size and explicit has_more metadata.
+  - Added a typed event-page contract and repository mapping for total count and continuation state.
+  - Added controller load-more operations for session history and timeline events, preserving already-loaded rows.
+  - Added UI continuation actions for both history and audit timeline, with bilingual labels.
+  - Session history and timeline remain read-only; no expected stock quantity or snapshot is exposed.
+- **Changed files:**
+  - supabase/migrations/20270102300000_own_stocktake_event_timeline_pagination.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/domain/OwnInventoryModels.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnStocktakeController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnStocktakeView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 8eee28a96cbffdf68a61ec72927813678229e709; ef9cd025424bf68a66c06ab90828f99fd3aad09e; bce606cc5df556b26ae98d313f08d01adc36107b; 85965ff85c5d54b57339abd0a516a56bc4cf47e9; 89b12b4d1eec119292e078ce3b82faa2e8468cfc; 62ef4e1f48ac7e1201deb3187134bd00ab185d87; d567933b0538bec57309912b1f5a435282743ec7; ccbc8322d3240f285aeaca30d29e4483382a49c4.
+- **Remaining work:** Session history still uses a fixed page size and does not expose total count. Timeline continuation is limited to the immutable event store. Actor references are abbreviated; authorized staff directory resolution is not implemented.
+- **Blockers / approvals:** Finance-approved inventory valuation method remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Inventory → Physical Stocktake → paginated recent sessions → open session → paginated immutable event timeline → count/recount/investigation/approval/application/cancellation.
+- **Next single task:** Add explicit stale-snapshot recovery UX: expose stale count lines as a recount-required state with a controlled new count cycle, preserving prior evidence and preventing approval/application of superseded counts. No build/test/check.
+
