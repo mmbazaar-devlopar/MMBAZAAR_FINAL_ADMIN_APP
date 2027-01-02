@@ -11487,3 +11487,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Finance → Courier claim recovery reconciliation → currency summary → claim-level approved/recovered/outstanding rows → existing claim review/recovery workflow remains authoritative.
 - **Next single task:** Inspect remaining Master Blueprint P1 reconciliation requirements and current implementation for supplier settlement and courier COD claim recovery; if those are covered, move to the next missing P1 Own Finance reconciliation only where the source contract is explicit. No Supplier/Reseller app work; no build/test/check/audit/verification.
 
+## 331. Own Finance — provider settlement fee and remittance variance analysis
+
+- **Updated at:** 2027-01-02 14:16 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Finance / COD, bank and mobile-wallet settlement fee/remittance analysis.
+- **Implemented in this batch:**
+  - Added a Finance-authorized read-only provider/settlement-type aggregate over immutable Own collection settlement batches.
+  - Reports batch count, gross allocated amount, actual fees, expected COD fees, fee variance, expected net remittance, actual received amount and remittance variance.
+  - Reports reversal allocation totals separately; does not net original fees or actual receipts against reversals because the canonical reversal contract reverses exact allocations but does not define fee/receipt reversal amounts.
+  - Added typed model/repository mapping and a provider summary section in Own Finance. The existing per-batch detail remains available.
+  - No currency conversion, provider payment, settlement mutation, automatic journal, or inferred bank/MFS fee schedule was added.
+- **Changed files:**
+  - supabase/migrations/20270102240000_own_collection_settlement_fee_analysis.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpense.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHA:** recorded by this batch commit.
+- **Remaining work:** Provider summaries are all-time totals because the current settlement header has no accounting-period or currency columns. Fee variance is contractually available for COD; bank/MFS expected fee remains null where no tariff schedule exists. Migration is written but not applied.
+- **Blockers / approvals:** No blocker for this source-backed aggregate. No fee schedule, currency field, fee reversal policy or netting rule was invented. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Finance → Collection settlement reconciliation → provider/type summary → fee and remittance variance → per-batch settlement and reversal detail → existing explicit correction workflow.
+- **Next single task:** Inspect the Master Blueprint P1 payment attempt/failure analysis requirement and determine whether an authoritative Own payment-attempt ledger exists; if no such source contract exists, document the integration dependency rather than synthesizing attempts from order status or statement rows. No Supplier/Reseller app work; no build/test/check/audit/verification.
+
