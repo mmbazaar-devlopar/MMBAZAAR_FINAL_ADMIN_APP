@@ -37,6 +37,7 @@ class OwnInventoryView(
         fun onLoadReconciliation()
         fun onLoadReturnRecoveryReconciliation()
         fun onLoadBinTransferReconciliation()
+        fun onLoadMoreOrderStockReconciliation()
         fun onLoadOrderStockReconciliation()
         fun onLoadOrderStockConsumptionReconciliation()
         fun onLoadStocktakeApplicationReconciliation()
@@ -58,6 +59,9 @@ class OwnInventoryView(
     private val binTransferRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val orderStockStatus = TextView(context)
     private val orderStockRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val orderStockLoadMoreButton = button(context.getString(R.string.own_inventory_order_stock_load_more)) {
+        actions.onLoadMoreOrderStockReconciliation()
+    }
     private val stocktakeApplicationStatus = TextView(context)
     private val stocktakeApplicationRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val orderStockStatus = TextView(context)
@@ -113,6 +117,7 @@ class OwnInventoryView(
             actions.onLoadOrderStockReconciliation()
         }, spaced())
         content.addView(orderStockRows, spaced())
+        content.addView(orderStockLoadMoreButton, spaced())
         content.addView(label(context.getString(R.string.own_inventory_stocktake_application_title), 20f, INK, true), spaced())
         content.addView(stocktakeApplicationStatus, spaced())
         content.addView(button(context.getString(R.string.own_inventory_stocktake_application_refresh)) {
@@ -337,6 +342,8 @@ class OwnInventoryView(
         orderStockStatus.setTextColor(
             if (state.orderStockReconciliationError != null || (state.orderStockReconciliation?.mismatchCount ?: 0) > 0) DANGER else MUTED
         )
+        orderStockLoadMoreButton.visibility = if (state.orderStockReconciliation?.hasMore == true) View.VISIBLE else View.GONE
+        orderStockLoadMoreButton.isEnabled = !state.orderStockLoading
         orderStockRows.removeAllViews()
         state.orderStockReconciliation?.rows?.forEach { row ->
             val card = LinearLayout(context).apply {
