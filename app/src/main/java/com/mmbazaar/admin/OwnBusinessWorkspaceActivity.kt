@@ -851,6 +851,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 stocktakeController.resolveInvestigation(lineId, quantity, reason)
             override fun onApprove(lineId: String, reason: String) = stocktakeController.approve(lineId, reason)
             override fun onApply(lineId: String) = stocktakeController.apply(lineId)
+            override fun onRefreshStaleLine(lineId: String) = stocktakeController.refreshStaleLine(lineId)
             override fun onCancelSession(reason: String) = stocktakeController.cancelSession(reason)
         })
         stocktakeObserver?.cancel()
