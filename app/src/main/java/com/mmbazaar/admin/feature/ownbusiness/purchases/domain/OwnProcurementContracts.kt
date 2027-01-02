@@ -48,10 +48,20 @@ data class OwnProcurementReceiptLineInput(
     val receivedQuantity: Int
 )
 
+data class OwnProcurementInspectionCheck(
+    val checkId: String,
+    val label: String,
+    val result: String,
+    val note: String = ""
+)
+
 data class OwnProcurementInspectionLineInput(
     val receiptItemId: String,
+    val receivedQuantity: Int,
     val acceptedQuantity: Int,
     val rejectedQuantity: Int,
+    val sampleSize: Int,
+    val checklist: List<OwnProcurementInspectionCheck>,
     val note: String = ""
 )
 
@@ -355,6 +365,8 @@ data class OwnGoodsReceiptLine(
     val rejectedQuantity: Int,
     val inspectionStatus: String,
     val inspectionNote: String = "",
+    val inspectionSampleSize: Int? = null,
+    val inspectionChecklist: List<OwnProcurementInspectionCheck> = emptyList(),
     val inspectedBy: String = "",
     val inspectedAt: String = "",
     val inventoryPosting: OwnGoodsReceiptInventoryPosting? = null

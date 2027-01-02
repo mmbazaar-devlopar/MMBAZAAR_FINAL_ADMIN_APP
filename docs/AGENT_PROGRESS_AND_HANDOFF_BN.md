@@ -12523,3 +12523,29 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Current active Business:** OWN BUSINESS ONLY. Supplier/Reseller work remains locked until the Own completion gate is met.
 - **Next single task:** Continue the Section 101.3 retrofit-first queue with the next dependency-ready incomplete Own Business Blueprint feature; source-read existing schema/RLS/RPC/repository/UI first and do not create duplicate functionality.
+
+## 367. Own Procurement — GRN quality inspection sample and checklist evidence
+
+- **Updated at:** 2027-01-02 14:00 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Procurement / GRN quality inspection.
+- **Blueprint alignment:** Master Blueprint §6.9 (quality inspection checklist, sample size and disposition); Progress §87.3 Quality Control. Existing inspection_status remains the authoritative accepted/partially-accepted/rejected disposition.
+- **Source retrofit:** Extended the existing inspectReceipt flow, admin_inspect_own_goods_receipt RPC and admin_get_own_goods_receipt_detail read model. No duplicate GRN/inspection workflow or table was introduced.
+- **Implemented in this batch:**
+  - Added nullable per-line inspection sample size and structured checklist JSON evidence to the existing Own goods-receipt item record.
+  - Extended the existing inspection RPC to validate sample size against received quantity and validate bounded checklist entries/results before recording inspection.
+  - Preserved existing accepted/rejected quantity calculation, derived inspection disposition, PO-matched active destination-bin enforcement, aggregate stock update, purchase provenance and append-only bin allocation posting.
+  - Extended the existing GRN detail read model and Kotlin domain/repository mapping for sample size and checklist evidence.
+  - Added controller-side validation for the complete four-check checklist contract.
+- **Backend migration:** supabase/migrations/20270102420000_own_grn_quality_inspection_evidence.sql
+- **Changed files:**
+  - supabase/migrations/20270102420000_own_grn_quality_inspection_evidence.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** UI for sample-size entry and per-line checklist result selection, plus detail rendering of the stored checklist, is the next batch. Existing inspection disposition remains quantity-derived; no new quarantine/return policy was invented.
+- **Blockers / approvals:** No new blocker. Quarantine/return disposition and category-specific checklist templates require explicit business policy before adding new states.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Next single task:** Complete the GRN inspection UI with sample-size and structured checklist controls, display stored checklist evidence on GRN detail, and keep disposition derived from accepted/rejected quantities; no build/test/check.
+

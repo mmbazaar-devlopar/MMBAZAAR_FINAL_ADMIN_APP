@@ -191,8 +191,13 @@ class OwnProcurementController(
         mutate("Goods inspection সম্পন্ন হয়েছে। Accepted quantity aggregate stock ও নির্বাচিত Bin-এ পোস্ট হয়েছে।") {
             require(lines.isNotEmpty())
             lines.forEach {
+                require(it.receivedQuantity > 0)
                 require(it.acceptedQuantity >= 0 && it.rejectedQuantity >= 0)
-                require(it.acceptedQuantity + it.rejectedQuantity > 0)
+                require(it.acceptedQuantity + it.rejectedQuantity == it.receivedQuantity)
+                require(it.sampleSize in 1..it.receivedQuantity)
+                require(it.checklist.size == 4 && it.checklist.map { check -> check.checkId }.distinct().size == 4)
+                require(it.checklist.all { check -> check.checkId.isNotBlank() && check.label.isNotBlank() &&
+                    check.result in setOf("pass", "fail", "not_applicable") })
             }
             val acceptedTotal = lines.sumOf { it.acceptedQuantity }
             if (acceptedTotal > 0) {

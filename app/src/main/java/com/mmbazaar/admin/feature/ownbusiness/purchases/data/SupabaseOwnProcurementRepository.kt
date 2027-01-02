@@ -130,6 +130,10 @@ class SupabaseOwnProcurementRepository(
             .put("receipt_item_id", it.receiptItemId)
             .put("accepted_quantity", it.acceptedQuantity)
             .put("rejected_quantity", it.rejectedQuantity)
+            .put("sample_size", it.sampleSize)
+            .put("checklist", JSONArray().apply { it.checklist.forEach { check -> put(JSONObject()
+                .put("check_id", check.checkId).put("label", check.label)
+                .put("result", check.result).put("note", check.note.trim())) } })
             .put("note", it.note.trim())) } }
         callJson(INSPECT_RECEIPT_RPC, JSONObject()
             .put("p_goods_receipt_id", id).put("p_items", items)
@@ -350,6 +354,18 @@ class SupabaseOwnProcurementRepository(
                     rejectedQuantity = item.optInt("rejected_quantity"),
                     inspectionStatus = item.optString("inspection_status"),
                     inspectionNote = item.optString("inspection_note"),
+                    inspectionSampleSize = if (item.isNull("inspection_sample_size")) null else item.optInt("inspection_sample_size"),
+                    inspectionChecklist = (item.optJSONArray("inspection_checklist") ?: JSONArray()).let { checks ->
+                        buildList {
+                            for (index in 0 until checks.length()) {
+                                val check = checks.optJSONObject(index) ?: continue
+                                add(OwnProcurementInspectionCheck(
+                                    checkId = check.optString("check_id"), label = check.optString("label"),
+                                    result = check.optString("result"), note = check.optString("note")
+                                ))
+                            }
+                        }
+                    },
                     inspectedBy = item.optString("inspected_by"),
                     inspectedAt = item.optString("inspected_at"),
                     destinationBinId = item.optString("destination_bin_id").takeIf { it.isNotBlank() && it != "null" }.orEmpty(),
