@@ -1181,7 +1181,7 @@ class OwnOrderDetailView(
             else -> emptyList()
         }
         nextStatuses.forEach { next ->
-            content.addView(button(context.getString(R.string.own_order_detail_status_transition, next.replaceFirstChar { it.uppercase() })) {
+            content.addView(button(context.getString(R.string.own_order_detail_status_transition, localizedOrderStatus(next))) {
                 requestReason(
                     context.getString(R.string.own_order_detail_status_transition_title),
                     context.getString(R.string.own_order_detail_status_transition_reason)
@@ -1235,7 +1235,7 @@ class OwnOrderDetailView(
         } else {
             availableEvidence.forEach { attachment ->
                 val check = CheckBox(context).apply {
-                    text = attachment.fileName + " • " + attachment.mimeType + " • " + attachment.byteSize + " bytes"
+                    text = context.getString(R.string.own_order_pod_evidence_item_format, attachment.fileName, attachment.mimeType, attachment.byteSize, attachment.id)
                     setOnCheckedChangeListener { _, checked ->
                         if (checked) selectedEvidenceIds.add(attachment.id) else selectedEvidenceIds.remove(attachment.id)
                     }
