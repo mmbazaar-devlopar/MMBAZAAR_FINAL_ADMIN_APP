@@ -4203,6 +4203,7 @@ Reason: %4$s</string>
     <string name="own_inventory_grn_reconciliation_summary">Accepted lines %1$d • Exceptions %2$d • Missing purchase %3$d • Purchase mismatch %4$d • Missing bin %5$d • Bin mismatch %6$d • Accepted units %7$d • Purchase units %8$d • Bin units %9$d</string>
     <string name="own_inventory_grn_reconciliation_row">GRN %1$s • PO %2$s • Received %3$d • Accepted %4$d • Purchase %5$s • Bin %6$s</string>
     <string name="own_inventory_grn_reconciliation_bin">Destination bin %1$s • Receipt item %2$s</string>
+    <string name="own_inventory_grn_reconciliation_no_issue">No purchase/bin ledger mismatch</string>
     <string name="own_inventory_grn_reconciliation_replacement_source">Replacement source %1$s • supplier ref %2$s • status %3$s • stock posted %4$s</string>
     <string name="own_inventory_grn_reconciliation_loading">Loading GRN purchase/bin reconciliation…</string>
     <string name="own_inventory_grn_reconciliation_error">GRN purchase/bin reconciliation unavailable: %1$s</string>
