@@ -20,6 +20,7 @@ data class OwnAccountingState(
     val journalDetail: OwnJournalDetail? = null,
     val journalDetailLoading: Boolean = false,
     val journalDetailError: String? = null,
+    val journalSourceContext: OwnJournalSourceContext? = null,
     val trialBalance: List<OwnTrialBalanceLine> = emptyList(),
     val profitLoss: OwnProfitLoss? = null,
     val balanceSheet: OwnBalanceSheet? = null,
@@ -92,6 +93,16 @@ class OwnAccountingController(
         id
     }
 
+    fun prepareJournalSource(context: OwnJournalSourceContext) {
+        require(context.sourceType in setOf("own_collection_settlement", "own_collection_settlement_reversal"))
+        require(context.sourceId.isNotBlank() && context.label.isNotBlank())
+        mutable.value = mutable.value.copy(
+            journalSourceContext = context,
+            notice = "Source-linked journal draft প্রস্তুত করুন; account mapping ও posting Finance-এর manual approval-এর অধীন।",
+            error = null
+        )
+    }
+
     fun createJournal(draft: OwnJournalDraft) = mutate("Balanced journal draft তৈরি হয়েছে।") {
         require(draft.lines.size >= 2)
         val debit = draft.lines.fold(java.math.BigDecimal.ZERO) { total, line -> total + line.debit }
@@ -101,7 +112,12 @@ class OwnAccountingController(
             (it.credit > java.math.BigDecimal.ZERO && it.debit == java.math.BigDecimal.ZERO) }) {
             "প্রতিটি journal line-এ debit অথবা credit-এর একটি মাত্র positive value থাকতে হবে।"
         }
-        repository.createJournal(draft)
+        val id = repository.createJournal(draft)
+        if (draft.sourceType.isNotBlank() && mutable.value.journalSourceContext?.let {
+                it.sourceType == draft.sourceType && it.sourceId == draft.sourceId
+            } == true
+        ) mutable.value = mutable.value.copy(journalSourceContext = null)
+        id
     }
 
     fun submitJournal(id: String) = mutate("Journal approval queue-তে পাঠানো হয়েছে।") {
