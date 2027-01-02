@@ -561,6 +561,26 @@ class OwnProcurementView(
         state.goodsReceiptDetail?.let { grn ->
             val panel = card()
             panel.addView(label(context.getString(R.string.own_procurement_ui_grn_title, grn.grnNumber, procurementStatusLabel(grn.status)), 15f, INK, true))
+            val inspectedLines = grn.items.filter { it.inspectionStatus != "pending" }
+            if (inspectedLines.isNotEmpty()) {
+                val acceptedTotal = inspectedLines.sumOf { it.acceptedQuantity }
+                val rejectedTotal = inspectedLines.sumOf { it.rejectedQuantity }
+                val sampleLines = inspectedLines.filter { it.inspectionSampleSize != null }
+                val sampleTotal = sampleLines.sumOf { it.inspectionSampleSize ?: 0 }
+                val receivedSampleTotal = sampleLines.sumOf { it.receivedQuantity }
+                val basis = when {
+                    sampleLines.isEmpty() -> context.getString(R.string.own_procurement_ui_inspection_basis_unknown)
+                    sampleLines.any { it.inspectionSampleBasis == "sampled_count" } -> context.getString(R.string.own_procurement_ui_inspection_sampled_count)
+                    sampleLines.all { it.inspectionSampleBasis == "full_count" } -> context.getString(R.string.own_procurement_ui_inspection_full_count)
+                    else -> context.getString(R.string.own_procurement_ui_inspection_basis_unknown)
+                }
+                panel.addView(label(context.getString(
+                    R.string.own_procurement_ui_grn_inspection_header_disposition, acceptedTotal, rejectedTotal
+                ), 11f, INK, true), spaced())
+                panel.addView(label(context.getString(
+                    R.string.own_procurement_ui_grn_inspection_header_sample, sampleTotal, receivedSampleTotal, basis
+                ), 10f, MUTED))
+            }
             panel.addView(label(context.getString(R.string.own_procurement_ui_grn_inventory_provenance_title), 14f, INK, true), spaced())
             val provenance = grn.inventoryProvenanceSummary
             panel.addView(label(

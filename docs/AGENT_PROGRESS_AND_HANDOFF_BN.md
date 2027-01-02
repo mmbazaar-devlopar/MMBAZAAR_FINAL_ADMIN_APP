@@ -12857,3 +12857,26 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** GRN inspection timeline → stable known action labels / readable unknown action fallback.
 - **Next single task:** Add a focused "inspection completed" status summary to the GRN header that aggregates accepted/rejected units and the stored sample basis without duplicating the detailed audit timeline; no build/test/check.
 
+## 381. Own Procurement — compact GRN inspection disposition header
+
+- **Updated at:** 2027-01-02 14:00 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Procurement / GRN quality inspection.
+- **Blueprint alignment:** Master Blueprint §6.9; extends Progress §367–380.
+- **Implemented in this batch:**
+  - Added a compact inspection summary to the GRN detail header when inspected lines exist.
+  - Aggregates accepted and rejected units across inspected lines.
+  - Shows inspected sample units versus received units and a derived full-count/sampled-count basis label.
+  - Historical lines without stored sample evidence remain marked as unknown rather than inferred.
+  - Added Bengali and English summary copy; detailed checklist and timeline remain in their expandable sections.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** Header totals are limited to lines whose inspection status is no longer pending; no status or quantity mutation is performed.
+- **Blockers / approvals:** No new blocker. Category-specific QC templates and quarantine/return disposition require business approval.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Screen/action traceability:** GRN detail header → aggregate accepted/rejected totals + sample basis → expandable detailed audit timeline.
+- **Next single task:** Add an explicit inspection completion timestamp to the GRN header from the immutable audit event rather than relying on receipt update time; no build/test/check.
+
