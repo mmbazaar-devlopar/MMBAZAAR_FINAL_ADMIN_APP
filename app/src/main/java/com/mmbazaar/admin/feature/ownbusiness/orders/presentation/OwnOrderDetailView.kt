@@ -368,12 +368,18 @@ class OwnOrderDetailView(
         if (focusedBinReleaseEvents.isNotEmpty()) {
             section(context.getString(R.string.own_order_detail_bin_release_evidence))
             focusedBinReleaseEvents.forEach { event ->
+                val bin = state.activeBins.firstOrNull { it.id == event.binId }
+                val binLabel = bin?.locationPath?.takeIf(String::isNotBlank)
+                    ?: bin?.name?.takeIf(String::isNotBlank)
+                    ?: event.binId.ifBlank { "—" }
+                val warehouseLabel = bin?.warehouseName?.takeIf(String::isNotBlank) ?: "—"
                 cardSection {
                     line(context.getString(
                         R.string.own_order_detail_bin_release_event,
-                        event.eventId, event.binId.ifBlank { "—" }, event.quantity,
+                        event.eventId, binLabel, warehouseLabel, event.quantity,
                         event.balanceBefore, event.balanceAfter, event.createdAt
                     ))
+                    line(context.getString(R.string.own_order_detail_bin_release_bin_id, event.binId.ifBlank { "—" }))
                     if (event.reason.isNotBlank()) {
                         line(context.getString(R.string.own_order_detail_event_reason), event.reason)
                     }
