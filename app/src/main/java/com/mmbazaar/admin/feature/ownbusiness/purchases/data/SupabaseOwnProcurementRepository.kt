@@ -1051,6 +1051,103 @@ class SupabaseOwnProcurementRepository(
             .put("p_expected_updated_at", input.expectedUpdatedAt))
     }
 
+    override suspend fun fetchSupplierReplacementShipments(
+        offset: Int, limit: Int
+    ): OwnSupplierReplacementShipmentPage {
+        require(offset >= 0 && limit in 1..100)
+        val payload = JSONObject(callJson(SUPPLIER_REPLACEMENT_SHIPMENTS_RPC, JSONObject()
+            .put("p_offset", offset).put("p_limit", limit)))
+        val rows = payload.optJSONArray("items") ?: JSONArray()
+        val shipments = buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                if (row.optString("id").isBlank()) continue
+                add(mapSupplierReplacementShipment(row))
+            }
+        }
+        return OwnSupplierReplacementShipmentPage(
+            shipments = shipments,
+            totalCount = payload.optInt("total_count"),
+            hasMore = payload.optBoolean("has_more"),
+            nextOffset = payload.optInt("next_offset", offset + shipments.size)
+        )
+    }
+
+    override suspend fun fetchSupplierReplacementShipmentDetail(id: String): OwnSupplierReplacementShipmentDetail {
+        require(id.isNotBlank()) { "Replacement shipment ID is required." }
+        val row = JSONObject(callJson(SUPPLIER_REPLACEMENT_SHIPMENT_DETAIL_RPC, JSONObject().put("p_shipment_id", id)))
+        val shipment = mapSupplierReplacementShipment(row)
+        val eventRows = row.optJSONArray("events") ?: JSONArray()
+        val events = buildList {
+            for (index in 0 until eventRows.length()) {
+                val event = eventRows.optJSONObject(index) ?: continue
+                val eventId = event.optString("id").trim()
+                if (eventId.isBlank()) continue
+                add(OwnSupplierReplacementShipmentEvent(
+                    id = eventId,
+                    eventType = event.optString("event_type"),
+                    previousStatus = event.optString("previous_status"),
+                    nextStatus = event.optString("next_status"),
+                    reason = event.optString("reason"),
+                    evidenceSummary = event.optJSONObject("evidence")?.toString().orEmpty(),
+                    actorId = event.optString("actor_id"),
+                    createdAt = event.optString("created_at")
+                ))
+            }
+        }
+        return OwnSupplierReplacementShipmentDetail(shipment, events, row.optBoolean("events_has_more"))
+    }
+
+    override suspend fun createSupplierReplacementShipment(
+        input: OwnSupplierReplacementShipmentCreateInput
+    ): String {
+        require(input.returnCaseId.isNotBlank() && input.expectedQuantity > 0)
+        require(input.supplierShipmentReference.trim().length in 1..200)
+        require(input.reason.trim().length in 3..2000 && input.expectedReturnUpdatedAt.isNotBlank())
+        return callScalar(CREATE_SUPPLIER_REPLACEMENT_SHIPMENT_RPC, JSONObject()
+            .put("p_return_case_id", input.returnCaseId)
+            .put("p_expected_quantity", input.expectedQuantity)
+            .put("p_supplier_shipment_reference", input.supplierShipmentReference.trim())
+            .put("p_expected_arrival_date", input.expectedArrivalDate?.takeIf(String::isNotBlank) ?: JSONObject.NULL)
+            .put("p_reason", input.reason.trim())
+            .put("p_expected_return_updated_at", input.expectedReturnUpdatedAt))
+    }
+
+    override suspend fun transitionSupplierReplacementShipment(
+        input: OwnSupplierReplacementShipmentTransitionInput
+    ): String {
+        require(input.shipmentId.isNotBlank() && input.expectedUpdatedAt.isNotBlank())
+        require(input.targetStatus in setOf("in_transit", "cancelled", "closed"))
+        require(input.reason.trim().length in 3..2000)
+        return callScalar(TRANSITION_SUPPLIER_REPLACEMENT_SHIPMENT_RPC, JSONObject()
+            .put("p_shipment_id", input.shipmentId)
+            .put("p_target_status", input.targetStatus)
+            .put("p_reason", input.reason.trim())
+            .put("p_expected_updated_at", input.expectedUpdatedAt))
+    }
+
+    override suspend fun recordSupplierReplacementReceipt(input: OwnSupplierReplacementReceiptInput): String {
+        require(input.shipmentId.isNotBlank() && input.receivedQuantity > 0 && input.receiptBinId.isNotBlank())
+        require(input.receiptNote.trim().length in 3..2000 && input.expectedUpdatedAt.isNotBlank())
+        return callScalar(RECORD_SUPPLIER_REPLACEMENT_RECEIPT_RPC, JSONObject()
+            .put("p_shipment_id", input.shipmentId)
+            .put("p_received_quantity", input.receivedQuantity)
+            .put("p_receipt_bin_id", input.receiptBinId)
+            .put("p_receipt_note", input.receiptNote.trim())
+            .put("p_expected_updated_at", input.expectedUpdatedAt))
+    }
+
+    override suspend fun inspectSupplierReplacementShipment(input: OwnSupplierReplacementInspectionInput): String {
+        require(input.shipmentId.isNotBlank() && input.acceptedQuantity >= 0 && input.rejectedQuantity >= 0)
+        require(input.inspectionNote.trim().length in 3..2000 && input.expectedUpdatedAt.isNotBlank())
+        return callScalar(INSPECT_SUPPLIER_REPLACEMENT_SHIPMENT_RPC, JSONObject()
+            .put("p_shipment_id", input.shipmentId)
+            .put("p_accepted_quantity", input.acceptedQuantity)
+            .put("p_rejected_quantity", input.rejectedQuantity)
+            .put("p_inspection_note", input.inspectionNote.trim())
+            .put("p_expected_updated_at", input.expectedUpdatedAt))
+    }
+
     override suspend fun fetchSupplierPayableDetail(id: String): OwnSupplierPayableDetail {
         require(id.isNotBlank()) { "Supplier payable ID is required." }
         val row = JSONObject(callJson(PAYABLE_DETAIL_RPC, JSONObject().put("p_payable_id", id)))
@@ -1101,6 +1198,36 @@ class SupabaseOwnProcurementRepository(
             creditNoteEventCount = creditNoteReconciliation.optInt("credit_note_event_count"),
             creditNoteEventDelta = decimal(creditNoteReconciliation, "credit_note_event_delta"),
             creditNoteEventsReconciled = creditNoteReconciliation.optBoolean("is_reconciled")
+        )
+    }
+
+    private fun mapSupplierReplacementShipment(row: JSONObject): OwnSupplierReplacementShipment {
+        val latest = row.optJSONObject("latest_event") ?: JSONObject()
+        val received = row.optInt("received_quantity")
+        val accepted = row.optInt("accepted_quantity")
+        val rejected = row.optInt("rejected_quantity")
+        val summary = "Expected ${row.optInt("expected_quantity")} • Received $received • Accepted $accepted • Rejected $rejected"
+        return OwnSupplierReplacementShipment(
+            id = row.optString("id"),
+            shipmentNumber = row.optString("shipment_no"),
+            returnCaseId = row.optString("return_case_id"),
+            claimId = row.optString("claim_id"),
+            vendorName = row.optString("vendor_name_snapshot"),
+            productTitle = row.optString("product_title_snapshot"),
+            warehouseId = row.optString("warehouse_id"),
+            expectedQuantity = row.optInt("expected_quantity"),
+            supplierShipmentReference = row.optString("supplier_shipment_reference"),
+            expectedArrivalDate = row.optString("expected_arrival_date"),
+            status = row.optString("status"),
+            receivedQuantity = received,
+            acceptedQuantity = accepted,
+            rejectedQuantity = rejected,
+            receiptBinId = row.optString("receipt_bin_id"),
+            receiptNote = row.optString("receipt_note"),
+            inspectionNote = row.optString("inspection_note"),
+            reason = row.optString("reason"),
+            evidenceSummary = summary,
+            updatedAt = row.optString("updated_at")
         )
     }
 
@@ -1344,5 +1471,11 @@ class SupabaseOwnProcurementRepository(
         const val SUPPLIER_RETURN_CASE_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_supplier_return_case_detail"
         const val CREATE_SUPPLIER_RETURN_CASE_RPC = "/rest/v1/rpc/admin_create_own_supplier_return_case"
         const val TRANSITION_SUPPLIER_RETURN_CASE_RPC = "/rest/v1/rpc/admin_transition_own_supplier_return_case"
+        const val SUPPLIER_REPLACEMENT_SHIPMENTS_RPC = "/rest/v1/rpc/admin_get_own_supplier_replacement_shipments"
+        const val SUPPLIER_REPLACEMENT_SHIPMENT_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_supplier_replacement_shipment_detail"
+        const val CREATE_SUPPLIER_REPLACEMENT_SHIPMENT_RPC = "/rest/v1/rpc/admin_create_own_supplier_replacement_shipment"
+        const val TRANSITION_SUPPLIER_REPLACEMENT_SHIPMENT_RPC = "/rest/v1/rpc/admin_transition_own_supplier_replacement_shipment"
+        const val RECORD_SUPPLIER_REPLACEMENT_RECEIPT_RPC = "/rest/v1/rpc/admin_record_own_supplier_replacement_receipt"
+        const val INSPECT_SUPPLIER_REPLACEMENT_SHIPMENT_RPC = "/rest/v1/rpc/admin_inspect_own_supplier_replacement_shipment"
     }
 }
