@@ -30,8 +30,8 @@ create table if not exists own_business.settlement_account_mappings (
   check (effective_to is null or effective_to>=effective_from),
   unique(settlement_type,provider,version)
 );
-create unique index if not exists own_settlement_account_mapping_approved_provider_uidx
-  on own_business.settlement_account_mappings(settlement_type,lower(provider))
+create index if not exists own_settlement_account_mapping_approved_provider_idx
+  on own_business.settlement_account_mappings(settlement_type,lower(provider),effective_from,effective_to)
   where status='approved';
 create index if not exists own_settlement_account_mappings_provider_idx
   on own_business.settlement_account_mappings(settlement_type,lower(provider),version desc);
