@@ -273,6 +273,15 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
             source.effectiveAmount?.let {
                 card.addView(label(context.getString(R.string.own_accounting_journal_source_effective_amount, it.toPlainString()), 11f, INK, true))
             }
+            if (source.relatedReturnId.isNotBlank()) {
+                card.addView(label(context.getString(R.string.own_accounting_journal_source_return_id, source.relatedReturnId), 11f, MUTED))
+            }
+            if (source.relatedCollectionId.isNotBlank()) {
+                card.addView(label(context.getString(R.string.own_accounting_journal_source_collection_id, source.relatedCollectionId), 11f, MUTED))
+            }
+            if (source.sourceReason.isNotBlank()) {
+                card.addView(label(context.getString(R.string.own_accounting_journal_source_reason, source.sourceReason), 11f, MUTED))
+            }
             if (source.sourceDate.isNotBlank()) {
                 card.addView(label(context.getString(R.string.own_accounting_journal_source_date, source.sourceDate), 11f, MUTED))
             }
