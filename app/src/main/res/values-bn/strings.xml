@@ -2525,6 +2525,11 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_accounting_journal_source_return_id">রিটার্ন রেফারেন্স: %1$s</string>
     <string name="own_accounting_journal_source_collection_id">মূল কালেকশন: %1$s</string>
     <string name="own_accounting_journal_source_reason">উৎসের কারণ: %1$s</string>
+    <string name="own_accounting_journal_source_payable_id">নিজস্ব payable: %1$s</string>
+    <string name="own_accounting_journal_source_payment_channel">পেমেন্ট চ্যানেল: %1$s</string>
+    <string name="own_accounting_journal_source_external_reference">বাহ্যিক পেমেন্ট রেফারেন্স: %1$s</string>
+    <string name="own_accounting_journal_source_request_id">পেমেন্ট অনুরোধ আইডি: %1$s</string>
+    <string name="own_finance_ui_payable_payment_source_label">নিজস্ব supplier payable %1$s • %2$s</string>
     <string name="own_order_detail_refund_create_journal">উৎস-সংযুক্ত refund journal draft তৈরি</string>
     <string name="own_order_detail_refund_source_label">কাস্টমার refund • রিটার্ন %1$s</string>
     <string name="own_accounting_journal_source_date">Source date: %1$s</string>
