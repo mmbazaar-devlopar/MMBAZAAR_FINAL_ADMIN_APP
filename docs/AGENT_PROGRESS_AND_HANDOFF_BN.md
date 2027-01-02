@@ -12763,3 +12763,25 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Procurement → GRN detail → inspection evidence timeline heading → loaded count + older-history availability.
 - **Next single task:** Add a compact empty/error state for a GRN with no inspection events while the receipt is still pending, distinguishing "inspection not yet completed" from "audit history unavailable"; no build/test/check.
 
+## 377. Own Procurement — GRN inspection timeline empty-state distinction
+
+- **Updated at:** 2027-01-02 14:00 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Procurement / GRN inspection audit evidence.
+- **Blueprint alignment:** Master Blueprint §6.9 and §6.12; extends Progress §372–376.
+- **Implemented in this batch:**
+  - Distinguished an inspection-pending GRN with no audit events from a completed/non-pending GRN whose audit history is unavailable.
+  - Pending receipts now explain that inspection evidence will appear after the receiving inspection is submitted.
+  - Non-pending receipts show an audit-history-unavailable message while preserving the current GRN line state and inventory provenance above.
+  - Added Bengali and English empty-state copy.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** Empty-state classification uses the existing GRN status and returned audit page; no historical event is inferred or fabricated.
+- **Blockers / approvals:** No new blocker. Category-specific QC templates and quarantine/return disposition require business approval.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Screen/action traceability:** GRN detail → inspection evidence timeline → pending-not-yet-inspected vs non-pending-audit-unavailable empty state.
+- **Next single task:** Add an explicit "refresh latest audit page" action after an audit-page load error, keeping already loaded events and the current cursor intact; no build/test/check.
+

@@ -665,7 +665,12 @@ class OwnProcurementView(
                 panel.addView(label(boundary, 10f, MUTED), spaced())
             }
             if (grn.auditEvents.isEmpty()) {
-                panel.addView(label(context.getString(R.string.own_procurement_ui_grn_inspection_timeline_empty), 11f, MUTED))
+                val emptyMessage = if (grn.status == "inspection_pending") {
+                    R.string.own_procurement_ui_grn_inspection_timeline_pending
+                } else {
+                    R.string.own_procurement_ui_grn_inspection_timeline_unavailable
+                }
+                panel.addView(label(context.getString(emptyMessage), 11f, MUTED))
             } else {
                 grn.auditEvents.forEach { event ->
                     val actionLabel = when (event.action) {

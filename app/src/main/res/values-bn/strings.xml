@@ -2697,6 +2697,8 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_grn_inspection_note">Inspection নোট: %1$s</string>
     <string name="own_procurement_ui_grn_inspection_timeline_title">পরিদর্শন প্রমাণের টাইমলাইন</string>
     <string name="own_procurement_ui_grn_inspection_timeline_empty">কোনো GRN পরিদর্শন অডিট ইভেন্ট পাওয়া যায়নি।</string>
+    <string name="own_procurement_ui_grn_inspection_timeline_pending">পরিদর্শন এখনো সম্পন্ন হয়নি। Receiving inspection জমা দেওয়ার পর অডিট প্রমাণ এখানে দেখা যাবে।</string>
+    <string name="own_procurement_ui_grn_inspection_timeline_unavailable">এই GRN-এর পরিদর্শন অডিট ইতিহাস পাওয়া যায়নি। বর্তমান GRN লাইনের অবস্থা উপরে দেখানো আছে।</string>
     <string name="own_procurement_ui_grn_inspection_timeline_loading">পুরোনো পরিদর্শন ইভেন্ট লোড হচ্ছে…</string>
     <string name="own_procurement_ui_grn_inspection_timeline_error">পরিদর্শন টাইমলাইন লোড হয়নি: %1$s</string>
     <string name="own_procurement_ui_grn_inspection_timeline_retry">টাইমলাইন আবার লোড করুন</string>

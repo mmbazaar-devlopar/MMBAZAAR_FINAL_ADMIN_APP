@@ -2696,6 +2696,8 @@ Actor: %4$s</string>
     <string name="own_procurement_ui_grn_inspection_note">Inspection note: %1$s</string>
     <string name="own_procurement_ui_grn_inspection_timeline_title">Inspection evidence timeline</string>
     <string name="own_procurement_ui_grn_inspection_timeline_empty">No GRN inspection audit events are available.</string>
+    <string name="own_procurement_ui_grn_inspection_timeline_pending">Inspection has not been completed yet. Audit evidence will appear after the receiving inspection is submitted.</string>
+    <string name="own_procurement_ui_grn_inspection_timeline_unavailable">Inspection audit history is unavailable for this receipt. The current GRN line state remains visible above.</string>
     <string name="own_procurement_ui_grn_inspection_timeline_loading">Loading older inspection events…</string>
     <string name="own_procurement_ui_grn_inspection_timeline_error">Inspection timeline could not be loaded: %1$s</string>
     <string name="own_procurement_ui_grn_inspection_timeline_retry">Retry timeline load</string>
