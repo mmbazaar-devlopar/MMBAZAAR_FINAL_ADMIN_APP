@@ -3684,7 +3684,7 @@ Reason: %4$s</string>
     <string name="own_marketing_followup_approved_policy_required">Open an approved stale-order follow-up policy first.</string>
     <string name="own_marketing_followup_customer_key_required">Enter an Own customer key.</string>
     <string name="own_marketing_followup_calculating">Calculating order follow-up eligibility…</string>
-    <string name="own_marketing_followup_policy_card_summary">%1$s • v%2$d • %3$d inactive days • %4$d/%5$d days</string>
+    <string name="own_marketing_followup_policy_card_summary">%1$s • v%2$d • inactive after %3$d days • cap %4$d messages/%5$d days</string>
     <string name="own_marketing_followup_open_policy">Open order follow-up policy</string>
     <string name="own_marketing_followup_policy_version">%1$s • version %2$d</string>
     <string name="own_marketing_followup_policy_details">Minimum days without progress: %1$d • Message cap: %2$d per %3$d days • Channels: %4$s</string>
