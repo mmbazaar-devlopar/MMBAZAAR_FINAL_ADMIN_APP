@@ -122,6 +122,7 @@ interface OwnProcurementRepository {
     suspend fun fetchSupplierDebitNoteDetail(id: String): OwnSupplierDebitNoteDetail
     suspend fun createSupplierDebitNote(input: OwnSupplierDebitNoteCreateInput): String
     suspend fun transitionSupplierDebitNote(input: OwnSupplierDebitNoteTransitionInput): String
+    suspend fun reconcileSupplierDebitNote(input: OwnSupplierDebitNoteReconcileInput): String
     suspend fun fetchSupplierReturnCases(offset: Int = 0, limit: Int = 50): OwnSupplierReturnCasePage
     suspend fun fetchSupplierReturnCaseDetail(id: String): OwnSupplierReturnCaseDetail
     suspend fun createSupplierReturnCase(input: OwnSupplierReturnCaseCreateInput): String
@@ -688,6 +689,7 @@ data class OwnSupplierDebitNote(
     val id: String,
     val debitNoteNumber: String,
     val claimId: String,
+    val vendorId: String,
     val vendorName: String,
     val sourceReference: String,
     val documentReference: String,
@@ -702,7 +704,26 @@ data class OwnSupplierDebitNote(
     val issuedAt: String,
     val updatedAt: String,
     val latestEventType: String,
-    val latestEventAt: String
+    val latestEventAt: String,
+    val payableReconciliation: OwnSupplierDebitNotePayableReconciliation?
+)
+
+data class OwnSupplierDebitNotePayableReconciliation(
+    val payableId: String,
+    val invoiceNumber: String,
+    val supplierCreditNoteReference: String,
+    val amount: BigDecimal,
+    val reconciledAt: String
+)
+
+data class OwnSupplierDebitNoteReconcileInput(
+    val debitNoteId: String,
+    val payableId: String,
+    val supplierCreditNoteReference: String,
+    val expectedPayableCreditNoteAmount: BigDecimal,
+    val expectedPayableUpdatedAt: String,
+    val expectedDebitNoteUpdatedAt: String,
+    val reason: String
 )
 
 data class OwnSupplierDebitNoteEvent(
