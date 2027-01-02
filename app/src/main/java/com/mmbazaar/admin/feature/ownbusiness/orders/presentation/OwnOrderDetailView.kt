@@ -50,6 +50,7 @@ class OwnOrderDetailView(
         fun back()
         fun retryActiveBins()
         fun refreshInventoryReconciliation()
+        fun returnToInventoryReconciliation()
         fun reload(orderId: String)
         fun recordOrderAttributionTouch(orderId: String, draft: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderAttributionTouchDraft)
         fun loadOrderAttachments(orderId: String)
@@ -343,6 +344,11 @@ class OwnOrderDetailView(
             if (!evidenceContext.isNullOrBlank()) {
                 content.addView(button(context.getString(R.string.own_order_detail_refresh_inventory_reconciliation)) {
                     actions.refreshInventoryReconciliation()
+                }, spaced())
+            }
+            if (!evidenceContext.isNullOrBlank()) {
+                content.addView(button(context.getString(R.string.own_order_detail_return_inventory_without_refresh)) {
+                    actions.returnToInventoryReconciliation()
                 }, spaced())
             }
         }
