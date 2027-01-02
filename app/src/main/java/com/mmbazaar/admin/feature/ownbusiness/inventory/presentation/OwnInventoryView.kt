@@ -402,7 +402,7 @@ class OwnInventoryView(
             orderStockStatus.append("\n" + context.getString(R.string.own_inventory_order_stock_resume_failed))
         }
         retryEvidenceResumeButton.visibility = if (pendingEvidenceNotFound || pendingEvidenceLookupFailed) View.VISIBLE else View.GONE
-        orderStockFreshness.text = state.orderStockLoadedAt?.let {
+        orderStockFreshness.text = state.orderStockConsumptionLoadedAt?.let {
             val snapshotKind = context.getString(
                 if (isRetainedSnapshot) R.string.own_inventory_order_stock_snapshot_retained
                 else R.string.own_inventory_order_stock_snapshot_refreshed
@@ -434,7 +434,7 @@ class OwnInventoryView(
                         row.orderId,
                         row.productId,
                         context.getString(
-                            R.string.own_inventory_order_stock_detail_context,
+                            R.string.own_inventory_order_stock_consumption_detail_context,
                             state.orderStockLoadedAt ?: "—",
                             row.reservationQuantity, row.reservationEventQuantity,
                             row.adjustmentQuantity, row.binReleaseQuantity,
