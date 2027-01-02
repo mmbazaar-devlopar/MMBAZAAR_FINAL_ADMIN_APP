@@ -2524,6 +2524,11 @@ Actor: %4$s</string>
     <string name="own_accounting_journal_source_return_id">Return reference: %1$s</string>
     <string name="own_accounting_journal_source_collection_id">Original collection: %1$s</string>
     <string name="own_accounting_journal_source_reason">Source reason: %1$s</string>
+    <string name="own_accounting_journal_source_payable_id">Own payable: %1$s</string>
+    <string name="own_accounting_journal_source_payment_channel">Payment channel: %1$s</string>
+    <string name="own_accounting_journal_source_external_reference">External payment reference: %1$s</string>
+    <string name="own_accounting_journal_source_request_id">Payment request ID: %1$s</string>
+    <string name="own_finance_ui_payable_payment_source_label">Own supplier payable %1$s • %2$s</string>
     <string name="own_order_detail_refund_create_journal">Create source-linked refund journal draft</string>
     <string name="own_order_detail_refund_source_label">Customer refund • return %1$s</string>
     <string name="own_accounting_journal_source_date">Source date: %1$s</string>
