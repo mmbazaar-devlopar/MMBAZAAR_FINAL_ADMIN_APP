@@ -1751,7 +1751,8 @@ class OwnOrderDetailView(
             val conditions = listOf("good", "damaged", "missing", "incomplete", "other")
             val condition = android.widget.Spinner(context).apply {
                 adapter = android.widget.ArrayAdapter(
-                    context, android.R.layout.simple_spinner_dropdown_item, conditions
+                    context, android.R.layout.simple_spinner_dropdown_item,
+                    conditions.map(context::localizedOwnRecoveryCondition)
                 )
                 setSelection(4)
             }
@@ -1829,7 +1830,8 @@ class OwnOrderDetailView(
                         consumptionLinkId = editor.linkId,
                         receivedQuantity = receivedQty,
                         acceptedQuantity = acceptedQty,
-                        condition = editor.condition.selectedItem?.toString().orEmpty(),
+                        condition = listOf("good", "damaged", "missing", "incomplete", "other")
+                            .getOrNull(editor.condition.selectedItemPosition).orEmpty(),
                         note = editor.note.text?.toString().orEmpty().trim(),
                         binId = binId
                     )
@@ -28650,5 +28652,15 @@ private fun Context.localizedOwnReturnQcCondition(value: String): String = when 
     "damaged" -> getString(R.string.own_order_detail_return_condition_damaged)
     "incomplete" -> getString(R.string.own_order_detail_return_condition_incomplete)
     "other" -> getString(R.string.own_order_detail_return_condition_other)
+    else -> value
+}
+
+
+private fun Context.localizedOwnRecoveryCondition(value: String): String = when (value.trim().lowercase(Locale.ROOT)) {
+    "good" -> getString(R.string.own_order_detail_recovery_condition_good)
+    "damaged" -> getString(R.string.own_order_detail_recovery_condition_damaged)
+    "missing" -> getString(R.string.own_order_detail_recovery_condition_missing)
+    "incomplete" -> getString(R.string.own_order_detail_recovery_condition_incomplete)
+    "other" -> getString(R.string.own_order_detail_recovery_condition_other)
     else -> value
 }
