@@ -10822,3 +10822,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
 - **Next single task:** Localize Own Order Detail destination amendment, courier coverage/customer consent and shipment/return snapshot metadata, preserving immutable snapshot values, audit reasons and all destination/dispatch guards.
 
+## 102. Own Order Detail destination, consent and tracking provenance localization
+
+- **Updated at:** 2027-01-02 08:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E08 Own Orders → Destination / Courier Snapshot / Tracking Provenance
+- **Implemented:**
+  - Added bilingual labels for the two source types allowed by the tracking ledger: operator-entered and verified courier webhook.
+  - Shipment tracking timeline now renders the source label through the localized mapping rather than exposing raw source codes.
+  - Retained existing localized destination amendment heading, courier coverage snapshot format, customer consent channel/reference, return transport carrier/tracking/receipt labels and immutable event details.
+  - Preserved the actual saved destination/courier snapshots, tracking event identity, provider references, timestamps, reasons and all server-side shipment guards.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Order Detail UI: 05345273f8ef7307a7edea36b6d701aa634ac098
+  - English resources: 0c42af274dcebdf84e652bde5dd419ffc4d3887c
+  - Bengali resources: efe5fcc2a5d371f05b437b441cf00d17468894e3
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** Own Order Detail still has operational labels and summaries across stock, fulfilment, cancellation, return/refund, audit and action dialogs that may require incremental localization.
+- **Blockers / approvals:** None. No courier, destination, consent, tracking or return transport contract changed.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
+- **Next single task:** Continue Own Order Detail localization by reviewing fulfilment/packing checklist, cancellation and stock reservation/consumption dialogs for remaining hard-coded or untranslated user-facing text. Preserve workflow gates, reservation expiry, Bin assignment and stock ledger behavior.
+
