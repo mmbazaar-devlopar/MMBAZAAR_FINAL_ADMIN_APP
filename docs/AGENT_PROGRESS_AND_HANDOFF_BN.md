@@ -11941,3 +11941,30 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Inventory → Inventory reconciliation → order stock consumption reconciliation → reservation vs consumption link vs adjustment vs bin release → inspect order/product exceptions; no stock mutation.
 - **Next single task:** Reconcile opening inventory baseline and current stock against stocktake-approved count application and cost-baseline quantity snapshots, surfacing unverified opening balances and stale approved baselines without inferring historical stock. No build/test/check.
 
+
+## 347. Own Inventory — order reservation, stock-consumption and inventory-ledger reconciliation
+
+- **Updated at:** 2027-01-02 13:59 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory / Master Blueprint §7.18 order-ledger reconciliation.
+- **Implemented in this batch:**
+  - Added an Own-only read-only reconciliation RPC joining consumed order reservations, immutable reservation-consumed events, aggregate inventory adjustment records and bin-release events.
+  - Preserved order/product identity and order-item line count; reports unmatched reservations, excess bin releases, reservation-event differences, aggregate adjustment differences and bin-ledger differences.
+  - Added typed domain contracts and repository mapping, controller loading/error/refresh state, and a dedicated reconciliation section on the Own Inventory page.
+  - Added Bengali and English summary, detail and error strings. The read model does not mutate orders, reservations, aggregate stock, bin balances or ledgers.
+- **Changed files:**
+  - supabase/migrations/20270102370000_own_order_inventory_consumption_reconciliation.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/domain/OwnInventoryModels.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** Recorded by GitHub after the individual path updates.
+- **Remaining work:** The page currently loads the first 200 order/product pairs; response exposes has_more, but continuation UI/state is not yet wired. The reconciliation is read-only and does not repair exceptions. Existing migration remains unapplied.
+- **Blockers / approvals:** No new business-policy blocker. Finance-approved inventory valuation method remains required for monetary valuation/COGS and is intentionally outside this reconciliation.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Inventory → Order reservation/consumption reconciliation → refresh → order/product pair details and exception quantities. Permission requires Own order-management and product-management authority server-side; no customer PII is exposed.
+- **Next single task:** Add bounded pagination continuation to the order/product reconciliation with a clear end-of-results state; no build/test/check.
