@@ -12997,3 +12997,45 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Screen/action traceability:** Own Procurement → GRN detail → Share inspection evidence (CSV) → partial-history confirmation when needed → CSV metadata with UTC timestamp, schema/version and suggested filename → Android share chooser.
 - **Next single task:** Inspect the remaining Own Procurement P1 Blueprint requirements and canonical source contracts for supplier-return/debit-note and purchase-quality exception handling; implement the next source-backed workflow without inventing quarantine, supplier-return or payable-adjustment policy. No Supplier/Reseller app work; no build/test/check/verification.
+
+
+## 387. Own Procurement / Finance — supplier credit-note settlement workflow
+
+- **Updated at:** 2027-01-02 17:16 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Procurement & Finance / Master Blueprint §6.11 supplier credit note and payable settlement.
+- **Source-first decision:** Reused the existing immutable `supplier_payable_events` ledger and its already-declared `credit_note` event type. Kept the approved invoice amount immutable; credit notes are a separate cumulative settlement balance rather than edits to the original invoice snapshot.
+- **Implemented in this batch:**
+  - Added `credit_note_amount` to the Own supplier payable snapshot and recalculated generated outstanding as invoice amount minus recorded payments minus recorded credit notes.
+  - Added the terminal `credited` payable status for balances fully settled through supplier credit notes; payment-only settlement remains `paid`.
+  - Added a Finance-authorized, reason-bearing and reference-bearing credit-note RPC. It locks the payable, checks the displayed credit-note balance and updated-at snapshot, rejects amounts above current outstanding, and records an immutable event.
+  - Bound retries to request ID, actor, payable, amount, reference and reason; added unique supplier-credit-note reference protection per payable.
+  - Preserved immutable invoice snapshot fields and append-only payable events. Credit notes do not execute transfers, reduce paid amount, edit the source invoice or post an inventory adjustment.
+  - Added separate full-history credit-note event reconciliation to payable detail; payment-event reconciliation remains independent.
+  - Updated the existing payment transition so a payment after credit-note settlement derives the correct fully-settled status without exceeding the combined payment/credit-note balance.
+  - Added typed Kotlin input/detail fields, repository RPC mapping, stale-snapshot controller guard, Finance UI entry dialog, event-history visibility, credited status and Bengali/English copy.
+- **Changed files:**
+  - `supabase/migrations/20270102470000_own_supplier_payable_credit_note_workflow.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Backend migration: `211df69b1ee8a3d9818a7ff70dac9753e3aee6fc` (idempotency hardening follow-up: `2cddc3c22c05d0a60e78e26968fc447f21e2494e`)
+  - Domain: `836bfefda54b6d4069c2e35a91774f8efe44aa42`
+  - Repository: `6fdbecf1d6a300bd754f395e7f725bae6b579bd4`
+  - Controller: `f29589e9bccfd5be3bf13b61ff6f6d23122ec19b`
+  - View: `f4667f459372091f4c4531959766365dae6b2619`
+  - Workspace wiring: `02efa902d28cf6b503b9c20969936b0229971b18`
+  - English resources: `11c6b904f55a10f7f209d3acd5030712c26c4811`
+  - Bengali resources: `ed5c9fa1c398b17288852ebb99c288f31c99a8f3`
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** This batch records supplier-issued credit notes against existing approved payables only. It does not yet create buyer-issued debit-note claims, supplier return authorizations, replacement shipments, GRN return movements or claim-resolution workflows. No debit-note/return policy or stock reversal was inferred.
+- **Blockers / approvals:** No blocker for recording an existing supplier credit note. Debit-note claim categories, supplier response/acceptance, returned-goods custody, replacement and inventory disposition require a separately defined workflow before stock or payable changes can be made.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Screen/action traceability:** Own Procurement → Supplier Payable detail → payment and credit-note reconciliations → Record supplier credit note → immutable event history + reduced outstanding → credited/open/partially-paid state; Finance permission and server-side guards remain authoritative.
+- **Next single task:** Add a read-only Own supplier discrepancy queue joining rejected GRN quantities and existing invoice three-way-match variance evidence, preserving PO/GRN/invoice line identity and exposing claim-ready evidence without creating debit notes or mutating stock/payables. No Supplier/Reseller app work; no build/test/check/verification.
