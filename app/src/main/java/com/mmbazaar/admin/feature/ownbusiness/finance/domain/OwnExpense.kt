@@ -39,7 +39,39 @@ data class OwnUnsettledCollection(
 data class OwnCollectionSettlementItem(
     val collectionId: String,
     val orderId: String,
-    val allocatedAmount: BigDecimal
+    val allocatedAmount: BigDecimal,
+    val settlementItemId: String = "",
+    val reversedAmount: BigDecimal = BigDecimal.ZERO,
+    val effectiveAllocatedAmount: BigDecimal? = null
+)
+
+data class OwnSettlementReversalAllocationRequest(
+    val settlementItemId: String,
+    val reversedAmount: BigDecimal
+)
+
+data class OwnCollectionSettlementReversalItem(
+    val settlementItemId: String,
+    val collectionId: String,
+    val reversedAmount: BigDecimal
+)
+
+data class OwnCollectionSettlementReversal(
+    val reversalId: String,
+    val reversalReference: String,
+    val totalReversedAmount: BigDecimal,
+    val reason: String,
+    val actorId: String,
+    val createdAt: String,
+    val items: List<OwnCollectionSettlementReversalItem>
+)
+
+data class OwnCollectionSettlementReversalRequest(
+    val requestId: String,
+    val settlementId: String,
+    val reversalReference: String,
+    val reason: String,
+    val items: List<OwnSettlementReversalAllocationRequest>
 )
 
 data class OwnCollectionSettlementBatch(
@@ -58,7 +90,10 @@ data class OwnCollectionSettlementBatch(
     val items: List<OwnCollectionSettlementItem>,
     val expectedFeeAmount: BigDecimal? = null,
     val feeVariance: BigDecimal? = null,
-    val courierId: String = ""
+    val courierId: String = "",
+    val reversedAmount: BigDecimal = BigDecimal.ZERO,
+    val effectiveAllocatedAmount: BigDecimal? = null,
+    val reversals: List<OwnCollectionSettlementReversal> = emptyList()
 )
 
 data class OwnCollectionSettlementOverview(
@@ -447,6 +482,7 @@ interface OwnExpenseRepository {
     }
     suspend fun fetchCollectionSettlements(): OwnCollectionSettlementOverview
     suspend fun recordCollectionSettlement(request: OwnCollectionSettlementRequest): OwnCollectionSettlementOverview
+    suspend fun reverseCollectionSettlement(request: OwnCollectionSettlementReversalRequest): OwnCollectionSettlementOverview
     suspend fun importCollectionStatement(request: OwnStatementImportRequest): OwnStatementImport
     suspend fun fetchCollectionStatementImport(importId: String): OwnStatementImport
     suspend fun fetchStatementImportHistory(query: String, offset: Int, limit: Int): OwnStatementImportHistoryPage
