@@ -12024,3 +12024,25 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Screen/action traceability:** Own Inventory → Order reservation/consumption reconciliation → refresh first page → load more → append order/product evidence rows → end-of-results hide.
 - **Next single task:** Add a bounded order-specific evidence drill-down for one selected order/product pair, reusing the existing order and reservation read-only contracts; no build/test/check.
+
+## 349. Own Inventory — order-specific stock evidence drill-down
+
+- **Updated at:** 2027-01-02 13:59 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory / order reservation evidence navigation.
+- **Implemented in this batch:**
+  - Added a permission-aware order-detail action to each order/product reconciliation row.
+  - The action routes to the existing Own Order Detail destination, which already renders the selected order's stock projection, reservation records, reservation lifecycle events and operational timeline.
+  - The action is exposed only when the current principal has Own order-management permission; the existing detail screen continues to enforce its own order/product/finance action gates.
+  - No cross-feature repository or private state access was introduced; Inventory calls the existing screen-level order navigation contract.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** The selected order detail shows its complete reservation/event history rather than filtering to only the selected product row. No repair/mutation action was added to reconciliation. Migration remains unapplied.
+- **Blockers / approvals:** No new blocker. Finance-approved inventory valuation method remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Inventory → order/product reconciliation row → permission-gated open order action → Own Order Detail → stock projection, reservation lifecycle and immutable event history.
+- **Next single task:** Add product-scoped filtering to the existing order-detail stock evidence section for navigation originating from an inventory reconciliation row, without changing order detail business operations or mutation permissions; no build/test/check.
