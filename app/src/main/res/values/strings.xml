@@ -2713,6 +2713,7 @@ Actor: %4$s</string>
     <string name="own_procurement_ui_grn_audit_action_unknown">Unknown audit event</string>
     <string name="own_procurement_ui_grn_inspection_header_disposition">Accepted: %1$d • Rejected: %2$d</string>
     <string name="own_procurement_ui_grn_inspection_header_sample">Sample: %1$d / %2$d • %3$s</string>
+    <string name="own_procurement_ui_grn_inspection_header_completed_at">Inspection completed: %1$s • Actor: %2$s</string>
     <string name="own_procurement_ui_po_receipt_missing_inventory_posting">Accepted quantity has no linked inventory ledger entry. Reconciliation is required.</string>
     <string name="own_procurement_ui_po_receipt_no_posting_expected">No inventory posting expected because accepted quantity is zero.</string>
     <string name="own_procurement_ui_po_item_reconciliation">Accepted: %1$d • Ledger posted: %2$d • Rejected: %3$d • GRN lines: %4$d</string>

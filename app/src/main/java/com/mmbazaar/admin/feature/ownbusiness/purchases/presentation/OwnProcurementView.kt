@@ -580,6 +580,13 @@ class OwnProcurementView(
                 panel.addView(label(context.getString(
                     R.string.own_procurement_ui_grn_inspection_header_sample, sampleTotal, receivedSampleTotal, basis
                 ), 10f, MUTED))
+                grn.auditEvents.lastOrNull { it.action == "inspection_completed" }?.let { completedEvent ->
+                    panel.addView(label(context.getString(
+                        R.string.own_procurement_ui_grn_inspection_header_completed_at,
+                        completedEvent.occurredAt,
+                        completedEvent.actorId.ifBlank { context.getString(R.string.own_procurement_ui_status_unknown) }
+                    ), 10f, MUTED))
+                }
             }
             panel.addView(label(context.getString(R.string.own_procurement_ui_grn_inventory_provenance_title), 14f, INK, true), spaced())
             val provenance = grn.inventoryProvenanceSummary

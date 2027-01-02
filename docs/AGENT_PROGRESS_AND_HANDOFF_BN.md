@@ -12880,3 +12880,25 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** GRN detail header → aggregate accepted/rejected totals + sample basis → expandable detailed audit timeline.
 - **Next single task:** Add an explicit inspection completion timestamp to the GRN header from the immutable audit event rather than relying on receipt update time; no build/test/check.
 
+## 382. Own Procurement — GRN inspection completion timestamp in header
+
+- **Updated at:** 2027-01-02 14:00 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Procurement / GRN quality inspection.
+- **Blueprint alignment:** Master Blueprint §6.9 and §6.12; extends Progress §367–381.
+- **Implemented in this batch:**
+  - Added the explicit inspection-completed timestamp and actor to the compact GRN header summary.
+  - Timestamp is sourced from the immutable inspection_completed audit event, not the receipt's general updated-at timestamp.
+  - The summary is omitted when no completed inspection event exists; pending receipts remain accurately pending.
+  - Added Bengali and English header copy.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** The header timestamp is limited by the currently loaded latest audit page; the first page includes the newest event by cursor order.
+- **Blockers / approvals:** No new blocker. Category-specific QC templates and quarantine/return disposition require business approval.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Screen/action traceability:** GRN detail header → accepted/rejected totals + sample basis + immutable inspection-completed timestamp/actor.
+- **Next single task:** Add an inspection-evidence export action for the current GRN using the existing read-only detail/audit data, without introducing a new write path; no build/test/check.
+
