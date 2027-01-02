@@ -73,10 +73,12 @@ class OwnInventoryView(
         pendingEvidenceOrderId = null
         pendingEvidenceProductId = null
         pendingEvidenceNotFound = false
+        pendingEvidenceLookupFailed = false
         visibility = View.GONE
     }
     private val retryEvidenceResumeButton = button(context.getString(R.string.own_inventory_order_stock_resume_retry)) {
         pendingEvidenceNotFound = false
+        pendingEvidenceLookupFailed = false
         isRetainedSnapshot = false
         visibility = View.GONE
         actions.onLoadOrderStockReconciliation()
@@ -204,14 +206,18 @@ class OwnInventoryView(
     private var pendingEvidenceOrderId: String? = pendingEvidenceOrderId
     private var pendingEvidenceProductId: String? = pendingEvidenceProductId
     private var pendingEvidenceNotFound = false
+    private var pendingEvidenceLookupFailed = false
 
     fun render(state: OwnInventoryState) {
         stateSnapshot = state.snapshot
         val pendingOrderId = pendingEvidenceOrderId
         val pendingProductId = pendingEvidenceProductId
+        if (!pendingOrderId.isNullOrBlank() && !pendingProductId.isNullOrBlank() &&
+            !state.orderStockLoading && state.orderStockError != null
+        ) pendingEvidenceLookupFailed = true
         cancelEvidenceResumeButton.visibility = if (canManageOrders && !pendingOrderId.isNullOrBlank() && !pendingProductId.isNullOrBlank()) View.VISIBLE else View.GONE
         if (canManageOrders && !pendingOrderId.isNullOrBlank() && !pendingProductId.isNullOrBlank() &&
-            !pendingEvidenceNotFound && !state.orderStockLoading && state.orderStockReconciliation != null
+            !pendingEvidenceNotFound && !pendingEvidenceLookupFailed && !state.orderStockLoading && state.orderStockReconciliation != null
         ) {
             val pendingRow = state.orderStockReconciliation.rows.firstOrNull {
                 it.orderId == pendingOrderId && it.productId == pendingProductId
@@ -220,6 +226,7 @@ class OwnInventoryView(
                 pendingEvidenceOrderId = null
                 pendingEvidenceProductId = null
                 pendingEvidenceNotFound = false
+                pendingEvidenceLookupFailed = false
                 actions.onOpenOrderDetail(
                     pendingRow.orderId,
                     pendingRow.productId,
@@ -235,6 +242,7 @@ class OwnInventoryView(
             } else if (state.orderStockReconciliation.hasMore) {
                 actions.onLoadMoreOrderStockReconciliation()
             } else {
+                pendingEvidenceLookupFailed = false
                 pendingEvidenceNotFound = true
             }
         }
@@ -398,8 +406,10 @@ class OwnInventoryView(
         }
         if (pendingEvidenceNotFound) {
             orderStockStatus.append("\n" + context.getString(R.string.own_inventory_order_stock_resume_missing))
+        } else if (pendingEvidenceLookupFailed) {
+            orderStockStatus.append("\n" + context.getString(R.string.own_inventory_order_stock_resume_failed))
         }
-        retryEvidenceResumeButton.visibility = if (pendingEvidenceNotFound) View.VISIBLE else View.GONE
+        retryEvidenceResumeButton.visibility = if (pendingEvidenceNotFound || pendingEvidenceLookupFailed) View.VISIBLE else View.GONE
         orderStockFreshness.text = state.orderStockLoadedAt?.let {
             val snapshotKind = context.getString(
                 if (isRetainedSnapshot) R.string.own_inventory_order_stock_snapshot_retained

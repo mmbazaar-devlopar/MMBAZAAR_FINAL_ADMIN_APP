@@ -3919,7 +3919,8 @@ Reason: %4$s</string>
     <string name="own_inventory_order_stock_refresh">Refresh order stock reconciliation</string>
     <string name="own_inventory_order_stock_cancel_resume">Stay on Inventory (cancel auto-open)</string>
     <string name="own_inventory_order_stock_resume_missing">The selected order/product evidence row was not found in the refreshed reconciliation.</string>
-    <string name="own_inventory_order_stock_resume_retry">Refresh reconciliation and search again</string>
+    <string name="own_inventory_order_stock_resume_retry">Retry reconciliation lookup</string>
+    <string name="own_inventory_order_stock_resume_failed">The reconciliation read failed. The selected order/product is retained; retry when the connection is available.</string>
     <string name="own_inventory_order_stock_load_more">Load more order/product rows</string>
     <string name="own_inventory_order_stock_freshness">%1$s • received in app at %2$s</string>
     <string name="own_inventory_order_stock_snapshot_retained">Retained in-memory snapshot</string>

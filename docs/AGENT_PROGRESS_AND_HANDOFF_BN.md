@@ -12424,3 +12424,25 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Refreshed Inventory → selected pair not found → retry reconciliation → retained order/product lookup resumes → open matching evidence or show not-found again.
 - **Next single task:** Add a recoverable loading/error state for the retry lookup that keeps the selected order/product identity and exposes retry without allowing repeated automatic page requests; no build/test/check.
 
+## 366. Own Inventory — recoverable selected-evidence lookup failure
+
+- **Updated at:** 2027-01-02 14:00 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory & OMS / reconciliation lookup recovery.
+- **Implemented in this batch:**
+  - Added a distinct recoverable failure state when the fresh reconciliation request fails while an order/product resume is pending.
+  - Preserved the selected order/product IDs and exposed the retry action for both terminal not-found and read-error outcomes.
+  - Retry clears the paused lookup state and starts a new bounded reconciliation read; automatic pagination remains disabled while the request is in error or awaiting explicit retry.
+  - Cancel continues to clear the pending selection; no order, stock or ledger mutation was added.
+  - Added Bengali and English failure/retry copy.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** Retry depends on the current reconciliation endpoint and access scope; it does not create missing rows or change business data.
+- **Blockers / approvals:** No new blocker. Finance-approved inventory valuation method remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Pending order/product resume → reconciliation request error → selected identity retained → explicit retry or cancel → fresh read / remain on Inventory.
+- **Next single task:** Add an explicit stale/retained snapshot warning when a retry lookup fails, so operators can distinguish the last available snapshot from the failed fresh read; no build/test/check.
+
