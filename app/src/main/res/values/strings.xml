@@ -3516,6 +3516,9 @@ Reason: %4$s</string>
     <string name="own_accounting_ui_source_mapping_missing">No approved mapping for %1$s • %2$s • source date %3$s. Create/review a mapping before using account-role guidance.</string>
     <string name="own_accounting_ui_source_mapping_metadata_missing">Settlement type, provider or source date is missing; no mapping was inferred.</string>
     <string name="own_accounting_ui_source_mapping_manual_only">Account roles are reference guidance only. Finance must manually choose debit/credit lines, balance, submit, review and post within an open period.</string>
+    <string name="own_accounting_ui_source_mapping_loading">Resolving approved mapping for this exact settlement source…</string>
+    <string name="own_accounting_ui_source_mapping_source_not_found">The settlement or reversal source record was not found. Refresh the source and retry.</string>
+    <string name="own_accounting_ui_source_mapping_lookup_error">Mapping lookup could not be completed: %1$s</string>
     <string name="own_accounting_ui_add_settlement_mapping">Create settlement mapping version</string>
     <string name="own_accounting_ui_no_settlement_mappings">No settlement account mappings have been configured.</string>
     <string name="own_accounting_ui_settlement_mapping_heading">%1$s • %2$s • Version %3$d</string>
