@@ -12092,3 +12092,27 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Screen/action traceability:** Own Inventory → order/product reconciliation → selected order/product → Own Order Detail → order-item ID → reservation state → reservation-linked immutable event trace.
 - **Next single task:** Add bin-release event provenance to the selected order/product evidence view by exposing only the existing immutable bin-event projection and its source order/product scope; no build/test/check.
+
+## 352. Own Orders — permission-gated bin-release provenance in order evidence
+
+- **Updated at:** 2027-01-02 13:59 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 OMS & Inventory / order-to-bin immutable evidence.
+- **Implemented in this batch:**
+  - Extended the existing order stock read model with source-order-scoped immutable bin-release events.
+  - Bin evidence is returned only when the authenticated principal passes both Own order-management and product-management checks; order-only principals receive an empty bin-evidence list.
+  - Added typed event mapping and product-scoped rendering of event ID, bin ID, quantity, before/after bin balance, timestamp and reason.
+  - Reservation, aggregate order stock and bin-event records remain read-only; no repair or stock mutation path was introduced.
+- **Changed files:**
+  - supabase/migrations/20270102380000_own_order_bin_release_evidence.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/domain/OwnOrderContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/data/SupabaseOwnOrderRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** Migration is not applied. Bin IDs are displayed as stable identifiers; friendly bin-directory resolution is not included. Reconciliation exception repair remains intentionally separate.
+- **Blockers / approvals:** No new blocker. Finance-approved inventory valuation method remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Inventory → order/product reconciliation → focused Own Order Detail → order-item reservation/event history → product-scoped immutable bin-release evidence.
+- **Next single task:** Add a bounded read-only bin-directory label projection for the selected order's release events, gated by the same product-management permission; no build/test/check.
