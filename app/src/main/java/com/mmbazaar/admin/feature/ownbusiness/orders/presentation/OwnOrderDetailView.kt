@@ -46,6 +46,7 @@ class OwnOrderDetailView(
 
     interface Actions {
         fun back()
+        fun retryActiveBins()
         fun reload(orderId: String)
         fun recordOrderAttributionTouch(orderId: String, draft: com.mmbazaar.admin.feature.ownbusiness.orders.domain.OwnOrderAttributionTouchDraft)
         fun loadOrderAttachments(orderId: String)
@@ -367,6 +368,19 @@ class OwnOrderDetailView(
         }
         if (focusedBinReleaseEvents.isNotEmpty()) {
             section(context.getString(R.string.own_order_detail_bin_release_evidence))
+            when {
+                state.activeBinsLoading -> content.addView(text(
+                    context.getString(R.string.own_order_detail_bin_directory_loading), 12f, MUTED
+                ), spaced())
+                state.activeBinsError != null -> {
+                    content.addView(text(
+                        context.getString(R.string.own_order_detail_bin_directory_error, state.activeBinsError), 12f, DANGER
+                    ), spaced())
+                    content.addView(button(context.getString(R.string.own_order_detail_bin_directory_retry)) {
+                        actions.retryActiveBins()
+                    }, spaced())
+                }
+            }
             focusedBinReleaseEvents.forEach { event ->
                 val bin = state.activeBins.firstOrNull { it.id == event.binId }
                 val binLabel = bin?.locationPath?.takeIf(String::isNotBlank)
