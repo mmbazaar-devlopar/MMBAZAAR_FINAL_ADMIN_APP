@@ -3865,4 +3865,9 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_stocktake_load_more_history">আরও সেশন দেখুন</string>
     <string name="own_stocktake_load_more_events">আরও টাইমলাইন ইভেন্ট দেখুন</string>
 
+    <string name="own_stocktake_status_stale">Snapshot পুরোনো — নতুন গণনা আবশ্যক</string>
+    <string name="own_stocktake_refresh_stale">নতুন গণনা চক্র শুরু করুন</string>
+    <string name="own_stocktake_event_snapshot_stale">স্টক snapshot পরিবর্তিত হয়েছে</string>
+    <string name="own_stocktake_event_stale_reopened">নতুন গণনা revision খোলা হয়েছে</string>
+
 </resources>
