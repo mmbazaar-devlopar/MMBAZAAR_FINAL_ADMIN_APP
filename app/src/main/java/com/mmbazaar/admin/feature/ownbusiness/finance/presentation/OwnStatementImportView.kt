@@ -17,6 +17,7 @@ import com.mmbazaar.admin.R
 import com.mmbazaar.admin.core.design.AdminDesignTokens
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImport
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportSummary
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementExportSummary
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementCollisionGroup
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidence
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidenceRetentionPolicy
@@ -39,6 +40,10 @@ class OwnStatementImportView(
         fun loadImport(importId: String)
         fun loadHistory(query: String)
         fun loadMoreHistory()
+        fun exportImport(importId: String, reason: String)
+        fun loadExports(importId: String?)
+        fun loadMoreExports()
+        fun downloadExport(exportId: String)
         fun loadCollisionGroup(statementRowId: String)
         fun resolveCollision(statementRowId: String, reason: String, evidenceReference: String)
         fun reverseCollisionResolution(statementRowId: String, reason: String, evidenceReference: String)
@@ -79,6 +84,7 @@ class OwnStatementImportView(
     private val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val historySearch = input(context.getString(R.string.own_statement_ui_history_search_hint))
     private val historyRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val exportRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val collisionRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val collisionReason = input(context.getString(R.string.own_statement_ui_collision_reason_hint))
     private val collisionEvidence = input(context.getString(R.string.own_statement_ui_collision_evidence_hint))
@@ -166,6 +172,10 @@ class OwnStatementImportView(
         body.addView(button(context.getString(R.string.own_statement_ui_history_search)) { actions.loadHistory(historySearch.text.toString()) }, spaced())
         body.addView(historyRows, spaced())
         body.addView(button(context.getString(R.string.own_statement_ui_load_more_imports)) { actions.loadMoreHistory() }, spaced())
+        body.addView(text(context.getString(R.string.own_statement_export_history_title), 18f, INK, true), spaced())
+        body.addView(text(context.getString(R.string.own_statement_export_history_description), 12f, MUTED), spaced())
+        body.addView(exportRows, spaced())
+        body.addView(button(context.getString(R.string.own_statement_export_load_more)) { actions.loadMoreExports() }, spaced())
         body.addView(text(context.getString(R.string.own_statement_ui_collision_title), 18f, INK, true), spaced())
         body.addView(collisionReason, spaced())
         body.addView(collisionEvidence, spaced())
@@ -258,6 +268,7 @@ class OwnStatementImportView(
         status.setTextColor(if (state.statementImportError != null) DANGER else MUTED)
         renderImport(state.statementImport)
         renderHistory(state.statementHistory, state.statementHistoryLoading, state.statementHistoryError, state.statementHistoryHasMore)
+        renderExports(state)
         renderCollisionGroup(state.statementCollisionGroup, state.statementCollisionLoading, state.statementCollisionError)
         renderDisputes(state.statementDisputes, state.statementDisputesLoading, state.statementDisputesSaving, state.statementDisputesError)
         renderDisputeQueue(state)
@@ -661,9 +672,66 @@ class OwnStatementImportView(
                 card.addView(text(context.getString(R.string.own_statement_ui_history_no_source_evidence), 11f, MUTED))
             }
             card.addView(button(context.getString(R.string.own_statement_ui_history_import_open)) { actions.loadImport(item.importId) })
+            card.addView(button(context.getString(R.string.own_statement_export_create)) { showExportReasonDialog(item.importId) })
             historyRows.addView(card, spaced())
         }
         historyRows.addView(text(if (hasMore) context.getString(R.string.own_statement_ui_history_more) else context.getString(R.string.own_statement_ui_history_all), 11f, MUTED), spaced())
+    }
+
+    private fun renderExports(state: OwnFinanceState) {
+        exportRows.removeAllViews()
+        if (state.statementExportLoading) exportRows.addView(text(context.getString(R.string.own_statement_export_loading), 12f, MUTED), spaced())
+        state.statementExportError?.let { exportRows.addView(text(it, 12f, DANGER), spaced()) }
+        state.statementExportNotice?.let { exportRows.addView(text(it, 12f, AdminDesignTokens.Status.success), spaced()) }
+        if (state.statementExports.isEmpty() && !state.statementExportLoading && state.statementExportError == null) {
+            exportRows.addView(text(context.getString(R.string.own_statement_export_empty), 12f, MUTED), spaced())
+        }
+        state.statementExports.forEach { item ->
+            val card = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.WHITE)
+                    cornerRadius = dp(12).toFloat()
+                    setStroke(dp(1), AdminDesignTokens.light.border)
+                }
+            }
+            card.addView(text(item.fileName, 14f, INK, true))
+            card.addView(text(context.getString(R.string.own_statement_export_summary, item.csvRowCount, item.byteSize, item.createdAt), 11f, MUTED))
+            card.addView(text(context.getString(R.string.own_statement_export_reason, item.reason), 11f, MUTED))
+            card.addView(text(context.getString(R.string.own_statement_export_sha256, item.contentSha256), 10f, MUTED))
+            card.addView(button(
+                if (state.statementExportDownloadId == item.exportId) context.getString(R.string.own_statement_export_downloading)
+                else context.getString(R.string.own_statement_export_download)
+            ) { actions.downloadExport(item.exportId) }.apply { isEnabled = state.statementExportDownloadId == null })
+            exportRows.addView(card, spaced())
+        }
+        if (state.statementExportHasMore) exportRows.addView(text(context.getString(R.string.own_statement_export_more_available), 11f, MUTED), spaced())
+    }
+
+    private fun showExportReasonDialog(importId: String) {
+        val field = EditText(context).apply {
+            hint = context.getString(R.string.own_statement_export_reason_hint)
+            minLines = 3
+        }
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_statement_export_reason_title))
+            .setView(field)
+            .setNegativeButton(context.getString(R.string.own_statement_ui_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_statement_export_create), null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val reason = field.text.toString().trim()
+                if (reason.length !in 3..500) {
+                    field.error = context.getString(R.string.own_statement_export_reason_error)
+                } else {
+                    actions.exportImport(importId, reason)
+                    dialog.dismiss()
+                }
+            }
+        }
+        dialog.show()
     }
 
     private fun renderCollisionGroup(
