@@ -840,6 +840,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         body.removeAllViews()
         val view = OwnStocktakeView(this, object : OwnStocktakeView.Actions {
             override fun onLoadBins() = stocktakeController.loadBins()
+            override fun onLoadHistory() = stocktakeController.loadHistory()
             override fun onStart(binId: String, purpose: String) = stocktakeController.start(binId, purpose)
             override fun onOpen(sessionId: String) = stocktakeController.open(sessionId)
             override fun onBlindCount(lineId: String, quantity: Int) = stocktakeController.submitBlindCount(lineId, quantity)
@@ -854,6 +855,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         body.addView(view, fill())
         notice.text = "Own Business • Physical Stocktake"
         stocktakeController.loadBins()
+        stocktakeController.loadHistory()
     }
 
     private fun showWarehouses() {
