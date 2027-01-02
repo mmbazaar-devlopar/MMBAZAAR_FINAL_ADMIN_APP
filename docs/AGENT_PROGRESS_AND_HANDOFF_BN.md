@@ -10867,3 +10867,24 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
 - **Next single task:** Localize the Own Order Detail stock reservation, release and consume confirmation summaries, including active Bin/product quantity labels and stock ledger event names. Preserve reservation expiry, active Bin selection and the atomic stock-consumption guard.
 
+## 104. Own Order Detail stock reservation and Bin consumption copy
+
+- **Updated at:** 2027-01-02 08:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E08 Own Orders → Stock Reservation / Bin Consumption
+- **Implemented:**
+  - Refined Bengali copy for reservation creation, the 30-minute reservation window, on-hand stock, reserved stock, reservation status and stock consumption.
+  - Clarified active source/destination Bin requirements, full reserved quantity release, accepted-stock allocation and atomic aggregate-stock/bin-ledger behavior in Bengali.
+  - Kept stock ledger event names on the existing bilingual order-event mapping and retained explicit product quantity and Bin selection.
+  - Preserved reservation expiry, lifecycle eligibility, product-management permission, active Bin checks and atomic stock consumption.
+- **Changed files:**
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Bengali resources: 8e2da610ca28a097f58c14fc78909bb06ee5d21a
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** Further Own Order Detail copy may still need localization in attachment audit, stock recovery, cancellation, order lifecycle and shared operational dialogs.
+- **Blockers / approvals:** None. No reservation duration, inventory quantity, Bin assignment, ledger event or authorization behavior changed.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
+- **Next single task:** Localize Own Order Detail cancellation and generic reason dialogs, including reason prompts, cancellation recovery summary and any remaining raw lifecycle event values. Preserve immutable cancellation records, reason requirements, released/expired reservation counts and non-reversible order state transitions.
+
