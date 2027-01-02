@@ -11,6 +11,8 @@ import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRecon
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryReconciliationStatus
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryMovement
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRepository
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnGrnPurchaseBinReconciliation
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnGrnPurchaseBinReconciliationRow
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySnapshot
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySummary
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryVariantReference
@@ -128,6 +130,55 @@ class SupabaseOwnInventoryRepository(
             missingBinEventCount = payload.optInt("missing_bin_event_count"),
             mismatchedBinEventCount = payload.optInt("mismatched_bin_event_count"),
             rows = items
+        )
+    }
+
+    override suspend fun fetchGrnPurchaseBinReconciliation(limit: Int, offset: Int): OwnGrnPurchaseBinReconciliation {
+        require(limit in 1..500 && offset >= 0)
+        val payload = stocktakeRpc(
+            "/rest/v1/rpc/admin_get_own_grn_purchase_bin_reconciliation",
+            JSONObject().put("p_limit", limit).put("p_offset", offset)
+        )
+        val rows = payload.optJSONArray("rows") ?: JSONArray()
+        val items = buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val receiptItemId = row.optString("receipt_item_id").trim()
+                val productId = row.optString("product_id").trim()
+                if (receiptItemId.isBlank() || productId.isBlank()) continue
+                add(OwnGrnPurchaseBinReconciliationRow(
+                    receiptItemId = receiptItemId,
+                    receiptId = row.optString("receipt_id"),
+                    receiptNumber = row.optString("receipt_number"),
+                    purchaseOrderId = row.optString("purchase_order_id"),
+                    purchaseOrderNumber = row.optString("po_number"),
+                    productId = productId,
+                    productTitle = row.optString("product_title"),
+                    receivedQuantity = row.optLong("received_quantity"),
+                    acceptedQuantity = row.optLong("accepted_quantity"),
+                    purchaseQuantity = if (row.isNull("purchase_quantity")) null else row.optLong("purchase_quantity"),
+                    binQuantity = if (row.isNull("bin_quantity")) null else row.optLong("bin_quantity"),
+                    destinationBinId = row.optString("destination_bin_id").takeIf { it.isNotBlank() && it != "null" },
+                    destinationBinCode = row.optString("destination_bin_code").takeIf { it.isNotBlank() && it != "null" },
+                    missingPurchase = row.optBoolean("missing_purchase"),
+                    purchaseMismatch = row.optBoolean("purchase_mismatch"),
+                    missingBin = row.optBoolean("missing_bin"),
+                    binMismatch = row.optBoolean("bin_mismatch")
+                ))
+            }
+        }
+        return OwnGrnPurchaseBinReconciliation(
+            acceptedLineCount = payload.optInt("accepted_line_count"),
+            mismatchLineCount = payload.optInt("mismatch_line_count"),
+            missingPurchaseLineCount = payload.optInt("missing_purchase_line_count"),
+            purchaseQuantityMismatchLineCount = payload.optInt("purchase_quantity_mismatch_line_count"),
+            missingBinAllocationLineCount = payload.optInt("missing_bin_allocation_line_count"),
+            binAllocationQuantityMismatchLineCount = payload.optInt("bin_allocation_quantity_mismatch_line_count"),
+            acceptedQuantityTotal = payload.optLong("accepted_quantity_total"),
+            purchaseQuantityTotal = payload.optLong("purchase_quantity_total"),
+            binAllocationQuantityTotal = payload.optLong("bin_allocation_quantity_total"),
+            rows = items,
+            hasMore = payload.optBoolean("has_more", false)
         )
     }
 
