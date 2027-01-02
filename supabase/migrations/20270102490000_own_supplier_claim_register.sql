@@ -149,7 +149,7 @@ begin
       jsonb_build_object(
         'source_type','goods_receipt_item','goods_receipt_id',gr.id,'grn_number',gr.grn_no,
         'goods_receipt_item_id',gri.id,'purchase_order_id',po.id,'purchase_order_number',po.po_no,
-        'product_id',poi.product_id,'product_title',poi.product_title_snapshot,
+        'warehouse_id',po.warehouse_id,'product_id',poi.product_id,'product_title',poi.product_title_snapshot,
         'received_quantity',gri.received_quantity,'accepted_quantity',gri.accepted_quantity,
         'rejected_quantity',gri.rejected_quantity,'inspection_status',gri.inspection_status,
         'inspection_note',coalesce(gri.inspection_note,''),
@@ -180,7 +180,7 @@ begin
         'source_type','supplier_invoice_item','supplier_invoice_id',i.id,
         'invoice_number',i.invoice_no,'invoice_status',i.status,
         'invoice_line_id',ii.id,'purchase_order_id',po.id,'purchase_order_number',po.po_no,
-        'purchase_order_item_id',ii.purchase_order_item_id,
+        'warehouse_id',po.warehouse_id,'purchase_order_item_id',ii.purchase_order_item_id,
         'product_id',coalesce(poi.product_id,ii.product_id),
         'product_title',coalesce(poi.product_title_snapshot,ii.product_id::text),
         'invoice_quantity',ii.invoiced_quantity,'po_quantity',poi.ordered_quantity,
