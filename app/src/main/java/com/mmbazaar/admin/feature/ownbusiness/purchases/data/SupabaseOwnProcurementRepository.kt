@@ -741,6 +741,85 @@ class SupabaseOwnProcurementRepository(
             .put("p_reason", input.reason.trim()))
     }
 
+    override suspend fun fetchSupplierDiscrepancyPage(
+        offset: Int, limit: Int
+    ): OwnSupplierDiscrepancyPage {
+        require(offset >= 0 && limit in 1..100)
+        val payload = JSONObject(callJson(SUPPLIER_DISCREPANCY_PAGE_RPC, JSONObject()
+            .put("p_offset", offset).put("p_limit", limit)))
+        val rows = payload.optJSONArray("items") ?: JSONArray()
+        val mapped = buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val sourceId = row.optString("source_id").trim()
+                val lineId = row.optString("line_id").trim()
+                if (sourceId.isBlank() || lineId.isBlank()) continue
+                val checks = row.optJSONArray("inspection_checklist") ?: JSONArray()
+                val receiptRows = row.optJSONArray("receipt_evidence") ?: JSONArray()
+                val checkItems = buildList {
+                    for (checkIndex in 0 until checks.length()) {
+                        val check = checks.optJSONObject(checkIndex) ?: continue
+                        add(OwnProcurementInspectionCheck(
+                            checkId = check.optString("check_id"), label = check.optString("label"),
+                            result = check.optString("result"), note = check.optString("note")
+                        ))
+                    }
+                }
+                val receiptEvidence = buildList {
+                    for (receiptIndex in 0 until receiptRows.length()) {
+                        val receipt = receiptRows.optJSONObject(receiptIndex) ?: continue
+                        add(OwnSupplierDiscrepancyReceiptEvidence(
+                            goodsReceiptId = receipt.optString("goods_receipt_id"),
+                            goodsReceiptNumber = receipt.optString("goods_receipt_number"),
+                            goodsReceiptItemId = receipt.optString("goods_receipt_item_id"),
+                            receivedQuantity = receipt.optInt("received_quantity"),
+                            acceptedQuantity = receipt.optInt("accepted_quantity"),
+                            rejectedQuantity = receipt.optInt("rejected_quantity"),
+                            inspectionStatus = receipt.optString("inspection_status")
+                        ))
+                    }
+                }
+                add(OwnSupplierDiscrepancyRow(
+                    kind = row.optString("kind"),
+                    sourceId = sourceId,
+                    lineId = lineId,
+                    sourceReference = row.optString("source_reference"),
+                    vendorName = row.optString("vendor_name"),
+                    purchaseOrderId = row.optString("purchase_order_id"),
+                    purchaseOrderNumber = row.optString("purchase_order_number"),
+                    goodsReceiptId = row.optString("goods_receipt_id").takeIf { it.isNotBlank() && it != "null" },
+                    goodsReceiptNumber = row.optString("goods_receipt_number").takeIf { it.isNotBlank() && it != "null" },
+                    supplierInvoiceId = row.optString("supplier_invoice_id").takeIf { it.isNotBlank() && it != "null" },
+                    supplierInvoiceNumber = row.optString("supplier_invoice_number").takeIf { it.isNotBlank() && it != "null" },
+                    invoiceStatus = row.optString("invoice_status"),
+                    productId = row.optString("product_id"),
+                    productTitle = row.optString("product_title"),
+                    receivedQuantity = row.optInt("received_quantity"),
+                    acceptedQuantity = row.optInt("accepted_quantity"),
+                    rejectedQuantity = row.optInt("rejected_quantity"),
+                    invoiceQuantity = if (row.isNull("invoice_quantity")) null else row.optInt("invoice_quantity"),
+                    orderedQuantity = if (row.isNull("ordered_quantity")) null else row.optInt("ordered_quantity"),
+                    invoiceUnitCost = if (row.isNull("invoice_unit_cost")) null else decimal(row, "invoice_unit_cost"),
+                    purchaseOrderUnitCost = if (row.isNull("purchase_order_unit_cost")) null else decimal(row, "purchase_order_unit_cost"),
+                    discrepancyCode = row.optString("discrepancy_code"),
+                    inspectionStatus = row.optString("inspection_status"),
+                    inspectionNote = row.optString("inspection_note"),
+                    inspectionSampleSize = if (row.isNull("inspection_sample_size")) null else row.optInt("inspection_sample_size"),
+                    inspectionSampleBasis = row.optString("inspection_sample_basis"),
+                    inspectionChecklist = checkItems,
+                    receiptEvidence = receiptEvidence,
+                    occurredAt = row.optString("occurred_at")
+                ))
+            }
+        }
+        return OwnSupplierDiscrepancyPage(
+            rows = mapped,
+            totalCount = payload.optInt("total_count"),
+            hasMore = payload.optBoolean("has_more"),
+            nextOffset = payload.optInt("next_offset", offset + mapped.size)
+        )
+    }
+
     override suspend fun recordSupplierPayableCreditNote(input: OwnSupplierPayableCreditNoteInput): String {
         require(input.requestId.isNotBlank() && input.payableId.isNotBlank())
         require(input.amount > BigDecimal.ZERO && input.amount.scale() <= 2)
@@ -939,5 +1018,6 @@ class SupabaseOwnProcurementRepository(
         const val PAYABLE_EVENTS_PAGE_RPC = "/rest/v1/rpc/admin_get_own_supplier_payable_event_page"
         const val RECORD_PAYABLE_PAYMENT_RPC = "/rest/v1/rpc/admin_record_own_supplier_payable_payment"
         const val RECORD_PAYABLE_CREDIT_NOTE_RPC = "/rest/v1/rpc/admin_record_own_supplier_payable_credit_note"
+        const val SUPPLIER_DISCREPANCY_PAGE_RPC = "/rest/v1/rpc/admin_get_own_supplier_discrepancy_page"
     }
 }
