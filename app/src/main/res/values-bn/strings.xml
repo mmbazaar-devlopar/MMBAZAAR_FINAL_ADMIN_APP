@@ -2520,6 +2520,8 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_accounting_journal_source_record">Source record: %1$s</string>
     <string name="own_accounting_journal_source_record_status">Source status: %1$s</string>
     <string name="own_accounting_journal_source_amount">Source amount: ৳ %1$s</string>
+    <string name="own_accounting_journal_source_refunded_amount">রসিদের বিপরীতে ফেরত: ৳ %1$s</string>
+    <string name="own_accounting_journal_source_effective_amount">কার্যকর ফেরত-পরবর্তী রসিদ: ৳ %1$s</string>
     <string name="own_accounting_journal_source_date">Source date: %1$s</string>
     <string name="own_accounting_journal_open_expense">সংযুক্ত Expense history খুলুন</string>
     <string name="own_accounting_journal_related_heading">সম্পর্কিত Journal</string>
