@@ -11569,3 +11569,29 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Inventory → Warehouse/bin → create stocktake → blind count → independent recount → investigate differing count → independent approval → stale-snapshot guarded application → inventory and stocktake evidence.
 - **Next single task:** Implement Kotlin typed domain/repository/controller and integrate a full-page stocktake workflow into the Own Inventory destination; then update this same handoff file. No Supplier/Reseller app work; no build/test/check/audit/verification.
 
+
+## 335. Own Inventory — Kotlin stocktake workflow and full-page destination
+
+- **Updated at:** 2027-01-02 15:02 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory / physical cycle-count and full-stocktake.
+- **Implemented in this batch:**
+  - Added typed stocktake line/session/status contracts and explicit repository operations for start, read, blind count, recount, investigation, approval and application.
+  - Connected the repository to the stocktake RPC contract with typed JSON mapping and input constraints.
+  - Added a dedicated coroutine-backed controller with loading, busy-line, error and success states.
+  - Added a full-page native Android stocktake destination with active-bin selection, session open, count/recount/investigation/approval/application actions and per-line workflow status.
+  - Added a separate Own Inventory drawer destination for Physical Stocktake, guarded by the existing Own product-management action and inventory route.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/domain/OwnInventoryModels.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnStocktakeController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnStocktakeView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** d3aaf3e714e19322296a4efcbaf0a5e583e852e9; 98f1ab865144fa525349b06f00a930d29cb1489d; cdd04833bae807265829bbdec2084c6dae394fdf; 2e3c3040668e8b160206d36be0281a8ca0741c5c; c32d5ca21e16a05637dde79113654191375f54d2.
+- **Remaining work:** Localized Bengali/English strings, screen action traceability in route registry, session-level operational history and UX refinement remain. Migration is not applied. Monetary inventory valuation/COGS remains blocked on Finance policy.
+- **Blockers / approvals:** Finance-approved valuation method is required before monetary valuation/COGS. No blocker to stocktake UI integration.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Inventory → Physical Stocktake → choose active bin/start session or open session → blind count → independent recount → investigate → independent approval → apply approved variance → existing inventory movement/bin ledgers.
+- **Next single task:** Complete stocktake UX governance: add a dedicated route/action contract and Bengali/English string resources for every label, state and validation message; do not run build/test/check. No Supplier/Reseller app work.
+
