@@ -8,6 +8,7 @@ import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnBinTransferRec
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnOrderStockConsumptionReconciliation
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnStocktakeApplicationReconciliation
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRepository
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnGrnPurchaseBinReconciliation
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySnapshot
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryVariantReference
 import kotlinx.coroutines.CancellationException
@@ -80,6 +81,9 @@ data class OwnInventoryState(
     val stocktakeApplicationReconciliation: OwnStocktakeApplicationReconciliation? = null,
     val stocktakeApplicationLoading: Boolean = false,
     val stocktakeApplicationError: String? = null,
+    val grnPurchaseBinReconciliation: OwnGrnPurchaseBinReconciliation? = null,
+    val grnPurchaseBinLoading: Boolean = false,
+    val grnPurchaseBinError: String? = null,
 ) {
     val visibleProducts
         get() = products.filter {
@@ -112,6 +116,8 @@ class OwnInventoryController(
     private var movementRequestId = 0L
     private var nextOrderStockConsumptionOffset = 0
     private var orderStockConsumptionRequestId = 0L
+    private var nextGrnPurchaseBinOffset = 0
+    private var grnPurchaseBinRequestId = 0L
 
     fun load() {
         loadReconciliation()
@@ -119,6 +125,7 @@ class OwnInventoryController(
         loadBinTransferReconciliation()
         loadOrderStockConsumptionReconciliation()
         loadStocktakeApplicationReconciliation()
+        loadGrnPurchaseBinReconciliation()
         if (mutableState.value.isLoading || mutableState.value.busyProductIds.isNotEmpty()) return
         val movementLoadId = ++movementRequestId
         mutableState.value = mutableState.value.copy(
@@ -251,6 +258,76 @@ class OwnInventoryController(
                     stocktakeApplicationLoading = false,
                     stocktakeApplicationError = failure.message ?: "Stocktake application reconciliation লোড করা যায়নি।"
                 )
+            }
+        }
+    }
+
+    fun loadGrnPurchaseBinReconciliation() {
+        if (mutableState.value.grnPurchaseBinLoading) return
+        val requestId = ++grnPurchaseBinRequestId
+        nextGrnPurchaseBinOffset = 0
+        mutableState.value = mutableState.value.copy(
+            grnPurchaseBinLoading = true,
+            grnPurchaseBinError = null,
+            grnPurchaseBinReconciliation = null
+        )
+        scope.launch {
+            try {
+                val result = repository.fetchGrnPurchaseBinReconciliation(200, 0)
+                if (requestId != grnPurchaseBinRequestId) return@launch
+                nextGrnPurchaseBinOffset = result.rows.size
+                mutableState.value = mutableState.value.copy(
+                    grnPurchaseBinReconciliation = result,
+                    grnPurchaseBinLoading = false,
+                    grnPurchaseBinError = null
+                )
+            } catch (cancelled: CancellationException) {
+                if (requestId == grnPurchaseBinRequestId) {
+                    mutableState.value = mutableState.value.copy(grnPurchaseBinLoading = false)
+                }
+                throw cancelled
+            } catch (failure: Exception) {
+                if (requestId == grnPurchaseBinRequestId) {
+                    mutableState.value = mutableState.value.copy(
+                        grnPurchaseBinLoading = false,
+                        grnPurchaseBinError = failure.message ?: "GRN purchase/bin reconciliation লোড করা যায়নি।"
+                    )
+                }
+            }
+        }
+    }
+
+    fun loadMoreGrnPurchaseBinReconciliation() {
+        val current = mutableState.value
+        val existing = current.grnPurchaseBinReconciliation ?: return
+        if (current.grnPurchaseBinLoading || !existing.hasMore) return
+        val requestId = grnPurchaseBinRequestId
+        val offset = nextGrnPurchaseBinOffset
+        mutableState.value = current.copy(grnPurchaseBinLoading = true, grnPurchaseBinError = null)
+        scope.launch {
+            try {
+                val page = repository.fetchGrnPurchaseBinReconciliation(200, offset)
+                if (requestId != grnPurchaseBinRequestId) return@launch
+                nextGrnPurchaseBinOffset = offset + page.rows.size
+                val latest = mutableState.value
+                val previous = latest.grnPurchaseBinReconciliation ?: page
+                mutableState.value = latest.copy(
+                    grnPurchaseBinLoading = false,
+                    grnPurchaseBinError = null,
+                    grnPurchaseBinReconciliation = page.copy(rows = previous.rows + page.rows)
+                )
+            } catch (cancelled: CancellationException) {
+                if (requestId == grnPurchaseBinRequestId) {
+                    mutableState.value = mutableState.value.copy(grnPurchaseBinLoading = false)
+                }
+                throw cancelled
+            } catch (failure: Exception) {
+                if (requestId == grnPurchaseBinRequestId) {
+                    mutableState.value = mutableState.value.copy(
+                        grnPurchaseBinLoading = false,
+                        grnPurchaseBinError = failure.message ?: "আরও GRN reconciliation লোড করা যায়নি।"
+                    )
+                }
             }
         }
     }
