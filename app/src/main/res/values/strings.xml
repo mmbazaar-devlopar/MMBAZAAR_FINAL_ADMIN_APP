@@ -3925,17 +3925,11 @@ Reason: %4$s</string>
     <string name="own_inventory_order_stock_freshness">%1$s • received in app at %2$s</string>
     <string name="own_inventory_order_stock_snapshot_retained">Retained in-memory snapshot</string>
     <string name="own_inventory_order_stock_snapshot_refreshed">Freshly refreshed snapshot</string>
-    <string name="own_inventory_order_stock_detail_context">Own inventory reconciliation snapshot • Loaded at %1$s • Reserved %2$d • Reservation events %3$d • Aggregate adjustment %4$d • Bin releases %5$d • Unmatched %6$d • Over-consumed %7$d • Adjustment delta %8$d • Bin delta %9$d</string>
+    <string name="own_inventory_order_stock_consumption_detail_context">Own inventory reconciliation snapshot • Loaded at %1$s • Consumed %2$d • Linked %3$d • Adjustment %4$d • Bin release %5$d • Reservation/link delta %6$d • Link/adjustment delta %7$d • Consumption/bin delta %8$d</string>
     <string name="own_inventory_order_stock_open_order">Open order stock evidence</string>
 
 
-    <string name="own_inventory_order_stock_title">Order reservation, consumption and inventory ledger reconciliation</string>
-    <string name="own_inventory_order_stock_summary">Order-product pairs %1$d • Exceptions %2$d • Reserved %3$d • Reservation events %4$d • Adjustments %5$d • Bin releases %6$d • Unmatched %7$d • Over-consumed %8$d</string>
-    <string name="own_inventory_order_stock_row">Order %1$s • Lines %2$d • Reserved %3$d • Events %4$d • Adjustments %5$d • Bin releases %6$d</string>
     <string name="own_inventory_order_stock_difference">Unmatched reservation %1$d • Over-consumed %2$d • Event difference %3$d • Adjustment difference %4$d • Bin difference %5$d</string>
-    <string name="own_inventory_order_stock_loading">Loading order stock reconciliation…</string>
-    <string name="own_inventory_order_stock_error">Order stock reconciliation unavailable: %1$s</string>
-    <string name="own_inventory_order_stock_refresh">Refresh order stock reconciliation</string>
     <string name="own_inventory_stocktake_application_title">Stocktake approval-to-bin application reconciliation</string>
     <string name="own_inventory_stocktake_application_summary">Applied %1$d • Approved pending apply %2$d • Stale %3$d • Superseded revisions %4$d • Missing bin events %5$d • Mismatched bin events %6$d</string>
     <string name="own_inventory_stocktake_application_row">Session %1$s • Revision %2$d • Snapshot %3$d • Approved count %4$s • Delta %5$d</string>
