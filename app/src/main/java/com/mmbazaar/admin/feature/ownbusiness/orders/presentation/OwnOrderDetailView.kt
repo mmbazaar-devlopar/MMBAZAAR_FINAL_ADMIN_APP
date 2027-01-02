@@ -41,7 +41,8 @@ class OwnOrderDetailView(
     private val canManageProducts: Boolean,
     private val canManageFinance: Boolean,
     private val courierDirectory: () -> List<OwnCourier> = { emptyList() },
-    private val focusProductId: String? = null
+    private val focusProductId: String? = null,
+    private val evidenceContext: String? = null
 ) : ScrollView(context) {
 
     interface Actions {
@@ -335,6 +336,7 @@ class OwnOrderDetailView(
         if (!focusProductId.isNullOrBlank()) {
             val focusedTitle = detail.items.firstOrNull { it.productId == focusProductId }?.productTitle ?: focusProductId
             content.addView(text(context.getString(R.string.own_order_detail_stock_focus_product, focusedTitle), 12f, MUTED), spaced())
+            evidenceContext?.takeIf(String::isNotBlank)?.let { content.addView(text(it, 12f, MUTED), spaced()) }
         }
         if (focusedStockProjection.isEmpty()) {
             content.addView(text(context.getString(R.string.own_order_detail_no_stock_projection), 12f, MUTED), spaced())
