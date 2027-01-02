@@ -17,7 +17,10 @@ data class OwnInventoryCostBaselineState(
     val items: List<OwnInventoryCostBaseline> = emptyList(),
     val error: String? = null,
     val notice: String? = null,
-    val createOutcomeUnknown: Boolean = false
+    val createOutcomeUnknown: Boolean = false,
+    val coverage: OwnInventoryCostBaselineCoverage? = null,
+    val coverageLoading: Boolean = false,
+    val coverageError: String? = null
 )
 
 class OwnInventoryCostBaselineController(
@@ -31,6 +34,7 @@ class OwnInventoryCostBaselineController(
     fun load() {
         if (mutable.value.loading) return
         mutable.value = mutable.value.copy(loading = true, error = null, notice = null)
+        loadCoverage(reset = true)
         scope.launch {
             try {
                 val rows = repository.fetch()
@@ -40,6 +44,32 @@ class OwnInventoryCostBaselineController(
                 throw cancelled
             } catch (failure: Exception) {
                 mutable.value = mutable.value.copy(loading = false, error = failure.message ?: "Cost baseline তালিকা লোড হয়নি।")
+            }
+        }
+    }
+
+    fun loadCoverage(reset: Boolean = false) {
+        val current = mutable.value
+        if (current.coverageLoading) return
+        val offset = if (reset) 0 else current.coverage?.rows?.size ?: 0
+        mutable.value = current.copy(coverageLoading = true, coverageError = null)
+        scope.launch {
+            try {
+                val page = repository.fetchCoverage(200, offset)
+                val latest = mutable.value
+                val previous = if (reset) emptyList() else latest.coverage?.rows.orEmpty()
+                mutable.value = latest.copy(
+                    coverageLoading = false,
+                    coverageError = null,
+                    coverage = page.copy(rows = previous + page.rows)
+                )
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(coverageLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    coverageLoading = false, coverageError = failure.message ?: "Inventory cost coverage লোড হয়নি।"
+                )
             }
         }
     }
