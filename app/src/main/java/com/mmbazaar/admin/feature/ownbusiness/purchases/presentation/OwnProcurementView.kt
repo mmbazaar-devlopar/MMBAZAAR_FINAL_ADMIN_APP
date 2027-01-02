@@ -64,6 +64,8 @@ class OwnProcurementView(
         fun openPayable(id: String)
         fun recordPayablePayment(input: OwnSupplierPayablePaymentInput)
         fun recordPayableCreditNote(input: OwnSupplierPayableCreditNoteInput)
+        fun refreshSupplierDiscrepancies()
+        fun loadMoreSupplierDiscrepancies()
         fun loadMorePayableEvents()
         fun loadMoreRequisitionTimeline()
         fun backToPurchases()
@@ -136,6 +138,7 @@ class OwnProcurementView(
             } else {
                 sectionPayables(metrics, state.supplierPayables)
             }
+            sectionSupplierDiscrepancies(metrics, state)
         } else if (!state.loading) {
             metrics.addView(label(context.getString(R.string.own_procurement_ui_overview_empty), 13f, MUTED))
         }
@@ -1785,6 +1788,99 @@ class OwnProcurementView(
         "reversal" -> context.getString(R.string.own_procurement_ui_payable_event_reversal)
         "adjustment" -> context.getString(R.string.own_procurement_ui_payable_event_adjustment)
         else -> eventType
+    }
+
+    private fun sectionSupplierDiscrepancies(parent: LinearLayout, state: OwnProcurementState) {
+        parent.addView(label(context.getString(R.string.own_procurement_ui_supplier_discrepancy_title), 14f, INK, true), spaced())
+        parent.addView(button(context.getString(R.string.own_procurement_ui_supplier_discrepancy_refresh)) {
+            actions.refreshSupplierDiscrepancies()
+        }, spaced())
+        parent.addView(label(context.getString(
+            R.string.own_procurement_ui_supplier_discrepancy_count,
+            state.supplierDiscrepancies.size, state.supplierDiscrepanciesTotalCount
+        ), 11f, MUTED), spaced())
+        if (state.supplierDiscrepanciesLoading && state.supplierDiscrepancies.isEmpty()) {
+            parent.addView(label(context.getString(R.string.own_procurement_ui_supplier_discrepancy_loading), 12f, MUTED))
+            return
+        }
+        if (state.supplierDiscrepanciesError != null) {
+            parent.addView(label(
+                context.getString(R.string.own_procurement_ui_supplier_discrepancy_error, state.supplierDiscrepanciesError),
+                12f, DANGER
+            ), spaced())
+            parent.addView(button(context.getString(R.string.own_procurement_ui_supplier_discrepancy_retry)) {
+                actions.refreshSupplierDiscrepancies()
+            }, spaced())
+        }
+        if (state.supplierDiscrepancies.isEmpty()) {
+            if (state.supplierDiscrepanciesError == null && !state.supplierDiscrepanciesLoading) {
+                parent.addView(label(context.getString(R.string.own_procurement_ui_supplier_discrepancy_empty), 12f, MUTED))
+            }
+            return
+        }
+        state.supplierDiscrepancies.forEach { row ->
+            val item = card()
+            val isGrn = row.kind == "grn_rejected"
+            item.addView(label(
+                "${if (isGrn) context.getString(R.string.own_procurement_ui_supplier_discrepancy_grn) else context.getString(R.string.own_procurement_ui_supplier_discrepancy_invoice)} • ${row.sourceReference}",
+                13f, INK, true
+            ))
+            item.addView(label(
+                "${row.vendorName} • PO ${row.purchaseOrderNumber} • ${row.productTitle}",
+                11f, MUTED
+            ))
+            if (isGrn) {
+                item.addView(label(context.getString(
+                    R.string.own_procurement_ui_supplier_discrepancy_grn_summary,
+                    row.receivedQuantity, row.acceptedQuantity, row.rejectedQuantity
+                ), 12f, DANGER))
+                if (row.inspectionStatus.isNotBlank()) item.addView(label(
+                    context.getString(R.string.own_procurement_ui_supplier_discrepancy_inspection_status, row.inspectionStatus),
+                    11f, MUTED
+                ))
+                if (row.inspectionNote.isNotBlank()) item.addView(label(
+                    context.getString(R.string.own_procurement_ui_supplier_discrepancy_inspection_note, row.inspectionNote),
+                    11f, MUTED
+                ))
+            } else {
+                item.addView(label(context.getString(
+                    R.string.own_procurement_ui_supplier_discrepancy_invoice_summary,
+                    row.invoiceQuantity ?: 0,
+                    row.orderedQuantity?.toString() ?: context.getString(R.string.own_procurement_ui_not_available),
+                    row.acceptedQuantity,
+                    row.invoiceUnitCost?.toPlainString() ?: context.getString(R.string.own_procurement_ui_not_available),
+                    row.purchaseOrderUnitCost?.toPlainString() ?: context.getString(R.string.own_procurement_ui_not_available)
+                ), 12f, DANGER))
+                if (row.invoiceStatus.isNotBlank()) item.addView(label(
+                    context.getString(R.string.own_procurement_ui_supplier_discrepancy_invoice_status, row.invoiceStatus),
+                    11f, MUTED
+                ))
+                row.receiptEvidence.forEach { receipt ->
+                    item.addView(label(context.getString(
+                        R.string.own_procurement_ui_supplier_discrepancy_receipt,
+                        receipt.goodsReceiptNumber, receipt.receivedQuantity, receipt.acceptedQuantity, receipt.rejectedQuantity
+                    ), 11f, MUTED))
+                }
+            }
+            if (row.goodsReceiptId != null) {
+                item.addView(button(context.getString(R.string.own_procurement_ui_supplier_discrepancy_open_grn)) {
+                    actions.openGoodsReceipt(row.goodsReceiptId)
+                }, spaced())
+            } else if (row.supplierInvoiceId != null) {
+                item.addView(button(context.getString(R.string.own_procurement_ui_supplier_discrepancy_open_invoice)) {
+                    actions.openInvoice(row.supplierInvoiceId)
+                }, spaced())
+            }
+            parent.addView(item, spaced())
+        }
+        if (state.supplierDiscrepanciesHasMore) {
+            parent.addView(button(context.getString(R.string.own_procurement_ui_supplier_discrepancy_load_more)) {
+                actions.loadMoreSupplierDiscrepancies()
+            }, spaced())
+        }
+        if (state.supplierDiscrepanciesLoading) {
+            parent.addView(label(context.getString(R.string.own_procurement_ui_supplier_discrepancy_loading), 11f, MUTED), spaced())
+        }
     }
 
     private fun sectionPayables(parent: LinearLayout, rows: List<OwnSupplierPayable>) {
