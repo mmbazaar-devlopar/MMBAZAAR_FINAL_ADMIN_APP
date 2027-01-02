@@ -32,6 +32,44 @@ create index if not exists own_supplier_claims_status_created_idx
 create index if not exists own_supplier_claims_vendor_created_idx
   on own_business.supplier_claims(vendor_id,submitted_at desc,id desc);
 
+create or replace function private.guard_own_supplier_claim_snapshot()
+returns trigger language plpgsql security definer
+set search_path=pg_catalog,public,private,own_business,pg_temp
+as $
+begin
+  if tg_op='DELETE' then
+    raise exception 'Supplier claims cannot be deleted' using errcode='55000';
+  end if;
+  if new.id is distinct from old.id
+     or new.claim_no is distinct from old.claim_no
+     or new.source_type is distinct from old.source_type
+     or new.source_id is distinct from old.source_id
+     or new.source_line_id is distinct from old.source_line_id
+     or new.claim_type is distinct from old.claim_type
+     or new.vendor_id is distinct from old.vendor_id
+     or new.vendor_name_snapshot is distinct from old.vendor_name_snapshot
+     or new.purchase_order_id is distinct from old.purchase_order_id
+     or new.product_id is distinct from old.product_id
+     or new.product_title_snapshot is distinct from old.product_title_snapshot
+     or new.source_reference is distinct from old.source_reference
+     or new.reason is distinct from old.reason
+     or new.evidence_snapshot is distinct from old.evidence_snapshot
+     or new.submitted_by is distinct from old.submitted_by
+     or new.submitted_at is distinct from old.submitted_at then
+    raise exception 'Supplier claim source and submission evidence are immutable'
+      using errcode='55000';
+  end if;
+  return new;
+end;
+$;
+revoke all on function private.guard_own_supplier_claim_snapshot()
+from public,anon,authenticated;
+drop trigger if exists own_supplier_claim_snapshot_guard
+  on own_business.supplier_claims;
+create trigger own_supplier_claim_snapshot_guard
+before update or delete on own_business.supplier_claims
+for each row execute function private.guard_own_supplier_claim_snapshot();
+
 create table if not exists own_business.supplier_claim_events (
   id uuid primary key default gen_random_uuid(),
   claim_id uuid not null references own_business.supplier_claims(id) on delete restrict,
@@ -301,7 +339,8 @@ begin
   if not private.can_manage_products() and not private.can_manage_finance() then
     raise exception 'Procurement or Finance access required' using errcode='42501';
   end if;
-  if coalesce(p_offset,0)<0 or p_offset>1000000 or p_limit not between 1 and 100 then
+  if coalesce(p_offset,0)<0 or coalesce(p_offset,0)>1000000
+     or p_limit is null or p_limit not between 1 and 100 then
     raise exception 'Invalid supplier claim page request' using errcode='22023';
   end if;
   with page as materialized (
