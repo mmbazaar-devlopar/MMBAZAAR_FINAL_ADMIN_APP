@@ -114,6 +114,10 @@ interface OwnProcurementRepository {
     suspend fun fetchRfqDetail(id: String): OwnPurchaseRfqDetail
     suspend fun fetchSupplierPayables(status: String = "all", offset: Int = 0, limit: Int = 50): List<OwnSupplierPayable>
     suspend fun fetchSupplierDiscrepancyPage(offset: Int = 0, limit: Int = 50): OwnSupplierDiscrepancyPage
+    suspend fun fetchSupplierClaims(offset: Int = 0, limit: Int = 50): OwnSupplierClaimPage
+    suspend fun fetchSupplierClaimDetail(id: String): OwnSupplierClaimDetail
+    suspend fun createSupplierClaim(sourceType: String, sourceLineId: String, reason: String): String
+    suspend fun transitionSupplierClaim(input: OwnSupplierClaimTransitionInput): String
     suspend fun fetchSupplierPayableDetail(id: String): OwnSupplierPayableDetail
     suspend fun fetchSupplierPayableEventPage(payableId: String, beforeCreatedAt: String? = null, beforeId: String? = null, limit: Int = 30): OwnSupplierPayableEventPage
     suspend fun recordSupplierPayablePayment(input: OwnSupplierPayablePaymentInput): String
@@ -597,6 +601,64 @@ data class OwnSupplierDiscrepancyReceiptEvidence(
     val acceptedQuantity: Int,
     val rejectedQuantity: Int,
     val inspectionStatus: String
+)
+
+data class OwnSupplierClaimPage(
+    val claims: List<OwnSupplierClaim>,
+    val totalCount: Int,
+    val hasMore: Boolean,
+    val nextOffset: Int
+)
+
+data class OwnSupplierClaim(
+    val id: String,
+    val claimNumber: String,
+    val sourceType: String,
+    val sourceId: String,
+    val sourceLineId: String,
+    val claimType: String,
+    val vendorName: String,
+    val purchaseOrderId: String,
+    val productId: String,
+    val productTitle: String,
+    val sourceReference: String,
+    val reason: String,
+    val evidenceSummary: String,
+    val status: String,
+    val supplierReference: String,
+    val supplierResponse: String,
+    val submittedBy: String,
+    val submittedAt: String,
+    val updatedAt: String,
+    val latestEventType: String,
+    val latestEventAt: String
+)
+
+data class OwnSupplierClaimEvent(
+    val id: String,
+    val eventType: String,
+    val previousStatus: String,
+    val nextStatus: String,
+    val reason: String,
+    val supplierReference: String,
+    val supplierResponse: String,
+    val actorId: String,
+    val createdAt: String
+)
+
+data class OwnSupplierClaimDetail(
+    val claim: OwnSupplierClaim,
+    val events: List<OwnSupplierClaimEvent>,
+    val eventsHasMore: Boolean
+)
+
+data class OwnSupplierClaimTransitionInput(
+    val claimId: String,
+    val targetStatus: String,
+    val supplierReference: String,
+    val supplierResponse: String,
+    val reason: String,
+    val expectedUpdatedAt: String
 )
 
 data class OwnSupplierInvoiceSnapshotReconciliation(
