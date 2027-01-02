@@ -11225,10 +11225,17 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Account mapping remains an explicit Finance user decision in the existing multi-line journal draft UI; no debit/credit account, fee/variance treatment, automatic posting or money movement was inferred.
 - **Changed files:**
   - supabase/migrations/20270102150000_own_settlement_journal_source_contract.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/data/SupabaseOwnAccountingRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingView.kt
+  - app/src/main/res/values/strings.xml
   - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
 - **Commit SHAs:**
   - Source validation, idempotent journal draft, source resolver and audit event: 5d92af4abae881f82b0745b2cee4a5d4e3d2d2f5
   - Dedicated RPC alias and source-linked event constraint alignment: 546b25c2c6262a69a5237627be4a3f0cde0a5a12
+  - Finance source-journal action: d04500c2902c678a14506c28ceb340dd53e752e8
+  - Android repository routing to source-journal RPC: 6a1939cc5df2634a24f21bca36f6e3be057faa51
+  - Source-linked journal audit event UI: 642a03d8d8b737b740b95270c3e93f8909e63c4c
+  - English audit event label: d8e5eda54c91fa95e9369bceace4812b746923b1
   - Progress/handoff: recorded by this documentation update.
 - **Remaining/deployment notes:** Migration is written but not applied. No source journal is auto-posted. Existing source events with a manually created journal but no fingerprint are treated as already linked and cannot be silently replayed as a new draft.
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
