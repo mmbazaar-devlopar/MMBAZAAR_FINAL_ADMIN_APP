@@ -114,6 +114,10 @@ begin
     raise exception 'Supplier debit note and payable must belong to the same supplier'
       using errcode='22023';
   end if;
+  if v_payable.status not in ('open','partially_paid') then
+    raise exception 'Only open or partially paid supplier payables can receive a debit-note reconciliation'
+      using errcode='55000';
+  end if;
   if v_note.currency_code<>'BDT' or v_note.amount>v_payable.outstanding_amount then
     raise exception 'Debit-note amount exceeds payable outstanding or uses an unsupported currency'
       using errcode='22023';
