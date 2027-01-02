@@ -1823,6 +1823,12 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun reload() = accountingController.load()
             override fun saveAccount(draft: OwnChartAccountDraft) = accountingController.saveAccount(draft)
             override fun archiveAccount(id: String, reason: String) = accountingController.archiveAccount(id, reason)
+            override fun createSettlementAccountMapping(draft: OwnSettlementAccountMappingDraft) =
+                accountingController.createSettlementAccountMapping(draft)
+            override fun reviewSettlementAccountMapping(id: String, approve: Boolean, reason: String) =
+                accountingController.reviewSettlementAccountMapping(id, approve, reason)
+            override fun retireSettlementAccountMapping(id: String, reason: String) =
+                accountingController.retireSettlementAccountMapping(id, reason)
             override fun createPeriod(code: String, name: String, from: String, to: String) =
                 accountingController.createPeriod(code, name, from, to)
             override fun lockPeriod(id: String, reason: String) = accountingController.lockPeriod(id, reason)
