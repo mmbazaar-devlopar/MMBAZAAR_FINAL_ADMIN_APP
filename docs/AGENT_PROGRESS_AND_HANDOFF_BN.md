@@ -12046,3 +12046,26 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Screen/action traceability:** Own Inventory → order/product reconciliation row → permission-gated open order action → Own Order Detail → stock projection, reservation lifecycle and immutable event history.
 - **Next single task:** Add product-scoped filtering to the existing order-detail stock evidence section for navigation originating from an inventory reconciliation row, without changing order detail business operations or mutation permissions; no build/test/check.
+
+## 350. Own Inventory / Own Orders — product-scoped order stock evidence
+
+- **Updated at:** 2027-01-02 13:59 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory & OMS / order-product reconciliation evidence drill-down.
+- **Implemented in this batch:**
+  - Inventory reconciliation now passes both order ID and selected product ID through the existing order-detail navigation boundary.
+  - Own Order Detail accepts an optional focus product ID and filters only its read-only stock projection, reservation records and reservation lifecycle events to that product.
+  - Existing order lifecycle, fulfilment, shipment, finance and stock mutation controls remain unchanged and retain their existing permission checks.
+  - Added bilingual focus context so the operator can identify the selected product evidence.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** Product focus is a presentation filter on existing order detail evidence; the underlying detail request remains order-scoped and retains the existing server authorization. Reconciliation exceptions still have no repair workflow.
+- **Blockers / approvals:** No new blocker. Finance-approved inventory valuation method remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Inventory → selected order/product row → Open order stock evidence → Own Order Detail → selected-product stock projection, reservations and reservation events.
+- **Next single task:** Add a read-only order-item-level comparison and event trace to the selected-product evidence section, using existing immutable order-item and reservation IDs; no build/test/check.
