@@ -1563,6 +1563,74 @@ class OwnProcurementView(
         dialog.show()
     }
 
+    private fun showSupplierDebitNoteCreateDialog(claim: OwnSupplierClaim) {
+        val amount = input(
+            context.getString(R.string.own_procurement_ui_supplier_debit_note_amount),
+            InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+        )
+        val reference = input(context.getString(R.string.own_procurement_ui_supplier_debit_note_document_reference))
+        val reason = input(context.getString(R.string.own_procurement_ui_supplier_debit_note_reason_input))
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_procurement_ui_supplier_debit_note_create_title))
+            .setMessage(context.getString(
+                R.string.own_procurement_ui_supplier_debit_note_create_notice,
+                claim.claimNumber
+            ))
+            .setView(form(listOf(amount, reference, reason)))
+            .setNegativeButton(context.getString(R.string.own_procurement_ui_close), null)
+            .setPositiveButton(context.getString(R.string.own_procurement_ui_supplier_debit_note_issue)) { _, _ ->
+                actions.createSupplierDebitNote(OwnSupplierDebitNoteCreateInput(
+                    claimId = claim.id,
+                    amount = amount.text.toString().trim().toBigDecimalOrNull() ?: BigDecimal.ZERO,
+                    documentReference = reference.text.toString().trim(),
+                    reason = reason.text.toString().trim(),
+                    expectedClaimUpdatedAt = claim.updatedAt
+                ))
+            }
+            .show()
+    }
+
+    private fun showSupplierDebitNoteTransitionOptions(
+        detail: OwnSupplierDebitNoteDetail,
+        targets: List<String>
+    ) {
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_procurement_ui_supplier_debit_note_choose_status))
+            .setItems(targets.map(::supplierDebitNoteStatusLabel).toTypedArray()) { _, index ->
+                showSupplierDebitNoteTransitionDialog(detail, targets[index])
+            }
+            .setNegativeButton(context.getString(R.string.own_procurement_ui_close), null)
+            .show()
+    }
+
+    private fun showSupplierDebitNoteTransitionDialog(
+        detail: OwnSupplierDebitNoteDetail,
+        targetStatus: String
+    ) {
+        val reference = input(context.getString(R.string.own_procurement_ui_supplier_debit_note_supplier_reference_input))
+        val response = input(context.getString(R.string.own_procurement_ui_supplier_debit_note_response_input))
+        val reason = input(context.getString(R.string.own_procurement_ui_supplier_debit_note_transition_reason))
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(
+                R.string.own_procurement_ui_supplier_debit_note_transition_title,
+                supplierDebitNoteStatusLabel(targetStatus)
+            ))
+            .setMessage(context.getString(R.string.own_procurement_ui_supplier_debit_note_transition_notice))
+            .setView(form(listOf(reference, response, reason)))
+            .setNegativeButton(context.getString(R.string.own_procurement_ui_close), null)
+            .setPositiveButton(context.getString(R.string.own_procurement_ui_supplier_debit_note_save_response)) { _, _ ->
+                actions.transitionSupplierDebitNote(OwnSupplierDebitNoteTransitionInput(
+                    debitNoteId = detail.note.id,
+                    targetStatus = targetStatus,
+                    supplierReference = reference.text.toString().trim(),
+                    supplierResponse = response.text.toString().trim(),
+                    reason = reason.text.toString().trim(),
+                    expectedUpdatedAt = detail.note.updatedAt
+                ))
+            }
+            .show()
+    }
+
     private fun showSupplierClaimCreateDialog(sourceType: String, sourceLineId: String, sourceReference: String) {
         val reason = input(context.getString(R.string.own_procurement_ui_supplier_claim_reason_input))
         AlertDialog.Builder(context)
