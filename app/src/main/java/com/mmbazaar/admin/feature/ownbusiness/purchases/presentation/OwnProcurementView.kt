@@ -66,6 +66,11 @@ class OwnProcurementView(
         fun recordPayableCreditNote(input: OwnSupplierPayableCreditNoteInput)
         fun refreshSupplierDiscrepancies()
         fun loadMoreSupplierDiscrepancies()
+        fun createSupplierClaim(sourceType: String, sourceLineId: String, reason: String)
+        fun openSupplierClaim(id: String)
+        fun transitionSupplierClaim(input: OwnSupplierClaimTransitionInput)
+        fun refreshSupplierClaims()
+        fun loadMoreSupplierClaims()
         fun loadMorePayableEvents()
         fun loadMoreRequisitionTimeline()
         fun backToPurchases()
@@ -139,6 +144,7 @@ class OwnProcurementView(
                 sectionPayables(metrics, state.supplierPayables)
             }
             sectionSupplierDiscrepancies(metrics, state)
+            sectionSupplierClaims(metrics, state)
         } else if (!state.loading) {
             metrics.addView(label(context.getString(R.string.own_procurement_ui_overview_empty), 13f, MUTED))
         }
@@ -1888,6 +1894,19 @@ class OwnProcurementView(
                     actions.openInvoice(row.supplierInvoiceId)
                 }, spaced())
             }
+            val sourceType = if (isGrn) "goods_receipt_item" else "supplier_invoice_item"
+            val existingClaim = state.supplierClaims.firstOrNull {
+                it.sourceType == sourceType && it.sourceLineId == row.lineId
+            }
+            if (existingClaim == null) {
+                item.addView(button(context.getString(R.string.own_procurement_ui_supplier_claim_create)) {
+                    showSupplierClaimCreateDialog(sourceType, row.lineId, row.sourceReference)
+                }, spaced())
+            } else {
+                item.addView(button(context.getString(R.string.own_procurement_ui_supplier_claim_open, existingClaim.claimNumber)) {
+                    actions.openSupplierClaim(existingClaim.id)
+                }, spaced())
+            }
             parent.addView(item, spaced())
         }
         if (state.supplierDiscrepanciesHasMore) {
@@ -1898,6 +1917,125 @@ class OwnProcurementView(
         if (state.supplierDiscrepanciesLoading) {
             parent.addView(label(context.getString(R.string.own_procurement_ui_supplier_discrepancy_loading), 11f, MUTED), spaced())
         }
+    }
+
+    private fun sectionSupplierClaims(parent: LinearLayout, state: OwnProcurementState) {
+        parent.addView(label(context.getString(R.string.own_procurement_ui_supplier_claim_title), 14f, INK, true), spaced())
+        parent.addView(button(context.getString(R.string.own_procurement_ui_supplier_claim_refresh)) {
+            actions.refreshSupplierClaims()
+        }, spaced())
+        parent.addView(label(context.getString(
+            R.string.own_procurement_ui_supplier_claim_count,
+            state.supplierClaims.size, state.supplierClaimsTotalCount
+        ), 11f, MUTED), spaced())
+        if (state.supplierClaimsLoading && state.supplierClaims.isEmpty()) {
+            parent.addView(label(context.getString(R.string.own_procurement_ui_supplier_claim_loading), 12f, MUTED))
+        } else if (state.supplierClaimsError != null) {
+            parent.addView(label(
+                context.getString(R.string.own_procurement_ui_supplier_claim_error, state.supplierClaimsError),
+                12f, DANGER
+            ), spaced())
+        } else if (state.supplierClaims.isEmpty()) {
+            parent.addView(label(context.getString(R.string.own_procurement_ui_supplier_claim_empty), 12f, MUTED))
+        }
+        state.supplierClaims.forEach { claim ->
+            val item = card()
+            item.addView(label("${claim.claimNumber} • ${claim.sourceReference}", 13f, INK, true))
+            item.addView(label(
+                "${claim.vendorName} • ${claim.productTitle} • ${supplierClaimStatusLabel(claim.status)}",
+                11f, MUTED
+            ))
+            item.addView(label(claim.evidenceSummary, 11f, MUTED))
+            item.addView(label(
+                context.getString(R.string.own_procurement_ui_supplier_claim_reason, claim.reason),
+                11f, MUTED
+            ))
+            if (claim.supplierResponse.isNotBlank()) item.addView(label(
+                context.getString(R.string.own_procurement_ui_supplier_claim_response, claim.supplierResponse),
+                11f, MUTED
+            ))
+            item.addView(button(context.getString(R.string.own_procurement_ui_supplier_claim_open_action)) {
+                actions.openSupplierClaim(claim.id)
+            }, spaced())
+            parent.addView(item, spaced())
+        }
+        if (state.supplierClaimsHasMore) {
+            parent.addView(button(context.getString(R.string.own_procurement_ui_supplier_claim_load_more)) {
+                actions.loadMoreSupplierClaims()
+            }, spaced())
+        }
+        if (state.supplierClaimDetailLoading) {
+            parent.addView(label(context.getString(R.string.own_procurement_ui_supplier_claim_detail_loading), 12f, MUTED), spaced())
+        }
+        state.supplierClaimDetailError?.let {
+            parent.addView(label(context.getString(R.string.own_procurement_ui_supplier_claim_error, it), 12f, DANGER), spaced())
+        }
+        state.supplierClaimDetail?.let { detail ->
+            val claim = detail.claim
+            val panel = card()
+            panel.addView(label(
+                context.getString(R.string.own_procurement_ui_supplier_claim_detail_title, claim.claimNumber),
+                14f, INK, true
+            ))
+            panel.addView(label(
+                "${claim.vendorName} • ${claim.sourceReference} • ${supplierClaimStatusLabel(claim.status)}",
+                12f, MUTED
+            ))
+            panel.addView(label(claim.evidenceSummary, 11f, MUTED))
+            panel.addView(label(
+                context.getString(R.string.own_procurement_ui_supplier_claim_reason, claim.reason),
+                11f, MUTED
+            ))
+            if (claim.supplierReference.isNotBlank()) panel.addView(label(
+                context.getString(R.string.own_procurement_ui_supplier_claim_supplier_reference, claim.supplierReference),
+                11f, MUTED
+            ))
+            if (claim.supplierResponse.isNotBlank()) panel.addView(label(
+                context.getString(R.string.own_procurement_ui_supplier_claim_response, claim.supplierResponse),
+                11f, MUTED
+            ))
+            panel.addView(label(context.getString(R.string.own_procurement_ui_supplier_claim_history), 13f, INK, true), spaced())
+            detail.events.forEach { event ->
+                panel.addView(label(
+                    "${event.eventType.replace('_', ' ')} • ${event.previousStatus} → ${event.nextStatus} • ${event.createdAt}",
+                    11f, MUTED
+                ))
+                panel.addView(label(
+                    context.getString(R.string.own_procurement_ui_supplier_claim_event_reason, event.reason),
+                    11f, MUTED
+                ))
+                if (event.supplierResponse.isNotBlank()) panel.addView(label(
+                    context.getString(R.string.own_procurement_ui_supplier_claim_response, event.supplierResponse),
+                    11f, MUTED
+                ))
+            }
+            if (detail.eventsHasMore) panel.addView(label(
+                context.getString(R.string.own_procurement_ui_supplier_claim_history_truncated), 11f, MUTED
+            ))
+            val targets = when (claim.status) {
+                "submitted" -> listOf("acknowledged", "disputed", "accepted", "rejected")
+                "acknowledged" -> listOf("disputed", "accepted", "rejected")
+                "disputed" -> listOf("accepted", "rejected")
+                "accepted", "rejected" -> listOf("closed")
+                else -> emptyList()
+            }
+            if (targets.isNotEmpty()) {
+                panel.addView(button(context.getString(R.string.own_procurement_ui_supplier_claim_record_response)) {
+                    showSupplierClaimTransitionOptions(detail, targets)
+                }, spaced())
+            }
+            parent.addView(panel, spaced())
+        }
+    }
+
+    private fun supplierClaimStatusLabel(status: String): String = when (status) {
+        "submitted" -> context.getString(R.string.own_procurement_ui_supplier_claim_status_submitted)
+        "acknowledged" -> context.getString(R.string.own_procurement_ui_supplier_claim_status_acknowledged)
+        "disputed" -> context.getString(R.string.own_procurement_ui_supplier_claim_status_disputed)
+        "accepted" -> context.getString(R.string.own_procurement_ui_supplier_claim_status_accepted)
+        "rejected" -> context.getString(R.string.own_procurement_ui_supplier_claim_status_rejected)
+        "closed" -> context.getString(R.string.own_procurement_ui_supplier_claim_status_closed)
+        else -> status.replace('_', ' ')
     }
 
     private fun sectionPayables(parent: LinearLayout, rows: List<OwnSupplierPayable>) {
