@@ -294,6 +294,15 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
             if (source.sourceRequestId.isNotBlank()) {
                 card.addView(label(context.getString(R.string.own_accounting_journal_source_request_id, source.sourceRequestId), 10f, MUTED))
             }
+            if (source.sourceProvider.isNotBlank()) {
+                card.addView(label(context.getString(R.string.own_accounting_journal_source_provider, source.sourceProvider), 11f, MUTED))
+            }
+            if (source.sourceTrackingReference.isNotBlank()) {
+                card.addView(label(context.getString(R.string.own_accounting_journal_source_tracking_reference, source.sourceTrackingReference), 11f, MUTED))
+            }
+            if (source.sourceActorId.isNotBlank()) {
+                card.addView(label(context.getString(R.string.own_accounting_journal_source_actor, source.sourceActorId), 10f, MUTED))
+            }
             if (source.sourceDate.isNotBlank()) {
                 card.addView(label(context.getString(R.string.own_accounting_journal_source_date, source.sourceDate), 11f, MUTED))
             }
