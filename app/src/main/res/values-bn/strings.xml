@@ -3889,4 +3889,12 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_inventory_return_recovery_error">রিটার্ন স্টক পুনরুদ্ধার সমন্বয় পাওয়া যায়নি: %1$s</string>
     <string name="own_inventory_return_recovery_refresh">রিটার্ন স্টক পুনরুদ্ধার সমন্বয় হালনাগাদ</string>
 
+    <string name="own_inventory_bin_transfer_title">বিন ট্রান্সফার লেজার সমন্বয়</string>
+    <string name="own_inventory_bin_transfer_summary">পণ্য %1$d • ট্রান্সফার %2$d • সরানো ইউনিট %3$d • ত্রুটিপূর্ণ ইভেন্ট %4$d • বিন ব্যালেন্স অমিল %5$d • পার্থক্য ইউনিট %6$d</string>
+    <string name="own_inventory_bin_transfer_row">ট্রান্সফার %1$d • ইউনিট %2$d • ত্রুটিপূর্ণ ইভেন্ট %3$d</string>
+    <string name="own_inventory_bin_transfer_balance">অ্যাসাইনমেন্ট লেজার %1$d • বিন ব্যালেন্স যোগফল %2$d • পার্থক্য %3$d</string>
+    <string name="own_inventory_bin_transfer_loading">বিন ট্রান্সফার সমন্বয় লোড হচ্ছে…</string>
+    <string name="own_inventory_bin_transfer_error">বিন ট্রান্সফার সমন্বয় পাওয়া যায়নি: %1$s</string>
+    <string name="own_inventory_bin_transfer_refresh">বিন ট্রান্সফার সমন্বয় হালনাগাদ</string>
+
 </resources>
