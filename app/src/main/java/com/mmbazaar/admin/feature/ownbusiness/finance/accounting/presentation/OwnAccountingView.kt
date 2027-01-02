@@ -44,6 +44,8 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
         setBackgroundColor(AdminDesignTokens.light.canvas)
     }
     private val status = TextView(context)
+    private val sourceBox = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private var pendingJournalSource: OwnJournalSourceContext? = null
     private val accountsBox = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val periodsBox = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val journalsBox = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -58,6 +60,7 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
         body.addView(label(context.getString(R.string.own_accounting_ui_title), 25f, INK, true))
         body.addView(label(context.getString(R.string.own_accounting_ui_subtitle), 13f, MUTED))
         body.addView(status, spaced())
+        body.addView(sourceBox, spaced())
         body.addView(button(context.getString(R.string.own_accounting_ui_refresh)) { actions.reload() }, spaced())
         body.addView(label(context.getString(R.string.own_accounting_ui_accounts), 19f, INK, true), spaced())
         body.addView(button(context.getString(R.string.own_accounting_ui_add_account)) { showAccountDialog() }, spaced())
@@ -80,6 +83,17 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
     fun render(state: OwnAccountingState) {
         accounts = state.accounts
         periods = state.periods
+        pendingJournalSource = state.journalSourceContext
+        sourceBox.removeAllViews()
+        state.journalSourceContext?.let { source ->
+            val sourceCard = card()
+            sourceCard.addView(label(context.getString(R.string.own_accounting_ui_source_journal_pending), 14f, INK, true))
+            sourceCard.addView(label(source.label, 12f, MUTED))
+            sourceCard.addView(label(context.getString(R.string.own_accounting_ui_source_journal_reference, source.sourceType, source.sourceId), 10f, MUTED))
+            source.sourceAmount?.let { sourceCard.addView(label(context.getString(R.string.own_accounting_ui_source_journal_amount, it.toPlainString()), 11f, MUTED)) }
+            sourceCard.addView(button(context.getString(R.string.own_accounting_ui_create_source_journal)) { showJournalDialog(source) }, spaced())
+            sourceBox.addView(sourceCard)
+        }
         status.text = when {
             state.loading -> context.getString(R.string.own_accounting_ui_loading)
             state.saving -> context.getString(R.string.own_accounting_ui_saving)
@@ -390,42 +404,128 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
             }.show()
     }
 
-    private fun showJournalDialog() {
-        if (accounts.none { it.status == "active" } || periods.none { it.status == "open" }) {
+    private data class JournalLineEditor(
+        val account: Spinner,
+        val debit: EditText,
+        val credit: EditText,
+        val description: EditText
+    )
+
+    private fun showJournalDialog(source: OwnJournalSourceContext? = pendingJournalSource) {
+        val activeAccounts = accounts.filter { it.status == "active" }
+        val openPeriods = periods.filter { it.status == "open" }
+        if (activeAccounts.isEmpty() || openPeriods.isEmpty()) {
             status.text = context.getString(R.string.own_accounting_ui_journal_prerequisites)
             return
         }
-        val openPeriods = periods.filter { it.status == "open" }
-        val period = spinner(openPeriods.map { context.getString(R.string.own_accounting_ui_period_date_option, it.code, it.startsOn, it.endsOn) })
-        val date = input(context.getString(R.string.own_accounting_ui_journal_date))
-        val description = input(context.getString(R.string.own_accounting_ui_journal_description))
-        val activeAccounts = accounts.filter { it.status == "active" }
-        val debitAccount = spinner(activeAccounts.map { "${it.code} • ${it.name}" })
-        val creditAccount = spinner(activeAccounts.map { "${it.code} • ${it.name}" })
-        val amount = input(context.getString(R.string.own_accounting_ui_balanced_amount), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
-        val lineNote = input(context.getString(R.string.own_accounting_ui_line_description))
-        val form = form(listOf(
-            label(context.getString(R.string.own_accounting_ui_period_label), 12f, MUTED), period, date, description,
-            label(context.getString(R.string.own_accounting_ui_debit_account), 12f, MUTED), debitAccount,
-            label(context.getString(R.string.own_accounting_ui_credit_account), 12f, MUTED), creditAccount, amount, lineNote
-        ))
-        AlertDialog.Builder(context).setTitle(context.getString(R.string.own_accounting_ui_create_journal_title))
+        val period = spinner(openPeriods.map {
+            context.getString(R.string.own_accounting_ui_period_date_option, it.code, it.startsOn, it.endsOn)
+        })
+        val date = input(context.getString(R.string.own_accounting_ui_journal_date)).apply {
+            if (source?.sourceDate?.isNotBlank() == true) setText(source.sourceDate.take(10))
+        }
+        val description = input(context.getString(R.string.own_accounting_ui_journal_description)).apply {
+            if (source != null) setText(context.getString(R.string.own_accounting_ui_source_journal_description, source.label))
+        }
+        val linePanel = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        val editors = mutableListOf<JournalLineEditor>()
+        fun addLine() {
+            val account = spinner(activeAccounts.map { "${it.code} • ${it.name}" })
+            val debit = input(context.getString(R.string.own_accounting_ui_line_debit), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
+            val credit = input(context.getString(R.string.own_accounting_ui_line_credit), InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
+            val note = input(context.getString(R.string.own_accounting_ui_line_description))
+            val row = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(10), dp(8), dp(10), dp(8))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.WHITE)
+                    cornerRadius = dp(10).toFloat()
+                    setStroke(dp(1), AdminDesignTokens.light.border)
+                }
+            }
+            row.addView(label(context.getString(R.string.own_accounting_ui_journal_line_account), 11f, MUTED), spaced())
+            row.addView(account, spaced())
+            row.addView(debit, spaced())
+            row.addView(credit, spaced())
+            row.addView(note, spaced())
+            linePanel.addView(row, spaced())
+            editors.add(JournalLineEditor(account, debit, credit, note))
+        }
+        addLine()
+        addLine()
+        val addLineButton = button(context.getString(R.string.own_accounting_ui_add_journal_line)) {
+            if (editors.size < 100) addLine()
+        }
+        val fields = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(label(context.getString(R.string.own_accounting_ui_period_label), 12f, MUTED), spaced())
+            addView(period, spaced())
+            addView(date, spaced())
+            addView(description, spaced())
+            if (source != null) {
+                addView(label(
+                    context.getString(R.string.own_accounting_ui_source_journal_context, source.sourceType, source.sourceId),
+                    10f, MUTED
+                ), spaced())
+                source.sourceAmount?.let {
+                    addView(label(context.getString(R.string.own_accounting_ui_source_journal_amount, it.toPlainString()), 11f, MUTED), spaced())
+                }
+                addView(label(context.getString(R.string.own_accounting_ui_source_journal_manual_mapping), 11f, WARNING), spaced())
+            }
+            addView(linePanel, spaced())
+            addView(addLineButton, spaced())
+        }
+        val scroll = ScrollView(context).apply { addView(fields) }
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_accounting_ui_create_journal_title))
             .setMessage(context.getString(R.string.own_accounting_ui_balanced_journal_message))
-            .setView(form).setNegativeButton("Cancel", null)
-            .setPositiveButton(context.getString(R.string.own_accounting_ui_create_draft)) { _, _ ->
-                val value = amount.text.toString().toBigDecimalOrNull() ?: BigDecimal.ZERO
-                val periodValue = openPeriods[period.selectedItemPosition]
-                val debit = activeAccounts[debitAccount.selectedItemPosition]
-                val credit = activeAccounts[creditAccount.selectedItemPosition]
-                actions.createJournal(OwnJournalDraft(
-                    periodId = periodValue.id, journalDate = date.text.toString(),
-                    description = description.text.toString(),
-                    lines = listOf(
-                        OwnJournalLineDraft(debit.id, value, BigDecimal.ZERO, lineNote.text.toString()),
-                        OwnJournalLineDraft(credit.id, BigDecimal.ZERO, value, lineNote.text.toString())
-                    )
-                ))
-            }.show()
+            .setView(scroll)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_accounting_ui_create_draft), null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val periodValue = openPeriods.getOrNull(period.selectedItemPosition)
+                val lines = mutableListOf<OwnJournalLineDraft>()
+                var invalid = false
+                editors.forEach { editor ->
+                    val debitRaw = editor.debit.text.toString().trim()
+                    val creditRaw = editor.credit.text.toString().trim()
+                    val debitValue = if (debitRaw.isBlank()) BigDecimal.ZERO else debitRaw.toBigDecimalOrNull()
+                    val creditValue = if (creditRaw.isBlank()) BigDecimal.ZERO else creditRaw.toBigDecimalOrNull()
+                    if (debitValue == null || creditValue == null) {
+                        if (debitValue == null) editor.debit.error = context.getString(R.string.own_accounting_ui_invalid_amount)
+                        if (creditValue == null) editor.credit.error = context.getString(R.string.own_accounting_ui_invalid_amount)
+                        invalid = true
+                    } else if (debitValue > BigDecimal.ZERO || creditValue > BigDecimal.ZERO) {
+                        val account = activeAccounts.getOrNull(editor.account.selectedItemPosition)
+                        if (account == null) invalid = true
+                        else lines.add(OwnJournalLineDraft(
+                            accountId = account.id,
+                            debit = debitValue,
+                            credit = creditValue,
+                            description = editor.description.text.toString()
+                        ))
+                    }
+                }
+                if (periodValue == null || date.text.toString().isBlank() || description.text.toString().isBlank() ||
+                    lines.size < 2 || invalid
+                ) {
+                    status.text = context.getString(R.string.own_accounting_ui_journal_lines_validation)
+                } else {
+                    actions.createJournal(OwnJournalDraft(
+                        periodId = periodValue.id,
+                        journalDate = date.text.toString(),
+                        description = description.text.toString(),
+                        lines = lines,
+                        sourceType = source?.sourceType.orEmpty(),
+                        sourceId = source?.sourceId.orEmpty()
+                    ))
+                    dialog.dismiss()
+                }
+            }
+        }
+        dialog.show()
     }
 
     private fun showReversalDialog(journal: OwnJournalSummary) {
