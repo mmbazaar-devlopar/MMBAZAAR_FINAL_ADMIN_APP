@@ -1213,6 +1213,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             actions = object : OwnOrderDetailView.Actions {
                 override fun back() = showOrders()
                 override fun retryActiveBins() = ordersController.loadActiveBins()
+                override fun refreshInventoryReconciliation() = showInventory()
                 override fun reload(orderId: String) = ordersController.loadOrderDetail(orderId)
                 override fun recordOrderAttributionTouch(
                     orderId: String,
