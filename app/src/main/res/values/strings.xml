@@ -3674,4 +3674,39 @@ Reason: %4$s</string>
     <string name="own_marketing_retention_reason_frequency_cap">The customer-message frequency cap has been reached.</string>
     <string name="own_marketing_retention_reason_order_not_qualified">The latest Own order does not meet delivery/collection reconciliation requirements.</string>
 
+
+    <string name="own_marketing_followup_section_title">Stale Own order follow-up eligibility (read-only)</string>
+    <string name="own_marketing_followup_section_note">Order-only preview. Uses the latest canonical Own order while it remains pending or confirmed, a configured inactivity threshold, current channel consent and the shared customer-message frequency cap. No cart is inferred; no message is queued or sent.</string>
+    <string name="own_marketing_followup_refresh">Refresh order follow-up policies</string>
+    <string name="own_marketing_followup_create">Create order follow-up policy</string>
+    <string name="own_marketing_followup_customer_key_hint">Existing Own customer key (user, phone or order identity)</string>
+    <string name="own_marketing_followup_preview">Preview order follow-up eligibility</string>
+    <string name="own_marketing_followup_approved_policy_required">Open an approved stale-order follow-up policy first.</string>
+    <string name="own_marketing_followup_customer_key_required">Enter an Own customer key.</string>
+    <string name="own_marketing_followup_calculating">Calculating order follow-up eligibility…</string>
+    <string name="own_marketing_followup_policy_card_summary">%1$s • v%2$d • %3$d inactive days • %4$d/%5$d days</string>
+    <string name="own_marketing_followup_open_policy">Open order follow-up policy</string>
+    <string name="own_marketing_followup_policy_version">%1$s • version %2$d</string>
+    <string name="own_marketing_followup_policy_details">Minimum days without progress: %1$d • Message cap: %2$d per %3$d days • Channels: %4$s</string>
+    <string name="own_marketing_followup_editor_name">Policy name</string>
+    <string name="own_marketing_followup_editor_minimum_days">Minimum days without order progress (required)</string>
+    <string name="own_marketing_followup_editor_new_title">New stale-order follow-up policy</string>
+    <string name="own_marketing_followup_editor_edit_title">Edit stale-order follow-up policy draft</string>
+    <string name="own_marketing_followup_editor_note">This policy configures read-only eligibility for canonical Own orders in pending or confirmed state. It does not identify carts, schedule reminders, enqueue or send messages. No interval, frequency cap or channel is preselected.</string>
+    <string name="own_marketing_followup_editor_validation">Enter valid bounded values, at least one explicitly selected channel and a reason.</string>
+    <string name="own_marketing_followup_preview_eligible">Order follow-up eligible (preview only)</string>
+    <string name="own_marketing_followup_preview_blocked">Order follow-up blocked</string>
+    <string name="own_marketing_followup_preview_latest_order">Latest Own order: %1$s</string>
+    <string name="own_marketing_followup_preview_last_activity">Last order progress: %1$s</string>
+    <string name="own_marketing_followup_preview_days_since_activity">Days without progress: %1$s</string>
+    <string name="own_marketing_followup_frequency_note">Frequency count includes all customer-visible support notifications in the selected channel, not only order follow-ups.</string>
+    <string name="own_marketing_followup_reason_eligible">The latest Own order is still pending or confirmed, has passed the approved inactivity threshold, has current channel consent and remains below the message cap.</string>
+    <string name="own_marketing_followup_reason_channel_not_allowed">Selected channel is not allowed by the approved follow-up policy.</string>
+    <string name="own_marketing_followup_reason_no_order">No canonical Own order was found for this customer.</string>
+    <string name="own_marketing_followup_reason_lifecycle_missing">The latest Own order has no canonical lifecycle record.</string>
+    <string name="own_marketing_followup_reason_not_own">The latest order contains mixed or incomplete Own product ownership evidence.</string>
+    <string name="own_marketing_followup_reason_not_open">The latest order is no longer in a pending or confirmed state.</string>
+    <string name="own_marketing_followup_reason_invalid_activity">The latest order progress timestamp is invalid.</string>
+    <string name="own_marketing_followup_reason_minimum_days">The approved inactivity threshold has not elapsed.</string>
+
 </resources>
