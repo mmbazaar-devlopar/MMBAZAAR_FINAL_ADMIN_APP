@@ -40,7 +40,8 @@ class OwnOrderDetailView(
     private val actions: Actions,
     private val canManageProducts: Boolean,
     private val canManageFinance: Boolean,
-    private val courierDirectory: () -> List<OwnCourier> = { emptyList() }
+    private val courierDirectory: () -> List<OwnCourier> = { emptyList() },
+    private val focusProductId: String? = null
 ) : ScrollView(context) {
 
     interface Actions {
@@ -317,10 +318,24 @@ class OwnOrderDetailView(
         }
 
         section(context.getString(R.string.own_order_detail_section_stock_reservation))
-        if (detail.stock.stock.isEmpty()) {
+        val focusedReservations = detail.stock.reservations.filter {
+            focusProductId.isNullOrBlank() || it.productId == focusProductId
+        }
+        val focusedReservationIds = focusedReservations.map { it.reservationId }.toSet()
+        val focusedStockProjection = detail.stock.stock.filter {
+            focusProductId.isNullOrBlank() || it.productId == focusProductId
+        }
+        val focusedStockEvents = detail.stock.events.filter {
+            focusProductId.isNullOrBlank() || it.reservationId in focusedReservationIds
+        }
+        if (!focusProductId.isNullOrBlank()) {
+            val focusedTitle = detail.items.firstOrNull { it.productId == focusProductId }?.productTitle ?: focusProductId
+            content.addView(text(context.getString(R.string.own_order_detail_stock_focus_product, focusedTitle), 12f, MUTED), spaced())
+        }
+        if (focusedStockProjection.isEmpty()) {
             content.addView(text(context.getString(R.string.own_order_detail_no_stock_projection), 12f, MUTED), spaced())
         } else {
-            detail.stock.stock.forEach { stock ->
+            focusedStockProjection.forEach { stock ->
                 cardSection {
                     line(stock.productTitle, context.getString(R.string.own_order_detail_stock_on_hand, stock.onHand))
                     line(context.getString(R.string.own_order_detail_reserved), stock.reserved.toString())
@@ -328,7 +343,7 @@ class OwnOrderDetailView(
                 }
             }
         }
-        detail.stock.reservations.forEach { reservation ->
+        focusedReservations.forEach { reservation ->
             cardSection {
                 line(reservation.productTitle, context.getString(R.string.own_order_detail_quantity_multiplication, reservation.quantity))
                 line(context.getString(R.string.own_order_detail_reservation_status), localizedReservationStatus(reservation.status))
@@ -336,7 +351,7 @@ class OwnOrderDetailView(
                 line(context.getString(R.string.own_order_detail_created), reservation.createdAt)
             }
         }
-        detail.stock.events.forEach { event ->
+        focusedStockEvents.forEach { event ->
             content.addView(text(
                 context.getString(R.string.own_order_detail_event_quantity, localizedOrderEvent(event.eventType), event.quantity, event.createdAt) +
                     event.reason.takeIf(String::isNotBlank)?.let { context.getString(R.string.own_order_detail_event_reason_suffix, it) }.orEmpty(),
