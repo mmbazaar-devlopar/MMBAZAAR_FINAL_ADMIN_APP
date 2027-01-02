@@ -11709,3 +11709,29 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Inventory → Physical Stocktake → session detail → cancel unfinished session with reason; cancellation event appears in immutable timeline; applied inventory lines cannot be cancelled.
 - **Next single task:** Add explicit count-session completion/closure rules for all-variance-confirmed or approved lines and make session status accurately reflect count/review/approved/applied lifecycle, without silently applying adjustments. No build/test/check.
 
+
+## 340. Own Inventory — derived stocktake session lifecycle
+
+- **Updated at:** 2027-01-02 16:34 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory / stocktake session lifecycle.
+- **Implemented in this batch:**
+  - Added a database-owned session lifecycle projection derived from count-line states: counting → review → approved → applied.
+  - Session status moves to review only when every line has completed count/recount/investigation and is awaiting approval; it moves to approved only when every line is approved; it moves to applied only when every line has been explicitly applied.
+  - No lifecycle transition automatically applies a stock adjustment.
+  - Added a session status transition audit event with previous and next status.
+  - Added localized status labels to session history/detail and a timeline label for session status transitions.
+  - Cancelled sessions remain terminal and are not overwritten by derived lifecycle transitions.
+- **Changed files:**
+  - supabase/migrations/20270102290000_own_stocktake_session_status_lifecycle.sql
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnStocktakeView.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** e5d36fa23e1edb65fe218138271e6736d2581dd4; ef8cde8d2ce160f174d1a96706e3f2b7a3468a92; f6471b8a416be31a036bd8be869ff44837938e66.
+- **Remaining work:** Session history is first-page only, timeline is bounded to 200 events, and actor references are abbreviated rather than resolved to authorized staff display names. Migrations remain unapplied.
+- **Blockers / approvals:** Finance-approved inventory valuation method remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Inventory → Physical Stocktake → count-line lifecycle → derived session status and timeline → explicit approval/application; no implicit inventory mutation.
+- **Next single task:** Implement paginated stocktake session history and bounded event timeline continuation with clear truncation/next-page state; do not run build/test/check. No Supplier/Reseller app work.
+
