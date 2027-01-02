@@ -866,6 +866,66 @@ class OwnProcurementController(
         }
     }
 
+    fun reconcileSupplierDebitNote(
+        debitNoteId: String,
+        payableId: String,
+        supplierCreditNoteReference: String,
+        reason: String
+    ) {
+        if (mutableState.value.loading || mutableState.value.saving) return
+        val note = mutableState.value.supplierDebitNoteDetail?.note
+        if (note == null || note.id != debitNoteId || note.status != "accepted" ||
+            note.payableReconciliation != null) {
+            mutableState.value = mutableState.value.copy(
+                supplierDebitNoteDetailError = "Supplier debit note অবশ্যই accepted এবং আগে unreconciled হতে হবে।"
+            )
+            return
+        }
+        val listedPayable = mutableState.value.supplierPayables.firstOrNull { it.id == payableId }
+        if (listedPayable == null || listedPayable.vendorId != note.vendorId ||
+            note.amount > listedPayable.outstandingAmount) {
+            mutableState.value = mutableState.value.copy(
+                supplierDebitNoteDetailError = "একই supplier-এর পর্যাপ্ত outstanding থাকা payable নির্বাচন করুন।"
+            )
+            return
+        }
+        mutableState.value = mutableState.value.copy(saving = true, supplierDebitNoteDetailError = null)
+        scope.launch {
+            try {
+                val payableDetail = repository.fetchSupplierPayableDetail(payableId)
+                if (payableDetail.payable.vendorId != note.vendorId ||
+                    note.amount > payableDetail.payable.outstandingAmount) {
+                    throw IllegalArgumentException("Supplier বা payable outstanding পরিবর্তিত হয়েছে; reconciliation করা যাবে না।")
+                }
+                repository.reconcileSupplierDebitNote(OwnSupplierDebitNoteReconcileInput(
+                    debitNoteId = note.id,
+                    payableId = payableId,
+                    supplierCreditNoteReference = supplierCreditNoteReference.trim(),
+                    expectedPayableCreditNoteAmount = payableDetail.payable.creditNoteAmount,
+                    expectedPayableUpdatedAt = payableDetail.updatedAt,
+                    expectedDebitNoteUpdatedAt = note.updatedAt,
+                    reason = reason.trim()
+                ))
+                mutableState.value = mutableState.value.copy(
+                    saving = false,
+                    success = "Supplier credit note payable-এর সঙ্গে reconcile হয়েছে; outstanding কমেছে।"
+                )
+                loadSupplierPayables()
+                loadSupplierDebitNotes(reset = true)
+                openSupplierDebitNote(note.id)
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(saving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    saving = false,
+                    supplierDebitNoteDetailError = failure.message ?: "Debit note payable reconciliation ব্যর্থ হয়েছে।"
+                )
+                openSupplierDebitNote(note.id)
+            }
+        }
+    }
+
     fun refreshSupplierReturnCases() = loadSupplierReturnCases(reset = true)
 
     fun loadMoreSupplierReturnCases() {
