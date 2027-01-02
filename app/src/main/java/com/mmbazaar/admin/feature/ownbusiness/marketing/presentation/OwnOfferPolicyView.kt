@@ -66,8 +66,15 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
     private val retentionList = LinearLayout(context).apply { orientation = VERTICAL }
     private val retentionDetail = LinearLayout(context).apply { orientation = VERTICAL }
     private val retentionCustomerKey = EditText(context).apply { hint = "Own customer key (user:…, phone:…, order:…)"; singleLine = true }
+    private val retentionChannelCodes = listOf("email", "sms", "whatsapp", "push")
     private val retentionChannel = Spinner(context).apply {
-        adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, listOf("email", "sms", "whatsapp", "push"))
+        adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, listOf(
+            context.getString(R.string.own_marketing_retention_select_channel),
+            context.getString(R.string.own_marketing_retention_channel_email),
+            context.getString(R.string.own_marketing_retention_channel_sms),
+            context.getString(R.string.own_marketing_retention_channel_whatsapp),
+            context.getString(R.string.own_marketing_retention_channel_push)
+        ))
     }
     private val retentionPreviewResult = TextView(context).apply { setTextColor(Color.rgb(45, 50, 55)); textSize = 12f }
     private var selectedRetentionPolicy: OwnRepeatPurchaseReminderPolicy? = null
@@ -129,21 +136,25 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
             } else actions.previewReferralLoyalty(policy.id, qualificationCustomerKey.text.toString())
         }, params())
         addView(qualificationResult, params())
-        addView(label("Repeat-purchase reminder eligibility (read-only)", 16f, true), params())
-        addView(label("Requires an approved reminder policy, a delivered and fully reconciled latest Own order, current channel consent and the configured customer-message frequency cap. No message is queued or sent.", 11f), params())
-        addView(button("Refresh reminder policies") { actions.reloadRepeatPurchasePolicies() }, params())
-        addView(button("Create reminder policy") { showRepeatPolicyEditor(null) }, params())
+        addView(label(context.getString(R.string.own_marketing_retention_section_title), 16f, true), params())
+        addView(label(context.getString(R.string.own_marketing_retention_section_note), 11f), params())
+        addView(button(context.getString(R.string.own_marketing_retention_refresh)) { actions.reloadRepeatPurchasePolicies() }, params())
+        addView(button(context.getString(R.string.own_marketing_retention_create)) { showRepeatPolicyEditor(null) }, params())
         addView(retentionList, params())
         addView(retentionDetail, params())
-        addView(retentionCustomerKey, params())
+        addView(retentionCustomerKey.apply { hint = context.getString(R.string.own_marketing_retention_customer_key_hint) }, params())
         addView(retentionChannel, params())
-        addView(button("Preview reminder eligibility") {
+        addView(button(context.getString(R.string.own_marketing_retention_preview)) {
             val policy = selectedRetentionPolicy
+            val customerKey = retentionCustomerKey.text.toString().trim()
+            val channel = retentionChannelCodes.getOrNull(retentionChannel.selectedItemPosition - 1)
             if (policy == null || policy.status != "approved") {
-                android.widget.Toast.makeText(context, "Open an approved repeat-purchase reminder policy first.", android.widget.Toast.LENGTH_LONG).show()
-            } else if (retentionCustomerKey.text.toString().trim().isBlank()) {
-                android.widget.Toast.makeText(context, "Enter an Own customer key.", android.widget.Toast.LENGTH_LONG).show()
-            } else actions.previewRepeatPurchaseReminder(policy.id, retentionCustomerKey.text.toString(), retentionChannel.selectedItem.toString())
+                android.widget.Toast.makeText(context, context.getString(R.string.own_marketing_retention_approved_policy_required), android.widget.Toast.LENGTH_LONG).show()
+            } else if (customerKey.isBlank()) {
+                android.widget.Toast.makeText(context, context.getString(R.string.own_marketing_retention_customer_key_required), android.widget.Toast.LENGTH_LONG).show()
+            } else if (channel == null) {
+                android.widget.Toast.makeText(context, context.getString(R.string.own_marketing_retention_select_channel), android.widget.Toast.LENGTH_LONG).show()
+            } else actions.previewRepeatPurchaseReminder(policy.id, customerKey, channel)
         }, params())
         addView(retentionPreviewResult, params())
         kindFilter.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
