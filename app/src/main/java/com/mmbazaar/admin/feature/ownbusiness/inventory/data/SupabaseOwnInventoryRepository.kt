@@ -98,6 +98,40 @@ class SupabaseOwnInventoryRepository(
         }
     }
 
+    override suspend fun fetchReturnRecoveryReconciliation(limit: Int, offset: Int): OwnReturnRecoveryReconciliation {
+        require(limit in 1..500 && offset >= 0)
+        val payload = stocktakeRpc("/rest/v1/rpc/admin_get_own_return_stock_recovery_reconciliation",
+            JSONObject().put("p_limit", limit).put("p_offset", offset))
+        val rows = payload.optJSONArray("rows") ?: JSONArray()
+        val items = buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val productId = row.optString("product_id").trim()
+                if (productId.isBlank()) continue
+                add(OwnReturnRecoveryReconciliationRow(
+                    productId = productId,
+                    productTitle = row.optString("product_title"),
+                    acceptedQuantity = row.optLong("accepted_quantity"),
+                    recoveredQuantity = row.optLong("recovered_quantity"),
+                    pendingQuantity = row.optLong("pending_quantity"),
+                    unassignedQuantity = row.optLong("unassigned_quantity"),
+                    overRecoveredQuantity = row.optLong("over_recovered_quantity"),
+                    assignmentOverage = row.optLong("assignment_overage")
+                ))
+            }
+        }
+        return OwnReturnRecoveryReconciliation(
+            productCount = payload.optInt("product_count"),
+            acceptedQuantity = payload.optLong("accepted_quantity"),
+            recoveredQuantity = payload.optLong("recovered_quantity"),
+            pendingQuantity = payload.optLong("pending_quantity"),
+            unassignedQuantity = payload.optLong("unassigned_quantity"),
+            overRecoveredQuantity = payload.optLong("over_recovered_quantity"),
+            assignmentOverage = payload.optLong("assignment_overage"),
+            rows = items
+        )
+    }
+
     override suspend fun fetchReconciliation(): OwnInventoryReconciliation {
         val response = gateway.executeAuthenticated(
             AuthenticatedSupabaseRequest(
