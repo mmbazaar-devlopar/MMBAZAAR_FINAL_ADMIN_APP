@@ -135,6 +135,14 @@ begin
     raise exception 'A source line and a 3–2000 character claim reason are required' using errcode='22023';
   end if;
 
+  -- Reopening a known source line returns its existing immutable claim instead of duplicating it.
+  select id into v_claim_id
+  from own_business.supplier_claims
+  where source_type=p_source_type and source_line_id=p_source_line_id;
+  if v_claim_id is not null then
+    return v_claim_id;
+  end if;
+
   if p_source_type='goods_receipt_item' then
     select gr.id,gr.grn_no,po.vendor_id,v.legal_name,po.id,poi.product_id,
       poi.product_title_snapshot,'quality_rejection',
