@@ -12200,3 +12200,26 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Screen/action traceability:** Own Inventory → selected order/product → Own Order Detail → permission-aware bin-release evidence → populated / empty / loading / error-retry states.
 - **Next single task:** Add source-order/product identity and aggregate-to-bin-release quantity parity context directly to the selected-product evidence header, reusing the reconciliation row values without another database request; no build/test/check.
+
+## 357. Own Inventory / Own Orders — reconciliation parity context in evidence detail
+
+- **Updated at:** 2027-01-02 13:59 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory & OMS / reconciliation evidence continuity.
+- **Implemented in this batch:**
+  - The selected order/product row now passes its existing reconciliation quantities and differences into the order-detail navigation as localized presentation context.
+  - The focused order-detail header displays reservation quantity, reservation-event quantity, aggregate stock adjustment, bin-release quantity, unmatched/over-consumed units and adjustment/bin deltas.
+  - No additional database request, cross-feature repository dependency or mutable record access was introduced.
+  - Added Bengali and English parity-context copy.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** Parity context is a snapshot captured from the reconciliation page; refreshing the order detail does not refresh the Inventory reconciliation snapshot. The SQL migration remains unapplied.
+- **Blockers / approvals:** No new blocker. Finance-approved inventory valuation method remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Inventory reconciliation row → selected order/product → localized aggregate parity context → Own Order Detail → item/reservation/event/bin evidence.
+- **Next single task:** Add an explicit snapshot timestamp/source label to the passed reconciliation context so operators can distinguish the reconciliation snapshot from later order-detail reads; no build/test/check.
