@@ -125,6 +125,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
     private var pendingStatementDisputeManifest: String? = null
     private var pendingOwnInventoryExportCsv: String? = null
     private var inventoryView: OwnInventoryView? = null
+    private var pendingInventoryEvidenceOrderId: String? = null
+    private var pendingInventoryEvidenceProductId: String? = null
     private var stocktakeObserver: Job? = null
     private var warehouseView: OwnWarehouseView? = null
     private var warehouseLocationView: OwnWarehouseLocationView? = null
@@ -821,8 +823,11 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun onLoadBinTransferReconciliation() = inventoryController.loadBinTransferReconciliation()
             override fun onLoadOrderStockReconciliation() = inventoryController.loadOrderStockReconciliation()
             override fun onLoadMoreOrderStockReconciliation() = inventoryController.loadMoreOrderStockReconciliation()
-            override fun onOpenOrderDetail(orderId: String, productId: String, evidenceContext: String) =
+            override fun onOpenOrderDetail(orderId: String, productId: String, evidenceContext: String): Unit {
+                pendingInventoryEvidenceOrderId = null
+                pendingInventoryEvidenceProductId = null
                 showOrderDetail(orderId, productId, evidenceContext)
+            }
             override fun onLoadOrderStockConsumptionReconciliation() = inventoryController.loadOrderStockConsumptionReconciliation()
             override fun onLoadStocktakeApplicationReconciliation() = inventoryController.loadStocktakeApplicationReconciliation()
             override fun onExportMovements(reason: String) {
@@ -836,7 +841,9 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                     startActivityForResult(intent, REQUEST_OWN_INVENTORY_EXPORT)
                 }
             }
-        }, canManageOrders = allowed(AdminAction.MANAGE_ORDERS))
+        }, canManageOrders = allowed(AdminAction.MANAGE_ORDERS),
+            pendingEvidenceOrderId = pendingInventoryEvidenceOrderId,
+            pendingEvidenceProductId = pendingInventoryEvidenceProductId)
         inventoryView = view
         body.addView(view, fill())
         notice.text = getString(R.string.own_notice_inventory)
@@ -1213,7 +1220,11 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             actions = object : OwnOrderDetailView.Actions {
                 override fun back() = showOrders()
                 override fun retryActiveBins() = ordersController.loadActiveBins()
-                override fun refreshInventoryReconciliation() = showInventory()
+                override fun refreshInventoryReconciliation() {
+                    pendingInventoryEvidenceOrderId = orderId
+                    pendingInventoryEvidenceProductId = focusProductId
+                    showInventory()
+                }
                 override fun reload(orderId: String) = ordersController.loadOrderDetail(orderId)
                 override fun recordOrderAttributionTouch(
                     orderId: String,
