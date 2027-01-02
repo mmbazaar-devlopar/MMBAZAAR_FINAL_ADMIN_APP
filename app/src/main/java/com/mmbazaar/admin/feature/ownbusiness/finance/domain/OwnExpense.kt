@@ -423,6 +423,21 @@ data class OwnStatementImportRow(
     val settlementBatchIds: List<String> = emptyList()
 )
 
+data class OwnStatementReconciliationAging(
+    val pendingCount: Int,
+    val pendingAmount: BigDecimal,
+    val candidateCount: Int,
+    val unmatchedCount: Int,
+    val ambiguousCount: Int,
+    val amountVarianceCount: Int,
+    val duplicateCollisionCount: Int,
+    val age0To1DaysCount: Int,
+    val age2To7DaysCount: Int,
+    val age8To30DaysCount: Int,
+    val age31PlusDaysCount: Int,
+    val oldestPendingAgeDays: Int
+)
+
 data class OwnStatementImport(
     val importId: String,
     val settlementChannel: String,
@@ -434,7 +449,8 @@ data class OwnStatementImport(
     val importedRowCount: Int,
     val actorId: String,
     val importedAt: String,
-    val rows: List<OwnStatementImportRow>
+    val rows: List<OwnStatementImportRow>,
+    val aging: OwnStatementReconciliationAging? = null
 )
 
 data class PendingOwnStatementImportRequest(
