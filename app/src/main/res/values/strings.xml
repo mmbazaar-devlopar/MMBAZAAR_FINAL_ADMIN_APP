@@ -3831,4 +3831,10 @@ Reason: %4$s</string>
     <string name="own_stocktake_status_approved">Approved, not applied</string>
     <string name="own_stocktake_status_applied">Applied</string>
 
+    <string name="own_stocktake_history">Recent stocktake sessions</string>
+    <string name="own_stocktake_history_refresh">Refresh session history</string>
+    <string name="own_stocktake_history_empty">No previous stocktake sessions.</string>
+    <string name="own_stocktake_history_summary">%1$s • %2$s • %3$d products • %4$d applied</string>
+    <string name="own_stocktake_history_queue">Pending %1$d • Recount %2$d • Investigation %3$d • Approval %4$d • Approved %5$d</string>
+
 </resources>
