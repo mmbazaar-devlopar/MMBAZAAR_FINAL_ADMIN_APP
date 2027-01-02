@@ -6,6 +6,12 @@
 alter table own_business.journal_entries
   add column if not exists source_request_fingerprint text;
 
+alter table own_business.journal_events
+  drop constraint if exists journal_events_event_type_check;
+alter table own_business.journal_events
+  add constraint journal_events_event_type_check
+  check (event_type in ('created','submitted','approved','rejected','posted','reversed','source_linked'));
+
 alter table own_business.journal_entries
   drop constraint if exists own_journal_source_request_fingerprint_check;
 alter table own_business.journal_entries
@@ -102,6 +108,10 @@ begin
   update own_business.journal_entries set total_debit=v_debit,total_credit=v_credit where id=v_id;
   insert into own_business.journal_events(journal_entry_id,event_type,actor_id)
   values(v_id,'created',auth.uid());
+  if v_source_type in ('own_collection_settlement','own_collection_settlement_reversal') then
+    insert into own_business.journal_events(journal_entry_id,event_type,actor_id,reason)
+    values(v_id,'source_linked',auth.uid(),'Source: '||v_source_type||' / '||v_source_id);
+  end if;
   return v_id;
 end;
 $$;
@@ -253,6 +263,25 @@ $$;
 
 revoke all on function private.admin_get_own_journal_detail(uuid) from public,anon,authenticated;
 grant execute on function private.admin_get_own_journal_detail(uuid) to authenticated;
+
+
+create or replace function public.admin_create_own_source_journal_entry(
+  p_period_id uuid,p_journal_date date,p_description text,p_lines jsonb,
+  p_source_type text,p_source_id text
+) returns uuid
+language sql
+security invoker
+set search_path=pg_catalog,public,private,own_business,pg_temp
+as $$
+  select private.admin_create_own_journal_entry(
+    p_period_id,p_journal_date,p_description,p_lines,p_source_type,p_source_id
+  )
+$$;
+
+revoke all on function public.admin_create_own_source_journal_entry(uuid,date,text,jsonb,text,text)
+  from public,anon;
+grant execute on function public.admin_create_own_source_journal_entry(uuid,date,text,jsonb,text,text)
+  to authenticated;
 
 comment on function private.admin_create_own_journal_entry(uuid,date,text,jsonb,text,text) is
 'Creates a balanced Own Business journal draft. Settlement and settlement-reversal source links are Finance-authorized, source-validated and idempotent by exact draft fingerprint; account mapping and posting remain under the existing manual journal approval lifecycle.';
