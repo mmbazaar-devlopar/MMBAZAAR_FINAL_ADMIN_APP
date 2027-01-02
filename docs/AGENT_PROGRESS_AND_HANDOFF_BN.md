@@ -11274,3 +11274,32 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
   - Progress/handoff: recorded by this documentation update.
 - **Remaining/deployment notes:** Both settlement-accounting migrations are written but not applied. The projection reads journal lifecycle state only; journal posting still requires the existing independent Finance review and open-period controls. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Next single task:** Continue Own Finance/Accounting by defining and implementing a configurable, auditable settlement account-mapping policy (cash/bank/wallet clearing, fees and variance) with no hard-coded chart-account IDs or automatic posting; retain manual Finance approval and period governance.
+
+## 323. Own Finance/Accounting — customer receipt source journal and refund-aware lineage
+
+- **Updated at:** 2027-01-02 13:10 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Finance → Accounting / actual customer collection receipt source linkage.
+- **Blueprint alignment:** Actual Own receipt is append-only and does not itself mark an order paid or recognize revenue. Refunds remain separate records; source journal creation remains a Finance-reviewed draft with manual account mapping.
+- **Implemented in this batch:**
+  - Added a source-journal entry action to each Own customer collection receipt card, carrying the canonical collection ID, order label, recorded amount and receipt timestamp into Own Accounting.
+  - Extended the source-journal allowlist and repository routing to include `own_customer_collection`; the existing idempotency/fingerprint and advisory-lock behavior now covers settlement, settlement reversal and receipt source IDs.
+  - Extended journal source-reference detail to resolve the canonical Own customer collection and disclose original receipt amount, cumulative refund amount and effective unrefunded amount from the separate Own customer-refund ledger.
+  - Added typed optional refund/effective amount fields and English/Bengali source detail labels. Refunds do not mutate the original receipt or its journal source identity.
+  - Preserved Finance permission, active account and balanced line checks, open accounting-period guard, source uniqueness, maker-checker review and explicit posting lifecycle. No auto-account mapping, revenue recognition, order status change or payment execution was added.
+- **Changed files:**
+  - `supabase/migrations/20270102160000_own_customer_collection_journal_source.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/domain/OwnAccountingContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/data/SupabaseOwnAccountingRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHA:** recorded by this batch commit.
+- **Remaining work:** The customer receipt journal draft is source-linked but account selection and amount allocation remain manual; refunds need their own source-linked journal workflow if/when a canonical refund evidence and accounting mapping contract is introduced. Migration is written but not applied.
+- **Blockers / approvals:** No blocker for source lineage and draft linkage. No implicit cash/bank/mobile-wallet account selection, income recognition, or refund journal direction is inferred. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Finance → Customer payment collections → receipt card → Create source-linked journal draft → Own Accounting open period + manually selected chart accounts + balanced lines → source-linked idempotent draft → journal detail showing gross/refunded/effective receipt amounts → submit/review/post lifecycle.
+- **Next single task:** Extend Own refund source lineage into the journal detail model and draft flow, using the canonical Own refund record and return linkage; keep refund journal lines manually mapped and never treat refund amounts as new revenue or initiate a refund. No Supplier/Reseller work; no build/test/check/audit/verification.
+
