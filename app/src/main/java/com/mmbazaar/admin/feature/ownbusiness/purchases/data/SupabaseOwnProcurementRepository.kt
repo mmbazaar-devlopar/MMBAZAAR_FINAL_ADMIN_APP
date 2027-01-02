@@ -1433,7 +1433,21 @@ class SupabaseOwnProcurementRepository(
                     receivedAt = receipt.optString("received_at"),
                     note = receipt.optString("note"),
                     items = receiptLines,
-                    auditEvents = auditEvents
+                    auditEvents = auditEvents,
+                    sourceReplacementShipment = receipt.optJSONObject("source_replacement_shipment")?.let { source ->
+                        val sourceId = source.optString("id").trim()
+                        if (sourceId.isBlank()) null else OwnPurchaseOrderReplacementSource(
+                            id = sourceId,
+                            shipmentNumber = source.optString("shipment_no"),
+                            supplierShipmentReference = source.optString("supplier_shipment_reference"),
+                            status = source.optString("status"),
+                            expectedQuantity = source.optInt("expected_quantity"),
+                            receivedQuantity = source.optInt("received_quantity"),
+                            acceptedQuantity = source.optInt("accepted_quantity"),
+                            rejectedQuantity = source.optInt("rejected_quantity"),
+                            postedAt = source.optString("posted_at")
+                        )
+                    }
                 ))
             }
         }
