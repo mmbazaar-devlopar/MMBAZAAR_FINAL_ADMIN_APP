@@ -3832,4 +3832,10 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_stocktake_status_approved">অনুমোদিত, এখনো প্রয়োগ হয়নি</string>
     <string name="own_stocktake_status_applied">প্রয়োগ সম্পন্ন</string>
 
+    <string name="own_stocktake_history">সাম্প্রতিক স্টকটেক সেশন</string>
+    <string name="own_stocktake_history_refresh">সেশন ইতিহাস হালনাগাদ</string>
+    <string name="own_stocktake_history_empty">আগের কোনো স্টকটেক সেশন নেই।</string>
+    <string name="own_stocktake_history_summary">%1$s • %2$s • %3$dটি পণ্য • %4$dটি প্রয়োগ হয়েছে</string>
+    <string name="own_stocktake_history_queue">অপেক্ষমাণ %1$d • পুনর্গণনা %2$d • তদন্ত %3$d • অনুমোদন %4$d • অনুমোদিত %5$d</string>
+
 </resources>
