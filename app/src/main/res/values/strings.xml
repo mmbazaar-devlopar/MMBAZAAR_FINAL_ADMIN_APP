@@ -3904,4 +3904,12 @@ Reason: %4$s</string>
     <string name="own_inventory_order_stock_error">Order stock reconciliation unavailable: %1$s</string>
     <string name="own_inventory_order_stock_refresh">Refresh order stock reconciliation</string>
 
+
+    <string name="own_inventory_order_stock_title">Order reservation, consumption and inventory ledger reconciliation</string>
+    <string name="own_inventory_order_stock_summary">Order-product pairs %1$d • Exceptions %2$d • Reserved %3$d • Reservation events %4$d • Adjustments %5$d • Bin releases %6$d • Unmatched %7$d • Over-consumed %8$d</string>
+    <string name="own_inventory_order_stock_row">Order %1$s • Lines %2$d • Reserved %3$d • Events %4$d • Adjustments %5$d • Bin releases %6$d</string>
+    <string name="own_inventory_order_stock_difference">Unmatched reservation %1$d • Over-consumed %2$d • Event difference %3$d • Adjustment difference %4$d • Bin difference %5$d</string>
+    <string name="own_inventory_order_stock_loading">Loading order stock reconciliation…</string>
+    <string name="own_inventory_order_stock_error">Order stock reconciliation unavailable: %1$s</string>
+    <string name="own_inventory_order_stock_refresh">Refresh order stock reconciliation</string>
 </resources>
