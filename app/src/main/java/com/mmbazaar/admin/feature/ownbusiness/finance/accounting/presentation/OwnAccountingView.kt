@@ -510,7 +510,8 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
             return
         }
         val accountLabels = activeAccounts.map { "${it.code} • ${it.name} (${localizedAccountType(it.type)})" }
-        val settlementType = spinner(listOf("cod_courier", "bank", "mobile_wallet"))
+        val settlementTypes = listOf("cod_courier", "bank", "mobile_wallet")
+        val settlementType = spinner(settlementTypes.map(::settlementTypeLabel))
         val provider = input(context.getString(R.string.own_accounting_ui_settlement_mapping_provider))
         val settlementAsset = spinner(accountLabels)
         val collectionClearing = spinner(accountLabels)
@@ -545,7 +546,7 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
             .setNegativeButton(context.getString(R.string.own_accounting_ui_close), null)
             .setPositiveButton(context.getString(R.string.own_accounting_ui_settlement_mapping_create)) { _, _ ->
                 actions.createSettlementAccountMapping(OwnSettlementAccountMappingDraft(
-                    settlementType = settlementType.selectedItem?.toString().orEmpty(),
+                    settlementType = settlementTypes.getOrNull(settlementType.selectedItemPosition).orEmpty(),
                     provider = provider.text.toString().trim(),
                     settlementAssetAccountId = activeAccounts.getOrNull(settlementAsset.selectedItemPosition)?.id.orEmpty(),
                     collectionClearingAccountId = activeAccounts.getOrNull(collectionClearing.selectedItemPosition)?.id.orEmpty(),
