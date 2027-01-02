@@ -121,7 +121,8 @@ data class OwnJournalSourceContext(
     val settlementType: String = "",
     val provider: String = "",
     val settlementMapping: OwnSettlementAccountMapping? = null,
-    val settlementMappingResolution: String = "not_applicable"
+    val settlementMappingResolution: String = "not_applicable",
+    val settlementMappingError: String = ""
 )
 
 data class OwnJournalSummary(
