@@ -12157,3 +12157,25 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Screen/action traceability:** Own Inventory → order/product evidence → Own Order Detail → independently load active-bin directory → resolve warehouse/location labels; no order-list fetch.
 - **Next single task:** Add a retry affordance for active-bin directory resolution errors in the selected-product evidence section without reloading the order queue; no build/test/check.
+
+## 355. Own Orders — active-bin directory retry and recoverable evidence state
+
+- **Updated at:** 2027-01-02 13:59 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory & OMS / order evidence loading/error recovery.
+- **Implemented in this batch:**
+  - Added loading and recoverable-error states to the selected-product bin-release evidence section.
+  - When active-bin label resolution fails, operators see the directory error and an explicit retry action.
+  - Retry invokes the independent active-bin directory loader only; it does not reload the order queue or rerun order stock mutations.
+  - Added Bengali and English loading/error/retry copy.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** Bin labels may still fall back to stable IDs for archived or unavailable bins. The existing SQL migration remains unapplied.
+- **Blockers / approvals:** No new blocker. Finance-approved inventory valuation method remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Inventory → selected order/product → Own Order Detail → bin-release evidence → active-bin loading/error/retry/success label states.
+- **Next single task:** Add an explicit empty-state message when an order/product pair has no bin-release event, distinguishing zero recorded events from permission-hidden evidence; no build/test/check.
