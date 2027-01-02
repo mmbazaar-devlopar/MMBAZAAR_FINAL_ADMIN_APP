@@ -11595,3 +11595,31 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Inventory → Physical Stocktake → choose active bin/start session or open session → blind count → independent recount → investigate → independent approval → apply approved variance → existing inventory movement/bin ledgers.
 - **Next single task:** Complete stocktake UX governance: add a dedicated route/action contract and Bengali/English string resources for every label, state and validation message; do not run build/test/check. No Supplier/Reseller app work.
 
+
+## 336. Own Inventory — stocktake route governance and localization
+
+- **Updated at:** 2027-01-02 15:18 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory / stocktake navigation and UI contract.
+- **Implemented in this batch:**
+  - Registered a dedicated full-page Own stocktake route and screen contract, with MANAGE_PRODUCTS authorization, stable open/access action IDs and explicit count/recount/investigation/approval/application responsibilities.
+  - Updated the drawer entry to use the dedicated route gate rather than reusing the inventory overview route.
+  - Added English and Bengali string resources for stocktake navigation, screen copy, actions, workflow states and validation feedback.
+  - Localized the full-page stocktake UI and retained expected-quantity concealment in the counter-facing flow.
+  - Added missing stocktake domain imports to the Supabase repository source.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/core/navigation/AdminRouteRegistry.kt
+  - app/src/main/java/com/mmbazaar/admin/core/navigation/AdminScreenContractRegistry.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnStocktakeView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** ff4627ff6848f87bbd1a22693594b930c3e612c1; 5eef68442e260a50df7a299f556a89f6de5f458b; 118f198e8ab00f1f1fa3fb24855acadeaa079d63; e375a3a7ea067be78ec221ec83f29fea16e3a8e4; 942fc334c644bec9f1a8ae01cbf5fe2a554f2ad2; 8d06ea7cf9dc7f14c61efca579ed8d0814a383f1; 526684a60fdad343f369a500b674024b4ba5faa9; ffc5038a6fd07a147b35f415c1606288de78a332.
+- **Remaining work:** The screen currently has no paginated session history, and session status/line status summaries need richer operator-facing lifecycle presentation. Backend migration remains unapplied. Finance valuation policy remains unresolved.
+- **Blockers / approvals:** Finance-approved valuation method is required before monetary valuation/COGS. No blocker for stocktake history and lifecycle UI work.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Dedicated Own Inventory → Physical Stocktake route → create/open session → count/recount/investigate/approve/apply actions; each maps to the dedicated stocktake repository RPC and route contract.
+- **Next single task:** Add source-backed stocktake session history and operator lifecycle summary, with safe session reopening and status visibility; do not run build/test/check. No Supplier/Reseller app work.
+
