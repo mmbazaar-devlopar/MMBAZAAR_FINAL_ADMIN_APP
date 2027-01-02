@@ -82,6 +82,15 @@ data class OwnProcurementState(
     val supplierReturnCaseDetail: OwnSupplierReturnCaseDetail? = null,
     val supplierReturnCaseDetailLoading: Boolean = false,
     val supplierReturnCaseDetailError: String? = null,
+    val supplierReplacementShipments: List<OwnSupplierReplacementShipment> = emptyList(),
+    val supplierReplacementShipmentsLoading: Boolean = false,
+    val supplierReplacementShipmentsHasMore: Boolean = false,
+    val supplierReplacementShipmentsNextOffset: Int = 0,
+    val supplierReplacementShipmentsTotalCount: Int = 0,
+    val supplierReplacementShipmentsError: String? = null,
+    val supplierReplacementShipmentDetail: OwnSupplierReplacementShipmentDetail? = null,
+    val supplierReplacementShipmentDetailLoading: Boolean = false,
+    val supplierReplacementShipmentDetailError: String? = null,
     val payablesLoading: Boolean = false,
     val payablesPermissionDenied: Boolean = false,
     val supplierPayableDetail: OwnSupplierPayableDetail? = null,
@@ -117,6 +126,8 @@ class OwnProcurementController(
     private var supplierDebitNoteDetailRequestSequence = 0L
     private var supplierReturnCaseRequestSequence = 0L
     private var supplierReturnCaseDetailRequestSequence = 0L
+    private var supplierReplacementShipmentRequestSequence = 0L
+    private var supplierReplacementShipmentDetailRequestSequence = 0L
     private var purchaseOrderDetailRequestSequence = 0L
     private var purchaseOrderReceiptHistoryRequestSequence = 0L
     private var requisitionDetailRequestSequence = 0L
@@ -164,6 +175,7 @@ class OwnProcurementController(
                 loadSupplierClaims(reset = true)
                 loadSupplierDebitNotes(reset = true)
                 loadSupplierReturnCases(reset = true)
+                loadSupplierReplacementShipments(reset = true)
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(loading = false)
                 throw cancelled
@@ -1001,6 +1013,236 @@ class OwnProcurementController(
                     supplierReturnCaseDetailError = failure.message ?: "Supplier return status সংরক্ষণ করা যায়নি।"
                 )
                 openSupplierReturnCase(input.returnCaseId)
+            }
+        }
+    }
+
+    fun refreshSupplierReplacementShipments() = loadSupplierReplacementShipments(reset = true)
+
+    fun loadMoreSupplierReplacementShipments() {
+        val current = mutableState.value
+        if (current.supplierReplacementShipmentsLoading || !current.supplierReplacementShipmentsHasMore) return
+        loadSupplierReplacementShipments(reset = false)
+    }
+
+    private fun loadSupplierReplacementShipments(reset: Boolean) {
+        val current = mutableState.value
+        if (current.supplierReplacementShipmentsLoading) return
+        if (!reset && !current.supplierReplacementShipmentsHasMore) return
+        val offset = if (reset) 0 else current.supplierReplacementShipmentsNextOffset
+        val sequence = ++supplierReplacementShipmentRequestSequence
+        mutableState.value = current.copy(
+            supplierReplacementShipmentsLoading = true,
+            supplierReplacementShipments = if (reset) emptyList() else current.supplierReplacementShipments,
+            supplierReplacementShipmentsHasMore = if (reset) false else current.supplierReplacementShipmentsHasMore,
+            supplierReplacementShipmentsNextOffset = if (reset) 0 else current.supplierReplacementShipmentsNextOffset,
+            supplierReplacementShipmentsError = null
+        )
+        scope.launch {
+            try {
+                val page = repository.fetchSupplierReplacementShipments(offset, 50)
+                if (sequence == supplierReplacementShipmentRequestSequence) {
+                    val prior = if (reset) emptyList() else mutableState.value.supplierReplacementShipments
+                    mutableState.value = mutableState.value.copy(
+                        supplierReplacementShipments = (prior + page.shipments).distinctBy { it.id },
+                        supplierReplacementShipmentsLoading = false,
+                        supplierReplacementShipmentsHasMore = page.hasMore,
+                        supplierReplacementShipmentsNextOffset = page.nextOffset,
+                        supplierReplacementShipmentsTotalCount = page.totalCount,
+                        supplierReplacementShipmentsError = null
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                if (sequence == supplierReplacementShipmentRequestSequence) {
+                    mutableState.value = mutableState.value.copy(supplierReplacementShipmentsLoading = false)
+                }
+                throw cancelled
+            } catch (failure: Exception) {
+                if (sequence == supplierReplacementShipmentRequestSequence) {
+                    mutableState.value = mutableState.value.copy(
+                        supplierReplacementShipmentsLoading = false,
+                        supplierReplacementShipmentsError = failure.message ?: "Replacement shipment register লোড হয়নি।"
+                    )
+                }
+            }
+        }
+    }
+
+    fun openSupplierReplacementShipment(id: String) {
+        if (id.isBlank()) return
+        val sequence = ++supplierReplacementShipmentDetailRequestSequence
+        mutableState.value = mutableState.value.copy(
+            supplierReplacementShipmentDetail = null, supplierReplacementShipmentDetailLoading = true,
+            supplierReplacementShipmentDetailError = null
+        )
+        scope.launch {
+            try {
+                val detail = repository.fetchSupplierReplacementShipmentDetail(id)
+                if (sequence == supplierReplacementShipmentDetailRequestSequence) {
+                    mutableState.value = mutableState.value.copy(
+                        supplierReplacementShipmentDetail = detail,
+                        supplierReplacementShipmentDetailLoading = false,
+                        supplierReplacementShipmentDetailError = null
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                if (sequence == supplierReplacementShipmentDetailRequestSequence) {
+                    mutableState.value = mutableState.value.copy(supplierReplacementShipmentDetailLoading = false)
+                }
+                throw cancelled
+            } catch (failure: Exception) {
+                if (sequence == supplierReplacementShipmentDetailRequestSequence) {
+                    mutableState.value = mutableState.value.copy(
+                        supplierReplacementShipmentDetailLoading = false,
+                        supplierReplacementShipmentDetailError = failure.message ?: "Replacement shipment detail লোড হয়নি।"
+                    )
+                }
+            }
+        }
+    }
+
+    fun createSupplierReplacementShipment(input: OwnSupplierReplacementShipmentCreateInput) {
+        if (mutableState.value.loading || mutableState.value.saving) return
+        val returnCase = mutableState.value.supplierReturnCaseDetail?.returnCase
+        if (returnCase == null || returnCase.id != input.returnCaseId ||
+            returnCase.status !in setOf("approved", "packed", "dispatched", "supplier_received") ||
+            returnCase.updatedAt != input.expectedReturnUpdatedAt) {
+            mutableState.value = mutableState.value.copy(
+                error = "Replacement shipment তৈরি করার আগে approved return case refresh করুন।"
+            )
+            return
+        }
+        if (input.expectedQuantity <= 0 || input.supplierShipmentReference.trim().length !in 1..200 ||
+            input.reason.trim().length !in 3..2000) {
+            mutableState.value = mutableState.value.copy(error = "Replacement quantity, supplier reference এবং reason সঠিকভাবে দিন।")
+            return
+        }
+        mutableState.value = mutableState.value.copy(saving = true, error = null, success = null)
+        scope.launch {
+            try {
+                val id = repository.createSupplierReplacementShipment(input)
+                mutableState.value = mutableState.value.copy(
+                    saving = false, success = "Replacement shipment ${id.take(8)} রেকর্ড হয়েছে; stock তৈরি হয়নি।"
+                )
+                loadSupplierReplacementShipments(reset = true)
+                openSupplierReplacementShipment(id)
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(saving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    saving = false, error = failure.message ?: "Replacement shipment রেকর্ড করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun transitionSupplierReplacementShipment(input: OwnSupplierReplacementShipmentTransitionInput) {
+        if (mutableState.value.loading || mutableState.value.saving) return
+        val current = mutableState.value.supplierReplacementShipmentDetail
+        if (current == null || current.shipment.id != input.shipmentId ||
+            current.shipment.updatedAt != input.expectedUpdatedAt) {
+            mutableState.value = mutableState.value.copy(
+                supplierReplacementShipmentDetailError = "Replacement shipment snapshot পরিবর্তিত হয়েছে। Refresh করে আবার চেষ্টা করুন।"
+            )
+            return
+        }
+        mutableState.value = mutableState.value.copy(saving = true, supplierReplacementShipmentDetailError = null)
+        scope.launch {
+            try {
+                repository.transitionSupplierReplacementShipment(input)
+                mutableState.value = mutableState.value.copy(
+                    saving = false, success = "Replacement shipment status সংরক্ষিত হয়েছে; stock অপরিবর্তিত।"
+                )
+                openSupplierReplacementShipment(input.shipmentId)
+                loadSupplierReplacementShipments(reset = true)
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(saving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    saving = false,
+                    supplierReplacementShipmentDetailError = failure.message ?: "Replacement shipment status সংরক্ষণ করা যায়নি।"
+                )
+                openSupplierReplacementShipment(input.shipmentId)
+            }
+        }
+    }
+
+    fun recordSupplierReplacementReceipt(input: OwnSupplierReplacementReceiptInput) {
+        if (mutableState.value.loading || mutableState.value.saving) return
+        val current = mutableState.value.supplierReplacementShipmentDetail?.shipment
+        if (current == null || current.id != input.shipmentId || current.status != "in_transit" ||
+            current.updatedAt != input.expectedUpdatedAt ||
+            mutableState.value.activeBins.none { it.id == input.receiptBinId && it.warehouseId == current.warehouseId }) {
+            mutableState.value = mutableState.value.copy(
+                supplierReplacementShipmentDetailError = "Replacement receipt-এর জন্য in-transit shipment এবং source warehouse-এর active bin আবশ্যক।"
+            )
+            return
+        }
+        if (input.receivedQuantity <= 0 || input.receivedQuantity > current.expectedQuantity ||
+            input.receiptNote.trim().length !in 3..2000) {
+            mutableState.value = mutableState.value.copy(error = "Received quantity বা receipt note সঠিক নয়।")
+            return
+        }
+        mutableState.value = mutableState.value.copy(saving = true, supplierReplacementShipmentDetailError = null)
+        scope.launch {
+            try {
+                repository.recordSupplierReplacementReceipt(input)
+                mutableState.value = mutableState.value.copy(
+                    saving = false, success = "Replacement receipt evidence সংরক্ষিত হয়েছে; stock পোস্ট হয়নি।"
+                )
+                openSupplierReplacementShipment(input.shipmentId)
+                loadSupplierReplacementShipments(reset = true)
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(saving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    saving = false,
+                    supplierReplacementShipmentDetailError = failure.message ?: "Replacement receipt evidence সংরক্ষণ করা যায়নি।"
+                )
+                openSupplierReplacementShipment(input.shipmentId)
+            }
+        }
+    }
+
+    fun inspectSupplierReplacementShipment(input: OwnSupplierReplacementInspectionInput) {
+        if (mutableState.value.loading || mutableState.value.saving) return
+        val current = mutableState.value.supplierReplacementShipmentDetail?.shipment
+        if (current == null || current.id != input.shipmentId || current.status != "received" ||
+            current.updatedAt != input.expectedUpdatedAt) {
+            mutableState.value = mutableState.value.copy(
+                supplierReplacementShipmentDetailError = "Replacement shipment inspection-এর আগে received shipment refresh করুন।"
+            )
+            return
+        }
+        if (input.acceptedQuantity < 0 || input.rejectedQuantity < 0 ||
+            input.acceptedQuantity + input.rejectedQuantity != current.receivedQuantity ||
+            input.inspectionNote.trim().length !in 3..2000) {
+            mutableState.value = mutableState.value.copy(
+                supplierReplacementShipmentDetailError = "Accepted + rejected quantity received quantity-এর সমান হতে হবে; inspection note আবশ্যক।"
+            )
+            return
+        }
+        mutableState.value = mutableState.value.copy(saving = true, supplierReplacementShipmentDetailError = null)
+        scope.launch {
+            try {
+                repository.inspectSupplierReplacementShipment(input)
+                mutableState.value = mutableState.value.copy(
+                    saving = false, success = "Replacement quality inspection evidence সংরক্ষিত হয়েছে; stock পোস্ট হয়নি।"
+                )
+                openSupplierReplacementShipment(input.shipmentId)
+                loadSupplierReplacementShipments(reset = true)
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(saving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    saving = false,
+                    supplierReplacementShipmentDetailError = failure.message ?: "Replacement inspection evidence সংরক্ষণ করা যায়নি।"
+                )
+                openSupplierReplacementShipment(input.shipmentId)
             }
         }
     }
