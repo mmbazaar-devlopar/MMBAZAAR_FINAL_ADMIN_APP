@@ -3,6 +3,7 @@ package com.mmbazaar.admin.feature.ownbusiness.inventory.presentation
 import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryProjection
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryReconciliation
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnReturnRecoveryReconciliation
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRepository
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySnapshot
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryVariantReference
@@ -63,6 +64,9 @@ data class OwnInventoryState(
     val reconciliation: OwnInventoryReconciliation? = null,
     val reconciliationLoading: Boolean = false,
     val reconciliationError: String? = null,
+    val returnRecoveryReconciliation: OwnReturnRecoveryReconciliation? = null,
+    val returnRecoveryLoading: Boolean = false,
+    val returnRecoveryError: String? = null,
 ) {
     val visibleProducts
         get() = products.filter {
@@ -96,6 +100,7 @@ class OwnInventoryController(
 
     fun load() {
         loadReconciliation()
+        loadReturnRecoveryReconciliation()
         if (mutableState.value.isLoading || mutableState.value.busyProductIds.isNotEmpty()) return
         val movementLoadId = ++movementRequestId
         mutableState.value = mutableState.value.copy(
@@ -206,6 +211,27 @@ class OwnInventoryController(
                         reconciliationError = failure.message ?: "Stock reconciliation লোড করা যায়নি।"
                     )
                 }
+            }
+        }
+    }
+
+    fun loadReturnRecoveryReconciliation() {
+        if (mutableState.value.returnRecoveryLoading) return
+        mutableState.value = mutableState.value.copy(returnRecoveryLoading = true, returnRecoveryError = null)
+        scope.launch {
+            try {
+                val result = repository.fetchReturnRecoveryReconciliation(200, 0)
+                mutableState.value = mutableState.value.copy(
+                    returnRecoveryReconciliation = result, returnRecoveryLoading = false, returnRecoveryError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(returnRecoveryLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    returnRecoveryLoading = false,
+                    returnRecoveryError = failure.message ?: "Customer return recovery reconciliation লোড করা যায়নি।"
+                )
             }
         }
     }
