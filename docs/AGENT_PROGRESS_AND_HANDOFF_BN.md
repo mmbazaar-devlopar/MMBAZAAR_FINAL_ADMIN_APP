@@ -11018,3 +11018,38 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** Canonical cart data source and its ownership/lifecycle contract are absent. Do not infer a cart from coupon preview JSON or order history. Customer consent and frequency policy remain governed by existing contracts; no new defaults were introduced.
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
 - **Next single task:** Continue Own Business P1 implementation by selecting the next unfinished essential operational/settlement/delivery/reconciliation feature from the latest Own Business progress entries; do not begin Supplier or Reseller until the Own Business completion gate is satisfied.
+
+
+## 317. Own Finance — statement import history-তে private source evidence metadata projection
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Phase B — Own Business only / P1 Finance / bank-mobile statement import evidence history; Blueprint Sections 7, 9, 12 ও 15-এর audit/reconciliation requirements।
+- **Implementation boundary:** Own Finance statement import owns this projection. Existing private bucket, immutable evidence metadata, finance authorization and signed-URL access flow reused; no cross-business data or ledger access.
+- **Implemented in this batch:**
+  - Added a forward migration replacing the existing paginated statement-import history RPC projection with statement_document evidence count, latest evidence filename and latest server-verified SHA-256 timestamp.
+  - Evidence metadata is read through an import-scoped aggregate; raw file bytes, storage object paths, signed URLs and evidence descriptions are not exposed in the history projection.
+  - Extended OwnStatementImportSummary and repository mapping with backward-safe defaults for source evidence metadata.
+  - Updated statement import history cards to show source evidence count, latest filename and verification timestamp, or an explicit no-evidence state.
+  - Added matching English and Bengali resources. Opening an import continues to use the existing detail flow, which loads the full evidence register and its authorized private-evidence open action.
+  - Preserved the existing private bucket, storage RLS, SHA-256 verification, evidence review/archive/restore lifecycle, import ownership guard, settlement allocation authority and append-only evidence records.
+- **Changed files:**
+  - supabase/migrations/20270102120000_own_statement_history_source_evidence_metadata.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpense.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnStatementImportView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commits:**
+  - Domain summary: 0781eae8b47e16f8c97299d1f80fc5302c9fe063
+  - Repository mapping: a8203a66cb82f9bf792420d07abd2071eecbe382
+  - History UI: 50db83cade1c1602d048ab379d8f147605cbf01b
+  - English resources: 816aa0ff8d3ad1f39a61333879143c21fbc37cae
+  - Bengali resources: 52edecd442bd9be9aa78ff39bf4cd77d522e4b2e
+  - Migration: 88e12fd57e80001f781823913a323d65a5cfc7e2
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** Statement import history now summarizes source evidence, while evidence detail/review is still opened from an individual import. Export history browsing, settlement dispute compensation/reversal and other Own P0/P1 Finance gaps remain. The migration has been written but not applied.
+- **Blockers / approvals:** None for metadata projection. Actual file download remains behind the existing authenticated private-evidence signed-URL action; no public URL or raw object path was added to history.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
+- **Next single task:** Continue Own Finance P1 by implementing a finance-only statement export history with immutable export metadata, filter/scope snapshot, actor/time attribution, reason and authorized download access. Do not mutate source statement rows or settlement allocations; preserve private evidence and export access controls. Do not run build/test/check/audit/verification.
