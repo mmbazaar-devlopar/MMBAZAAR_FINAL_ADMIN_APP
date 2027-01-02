@@ -67,7 +67,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             settlementId: String, reversalReference: String, reason: String,
             items: List<OwnSettlementReversalAllocationRequest>
         )
-        fun createAccountingJournal(context: OwnJournalSourceContext)
+        fun createAccountingJournal(context: OwnJournalSourceContext)\n        fun openAccountingJournal(journalId: String)
     }
     private val body = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
@@ -459,25 +459,51 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
                     12f, WARNING
                 ), spaced())
                 card.addView(label(reversal.reason, 11f, MUTED))
+                if (reversal.accountingJournalId.isNotBlank()) {
+                    card.addView(label(
+                        context.getString(
+                            R.string.own_finance_ui_settlement_journal_linked,
+                            reversal.accountingJournalNumber,
+                            reversal.accountingJournalStatus
+                        ), 11f, MUTED
+                    ), spaced())
+                    card.addView(button(context.getString(R.string.own_finance_ui_settlement_open_journal)) {
+                        actions.openAccountingJournal(reversal.accountingJournalId)
+                    }, spaced())
+                } else {
+                    card.addView(button(context.getString(R.string.own_finance_ui_settlement_create_journal)) {
+                        actions.createAccountingJournal(OwnJournalSourceContext(
+                            sourceType = "own_collection_settlement_reversal",
+                            sourceId = reversal.reversalId,
+                            label = reversal.reversalReference,
+                            sourceAmount = reversal.totalReversedAmount,
+                            sourceDate = reversal.createdAt
+                        ))
+                    }, spaced())
+                }
+            }
+            if (batch.accountingJournalId.isNotBlank()) {
+                card.addView(label(
+                    context.getString(
+                        R.string.own_finance_ui_settlement_journal_linked,
+                        batch.accountingJournalNumber,
+                        batch.accountingJournalStatus
+                    ), 11f, MUTED
+                ), spaced())
+                card.addView(button(context.getString(R.string.own_finance_ui_settlement_open_journal)) {
+                    actions.openAccountingJournal(batch.accountingJournalId)
+                }, spaced())
+            } else {
                 card.addView(button(context.getString(R.string.own_finance_ui_settlement_create_journal)) {
                     actions.createAccountingJournal(OwnJournalSourceContext(
-                        sourceType = "own_collection_settlement_reversal",
-                        sourceId = reversal.reversalId,
-                        label = reversal.reversalReference,
-                        sourceAmount = reversal.totalReversedAmount,
-                        sourceDate = reversal.createdAt
+                        sourceType = "own_collection_settlement",
+                        sourceId = batch.settlementId,
+                        label = "${batch.provider} • ${batch.batchReference}",
+                        sourceAmount = batch.grossAllocatedAmount,
+                        sourceDate = batch.createdAt
                     ))
                 }, spaced())
             }
-            card.addView(button(context.getString(R.string.own_finance_ui_settlement_create_journal)) {
-                actions.createAccountingJournal(OwnJournalSourceContext(
-                    sourceType = "own_collection_settlement",
-                    sourceId = batch.settlementId,
-                    label = "${batch.provider} • ${batch.batchReference}",
-                    sourceAmount = batch.grossAllocatedAmount,
-                    sourceDate = batch.createdAt
-                ))
-            }, spaced())
             val canReverse = batch.items.any { item ->
                 item.settlementItemId.isNotBlank() &&
                     (item.effectiveAllocatedAmount ?: item.allocatedAmount.subtract(item.reversedAmount)).compareTo(java.math.BigDecimal.ZERO) > 0
