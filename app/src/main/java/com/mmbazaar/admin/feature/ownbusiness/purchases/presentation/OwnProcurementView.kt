@@ -593,6 +593,18 @@ class OwnProcurementView(
         state.goodsReceiptDetail?.let { grn ->
             val panel = card()
             panel.addView(label(context.getString(R.string.own_procurement_ui_grn_title, grn.grnNumber, procurementStatusLabel(grn.status)), 15f, INK, true))
+            if (grn.sourceReplacementShipmentId.isNotBlank()) {
+                val sourceShipment = state.supplierReplacementShipmentDetail?.shipment
+                    ?.takeIf { it.id == grn.sourceReplacementShipmentId }
+                panel.addView(label(context.getString(
+                    R.string.own_procurement_ui_grn_replacement_source,
+                    sourceShipment?.shipmentNumber ?: grn.sourceReplacementShipmentId,
+                    sourceShipment?.supplierShipmentReference.orEmpty()
+                ), 12f, INK, true), spaced())
+                panel.addView(button(context.getString(R.string.own_procurement_ui_grn_open_replacement_source)) {
+                    actions.openSupplierReplacementShipment(grn.sourceReplacementShipmentId)
+                }, spaced())
+            }
             panel.addView(button(context.getString(R.string.own_procurement_ui_grn_export_evidence)) {
                 if (grn.auditEventsHasMore) {
                     AlertDialog.Builder(context)
