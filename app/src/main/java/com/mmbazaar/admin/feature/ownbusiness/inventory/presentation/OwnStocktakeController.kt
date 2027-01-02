@@ -3,6 +3,7 @@ package com.mmbazaar.admin.feature.ownbusiness.inventory.presentation
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnActiveBinOption
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRepository
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnStocktakeLine
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnStocktakeEvent
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnStocktakeLineStatus
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnStocktakeSession
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnStocktakeSessionSummary
@@ -20,6 +21,8 @@ data class OwnStocktakeState(
     val history: List<OwnStocktakeSessionSummary> = emptyList(),
     val historyLoading: Boolean = false,
     val historyHasMore: Boolean = false,
+    val events: List<OwnStocktakeEvent> = emptyList(),
+    val eventsLoading: Boolean = false,
     val loading: Boolean = false,
     val busyLineId: String? = null,
     val error: String? = null,
@@ -72,6 +75,24 @@ class OwnStocktakeController(
         }
     }
 
+    fun loadEvents(sessionId: String) {
+        if (sessionId.isBlank() || mutableState.value.eventsLoading) return
+        mutableState.value = mutableState.value.copy(eventsLoading = true)
+        scope.launch {
+            try {
+                val events = repository.fetchStocktakeEvents(sessionId, 200)
+                mutableState.value = mutableState.value.copy(events = events, eventsLoading = false)
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(eventsLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    eventsLoading = false, error = failure.message ?: "Stocktake event timeline লোড হয়নি।"
+                )
+            }
+        }
+    }
+
     fun start(binId: String, purpose: String) {
         if (mutableState.value.loading || mutableState.value.busyLineId != null) return
         if (mutableState.value.bins.none { it.id == binId } || purpose.trim().length !in 3..500) {
@@ -87,6 +108,7 @@ class OwnStocktakeController(
                     loading = false, session = session, message = "Stocktake session তৈরি হয়েছে (" + result.lineCount + "টি পণ্য)।"
                 )
                 loadHistory()
+                sessionId?.let { loadEvents(it) }
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(loading = false)
                 throw cancelled
