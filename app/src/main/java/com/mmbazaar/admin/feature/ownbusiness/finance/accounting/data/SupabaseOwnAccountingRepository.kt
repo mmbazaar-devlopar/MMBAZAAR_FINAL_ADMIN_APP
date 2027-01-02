@@ -78,6 +78,9 @@ class SupabaseOwnAccountingRepository(
                     rejectedJournalCount = row.optInt("rejected_journal_count"),
                     postedJournalCount = row.optInt("posted_journal_count"),
                     reversedJournalCount = row.optInt("reversed_journal_count"),
+                    linkedSourceJournalCount = row.optInt("linked_source_journal_count"),
+                    missingSourceJournalCount = row.optInt("missing_source_journal_count"),
+                    unresolvedSourceJournalCount = row.optInt("unresolved_source_journal_count"),
                     closeBlockerCount = row.optInt("close_blocker_count"),
                     canLock = row.optBoolean("can_lock"),
                     checkedAt = row.optString("checked_at")
