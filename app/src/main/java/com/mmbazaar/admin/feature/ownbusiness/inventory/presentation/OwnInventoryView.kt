@@ -75,6 +75,12 @@ class OwnInventoryView(
         pendingEvidenceNotFound = false
         visibility = View.GONE
     }
+    private val retryEvidenceResumeButton = button(context.getString(R.string.own_inventory_order_stock_resume_retry)) {
+        pendingEvidenceNotFound = false
+        isRetainedSnapshot = false
+        visibility = View.GONE
+        actions.onLoadOrderStockReconciliation()
+    }.apply { visibility = View.GONE }
     private val stocktakeApplicationStatus = TextView(context)
     private val stocktakeApplicationRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val orderStockStatus = TextView(context)
@@ -134,6 +140,7 @@ class OwnInventoryView(
         content.addView(orderStockRows, spaced())
         content.addView(orderStockLoadMoreButton, spaced())
         content.addView(cancelEvidenceResumeButton, spaced())
+        content.addView(retryEvidenceResumeButton, spaced())
         content.addView(label(context.getString(R.string.own_inventory_stocktake_application_title), 20f, INK, true), spaced())
         content.addView(stocktakeApplicationStatus, spaced())
         content.addView(button(context.getString(R.string.own_inventory_stocktake_application_refresh)) {
@@ -204,7 +211,7 @@ class OwnInventoryView(
         val pendingProductId = pendingEvidenceProductId
         cancelEvidenceResumeButton.visibility = if (canManageOrders && !pendingOrderId.isNullOrBlank() && !pendingProductId.isNullOrBlank()) View.VISIBLE else View.GONE
         if (canManageOrders && !pendingOrderId.isNullOrBlank() && !pendingProductId.isNullOrBlank() &&
-            !state.orderStockLoading && state.orderStockReconciliation != null
+            !pendingEvidenceNotFound && !state.orderStockLoading && state.orderStockReconciliation != null
         ) {
             val pendingRow = state.orderStockReconciliation.rows.firstOrNull {
                 it.orderId == pendingOrderId && it.productId == pendingProductId
@@ -228,8 +235,6 @@ class OwnInventoryView(
             } else if (state.orderStockReconciliation.hasMore) {
                 actions.onLoadMoreOrderStockReconciliation()
             } else {
-                pendingEvidenceOrderId = null
-                pendingEvidenceProductId = null
                 pendingEvidenceNotFound = true
             }
         }
@@ -394,6 +399,7 @@ class OwnInventoryView(
         if (pendingEvidenceNotFound) {
             orderStockStatus.append("\n" + context.getString(R.string.own_inventory_order_stock_resume_missing))
         }
+        retryEvidenceResumeButton.visibility = if (pendingEvidenceNotFound) View.VISIBLE else View.GONE
         orderStockFreshness.text = state.orderStockLoadedAt?.let {
             val snapshotKind = context.getString(
                 if (isRetainedSnapshot) R.string.own_inventory_order_stock_snapshot_retained

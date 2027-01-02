@@ -3920,6 +3920,7 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_inventory_order_stock_refresh">অর্ডার স্টক সমন্বয় হালনাগাদ</string>
     <string name="own_inventory_order_stock_cancel_resume">ইনভেন্টরিতেই থাকুন (অটো-ওপেন বাতিল)</string>
     <string name="own_inventory_order_stock_resume_missing">হালনাগাদ সমন্বয়ে নির্বাচিত অর্ডার/পণ্যের তথ্য পাওয়া যায়নি।</string>
+    <string name="own_inventory_order_stock_resume_retry">সমন্বয় হালনাগাদ করে আবার খুঁজুন</string>
     <string name="own_inventory_order_stock_load_more">আরও অর্ডার/পণ্যের তথ্য দেখুন</string>
     <string name="own_inventory_order_stock_freshness">%1$s • অ্যাপে গ্রহণের সময় %2$s</string>
     <string name="own_inventory_order_stock_snapshot_retained">মেমোরিতে সংরক্ষিত আগের স্ন্যাপশট</string>

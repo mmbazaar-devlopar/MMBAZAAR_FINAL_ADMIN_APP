@@ -12402,3 +12402,25 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Inventory → order-stock reconciliation status → retained/refreshed label + client-receipt timestamp → load more retains original snapshot context.
 - **Next single task:** Add a retry control to the selected order/product not-found state that preserves the selection and starts a new reconciliation read; no build/test/check.
 
+## 365. Own Inventory — retry missing selected-evidence lookup
+
+- **Updated at:** 2027-01-02 14:00 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory & OMS / reconciliation navigation recovery.
+- **Implemented in this batch:**
+  - Retained the selected order/product identity when the refreshed reconciliation reaches its final page without finding the pair.
+  - Added an explicit retry action to the not-found state; retry starts a new order-stock reconciliation read and reuses the retained identity for automatic bounded lookup.
+  - Prevented repeated automatic lookup attempts while the not-found state is waiting for operator action.
+  - The existing cancel action remains available and clears the retained identity; no order, stock or ledger mutation was added.
+  - Added Bengali and English retry copy.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** Retry performs a fresh reconciliation read using the current access scope; it does not change or repair source records. The migration remains unapplied.
+- **Blockers / approvals:** No new blocker. Finance-approved inventory valuation method remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Refreshed Inventory → selected pair not found → retry reconciliation → retained order/product lookup resumes → open matching evidence or show not-found again.
+- **Next single task:** Add a recoverable loading/error state for the retry lookup that keeps the selected order/product identity and exposes retry without allowing repeated automatic page requests; no build/test/check.
+
