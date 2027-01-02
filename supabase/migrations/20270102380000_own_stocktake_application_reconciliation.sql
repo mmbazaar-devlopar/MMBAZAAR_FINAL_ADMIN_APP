@@ -12,7 +12,7 @@ begin
  end if;
  with evidence as (
   select l.id line_id,l.session_id,s.bin_id,l.product_id,l.product_title,l.revision,l.status,
-   l.bin_snapshot,l.approved_count,l.applied_adjustment_id,l.applied_at,l.superseded_by,
+   l.bin_snapshot,l.aggregate_snapshot,l.approved_count,l.applied_adjustment_id,l.applied_at,l.superseded_by,
    (coalesce(l.approved_count,l.bin_snapshot)-l.bin_snapshot)::integer delta,
    e.id event_id,e.event_type,e.product_id event_product_id,e.from_bin_id,e.to_bin_id,
    e.quantity event_quantity,e.aggregate_stock_snapshot,e.allocated_total_before,e.allocated_total_after
@@ -31,7 +31,7 @@ begin
       or (delta>0 and (event_type<>'allocation' or to_bin_id<>bin_id or from_bin_id is not null))
       or (delta<0 and (event_type<>'release' or from_bin_id<>bin_id or to_bin_id is not null))
       or allocated_total_after-allocated_total_before<>delta
-      or aggregate_stock_snapshot is distinct from nullif(aggregate_stock_snapshot,0)) then 'applied_event_mismatch'
+      or aggregate_stock_snapshot<>aggregate_snapshot+delta) then 'applied_event_mismatch'
     when status='applied' then 'applied_match'
     else 'not_in_application_scope'
    end issue
@@ -47,7 +47,7 @@ begin
  from classified;
  with evidence as (
   select l.id line_id,l.session_id,s.bin_id,l.product_id,l.product_title,l.revision,l.status,
-   l.bin_snapshot,l.approved_count,l.applied_adjustment_id,l.applied_at,l.superseded_by,
+   l.bin_snapshot,l.aggregate_snapshot,l.approved_count,l.applied_adjustment_id,l.applied_at,l.superseded_by,
    (coalesce(l.approved_count,l.bin_snapshot)-l.bin_snapshot)::integer delta,
    e.id event_id,e.event_type,e.product_id event_product_id,e.from_bin_id,e.to_bin_id,
    e.quantity event_quantity,e.allocated_total_before,e.allocated_total_after
@@ -65,7 +65,8 @@ begin
       or event_quantity<>abs(delta)
       or (delta>0 and (event_type<>'allocation' or to_bin_id<>bin_id or from_bin_id is not null))
       or (delta<0 and (event_type<>'release' or from_bin_id<>bin_id or to_bin_id is not null))
-      or allocated_total_after-allocated_total_before<>delta) then 'applied_event_mismatch'
+      or allocated_total_after-allocated_total_before<>delta
+      or aggregate_stock_snapshot<>aggregate_snapshot+delta) then 'applied_event_mismatch'
     when status='applied' then 'applied_match'
     else 'not_in_application_scope'
    end issue
