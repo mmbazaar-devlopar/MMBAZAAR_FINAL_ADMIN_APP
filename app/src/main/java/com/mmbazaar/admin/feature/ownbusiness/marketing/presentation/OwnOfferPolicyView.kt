@@ -609,6 +609,119 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
         "latest_order_not_qualified" -> context.getString(R.string.own_marketing_retention_reason_order_not_qualified)
         else -> ""
     }
+    private fun showStaleOrderFollowupEditor(existing: OwnStaleOrderFollowupPolicy?) {
+        val panel = LinearLayout(context).apply { orientation = VERTICAL; setPadding(dp(12), dp(6), dp(12), dp(6)) }
+        fun field(hintText: String, value: String = "", numeric: Boolean = false) = EditText(context).apply {
+            hint = hintText
+            setText(value)
+            singleLine = true
+            if (numeric) inputType = android.text.InputType.TYPE_CLASS_NUMBER
+        }
+        val name = field(context.getString(R.string.own_marketing_followup_editor_name), existing?.name.orEmpty())
+        val minimumDays = field(context.getString(R.string.own_marketing_followup_editor_minimum_days),
+            existing?.minimumDaysWithoutProgress?.toString().orEmpty(), true)
+        val windowDays = field(context.getString(R.string.own_marketing_retention_editor_frequency_window),
+            existing?.frequencyWindowDays?.toString().orEmpty(), true)
+        val messageCap = field(context.getString(R.string.own_marketing_retention_editor_message_cap),
+            existing?.maxCustomerMessagesPerWindow?.toString().orEmpty(), true)
+        val channelCodes = listOf("email", "sms", "whatsapp", "push")
+        val checks = channelCodes.map { channel -> android.widget.CheckBox(context).apply {
+            text = localizedRetentionChannel(channel)
+            tag = channel
+            isChecked = existing?.allowedChannels?.contains(channel) == true
+        } }
+        val reason = EditText(context).apply {
+            hint = context.getString(R.string.own_marketing_retention_editor_reason_hint)
+            minLines = 2
+            gravity = android.view.Gravity.TOP
+        }
+        listOf(name, minimumDays, windowDays, messageCap).forEach { panel.addView(it, params()) }
+        panel.addView(label(context.getString(R.string.own_marketing_retention_allowed_channels), 12f, true), params())
+        checks.forEach { panel.addView(it, params()) }
+        panel.addView(reason, params())
+        AlertDialog.Builder(context).setTitle(context.getString(
+            if (existing == null) R.string.own_marketing_followup_editor_new_title
+            else R.string.own_marketing_followup_editor_edit_title))
+            .setMessage(context.getString(R.string.own_marketing_followup_editor_note))
+            .setView(panel)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_marketing_retention_save_draft)) { _, _ ->
+                val minimum = minimumDays.text.toString().toIntOrNull()
+                val window = windowDays.text.toString().toIntOrNull()
+                val cap = messageCap.text.toString().toIntOrNull()
+                val channels = checks.filter { it.isChecked }.mapNotNull { it.tag as? String }
+                if (name.text.toString().trim().length !in 3..120 ||
+                    minimum == null || minimum !in 1..3650 ||
+                    window == null || window !in 1..90 ||
+                    cap == null || cap !in 1..20 ||
+                    channels.isEmpty() || reason.text.toString().trim().length !in 4..500
+                ) {
+                    android.widget.Toast.makeText(context,
+                        context.getString(R.string.own_marketing_followup_editor_validation),
+                        android.widget.Toast.LENGTH_LONG).show()
+                    return@setPositiveButton
+                }
+                actions.saveStaleOrderFollowupPolicy(existing?.id, existing?.version,
+                    OwnStaleOrderFollowupDraft(name.text.toString(), minimum, window, cap, channels, reason.text.toString()))
+            }.show()
+    }
+
+    private fun askFollowupReason(action: String) {
+        val reason = EditText(context).apply {
+            hint = context.getString(R.string.own_marketing_retention_editor_reason_hint)
+            minLines = 2
+            gravity = android.view.Gravity.TOP
+        }
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_marketing_retention_action_title, localizedRetentionAction(action)))
+            .setView(reason)
+            .setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_marketing_retention_continue)) { _, _ ->
+                actions.transitionStaleOrderFollowupPolicy(action, reason.text.toString())
+            }.show()
+    }
+
+    private fun formatFollowupPreview(result: JSONObject): String = buildString {
+        append(context.getString(if (result.optBoolean("eligible"))
+            R.string.own_marketing_followup_preview_eligible
+        else R.string.own_marketing_followup_preview_blocked))
+        val reason = localizedFollowupPreviewReason(result.optString("status")).ifBlank { result.optString("reason") }
+        append("\\n").append(context.getString(R.string.own_marketing_retention_preview_reason, reason))
+        append("\\n").append(context.getString(R.string.own_marketing_retention_preview_customer, result.optString("customer_key")))
+        append(" • ").append(context.getString(R.string.own_marketing_retention_preview_channel, localizedRetentionChannel(result.optString("channel"))))
+        append("\\n").append(context.getString(R.string.own_marketing_followup_preview_latest_order, result.optString("last_order_id")))
+        append(" • ").append(context.getString(R.string.own_marketing_retention_preview_order_status,
+            localizedRetentionOrderStatus(result.optString("last_order_status"))))
+        append("\\n").append(context.getString(R.string.own_marketing_followup_preview_last_activity, result.optString("last_activity_at")))
+        append(" • ").append(context.getString(R.string.own_marketing_followup_preview_days_since_activity, result.optString("days_since_last_activity")))
+        append("\\n").append(context.getString(R.string.own_marketing_retention_preview_frequency,
+            result.optInt("customer_messages_in_window"), result.optInt("max_customer_messages_per_window"),
+            result.optInt("frequency_window_days")))
+        val consent = result.optJSONObject("latest_channel_consent")
+        val consentLabel = if (consent == null) context.getString(R.string.own_marketing_retention_consent_missing)
+            else if (consent.optBoolean("granted")) context.getString(R.string.own_marketing_retention_consent_granted)
+            else context.getString(R.string.own_marketing_retention_consent_revoked)
+        append("\\n").append(context.getString(R.string.own_marketing_retention_preview_consent, consentLabel))
+        append("\\n").append(context.getString(R.string.own_marketing_retention_preview_execution,
+            context.getString(R.string.own_marketing_retention_not_enqueued)))
+        append("\\n\\n").append(context.getString(R.string.own_marketing_followup_frequency_note))
+        append("\\n").append(context.getString(R.string.own_marketing_retention_preview_only_note))
+    }
+
+    private fun localizedFollowupPreviewReason(value: String): String = when (value) {
+        "eligible_preview_only" -> context.getString(R.string.own_marketing_followup_reason_eligible)
+        "channel_not_allowed" -> context.getString(R.string.own_marketing_followup_reason_channel_not_allowed)
+        "no_own_order" -> context.getString(R.string.own_marketing_followup_reason_no_order)
+        "order_lifecycle_missing" -> context.getString(R.string.own_marketing_followup_reason_lifecycle_missing)
+        "mixed_or_incomplete_own_order" -> context.getString(R.string.own_marketing_followup_reason_not_own)
+        "order_not_open_for_followup" -> context.getString(R.string.own_marketing_followup_reason_not_open)
+        "activity_timestamp_invalid" -> context.getString(R.string.own_marketing_followup_reason_invalid_activity)
+        "minimum_days_not_elapsed" -> context.getString(R.string.own_marketing_followup_reason_minimum_days)
+        "channel_consent_missing_or_revoked" -> context.getString(R.string.own_marketing_retention_reason_consent_missing)
+        "customer_message_frequency_cap_reached" -> context.getString(R.string.own_marketing_retention_reason_frequency_cap)
+        else -> ""
+    }
+
     private fun formatQualificationPreview(result: JSONObject): String = buildString {
         val kind = result.optString("kind")
         append(if (kind == "referral") "Referral qualification" else "Loyalty qualification")
