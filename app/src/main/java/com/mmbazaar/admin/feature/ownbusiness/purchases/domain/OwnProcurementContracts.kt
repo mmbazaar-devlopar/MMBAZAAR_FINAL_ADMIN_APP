@@ -116,6 +116,7 @@ interface OwnProcurementRepository {
     suspend fun fetchSupplierPayableDetail(id: String): OwnSupplierPayableDetail
     suspend fun fetchSupplierPayableEventPage(payableId: String, beforeCreatedAt: String? = null, beforeId: String? = null, limit: Int = 30): OwnSupplierPayableEventPage
     suspend fun recordSupplierPayablePayment(input: OwnSupplierPayablePaymentInput): String
+    suspend fun recordSupplierPayableCreditNote(input: OwnSupplierPayableCreditNoteInput): String
 }
 
 data class OwnProcurementVendorDraft(
@@ -543,7 +544,8 @@ data class OwnSupplierPayable(
     val dueDate: String?,
     val status: String,
     val overdueDays: Int,
-    val createdAt: String
+    val createdAt: String,
+    val creditNoteAmount: BigDecimal = BigDecimal.ZERO
 )
 
 
@@ -569,7 +571,11 @@ data class OwnSupplierPayableDetail(
     val paymentEventCount: Int,
     val paymentEventDelta: BigDecimal,
     val paymentEventsReconciled: Boolean,
-    val invoiceSnapshotReconciliation: OwnSupplierInvoiceSnapshotReconciliation?
+    val invoiceSnapshotReconciliation: OwnSupplierInvoiceSnapshotReconciliation?,
+    val creditNoteEventTotal: BigDecimal = BigDecimal.ZERO,
+    val creditNoteEventCount: Int = 0,
+    val creditNoteEventDelta: BigDecimal = BigDecimal.ZERO,
+    val creditNoteEventsReconciled: Boolean = false
 )
 
 data class OwnSupplierPayableEventPage(
@@ -587,6 +593,16 @@ data class OwnSupplierPayablePaymentInput(
     val expectedPaidAmount: BigDecimal,
     val expectedUpdatedAt: String,
     val externalReference: String = "",
+    val reason: String
+)
+
+data class OwnSupplierPayableCreditNoteInput(
+    val requestId: String,
+    val payableId: String,
+    val amount: BigDecimal,
+    val creditNoteReference: String,
+    val expectedCreditNoteAmount: BigDecimal,
+    val expectedUpdatedAt: String,
     val reason: String
 )
 
