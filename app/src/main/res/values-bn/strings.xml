@@ -3870,4 +3870,6 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_stocktake_event_snapshot_stale">স্টক snapshot পরিবর্তিত হয়েছে</string>
     <string name="own_stocktake_event_stale_reopened">নতুন গণনা revision খোলা হয়েছে</string>
 
+    <string name="own_stocktake_unknown_actor">স্টাফ পরিচিতি পাওয়া যায়নি</string>
+
 </resources>
