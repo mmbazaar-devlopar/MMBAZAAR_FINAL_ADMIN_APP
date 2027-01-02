@@ -36,6 +36,7 @@ class OwnInventoryView(
         fun onExportMovements(reason: String)
         fun onLoadReconciliation()
         fun onLoadReturnRecoveryReconciliation()
+        fun onLoadBinTransferReconciliation()
     }
 
     private val content = LinearLayout(context).apply {
@@ -50,6 +51,8 @@ class OwnInventoryView(
     private val reconciliationRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val returnRecoveryStatus = TextView(context)
     private val returnRecoveryRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val binTransferStatus = TextView(context)
+    private val binTransferRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val products = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val movements = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val loadMoreMovementsButton = button(context.getString(R.string.own_inventory_load_more)) { actions.onLoadMoreMovements() }
@@ -89,6 +92,12 @@ class OwnInventoryView(
             actions.onLoadReturnRecoveryReconciliation()
         }, spaced())
         content.addView(returnRecoveryRows, spaced())
+        content.addView(label(context.getString(R.string.own_inventory_bin_transfer_title), 20f, INK, true), spaced())
+        content.addView(binTransferStatus, spaced())
+        content.addView(button(context.getString(R.string.own_inventory_bin_transfer_refresh)) {
+            actions.onLoadBinTransferReconciliation()
+        }, spaced())
+        content.addView(binTransferRows, spaced())
         val search = EditText(context).apply {
             hint = context.getString(R.string.own_inventory_search_hint)
             setSingleLine(true)
@@ -244,6 +253,41 @@ class OwnInventoryView(
                 row.unassignedQuantity, row.overRecoveredQuantity, row.assignmentOverage
             ), 12f, if (row.unassignedQuantity > 0 || row.overRecoveredQuantity > 0 || row.assignmentOverage > 0) DANGER else MUTED))
             returnRecoveryRows.addView(card, spaced())
+        }
+        binTransferStatus.text = when {
+            state.binTransferLoading -> context.getString(R.string.own_inventory_bin_transfer_loading)
+            state.binTransferError != null -> context.getString(R.string.own_inventory_bin_transfer_error, state.binTransferError)
+            state.binTransferReconciliation == null -> context.getString(R.string.own_inventory_reconciliation_not_loaded)
+            else -> context.getString(
+                R.string.own_inventory_bin_transfer_summary,
+                state.binTransferReconciliation.productCount,
+                state.binTransferReconciliation.transferEventCount,
+                state.binTransferReconciliation.transferredUnits,
+                state.binTransferReconciliation.inconsistentTransferEventCount,
+                state.binTransferReconciliation.binBalanceMismatchCount,
+                state.binTransferReconciliation.binBalanceDifferenceUnits
+            )
+        }
+        binTransferStatus.setTextColor(
+            if (state.binTransferError != null ||
+                (state.binTransferReconciliation?.inconsistentTransferEventCount ?: 0L) > 0 ||
+                (state.binTransferReconciliation?.binBalanceMismatchCount ?: 0) > 0) DANGER else MUTED
+        )
+        binTransferRows.removeAllViews()
+        state.binTransferReconciliation?.rows?.forEach { row ->
+            val card = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                background = cardBackground()
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+            }
+            card.addView(label(row.productTitle, 14f, INK, true))
+            card.addView(label(context.getString(
+                R.string.own_inventory_bin_transfer_row, row.transferCount, row.transferredUnits, row.inconsistentEventCount
+            ), 12f, MUTED))
+            card.addView(label(context.getString(
+                R.string.own_inventory_bin_transfer_balance, row.allocationLedgerTotal, row.binBalanceTotal, row.balanceDifference
+            ), 12f, if (row.balanceDifference != 0L || row.inconsistentEventCount > 0) DANGER else MUTED))
+            binTransferRows.addView(card, spaced())
         }
         reconciliationRows.removeAllViews()
         state.reconciliation?.products?.forEach { row ->
