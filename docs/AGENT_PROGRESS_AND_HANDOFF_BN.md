@@ -12785,3 +12785,30 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** GRN detail → inspection evidence timeline → pending-not-yet-inspected vs non-pending-audit-unavailable empty state.
 - **Next single task:** Add an explicit "refresh latest audit page" action after an audit-page load error, keeping already loaded events and the current cursor intact; no build/test/check.
 
+## 378. Own Procurement — refresh latest GRN audit page after paging error
+
+- **Updated at:** 2027-01-02 14:00 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Procurement / GRN inspection audit evidence.
+- **Blueprint alignment:** Master Blueprint §6.9 and §6.12; extends Progress §372–377.
+- **Implemented in this batch:**
+  - Made the existing audit page repository call support the initial (null) cursor as well as older-page cursors.
+  - Added a separate latest-page refresh action for the recoverable audit paging error state.
+  - Latest-page refresh merges newly arrived event IDs at the end of the chronological timeline, retains already loaded older pages and preserves the existing older-page cursor when one is present.
+  - Added request sequencing so a stale refresh response cannot overwrite a newer page request or another opened GRN.
+  - Kept the retry-current-page action separate from refresh-latest; both preserve existing event history.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** The refresh is a read-only merge; it does not rewrite audit records or reset the older-page cursor.
+- **Blockers / approvals:** No new blocker. Category-specific QC templates and quarantine/return disposition require business approval.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Screen/action traceability:** GRN audit paging error → retry current page or refresh latest page → deduplicated chronological merge → existing older cursor retained.
+- **Next single task:** Add a compact timeline event count summary with latest timestamp and actor identity so operators can confirm the newest audit evidence after refresh; no build/test/check.
+

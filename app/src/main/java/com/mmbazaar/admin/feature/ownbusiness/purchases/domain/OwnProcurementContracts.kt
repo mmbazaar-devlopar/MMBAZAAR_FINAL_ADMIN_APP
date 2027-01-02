@@ -106,7 +106,7 @@ interface OwnProcurementRepository {
     suspend fun fetchPurchaseOrderDetail(id: String): OwnPurchaseOrderDetail
     suspend fun fetchPurchaseOrderReceiptHistoryPage(purchaseOrderId: String, beforeReceivedAt: String, beforeReceiptId: String, limit: Int = 30): OwnPurchaseOrderReceiptHistoryPage
     suspend fun fetchGoodsReceiptDetail(id: String): OwnGoodsReceiptDetail
-    suspend fun fetchGoodsReceiptAuditPage(id: String, beforeCreatedAt: String, beforeId: String, limit: Int = 20): OwnGoodsReceiptAuditPage
+    suspend fun fetchGoodsReceiptAuditPage(id: String, beforeCreatedAt: String?, beforeId: String?, limit: Int = 20): OwnGoodsReceiptAuditPage
     suspend fun fetchRequisitionDetail(id: String): OwnPurchaseRequisitionDetail
     suspend fun fetchRequisitionTimelinePage(requisitionId: String, beforeOccurredAt: String? = null, beforeEventId: String? = null, limit: Int = 30): OwnRequisitionTimelinePage
     suspend fun fetchSupplierInvoiceDetail(id: String): OwnSupplierInvoiceDetail

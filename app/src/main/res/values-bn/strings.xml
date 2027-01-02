@@ -2702,6 +2702,7 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_grn_inspection_timeline_loading">পুরোনো পরিদর্শন ইভেন্ট লোড হচ্ছে…</string>
     <string name="own_procurement_ui_grn_inspection_timeline_error">পরিদর্শন টাইমলাইন লোড হয়নি: %1$s</string>
     <string name="own_procurement_ui_grn_inspection_timeline_retry">টাইমলাইন আবার লোড করুন</string>
+    <string name="own_procurement_ui_grn_inspection_timeline_refresh_latest">সর্বশেষ অডিট ইভেন্ট হালনাগাদ করুন</string>
     <string name="own_procurement_ui_grn_inspection_timeline_load_more">আরও পুরোনো পরিদর্শন ইভেন্ট লোড করুন</string>
     <string name="own_procurement_ui_grn_inspection_event_expand">পরিদর্শনের বিস্তারিত দেখুন</string>
     <string name="own_procurement_ui_grn_inspection_event_collapse">পরিদর্শনের বিস্তারিত লুকান</string>

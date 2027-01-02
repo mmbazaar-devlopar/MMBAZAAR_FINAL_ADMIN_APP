@@ -2701,6 +2701,7 @@ Actor: %4$s</string>
     <string name="own_procurement_ui_grn_inspection_timeline_loading">Loading older inspection events…</string>
     <string name="own_procurement_ui_grn_inspection_timeline_error">Inspection timeline could not be loaded: %1$s</string>
     <string name="own_procurement_ui_grn_inspection_timeline_retry">Retry timeline load</string>
+    <string name="own_procurement_ui_grn_inspection_timeline_refresh_latest">Refresh latest audit events</string>
     <string name="own_procurement_ui_grn_inspection_timeline_load_more">Load older inspection events</string>
     <string name="own_procurement_ui_grn_inspection_event_expand">View inspection evidence</string>
     <string name="own_procurement_ui_grn_inspection_event_collapse">Hide inspection evidence</string>

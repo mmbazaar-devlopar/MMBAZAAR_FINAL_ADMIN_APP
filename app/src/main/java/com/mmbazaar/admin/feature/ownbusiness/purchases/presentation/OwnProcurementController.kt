@@ -732,6 +732,42 @@ class OwnProcurementController(
         }
     }
 
+    fun refreshGoodsReceiptAuditTimeline() {
+        val detail = mutableState.value.goodsReceiptDetail ?: return
+        if (mutableState.value.goodsReceiptAuditLoading) return
+        val request = ++goodsReceiptAuditRequestSequence
+        val receiptId = detail.id
+        mutableState.value = mutableState.value.copy(goodsReceiptAuditLoading = true, goodsReceiptAuditError = null)
+        scope.launch {
+            try {
+                val page = repository.fetchGoodsReceiptAuditPage(receiptId, null, null, 20)
+                if (request == goodsReceiptAuditRequestSequence && mutableState.value.goodsReceiptDetail?.id == receiptId) {
+                    val current = mutableState.value.goodsReceiptDetail ?: return@launch
+                    val knownIds = current.auditEvents.map { it.id }.toSet()
+                    val newlyArrived = page.events.filterNot { it.id in knownIds }
+                    mutableState.value = mutableState.value.copy(
+                        goodsReceiptDetail = current.copy(
+                            auditEvents = current.auditEvents + newlyArrived,
+                            auditEventsHasMore = current.auditEventsHasMore || page.hasMore,
+                            auditEventsNextCreatedAt = current.auditEventsNextCreatedAt ?: page.nextCreatedAt,
+                            auditEventsNextId = current.auditEventsNextId ?: page.nextId
+                        ),
+                        goodsReceiptAuditLoading = false,
+                        goodsReceiptAuditError = null
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                if (request == goodsReceiptAuditRequestSequence) mutableState.value = mutableState.value.copy(goodsReceiptAuditLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                if (request == goodsReceiptAuditRequestSequence) mutableState.value = mutableState.value.copy(
+                    goodsReceiptAuditLoading = false,
+                    goodsReceiptAuditError = failure.message ?: "GRN audit timeline refresh failed."
+                )
+            }
+        }
+    }
+
     fun loadMoreGoodsReceiptAuditEvents() {
         val detail = mutableState.value.goodsReceiptDetail ?: return
         if (!detail.auditEventsHasMore || mutableState.value.goodsReceiptAuditLoading) return

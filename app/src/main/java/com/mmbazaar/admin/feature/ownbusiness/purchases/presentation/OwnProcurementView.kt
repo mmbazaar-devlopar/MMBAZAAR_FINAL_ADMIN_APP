@@ -57,6 +57,7 @@ class OwnProcurementView(
         fun openGoodsReceipt(id: String)
         fun inspectReceipt(id: String, lines: List<OwnProcurementInspectionLineInput>, binId: String?, note: String)
         fun loadMoreGoodsReceiptAuditEvents()
+        fun refreshGoodsReceiptAuditTimeline()
         fun openInvoice(id: String)
         fun reviewInvoice(id: String, approve: Boolean, reason: String)
         fun recordInvoiceVariance(id: String, reason: String)
@@ -737,6 +738,9 @@ class OwnProcurementView(
                 ), 11f, DANGER), spaced())
                 panel.addView(button(context.getString(R.string.own_procurement_ui_grn_inspection_timeline_retry)) {
                     actions.loadMoreGoodsReceiptAuditEvents()
+                }, spaced())
+                panel.addView(button(context.getString(R.string.own_procurement_ui_grn_inspection_timeline_refresh_latest)) {
+                    actions.refreshGoodsReceiptAuditTimeline()
                 }, spaced())
             } else if (grn.auditEventsHasMore) {
                 panel.addView(button(context.getString(R.string.own_procurement_ui_grn_inspection_timeline_load_more)) {
