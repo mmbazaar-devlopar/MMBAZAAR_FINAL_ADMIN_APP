@@ -3905,6 +3905,7 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_inventory_order_stock_error">অর্ডার স্টক সমন্বয় পাওয়া যায়নি: %1$s</string>
     <string name="own_inventory_order_stock_refresh">অর্ডার স্টক সমন্বয় হালনাগাদ</string>
     <string name="own_inventory_order_stock_load_more">আরও অর্ডার/পণ্যের তথ্য দেখুন</string>
+    <string name="own_inventory_order_stock_open_order">অর্ডারের স্টক প্রমাণ ও রিজার্ভেশন দেখুন</string>
 
 
     <string name="own_inventory_order_stock_title">অর্ডার রিজার্ভেশন, স্টক কনজাম্পশন ও ইনভেন্টরি লেজার সমন্বয়</string>
