@@ -2115,6 +2115,8 @@ SLA: %5$s • Escalation L%6$d • v%7$d
     <string name="own_procurement_ui_inspection_fail">Fail</string>
     <string name="own_procurement_ui_inspection_not_applicable">N/A</string>
     <string name="own_procurement_ui_inspection_check_required">Choose Pass, Fail or N/A for this check.</string>
+    <string name="own_procurement_ui_inspection_check_note_hint">Optional note for this check</string>
+    <string name="own_procurement_ui_inspection_check_note_summary">Note: %1$s</string>
     <string name="own_procurement_ui_inspection_disposition_notice">Final disposition is derived from accepted and rejected quantities; checklist results are retained as inspection evidence.</string>
     <string name="own_procurement_ui_inspection_sample_summary">Sample inspected: %1$d of %2$d received units</string>
     <string name="own_procurement_ui_inspection_checklist_summary">Checklist: %1$s</string>

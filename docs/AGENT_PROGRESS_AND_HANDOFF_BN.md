@@ -12573,3 +12573,26 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Procurement → GRN detail → Inspect receipt → sample size + per-line quality checklist → accepted/rejected quantity disposition → PO-matched active bin posting → GRN detail checklist evidence.
 - **Next single task:** Retrofit the existing GRN inspection workflow with per-check note capture and show the persisted check notes in GRN detail; do not create another inspection workflow; no build/test/check.
 
+## 369. Own Procurement — per-check GRN inspection notes
+
+- **Updated at:** 2027-01-02 14:00 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Procurement / GRN quality inspection evidence.
+- **Blueprint alignment:** Master Blueprint §6.9; extends the existing structured GRN checklist from Progress §367–368.
+- **Implemented in this batch:**
+  - Added an optional multiline note field to each of the four GRN inspection checklist checks.
+  - Bounded each client-entered check note to 500 characters before submission.
+  - Persisted check notes through the existing structured checklist JSON contract and displayed them in GRN detail alongside the check result.
+  - Kept Pass/Fail/N/A mandatory per check and preserved accepted/rejected quantity as the authoritative disposition.
+  - Added Bengali and English note labels and detail copy.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** Server-side note length is bounded by the authenticated client payload in this batch; a later server hardening pass may enforce a strict per-check note length. Existing private RPC remains the only inspection write path.
+- **Blockers / approvals:** No new blocker. Category-specific checklist templates and quarantine/return disposition require business approval.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Screen/action traceability:** GRN inspection → each checklist item Pass/Fail/N/A + optional note → inspection submit → GRN detail shows check result and note.
+- **Next single task:** Add server-side validation and truncation for per-check notes in the existing GRN inspection RPC, retaining backward compatibility for historical/older clients; no build/test/check.
+

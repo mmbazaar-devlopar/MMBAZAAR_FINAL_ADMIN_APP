@@ -23,6 +23,7 @@ private data class OwnGrnInspectionCheckField(
     val checkId: String,
     val label: String,
     val group: android.widget.RadioGroup,
+    val note: EditText,
     val error: TextView
 )
 
@@ -490,7 +491,10 @@ class OwnProcurementView(
                                     "fail" -> context.getString(R.string.own_procurement_ui_inspection_fail)
                                     else -> context.getString(R.string.own_procurement_ui_inspection_not_applicable)
                                 }
-                                "${check.label}: $result"
+                                val noteText = check.note.trim().takeIf(String::isNotBlank)?.let {
+                                    context.getString(R.string.own_procurement_ui_inspection_check_note_summary, it)
+                                }
+                                if (noteText == null) "${check.label}: $result" else "${check.label}: $result • $noteText"
                             }
                             receiptCard.addView(label(context.getString(
                                 R.string.own_procurement_ui_inspection_checklist_summary, checklistSummary
@@ -1102,10 +1106,16 @@ class OwnProcurementView(
                         })
                     }
                 }
+                val note = input(context.getString(R.string.own_procurement_ui_inspection_check_note_hint)).apply {
+                    isSingleLine = false
+                    minLines = 1
+                    maxLines = 3
+                    inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                }
                 val error = label(context.getString(R.string.own_procurement_ui_inspection_check_required), 10f, DANGER).apply {
                     visibility = View.GONE
                 }
-                OwnGrnInspectionCheckField(checkId, checkLabel, group, error)
+                OwnGrnInspectionCheckField(checkId, checkLabel, group, note, error)
             }
             OwnGrnInspectionLineFields(line, accepted, sampleSize, checks)
         }
@@ -1158,6 +1168,7 @@ class OwnProcurementView(
                 row.checks.forEach { check ->
                     addView(label(check.label, 11f, MUTED), spaced())
                     addView(check.group, spaced())
+                    addView(check.note, spaced())
                     addView(check.error, spaced())
                 }
             }
@@ -1194,7 +1205,8 @@ class OwnProcurementView(
                         checklist.add(OwnProcurementInspectionCheck(
                             checkId = check.checkId,
                             label = check.label,
-                            result = selected.tag?.toString().orEmpty()
+                            result = selected.tag?.toString().orEmpty(),
+                            note = check.note.text.toString().trim().take(500)
                         ))
                         check.error.visibility = View.GONE
                     }
