@@ -11999,3 +11999,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Inventory → Inventory reconciliation → stocktake application reconciliation → compare approved count/delta with bin event → inspect pending, stale or mismatched lines; no automatic repair or posting.
 - **Next single task:** Review whether the current Own Inventory read model reconciles all GRN accepted quantity to purchase ledger and bin assignment, then add missing exception visibility without creating or changing stock. No build/test/check.
 
+
+## 348. Own Inventory — bounded order-stock reconciliation pagination
+
+- **Updated at:** 2027-01-02 13:59 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory / order-ledger reconciliation continuation.
+- **Implemented in this batch:**
+  - Exposed the server has-more contract in the typed reconciliation model.
+  - Added a guarded load-more controller operation that appends the next 200 order/product rows without discarding already loaded rows or changing global totals.
+  - Refresh resets the page cursor and replaces the previous snapshot; stale page responses are ignored through a request generation.
+  - Added a visible, loading-aware continuation action and Bengali/English labels. The action hides when the server reports no further rows.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/domain/OwnInventoryModels.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** The reconciliation remains read-only and surfaces exceptions but does not provide a dedicated order-level evidence drill-down or approved repair workflow. Existing SQL migration is not applied.
+- **Blockers / approvals:** No new business-policy blocker. Finance-approved inventory valuation method remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Inventory → Order reservation/consumption reconciliation → refresh first page → load more → append order/product evidence rows → end-of-results hide.
+- **Next single task:** Add a bounded order-specific evidence drill-down for one selected order/product pair, reusing the existing order and reservation read-only contracts; no build/test/check.
