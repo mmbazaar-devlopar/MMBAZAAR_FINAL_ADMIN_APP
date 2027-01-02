@@ -615,6 +615,15 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             card.addView(label(context.getString(R.string.own_finance_ui_method_channel_date, row.method, row.paymentChannel.ifBlank { context.getString(R.string.own_finance_ui_channel_unclassified) }, formatDate(row.receivedAt)), 12f, MUTED))
             if (row.transactionRef.isNotBlank()) card.addView(label(context.getString(R.string.own_finance_ui_transaction_label, row.transactionRef), 12f, MUTED))
             if (row.note.isNotBlank()) card.addView(label(row.note, 12f, MUTED))
+            card.addView(button(context.getString(R.string.own_finance_ui_settlement_create_journal)) {
+                actions.createAccountingJournal(OwnJournalSourceContext(
+                    sourceType = "own_customer_collection",
+                    sourceId = row.id,
+                    label = context.getString(R.string.own_finance_ui_order_label, row.orderId),
+                    sourceAmount = row.amount,
+                    sourceDate = row.receivedAt
+                ))
+            }, spaced())
             collectionRows.addView(card, spaced())
         }
         if (state.visibleCollections.isEmpty() && !state.collectionsLoading && state.collectionsError == null) {
