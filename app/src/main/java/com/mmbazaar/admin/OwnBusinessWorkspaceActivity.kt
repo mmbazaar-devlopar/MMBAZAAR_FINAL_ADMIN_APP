@@ -1040,6 +1040,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             override fun openGoodsReceipt(id: String) = procurementController.loadGoodsReceiptDetail(id)
             override fun registerInvoice(input: com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnSupplierInvoiceInput) =
                 procurementController.registerInvoice(input)
+            override fun loadMoreGoodsReceiptAuditEvents() = procurementController.loadMoreGoodsReceiptAuditEvents()
             override fun inspectReceipt(
                 id: String,
                 lines: List<com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnProcurementInspectionLineInput>,

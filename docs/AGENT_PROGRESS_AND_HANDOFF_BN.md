@@ -12694,3 +12694,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** GRN detail initial audit page → stable timestamp/ID cursor → repository bounded page read.
 - **Next single task:** Wire controller, workspace and GRN detail UI to load older audit pages with request sequencing, deduplication, retry and a bounded visible page size; no build/test/check.
 
+## 374. Own Procurement — GRN inspection timeline pagination UI wiring
+
+- **Updated at:** 2027-01-02 14:00 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Procurement / GRN inspection audit evidence.
+- **Blueprint alignment:** Master Blueprint §6.9 and §6.12; extends Progress §372–373.
+- **Implemented in this batch:**
+  - Added controller-managed GRN audit page loading with request sequence protection, duplicate event ID suppression and older-page prepending.
+  - Opening another GRN invalidates an in-flight page request and resets the page loading/error state.
+  - Added explicit load-older, loading, and recoverable error/retry states to the GRN detail timeline.
+  - Wired the existing procurement workspace action boundary to the controller; no direct network call was added to the view.
+  - Preserved the initial page and stable cursor contract from the preceding backend batch.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** Pagination is user-triggered and bounded to 20 events per page; no unbounded audit read is introduced.
+- **Blockers / approvals:** No new blocker. Category-specific QC templates and quarantine/return disposition require business approval.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Screen/action traceability:** Own Procurement → GRN detail → inspection evidence timeline → load older → controller page fetch → deduplicated chronological timeline.
+- **Next single task:** Add a stable audit event detail expansion for the inspection timeline so long checklist notes and line-level evidence can be reviewed without making the GRN card excessively tall; no build/test/check.
+

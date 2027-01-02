@@ -2696,6 +2696,10 @@ Actor: %4$s</string>
     <string name="own_procurement_ui_grn_inspection_note">Inspection note: %1$s</string>
     <string name="own_procurement_ui_grn_inspection_timeline_title">Inspection evidence timeline</string>
     <string name="own_procurement_ui_grn_inspection_timeline_empty">No GRN inspection audit events are available.</string>
+    <string name="own_procurement_ui_grn_inspection_timeline_loading">Loading older inspection events…</string>
+    <string name="own_procurement_ui_grn_inspection_timeline_error">Inspection timeline could not be loaded: %1$s</string>
+    <string name="own_procurement_ui_grn_inspection_timeline_retry">Retry timeline load</string>
+    <string name="own_procurement_ui_grn_inspection_timeline_load_more">Load older inspection events</string>
     <string name="own_procurement_ui_po_receipt_missing_inventory_posting">Accepted quantity has no linked inventory ledger entry. Reconciliation is required.</string>
     <string name="own_procurement_ui_po_receipt_no_posting_expected">No inventory posting expected because accepted quantity is zero.</string>
     <string name="own_procurement_ui_po_item_reconciliation">Accepted: %1$d • Ledger posted: %2$d • Rejected: %3$d • GRN lines: %4$d</string>

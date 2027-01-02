@@ -56,6 +56,7 @@ class OwnProcurementView(
         fun registerInvoice(input: OwnSupplierInvoiceInput)
         fun openGoodsReceipt(id: String)
         fun inspectReceipt(id: String, lines: List<OwnProcurementInspectionLineInput>, binId: String?, note: String)
+        fun loadMoreGoodsReceiptAuditEvents()
         fun openInvoice(id: String)
         fun reviewInvoice(id: String, approve: Boolean, reason: String)
         fun recordInvoiceVariance(id: String, reason: String)
@@ -695,6 +696,20 @@ class OwnProcurementView(
                         }
                     }
                 }
+            }
+            if (state.goodsReceiptAuditLoading) {
+                panel.addView(label(context.getString(R.string.own_procurement_ui_grn_inspection_timeline_loading), 11f, MUTED), spaced())
+            } else if (state.goodsReceiptAuditError != null) {
+                panel.addView(label(context.getString(
+                    R.string.own_procurement_ui_grn_inspection_timeline_error, state.goodsReceiptAuditError.orEmpty()
+                ), 11f, DANGER), spaced())
+                panel.addView(button(context.getString(R.string.own_procurement_ui_grn_inspection_timeline_retry)) {
+                    actions.loadMoreGoodsReceiptAuditEvents()
+                }, spaced())
+            } else if (grn.auditEventsHasMore) {
+                panel.addView(button(context.getString(R.string.own_procurement_ui_grn_inspection_timeline_load_more)) {
+                    actions.loadMoreGoodsReceiptAuditEvents()
+                }, spaced())
             }
             if (grn.status == "inspection_pending") {
                 panel.addView(button(context.getString(R.string.own_procurement_ui_complete_inspection)) {

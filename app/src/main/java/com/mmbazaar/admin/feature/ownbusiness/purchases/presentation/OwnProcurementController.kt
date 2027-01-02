@@ -36,6 +36,8 @@ data class OwnProcurementState(
     val purchaseOrderReceiptHistoryNextReceiptId: String? = null,
     val goodsReceiptDetail: OwnGoodsReceiptDetail? = null,
     val goodsReceiptDetailLoading: Boolean = false,
+    val goodsReceiptAuditLoading: Boolean = false,
+    val goodsReceiptAuditError: String? = null,
     val goodsReceiptPurchaseOrderDetail: OwnPurchaseOrderDetail? = null,
     val goodsReceiptPurchaseOrderError: String? = null,
     val requisitionDetail: OwnPurchaseRequisitionDetail? = null,
@@ -69,6 +71,7 @@ class OwnProcurementController(
     private val scope: CoroutineScope
 ) {
     private var goodsReceiptDetailRequestSequence = 0L
+    private var goodsReceiptAuditRequestSequence = 0L
 
     private val mutableState = MutableStateFlow(OwnProcurementState())
     val state: StateFlow<OwnProcurementState> = mutableState.asStateFlow()
@@ -391,7 +394,10 @@ class OwnProcurementController(
     fun loadGoodsReceiptDetail(id: String) {
         if (id.isBlank()) return
         val request = ++goodsReceiptDetailRequestSequence
+        goodsReceiptAuditRequestSequence++
         mutableState.value = mutableState.value.copy(
+            goodsReceiptAuditLoading = false,
+            goodsReceiptAuditError = null,
             goodsReceiptDetailLoading = true,
             goodsReceiptDetail = null,
             goodsReceiptPurchaseOrderDetail = null,
@@ -722,6 +728,48 @@ class OwnProcurementController(
                     permissionDenied = failure is SupabaseHttpException && failure.statusCode in 401..403,
                     error = failure.message ?: "Invoice variance রেকর্ড করা যায়নি।"
                 )
+            }
+        }
+    }
+
+    fun loadMoreGoodsReceiptAuditEvents() {
+        val detail = mutableState.value.goodsReceiptDetail ?: return
+        if (!detail.auditEventsHasMore || mutableState.value.goodsReceiptAuditLoading) return
+        val beforeCreatedAt = detail.auditEventsNextCreatedAt ?: return
+        val beforeId = detail.auditEventsNextId ?: return
+        val request = ++goodsReceiptAuditRequestSequence
+        val receiptId = detail.id
+        mutableState.value = mutableState.value.copy(goodsReceiptAuditLoading = true, goodsReceiptAuditError = null)
+        scope.launch {
+            try {
+                val page = repository.fetchGoodsReceiptAuditPage(receiptId, beforeCreatedAt, beforeId, 20)
+                if (request == goodsReceiptAuditRequestSequence && mutableState.value.goodsReceiptDetail?.id == receiptId) {
+                    val current = mutableState.value.goodsReceiptDetail ?: return@launch
+                    val knownIds = current.auditEvents.map { it.id }.toSet()
+                    val olderEvents = page.events.filterNot { it.id in knownIds }
+                    mutableState.value = mutableState.value.copy(
+                        goodsReceiptDetail = current.copy(
+                            auditEvents = olderEvents + current.auditEvents,
+                            auditEventsHasMore = page.hasMore,
+                            auditEventsNextCreatedAt = page.nextCreatedAt,
+                            auditEventsNextId = page.nextId
+                        ),
+                        goodsReceiptAuditLoading = false,
+                        goodsReceiptAuditError = null
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                if (request == goodsReceiptAuditRequestSequence) {
+                    mutableState.value = mutableState.value.copy(goodsReceiptAuditLoading = false)
+                }
+                throw cancelled
+            } catch (failure: Exception) {
+                if (request == goodsReceiptAuditRequestSequence) {
+                    mutableState.value = mutableState.value.copy(
+                        goodsReceiptAuditLoading = false,
+                        goodsReceiptAuditError = failure.message ?: "GRN audit timeline লোড হয়নি।"
+                    )
+                }
             }
         }
     }
