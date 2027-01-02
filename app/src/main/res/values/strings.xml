@@ -3880,4 +3880,12 @@ Reason: %4$s</string>
     <string name="own_cost_baseline_coverage_more">Load more coverage rows</string>
     <string name="own_cost_baseline_coverage_error">Coverage unavailable: %1$s</string>
 
+    <string name="own_inventory_return_recovery_title">Customer return QC-to-stock reconciliation</string>
+    <string name="own_inventory_return_recovery_summary">Products %1$d • QC accepted %2$d • Recovered %3$d • Pending recovery %4$d • Missing bin assignment %5$d • Over-recovered %6$d • Bin assignment overage %7$d</string>
+    <string name="own_inventory_return_recovery_product_summary">QC accepted %1$d • Recovered %2$d • Pending %3$d</string>
+    <string name="own_inventory_return_recovery_bin_summary">Unassigned %1$d • Over-recovered %2$d • Bin assignment overage %3$d</string>
+    <string name="own_inventory_return_recovery_loading">Loading return recovery reconciliation…</string>
+    <string name="own_inventory_return_recovery_error">Return recovery reconciliation unavailable: %1$s</string>
+    <string name="own_inventory_return_recovery_refresh">Refresh return recovery reconciliation</string>
+
 </resources>
