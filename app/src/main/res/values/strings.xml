@@ -3600,6 +3600,15 @@ Reason: %4$s</string>
     <string name="own_accounting_ui_journal_description">Journal description</string>
     <string name="own_accounting_ui_balanced_amount">Balanced amount (৳)</string>
     <string name="own_accounting_ui_line_description">Line description (optional)</string>
+    <string name="own_accounting_ui_journal_mapping_role">Optional approved mapping account role</string>
+    <string name="own_accounting_ui_apply_mapping_role_account">Use selected role account for this line</string>
+    <string name="own_accounting_ui_mapping_role_account_only_notice">This changes only the account selector; debit, credit and amount remain untouched.</string>
+    <string name="own_accounting_ui_mapping_role_account_unavailable">The mapped account is not in the active account list. Refresh Chart of Accounts.</string>
+    <string name="own_accounting_ui_mapping_role_settlement_asset">Settlement asset</string>
+    <string name="own_accounting_ui_mapping_role_collection_clearing">Collection clearing</string>
+    <string name="own_accounting_ui_mapping_role_provider_fee">Provider fee expense</string>
+    <string name="own_accounting_ui_mapping_role_variance_gain">Positive variance</string>
+    <string name="own_accounting_ui_mapping_role_variance_loss">Negative variance</string>
     <string name="own_accounting_ui_period_label">Accounting period</string>
     <string name="own_accounting_ui_debit_account">Debit account</string>
     <string name="own_accounting_ui_credit_account">Credit account</string>
