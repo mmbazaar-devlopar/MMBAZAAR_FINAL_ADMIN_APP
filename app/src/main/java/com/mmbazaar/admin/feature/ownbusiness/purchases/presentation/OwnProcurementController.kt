@@ -64,6 +64,15 @@ data class OwnProcurementState(
     val supplierClaimDetail: OwnSupplierClaimDetail? = null,
     val supplierClaimDetailLoading: Boolean = false,
     val supplierClaimDetailError: String? = null,
+    val supplierDebitNotes: List<OwnSupplierDebitNote> = emptyList(),
+    val supplierDebitNotesLoading: Boolean = false,
+    val supplierDebitNotesHasMore: Boolean = false,
+    val supplierDebitNotesNextOffset: Int = 0,
+    val supplierDebitNotesTotalCount: Int = 0,
+    val supplierDebitNotesError: String? = null,
+    val supplierDebitNoteDetail: OwnSupplierDebitNoteDetail? = null,
+    val supplierDebitNoteDetailLoading: Boolean = false,
+    val supplierDebitNoteDetailError: String? = null,
     val payablesLoading: Boolean = false,
     val payablesPermissionDenied: Boolean = false,
     val supplierPayableDetail: OwnSupplierPayableDetail? = null,
@@ -95,6 +104,8 @@ class OwnProcurementController(
     private var supplierDiscrepancyRequestSequence = 0L
     private var supplierClaimRequestSequence = 0L
     private var supplierClaimDetailRequestSequence = 0L
+    private var supplierDebitNoteRequestSequence = 0L
+    private var supplierDebitNoteDetailRequestSequence = 0L
     private var purchaseOrderDetailRequestSequence = 0L
     private var purchaseOrderReceiptHistoryRequestSequence = 0L
     private var requisitionDetailRequestSequence = 0L
@@ -140,6 +151,7 @@ class OwnProcurementController(
                 loadSupplierPayables()
                 loadSupplierDiscrepancies(reset = true)
                 loadSupplierClaims(reset = true)
+                loadSupplierDebitNotes(reset = true)
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(loading = false)
                 throw cancelled
@@ -675,6 +687,157 @@ class OwnProcurementController(
                     supplierClaimDetailError = failure.message ?: "Supplier claim update সংরক্ষণ করা যায়নি।"
                 )
                 openSupplierClaim(input.claimId)
+            }
+        }
+    }
+
+    fun refreshSupplierDebitNotes() = loadSupplierDebitNotes(reset = true)
+
+    fun loadMoreSupplierDebitNotes() {
+        val current = mutableState.value
+        if (current.supplierDebitNotesLoading || !current.supplierDebitNotesHasMore) return
+        loadSupplierDebitNotes(reset = false)
+    }
+
+    private fun loadSupplierDebitNotes(reset: Boolean) {
+        val current = mutableState.value
+        if (current.supplierDebitNotesLoading) return
+        if (!reset && !current.supplierDebitNotesHasMore) return
+        val offset = if (reset) 0 else current.supplierDebitNotesNextOffset
+        val sequence = ++supplierDebitNoteRequestSequence
+        mutableState.value = current.copy(
+            supplierDebitNotesLoading = true,
+            supplierDebitNotes = if (reset) emptyList() else current.supplierDebitNotes,
+            supplierDebitNotesHasMore = if (reset) false else current.supplierDebitNotesHasMore,
+            supplierDebitNotesNextOffset = if (reset) 0 else current.supplierDebitNotesNextOffset,
+            supplierDebitNotesError = null
+        )
+        scope.launch {
+            try {
+                val page = repository.fetchSupplierDebitNotes(offset, 50)
+                if (sequence == supplierDebitNoteRequestSequence) {
+                    val prior = if (reset) emptyList() else mutableState.value.supplierDebitNotes
+                    mutableState.value = mutableState.value.copy(
+                        supplierDebitNotes = (prior + page.notes).distinctBy { it.id },
+                        supplierDebitNotesLoading = false,
+                        supplierDebitNotesHasMore = page.hasMore,
+                        supplierDebitNotesNextOffset = page.nextOffset,
+                        supplierDebitNotesTotalCount = page.totalCount,
+                        supplierDebitNotesError = null
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                if (sequence == supplierDebitNoteRequestSequence) {
+                    mutableState.value = mutableState.value.copy(supplierDebitNotesLoading = false)
+                }
+                throw cancelled
+            } catch (failure: Exception) {
+                if (sequence == supplierDebitNoteRequestSequence) {
+                    mutableState.value = mutableState.value.copy(
+                        supplierDebitNotesLoading = false,
+                        supplierDebitNotesError = failure.message ?: "Supplier debit-note register লোড হয়নি।"
+                    )
+                }
+            }
+        }
+    }
+
+    fun openSupplierDebitNote(id: String) {
+        if (id.isBlank()) return
+        val sequence = ++supplierDebitNoteDetailRequestSequence
+        mutableState.value = mutableState.value.copy(
+            supplierDebitNoteDetail = null, supplierDebitNoteDetailLoading = true,
+            supplierDebitNoteDetailError = null
+        )
+        scope.launch {
+            try {
+                val detail = repository.fetchSupplierDebitNoteDetail(id)
+                if (sequence == supplierDebitNoteDetailRequestSequence) {
+                    mutableState.value = mutableState.value.copy(
+                        supplierDebitNoteDetail = detail, supplierDebitNoteDetailLoading = false,
+                        supplierDebitNoteDetailError = null
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                if (sequence == supplierDebitNoteDetailRequestSequence) {
+                    mutableState.value = mutableState.value.copy(supplierDebitNoteDetailLoading = false)
+                }
+                throw cancelled
+            } catch (failure: Exception) {
+                if (sequence == supplierDebitNoteDetailRequestSequence) {
+                    mutableState.value = mutableState.value.copy(
+                        supplierDebitNoteDetailLoading = false,
+                        supplierDebitNoteDetailError = failure.message ?: "Supplier debit-note detail লোড হয়নি।"
+                    )
+                }
+            }
+        }
+    }
+
+    fun createSupplierDebitNote(input: OwnSupplierDebitNoteCreateInput) {
+        if (mutableState.value.loading || mutableState.value.saving) return
+        val claim = mutableState.value.supplierClaimDetail?.claim
+        if (claim == null || claim.id != input.claimId || claim.status != "accepted" ||
+            claim.updatedAt != input.expectedClaimUpdatedAt) {
+            mutableState.value = mutableState.value.copy(
+                error = "Debit note ইস্যুর আগে accepted supplier claim detail refresh করুন।"
+            )
+            return
+        }
+        if (input.amount <= java.math.BigDecimal.ZERO ||
+            input.documentReference.trim().length !in 1..200 ||
+            input.reason.trim().length !in 3..2000) {
+            mutableState.value = mutableState.value.copy(error = "Debit note amount, document reference এবং কারণ সঠিকভাবে দিন।")
+            return
+        }
+        mutableState.value = mutableState.value.copy(saving = true, error = null, success = null)
+        scope.launch {
+            try {
+                val id = repository.createSupplierDebitNote(input)
+                mutableState.value = mutableState.value.copy(
+                    saving = false, success = "Supplier debit note ${id.take(8)} ইস্যু হয়েছে; payable/stock অপরিবর্তিত।"
+                )
+                loadSupplierDebitNotes(reset = true)
+                openSupplierDebitNote(id)
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(saving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    saving = false, error = failure.message ?: "Supplier debit note ইস্যু করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun transitionSupplierDebitNote(input: OwnSupplierDebitNoteTransitionInput) {
+        if (mutableState.value.loading || mutableState.value.saving) return
+        val current = mutableState.value.supplierDebitNoteDetail
+        if (current == null || current.note.id != input.debitNoteId ||
+            current.note.updatedAt != input.expectedUpdatedAt) {
+            mutableState.value = mutableState.value.copy(
+                supplierDebitNoteDetailError = "Debit note snapshot পরিবর্তিত হয়েছে। Refresh করে আবার চেষ্টা করুন।"
+            )
+            return
+        }
+        mutableState.value = mutableState.value.copy(saving = true, supplierDebitNoteDetailError = null)
+        scope.launch {
+            try {
+                repository.transitionSupplierDebitNote(input)
+                mutableState.value = mutableState.value.copy(
+                    saving = false, success = "Supplier debit note response/status history সংরক্ষিত হয়েছে।"
+                )
+                openSupplierDebitNote(input.debitNoteId)
+                loadSupplierDebitNotes(reset = true)
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(saving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    saving = false,
+                    supplierDebitNoteDetailError = failure.message ?: "Supplier debit note update সংরক্ষণ করা যায়নি।"
+                )
+                openSupplierDebitNote(input.debitNoteId)
             }
         }
     }
