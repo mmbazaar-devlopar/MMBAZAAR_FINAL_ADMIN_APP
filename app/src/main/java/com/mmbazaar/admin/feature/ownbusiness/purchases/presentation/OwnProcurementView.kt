@@ -468,6 +468,23 @@ class OwnProcurementView(
                             R.string.own_procurement_ui_po_receipt_note, receipt.note
                         ), 11f, MUTED))
                     }
+                    receipt.sourceReplacementShipment?.let { source ->
+                        receiptCard.addView(label(context.getString(
+                            R.string.own_procurement_ui_po_receipt_replacement_source,
+                            source.shipmentNumber,
+                            source.supplierShipmentReference,
+                            source.expectedQuantity,
+                            source.receivedQuantity,
+                            source.acceptedQuantity,
+                            source.rejectedQuantity,
+                            source.postedAt.ifBlank { context.getString(R.string.own_procurement_ui_not_available) }
+                        ), 11f, INK, true), spaced())
+                        receiptCard.addView(button(context.getString(
+                            R.string.own_procurement_ui_po_receipt_open_replacement_source
+                        )) {
+                            actions.openSupplierReplacementShipment(source.id)
+                        }, spaced())
+                    }
                     receipt.items.forEach { receiptLine ->
                         receiptCard.addView(label(context.getString(
                             R.string.own_procurement_ui_po_receipt_line,
