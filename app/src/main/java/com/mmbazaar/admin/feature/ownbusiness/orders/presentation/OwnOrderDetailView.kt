@@ -646,7 +646,7 @@ class OwnOrderDetailView(
                 }.orEmpty()
                 content.addView(text(
                     packagePrefix + context.getString(R.string.own_order_detail_tracking_event,
-                        localizedShipmentEvent(event.eventType), event.occurredAt, event.source) +
+                        localizedShipmentEvent(event.eventType), event.occurredAt, context.localizedOwnTrackingSource(event.source)) +
                         event.eventLocation.takeIf(String::isNotBlank)?.let {
                             context.getString(R.string.own_order_detail_tracking_location, it)
                         }.orEmpty() +
@@ -28694,5 +28694,12 @@ private fun Context.localizedOwnPackageDeliveryOutcome(value: String): String = 
     "address_issue" -> getString(R.string.own_order_detail_package_attempt_outcome_address_issue)
     "refused" -> getString(R.string.own_order_detail_package_attempt_outcome_refused)
     "return_to_origin" -> getString(R.string.own_order_detail_package_attempt_outcome_return_to_origin)
+    else -> value
+}
+
+
+private fun Context.localizedOwnTrackingSource(value: String): String = when (value.trim().lowercase(Locale.ROOT)) {
+    "operator" -> getString(R.string.own_order_detail_tracking_source_operator)
+    "webhook" -> getString(R.string.own_order_detail_tracking_source_webhook)
     else -> value
 }
