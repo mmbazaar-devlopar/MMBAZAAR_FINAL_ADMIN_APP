@@ -42,7 +42,8 @@ class OwnOrderDetailView(
     private val canManageFinance: Boolean,
     private val courierDirectory: () -> List<OwnCourier> = { emptyList() },
     private val focusProductId: String? = null,
-    private val evidenceContext: String? = null
+    private val evidenceContext: String? = null,
+    private val evidenceAutoResumed: Boolean = false
 ) : ScrollView(context) {
 
     interface Actions {
@@ -338,6 +339,7 @@ class OwnOrderDetailView(
             val focusedTitle = detail.items.firstOrNull { it.productId == focusProductId }?.productTitle ?: focusProductId
             content.addView(text(context.getString(R.string.own_order_detail_stock_focus_product, focusedTitle), 12f, MUTED), spaced())
             evidenceContext?.takeIf(String::isNotBlank)?.let { content.addView(text(it, 12f, MUTED), spaced()) }
+            if (evidenceAutoResumed) content.addView(text(context.getString(R.string.own_order_detail_evidence_auto_resumed), 12f, AdminDesignTokens.Status.success), spaced())
             if (!evidenceContext.isNullOrBlank()) {
                 content.addView(button(context.getString(R.string.own_order_detail_refresh_inventory_reconciliation)) {
                     actions.refreshInventoryReconciliation()
