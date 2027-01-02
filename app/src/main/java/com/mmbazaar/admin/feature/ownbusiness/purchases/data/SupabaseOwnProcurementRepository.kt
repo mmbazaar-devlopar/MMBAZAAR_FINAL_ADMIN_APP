@@ -978,6 +978,22 @@ class SupabaseOwnProcurementRepository(
             .put("p_expected_updated_at", input.expectedUpdatedAt))
     }
 
+    override suspend fun reconcileSupplierDebitNote(input: OwnSupplierDebitNoteReconcileInput): String {
+        require(input.debitNoteId.isNotBlank() && input.payableId.isNotBlank())
+        require(input.supplierCreditNoteReference.trim().length in 1..200)
+        require(input.expectedPayableCreditNoteAmount >= BigDecimal.ZERO)
+        require(input.expectedPayableUpdatedAt.isNotBlank() && input.expectedDebitNoteUpdatedAt.isNotBlank())
+        require(input.reason.trim().length in 3..2000)
+        return callScalar(RECONCILE_SUPPLIER_DEBIT_NOTE_RPC, JSONObject()
+            .put("p_debit_note_id", input.debitNoteId)
+            .put("p_payable_id", input.payableId)
+            .put("p_supplier_credit_note_reference", input.supplierCreditNoteReference.trim())
+            .put("p_expected_payable_credit_note_amount", input.expectedPayableCreditNoteAmount)
+            .put("p_expected_payable_updated_at", input.expectedPayableUpdatedAt)
+            .put("p_expected_debit_note_updated_at", input.expectedDebitNoteUpdatedAt)
+            .put("p_reason", input.reason.trim()))
+    }
+
     override suspend fun fetchSupplierReturnCases(offset: Int, limit: Int): OwnSupplierReturnCasePage {
         require(offset >= 0 && limit in 1..100)
         val payload = JSONObject(callJson(SUPPLIER_RETURN_CASES_RPC, JSONObject()
@@ -1212,6 +1228,7 @@ class SupabaseOwnProcurementRepository(
             shipmentNumber = row.optString("shipment_no"),
             returnCaseId = row.optString("return_case_id"),
             claimId = row.optString("claim_id"),
+            vendorId = row.optString("vendor_id"),
             vendorName = row.optString("vendor_name_snapshot"),
             productTitle = row.optString("product_title_snapshot"),
             warehouseId = row.optString("warehouse_id"),
@@ -1264,6 +1281,7 @@ class SupabaseOwnProcurementRepository(
 
     private fun mapSupplierDebitNote(row: JSONObject): OwnSupplierDebitNote {
         val evidence = row.optJSONObject("evidence_snapshot") ?: JSONObject()
+        val reconciliation = row.optJSONObject("payable_reconciliation")
         val sourceType = evidence.optString("source_type")
         val evidenceSummary = if (sourceType == "goods_receipt_item") {
             "GRN received ${evidence.optInt("received_quantity")} • accepted ${evidence.optInt("accepted_quantity")} • rejected ${evidence.optInt("rejected_quantity")}"
@@ -1289,7 +1307,16 @@ class SupabaseOwnProcurementRepository(
             issuedAt = row.optString("issued_at"),
             updatedAt = row.optString("updated_at"),
             latestEventType = latest.optString("event_type"),
-            latestEventAt = latest.optString("created_at")
+            latestEventAt = latest.optString("created_at"),
+            payableReconciliation = reconciliation?.let {
+                OwnSupplierDebitNotePayableReconciliation(
+                    payableId = it.optString("payable_id"),
+                    invoiceNumber = it.optString("invoice_number"),
+                    supplierCreditNoteReference = it.optString("supplier_credit_note_reference"),
+                    amount = decimal(it, "amount"),
+                    reconciledAt = it.optString("reconciled_at")
+                )
+            }
         )
     }
 
@@ -1467,6 +1494,7 @@ class SupabaseOwnProcurementRepository(
         const val SUPPLIER_DEBIT_NOTE_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_supplier_debit_note_detail"
         const val CREATE_SUPPLIER_DEBIT_NOTE_RPC = "/rest/v1/rpc/admin_create_own_supplier_debit_note"
         const val TRANSITION_SUPPLIER_DEBIT_NOTE_RPC = "/rest/v1/rpc/admin_transition_own_supplier_debit_note"
+        const val RECONCILE_SUPPLIER_DEBIT_NOTE_RPC = "/rest/v1/rpc/admin_reconcile_own_supplier_debit_note_to_payable"
         const val SUPPLIER_RETURN_CASES_RPC = "/rest/v1/rpc/admin_get_own_supplier_return_cases"
         const val SUPPLIER_RETURN_CASE_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_supplier_return_case_detail"
         const val CREATE_SUPPLIER_RETURN_CASE_RPC = "/rest/v1/rpc/admin_create_own_supplier_return_case"
