@@ -1038,6 +1038,7 @@
     <string name="own_order_detail_bin_release_bin_id">Bin ID: %1$s</string>
     <string name="own_order_detail_event_reason">Reason: %1$s</string>
     <string name="own_order_detail_refresh_inventory_reconciliation">Return to Inventory and refresh reconciliation</string>
+    <string name="own_order_detail_evidence_auto_resumed">Selected reconciliation evidence reopened from the refreshed snapshot.</string>
     <string name="own_order_detail_stock_focus_product">Stock evidence filtered to product: %1$s</string>
     <string name="own_order_detail_section_stock_reservation">Stock reservation and availability</string>
     <string name="own_order_detail_section_fulfilment">Picking, packing and quality control</string>
