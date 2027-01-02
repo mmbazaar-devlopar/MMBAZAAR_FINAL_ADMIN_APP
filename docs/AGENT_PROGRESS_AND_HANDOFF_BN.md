@@ -12446,3 +12446,25 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Pending order/product resume → reconciliation request error → selected identity retained → explicit retry or cancel → fresh read / remain on Inventory.
 - **Next single task:** Add an explicit stale/retained snapshot warning when a retry lookup fails, so operators can distinguish the last available snapshot from the failed fresh read; no build/test/check.
 
+
+## 365. Handoff correction — reuse existing order-consumption reconciliation; remove duplicate migration/version
+
+- **Updated at:** 2027-01-02 13:59 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Authority:** PROJECT_GUIDE.md §15 / Progress §101–102 feature-independence and retrofit-first governance.
+- **Correction:** A source-first pass found that the repository already contained the canonical Own order stock-consumption reconciliation RPC and typed repository/controller contract:
+  - Existing migration: supabase/migrations/20270102370000_own_order_stock_consumption_reconciliation.sql
+  - Existing RPC: admin_get_own_order_stock_consumption_reconciliation
+  - Existing model: OwnOrderStockConsumptionReconciliation
+  - Existing repository/controller path: fetchOrderStockConsumptionReconciliation / loadOrderStockConsumptionReconciliation
+- **Cleanup performed:**
+  - Deleted the duplicate migration supabase/migrations/20270102370000_own_order_inventory_consumption_reconciliation.sql. The existing migration above remains authoritative.
+  - Deleted the conflicting 20270102380000_own_order_bin_release_evidence.sql path because version 20270102380000 was already occupied by the stocktake application reconciliation migration; the bin-release evidence migration is now versioned as supabase/migrations/20270102400000_own_order_bin_release_evidence.sql, after the existing 20270102390000 GRN reconciliation migration.
+  - Removed the duplicate OwnOrderStockReconciliation domain/repository/controller contract and wired the new UI pagination/evidence context to the existing consumption reconciliation model and RPC.
+  - Consolidated duplicate order-stock resource declarations introduced during the exploratory batch.
+- **Retained implementation:** Order/product evidence navigation, focused order detail, reservation order-item IDs, reservation event trace, permission-gated bin-release evidence, active-bin labels/retry, retained/refreshed snapshot context, and return/resume UI are retained as presentation enhancements over the existing canonical RPC.
+- **Supersession note:** The custom RPC/model claims in exploratory Progress entries 347–348 are superseded by this correction. Those entries must not be treated as a second source of truth or as instructions to apply the deleted duplicate migration. The earlier bin-evidence migration path in entry 352 is superseded by the new 20270102400000 path.
+- **Changed files:** Existing Own Inventory domain/repository/controller/view/activity and bilingual resources; Own Orders contracts/repository/detail view/controller; canonical bin-evidence migration path; this handoff.
+- **Validation restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. All changes remain CODE_WRITTEN_NOT_TESTED.
+- **Current active Business:** OWN BUSINESS ONLY. No Supplier/Reseller feature work started.
+- **Next single task:** Resume the Section 101.3 retrofit-first queue: select the first dependency-ready incomplete Own Business Blueprint feature beyond this reconciliation slice, inspect its source/schema/RLS/RPC/UI contract, then make one targeted coherent retrofit batch. Do not create duplicate functionality and do not start Supplier/Reseller.
