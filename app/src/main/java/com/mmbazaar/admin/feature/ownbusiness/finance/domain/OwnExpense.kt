@@ -122,9 +122,18 @@ data class OwnCollectionSettlementBatch(
     val accountingJournalStatus: String = ""
 )
 
+data class OwnCollectionSettlementProviderSummary(
+    val settlementType: String, val provider: String, val batchCount: Int,
+    val grossAllocatedAmount: BigDecimal, val actualFeeAmount: BigDecimal,
+    val expectedFeeAmount: BigDecimal, val feeVarianceAmount: BigDecimal,
+    val expectedNetAmount: BigDecimal, val actualReceivedAmount: BigDecimal,
+    val remittanceVarianceAmount: BigDecimal, val reversedAllocatedAmount: BigDecimal
+)
+
 data class OwnCollectionSettlementOverview(
     val unsettledCollections: List<OwnUnsettledCollection>,
-    val batches: List<OwnCollectionSettlementBatch>
+    val batches: List<OwnCollectionSettlementBatch>,
+    val providerSummaries: List<OwnCollectionSettlementProviderSummary> = emptyList()
 )
 
 data class OwnSettlementAllocationRequest(
