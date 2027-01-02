@@ -542,7 +542,9 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
                             sourceId = reversal.reversalId,
                             label = reversal.reversalReference,
                             sourceAmount = reversal.totalReversedAmount,
-                            sourceDate = reversal.createdAt
+                            sourceDate = reversal.createdAt,
+                            settlementType = batch.settlementType,
+                            provider = batch.provider
                         ))
                     }, spaced())
                 }
@@ -565,7 +567,9 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
                         sourceId = batch.settlementId,
                         label = "${batch.provider} • ${batch.batchReference}",
                         sourceAmount = batch.grossAllocatedAmount,
-                        sourceDate = batch.createdAt
+                        sourceDate = batch.createdAt,
+                        settlementType = batch.settlementType,
+                        provider = batch.provider
                     ))
                 }, spaced())
             }
