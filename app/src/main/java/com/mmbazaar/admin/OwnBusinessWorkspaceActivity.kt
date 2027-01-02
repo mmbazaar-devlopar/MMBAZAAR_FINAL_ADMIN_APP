@@ -1408,6 +1408,13 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 ) = ordersController.recordCustomerCollection(
                     orderId, amount, paymentChannel, method, transactionReference, note
                 )
+                override fun createAccountingJournal(
+                    context: com.mmbazaar.admin.feature.ownbusiness.finance.accounting.domain.OwnJournalSourceContext
+                ) {
+                    if (!allowed(AdminAction.MANAGE_FINANCE)) return
+                    accountingController.prepareJournalSource(context)
+                    showAccounting()
+                }
             }
         )
         orderDetailView = view
