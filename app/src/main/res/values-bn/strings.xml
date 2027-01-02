@@ -1030,6 +1030,9 @@
     <string name="own_order_detail_section_order_lifecycle">অর্ডারের ধাপসমূহ</string>
     <string name="own_order_detail_reservation_item_reference">অর্ডার আইটেম আইডি: %1$s</string>
     <string name="own_order_detail_event_id_reference">রিজার্ভেশন ইভেন্ট: %1$s</string>
+    <string name="own_order_detail_bin_release_evidence">অপরিবর্তনীয় বিন-রিলিজ প্রমাণ</string>
+    <string name="own_order_detail_bin_release_event">ইভেন্ট %1$s • বিন %2$s • পরিমাণ %3$d • ব্যালেন্স %4$d → %5$d • %6$s</string>
+    <string name="own_order_detail_event_reason">কারণ: %1$s</string>
     <string name="own_order_detail_stock_focus_product">নির্বাচিত পণ্যের স্টক প্রমাণ দেখানো হচ্ছে: %1$s</string>
     <string name="own_order_detail_section_stock_reservation">স্টক সংরক্ষণ ও প্রাপ্যতা</string>
     <string name="own_order_detail_section_fulfilment">পণ্য বাছাই, প্যাকিং ও মান নিয়ন্ত্রণ</string>
