@@ -133,6 +133,7 @@ interface OwnProcurementRepository {
     suspend fun transitionSupplierReplacementShipment(input: OwnSupplierReplacementShipmentTransitionInput): String
     suspend fun recordSupplierReplacementReceipt(input: OwnSupplierReplacementReceiptInput): String
     suspend fun inspectSupplierReplacementShipment(input: OwnSupplierReplacementInspectionInput): String
+    suspend fun postSupplierReplacementToStock(input: OwnSupplierReplacementStockPostInput): String
     suspend fun fetchSupplierPayableDetail(id: String): OwnSupplierPayableDetail
     suspend fun fetchSupplierPayableEventPage(payableId: String, beforeCreatedAt: String? = null, beforeId: String? = null, limit: Int = 30): OwnSupplierPayableEventPage
     suspend fun recordSupplierPayablePayment(input: OwnSupplierPayablePaymentInput): String
@@ -857,6 +858,8 @@ data class OwnSupplierReplacementShipment(
     val inspectionNote: String,
     val reason: String,
     val evidenceSummary: String,
+    val postedGrnNumber: String,
+    val postedAt: String,
     val updatedAt: String
 )
 
@@ -899,6 +902,13 @@ data class OwnSupplierReplacementReceiptInput(
     val receiptBinId: String,
     val receiptNote: String,
     val expectedUpdatedAt: String
+)
+
+data class OwnSupplierReplacementStockPostInput(
+    val shipmentId: String,
+    val binId: String,
+    val expectedUpdatedAt: String,
+    val reason: String
 )
 
 data class OwnSupplierReplacementInspectionInput(
