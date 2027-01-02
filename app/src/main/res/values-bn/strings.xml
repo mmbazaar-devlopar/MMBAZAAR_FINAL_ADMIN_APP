@@ -2027,6 +2027,8 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_goods_receive">Goods receive / GRN তৈরি করুন</string>
     <string name="own_procurement_ui_register_invoice">Supplier invoice register করুন</string>
     <string name="own_procurement_ui_grn_title">GRN %1$s • %2$s</string>
+    <string name="own_procurement_ui_grn_replacement_source">Replacement source: %1$s • supplier shipment ref %2$s</string>
+    <string name="own_procurement_ui_grn_open_replacement_source">Source replacement shipment খুলুন</string>
     <string name="own_procurement_ui_grn_export_evidence">পরিদর্শন প্রমাণ CSV হিসেবে শেয়ার করুন</string>
     <string name="own_procurement_ui_grn_export_subject">GRN পরিদর্শন প্রমাণ — %1$s</string>
     <string name="own_procurement_ui_grn_export_chooser">GRN পরিদর্শন প্রমাণ শেয়ার করুন</string>
