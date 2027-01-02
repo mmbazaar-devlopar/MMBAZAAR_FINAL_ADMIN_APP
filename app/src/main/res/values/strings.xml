@@ -3869,4 +3869,6 @@ Reason: %4$s</string>
     <string name="own_stocktake_event_snapshot_stale">Stock snapshot became stale</string>
     <string name="own_stocktake_event_stale_reopened">Fresh count revision opened</string>
 
+    <string name="own_stocktake_unknown_actor">Unavailable staff identity</string>
+
 </resources>
