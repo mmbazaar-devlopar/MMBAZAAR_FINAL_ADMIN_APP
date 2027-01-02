@@ -1032,6 +1032,7 @@
     <string name="own_order_detail_bin_directory_loading">Loading active warehouse/bin labels…</string>
     <string name="own_order_detail_bin_directory_error">Warehouse/bin labels unavailable: %1$s</string>
     <string name="own_order_detail_bin_directory_retry">Retry warehouse/bin labels</string>
+    <string name="own_order_detail_bin_release_empty">No bin-release events are recorded for this order/product pair.</string>
     <string name="own_order_detail_bin_release_evidence">Immutable bin-release evidence</string>
     <string name="own_order_detail_bin_release_event">Event %1$s • Bin %2$s • Warehouse %3$s • Quantity %4$d • Balance %5$d → %6$d • %7$s</string>
     <string name="own_order_detail_bin_release_bin_id">Bin ID: %1$s</string>
