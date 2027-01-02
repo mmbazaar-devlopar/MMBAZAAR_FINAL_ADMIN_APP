@@ -55,6 +55,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         )
         fun openStatementImport()
         fun loadCollectionSettlements()
+        fun loadCourierClaimReconciliation()
         fun openSupplierPayable(id: String)
         fun recordSupplierPayablePayment(id: String, amount: String, channel: String, reference: String, reason: String)
         fun retrySupplierPayablePayment()
@@ -85,6 +86,8 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
     private val payableStatus = TextView(context)
     private val payableRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val payableDetail = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val courierClaimStatus = TextView(context)
+    private val courierClaimRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val addExpenseButton = button(context.getString(R.string.own_finance_ui_add_expense)) { showAddDialog() }
     private val loadMoreButton = button(context.getString(R.string.own_finance_ui_load_more)) { actions.loadMore() }
     private val loadMoreCollectionsButton = button(context.getString(R.string.own_finance_ui_load_more_collections)) { actions.loadMoreCollections() }
@@ -174,6 +177,11 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
         body.addView(payableStatus, spaced())
         body.addView(payableRows, spaced())
         body.addView(payableDetail, spaced())
+        body.addView(label(context.getString(R.string.own_finance_ui_courier_claim_reconciliation_title), 19f, INK, true), spaced())
+        body.addView(label(context.getString(R.string.own_finance_ui_courier_claim_reconciliation_note), 12f, MUTED))
+        body.addView(courierClaimStatus, spaced())
+        body.addView(button(context.getString(R.string.own_finance_ui_courier_claim_reconciliation_refresh)) { actions.loadCourierClaimReconciliation() }, spaced())
+        body.addView(courierClaimRows, spaced())
         body.addView(statementImportButton, spaced())
         body.addView(button(context.getString(R.string.own_finance_ui_accounting_open)) { actions.openAccounting() }, spaced())
         body.addView(button(context.getString(R.string.own_finance_ui_open_cost_baseline)) { actions.openCostBaseline() }, spaced())
@@ -301,6 +309,38 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
                 card.addView(label(state.supplierPayablePaymentError, 12f, DANGER))
             }
             payableDetail.addView(card, spaced())
+        }
+        courierClaimStatus.text = when {
+            state.courierClaimReconciliationLoading -> context.getString(R.string.own_finance_ui_courier_claim_reconciliation_loading)
+            state.courierClaimReconciliationError != null -> state.courierClaimReconciliationError
+            else -> context.getString(R.string.own_finance_ui_courier_claim_reconciliation_count, state.courierClaimReconciliation?.totalClaimCount ?: 0)
+        }
+        courierClaimStatus.setTextColor(if (state.courierClaimReconciliationError != null) DANGER else MUTED)
+        courierClaimRows.removeAllViews()
+        state.courierClaimReconciliation?.totalsByCurrency.orEmpty().forEach { total ->
+            val card = card()
+            card.addView(label(context.getString(R.string.own_finance_ui_courier_claim_currency, total.currencyCode, total.claimCount), 14f, INK, true))
+            card.addView(label(context.getString(R.string.own_finance_ui_courier_claim_totals,
+                money.format(total.approvedAmount), money.format(total.recoveredAmount), money.format(total.outstandingApprovedAmount)), 12f, MUTED))
+            card.addView(label(context.getString(R.string.own_finance_ui_courier_claim_status_counts,
+                total.submittedCount, total.underReviewCount, total.approvedCount, total.rejectedCount, total.partiallyRecoveredCount, total.recoveredCount), 11f, MUTED))
+            courierClaimRows.addView(card, spaced())
+        }
+        state.courierClaimReconciliation?.claims.orEmpty().forEach { claim ->
+            val card = card()
+            card.addView(label("${claim.claimCode} • ${claim.courierName} • ${claim.orderId}", 13f, INK, true))
+            card.addView(label(context.getString(R.string.own_finance_ui_courier_claim_item_type_status, claim.claimType, claim.status), 11f, MUTED))
+            card.addView(label(context.getString(R.string.own_finance_ui_courier_claim_item_amounts,
+                claim.currencyCode, money.format(claim.requestedAmount), money.format(claim.approvedAmount),
+                money.format(claim.recoveredAmount), money.format(claim.outstandingApprovedAmount)), 12f, INK))
+            card.addView(label(context.getString(R.string.own_finance_ui_courier_claim_item_updated, claim.submittedAt, claim.updatedAt), 10f, MUTED))
+            courierClaimRows.addView(card, spaced())
+        }
+        if (state.courierClaimReconciliation?.itemsTruncated == true) {
+            courierClaimRows.addView(label(context.getString(R.string.own_finance_ui_courier_claim_reconciliation_truncated), 11f, MUTED), spaced())
+        }
+        if (state.courierClaimReconciliation?.claims.isNullOrEmpty() && !state.courierClaimReconciliationLoading && state.courierClaimReconciliationError == null) {
+            courierClaimRows.addView(label(context.getString(R.string.own_finance_ui_courier_claim_reconciliation_empty), 12f, MUTED))
         }
         if (state.supplierPayables.isEmpty() && !state.supplierPayablesLoading && state.supplierPayablesError == null) {
             payableRows.addView(label(context.getString(R.string.own_finance_ui_no_supplier_payables), 12f, MUTED))
