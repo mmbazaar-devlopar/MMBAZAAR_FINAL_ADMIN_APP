@@ -4,6 +4,7 @@ import com.mmbazaar.admin.core.auth.SupabaseHttpException
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryProjection
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryReconciliation
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnReturnRecoveryReconciliation
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnBinTransferReconciliation
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRepository
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventorySnapshot
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryVariantReference
@@ -67,6 +68,9 @@ data class OwnInventoryState(
     val returnRecoveryReconciliation: OwnReturnRecoveryReconciliation? = null,
     val returnRecoveryLoading: Boolean = false,
     val returnRecoveryError: String? = null,
+    val binTransferReconciliation: OwnBinTransferReconciliation? = null,
+    val binTransferLoading: Boolean = false,
+    val binTransferError: String? = null,
 ) {
     val visibleProducts
         get() = products.filter {
@@ -101,6 +105,7 @@ class OwnInventoryController(
     fun load() {
         loadReconciliation()
         loadReturnRecoveryReconciliation()
+        loadBinTransferReconciliation()
         if (mutableState.value.isLoading || mutableState.value.busyProductIds.isNotEmpty()) return
         val movementLoadId = ++movementRequestId
         mutableState.value = mutableState.value.copy(
@@ -211,6 +216,27 @@ class OwnInventoryController(
                         reconciliationError = failure.message ?: "Stock reconciliation লোড করা যায়নি।"
                     )
                 }
+            }
+        }
+    }
+
+    fun loadBinTransferReconciliation() {
+        if (mutableState.value.binTransferLoading) return
+        mutableState.value = mutableState.value.copy(binTransferLoading = true, binTransferError = null)
+        scope.launch {
+            try {
+                val result = repository.fetchBinTransferReconciliation(200, 0)
+                mutableState.value = mutableState.value.copy(
+                    binTransferReconciliation = result, binTransferLoading = false, binTransferError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(binTransferLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    binTransferLoading = false,
+                    binTransferError = failure.message ?: "Bin transfer reconciliation লোড করা যায়নি।"
+                )
             }
         }
     }
