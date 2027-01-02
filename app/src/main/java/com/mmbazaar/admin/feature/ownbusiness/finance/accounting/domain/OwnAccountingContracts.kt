@@ -52,6 +52,16 @@ data class OwnSettlementAccountMapping(
     val events: List<OwnSettlementAccountMappingEvent>
 )
 
+data class OwnSettlementAccountMappingResolution(
+    val resolution: String,
+    val sourceType: String,
+    val sourceId: String,
+    val settlementType: String,
+    val provider: String,
+    val sourceDate: String,
+    val mapping: OwnSettlementAccountMapping?
+)
+
 data class OwnSettlementAccountMappingEvent(
     val id: String,
     val eventType: String,
@@ -234,6 +244,7 @@ data class OwnGeneralLedgerRow(
 interface OwnAccountingRepository {
     suspend fun fetchAccounts(): List<OwnChartAccount>
     suspend fun fetchSettlementAccountMappings(limit: Int = 100): List<OwnSettlementAccountMapping>
+    suspend fun fetchSettlementAccountMappingForSource(sourceType: String, sourceId: String): OwnSettlementAccountMappingResolution
     suspend fun createSettlementAccountMapping(draft: OwnSettlementAccountMappingDraft): String
     suspend fun reviewSettlementAccountMapping(id: String, approve: Boolean, reason: String): String
     suspend fun retireSettlementAccountMapping(id: String, reason: String): String
