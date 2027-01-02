@@ -921,7 +921,6 @@ class OwnProcurementController(
                     saving = false,
                     supplierDebitNoteDetailError = failure.message ?: "Debit note payable reconciliation ব্যর্থ হয়েছে।"
                 )
-                openSupplierDebitNote(note.id)
             }
         }
     }
