@@ -3942,4 +3942,18 @@ Reason: %4$s</string>
     <string name="own_inventory_stocktake_application_error">Stocktake application reconciliation unavailable: %1$s</string>
     <string name="own_inventory_stocktake_application_refresh">Refresh stocktake application reconciliation</string>
 
+
+    <string name="own_inventory_grn_reconciliation_title">GRN accepted quantity, purchase ledger and bin allocation reconciliation</string>
+    <string name="own_inventory_grn_reconciliation_summary">Accepted lines %1$d • Exceptions %2$d • Missing purchase %3$d • Purchase mismatch %4$d • Missing bin %5$d • Bin mismatch %6$d • Accepted units %7$d • Purchase units %8$d • Bin units %9$d</string>
+    <string name="own_inventory_grn_reconciliation_row">GRN %1$s • PO %2$s • Received %3$d • Accepted %4$d • Purchase %5$s • Bin %6$s</string>
+    <string name="own_inventory_grn_reconciliation_bin">Destination bin %1$s • Receipt item %2$s</string>
+    <string name="own_inventory_grn_reconciliation_loading">Loading GRN purchase/bin reconciliation…</string>
+    <string name="own_inventory_grn_reconciliation_error">GRN purchase/bin reconciliation unavailable: %1$s</string>
+    <string name="own_inventory_grn_reconciliation_refresh">Refresh GRN reconciliation</string>
+    <string name="own_inventory_grn_reconciliation_load_more">Load more GRN exceptions</string>
+    <string name="own_inventory_grn_issue_missing_purchase">Missing purchase ledger entry</string>
+    <string name="own_inventory_grn_issue_purchase_mismatch">Purchase quantity mismatch</string>
+    <string name="own_inventory_grn_issue_missing_bin">Missing bin allocation</string>
+    <string name="own_inventory_grn_issue_bin_mismatch">Bin allocation quantity mismatch</string>
+
 </resources>
