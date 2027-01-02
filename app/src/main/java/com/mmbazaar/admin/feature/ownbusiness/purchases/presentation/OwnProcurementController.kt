@@ -49,6 +49,12 @@ data class OwnProcurementState(
     val invoiceApprovalNeedsReconciliation: Boolean = false,
     val rfqDetail: OwnPurchaseRfqDetail? = null,
     val supplierPayables: List<OwnSupplierPayable> = emptyList(),
+    val supplierDiscrepancies: List<OwnSupplierDiscrepancyRow> = emptyList(),
+    val supplierDiscrepanciesLoading: Boolean = false,
+    val supplierDiscrepanciesHasMore: Boolean = false,
+    val supplierDiscrepanciesNextOffset: Int = 0,
+    val supplierDiscrepanciesTotalCount: Int = 0,
+    val supplierDiscrepanciesError: String? = null,
     val payablesLoading: Boolean = false,
     val payablesPermissionDenied: Boolean = false,
     val supplierPayableDetail: OwnSupplierPayableDetail? = null,
@@ -77,6 +83,7 @@ class OwnProcurementController(
     val state: StateFlow<OwnProcurementState> = mutableState.asStateFlow()
     private var payableDetailRequestSequence = 0L
     private var payableEventsRequestSequence = 0L
+    private var supplierDiscrepancyRequestSequence = 0L
     private var purchaseOrderDetailRequestSequence = 0L
     private var purchaseOrderReceiptHistoryRequestSequence = 0L
     private var requisitionDetailRequestSequence = 0L
@@ -120,6 +127,7 @@ class OwnProcurementController(
                     permissionDenied = false, error = null
                 )
                 loadSupplierPayables()
+                loadSupplierDiscrepancies(reset = true)
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(loading = false)
                 throw cancelled
@@ -461,6 +469,57 @@ class OwnProcurementController(
                     error = if (denied) mutableState.value.error else
                         (failure.message ?: "Supplier payable ledger লোড হয়নি।")
                 )
+            }
+        }
+    }
+
+    fun refreshSupplierDiscrepancies() = loadSupplierDiscrepancies(reset = true)
+
+    fun loadMoreSupplierDiscrepancies() {
+        val current = mutableState.value
+        if (current.supplierDiscrepanciesLoading || !current.supplierDiscrepanciesHasMore) return
+        loadSupplierDiscrepancies(reset = false)
+    }
+
+    private fun loadSupplierDiscrepancies(reset: Boolean) {
+        val current = mutableState.value
+        if (current.supplierDiscrepanciesLoading) return
+        if (!reset && !current.supplierDiscrepanciesHasMore) return
+        val requestOffset = if (reset) 0 else current.supplierDiscrepanciesNextOffset
+        val sequence = ++supplierDiscrepancyRequestSequence
+        mutableState.value = current.copy(
+            supplierDiscrepanciesLoading = true,
+            supplierDiscrepancies = if (reset) emptyList() else current.supplierDiscrepancies,
+            supplierDiscrepanciesHasMore = if (reset) false else current.supplierDiscrepanciesHasMore,
+            supplierDiscrepanciesNextOffset = if (reset) 0 else current.supplierDiscrepanciesNextOffset,
+            supplierDiscrepanciesError = null
+        )
+        scope.launch {
+            try {
+                val page = repository.fetchSupplierDiscrepancyPage(requestOffset, 50)
+                if (sequence == supplierDiscrepancyRequestSequence) {
+                    val prior = if (reset) emptyList() else mutableState.value.supplierDiscrepancies
+                    mutableState.value = mutableState.value.copy(
+                        supplierDiscrepancies = (prior + page.rows).distinctBy { "${it.kind}:${it.lineId}" },
+                        supplierDiscrepanciesLoading = false,
+                        supplierDiscrepanciesHasMore = page.hasMore,
+                        supplierDiscrepanciesNextOffset = page.nextOffset,
+                        supplierDiscrepanciesTotalCount = page.totalCount,
+                        supplierDiscrepanciesError = null
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                if (sequence == supplierDiscrepancyRequestSequence) {
+                    mutableState.value = mutableState.value.copy(supplierDiscrepanciesLoading = false)
+                }
+                throw cancelled
+            } catch (failure: Exception) {
+                if (sequence == supplierDiscrepancyRequestSequence) {
+                    mutableState.value = mutableState.value.copy(
+                        supplierDiscrepanciesLoading = false,
+                        supplierDiscrepanciesError = failure.message ?: "Supplier discrepancy queue লোড হয়নি।"
+                    )
+                }
             }
         }
     }
