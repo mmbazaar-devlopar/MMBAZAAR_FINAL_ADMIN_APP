@@ -96,6 +96,68 @@ class SupabaseOwnAccountingRepository(
         }
     }
 
+    override suspend fun fetchSettlementAccountMappingForSource(
+        sourceType: String,
+        sourceId: String
+    ): OwnSettlementAccountMappingResolution {
+        require(sourceType in setOf("own_collection_settlement", "own_collection_settlement_reversal"))
+        require(sourceId.isNotBlank())
+        val payload = JSONObject(callJson(
+            SETTLEMENT_ACCOUNT_MAPPING_FOR_SOURCE_RPC,
+            JSONObject().put("p_source_type", sourceType).put("p_source_id", sourceId)
+        ))
+        val row = payload.optJSONObject("mapping")
+        val mapping = row?.let {
+            OwnSettlementAccountMapping(
+                id = it.optString("id"),
+                settlementType = it.optString("settlement_type"),
+                provider = it.optString("provider"),
+                version = it.optInt("version"),
+                settlementAssetAccountId = it.optString("settlement_asset_account_id"),
+                settlementAssetAccountCode = it.optString("settlement_asset_account_code"),
+                settlementAssetAccountName = it.optString("settlement_asset_account_name"),
+                collectionClearingAccountId = it.optString("collection_clearing_account_id"),
+                collectionClearingAccountCode = it.optString("collection_clearing_account_code"),
+                collectionClearingAccountName = it.optString("collection_clearing_account_name"),
+                providerFeeExpenseAccountId = it.optString("provider_fee_expense_account_id"),
+                providerFeeExpenseAccountCode = it.optString("provider_fee_expense_account_code"),
+                providerFeeExpenseAccountName = it.optString("provider_fee_expense_account_name"),
+                varianceGainAccountId = it.optString("variance_gain_account_id"),
+                varianceGainAccountCode = it.optString("variance_gain_account_code"),
+                varianceGainAccountName = it.optString("variance_gain_account_name"),
+                varianceLossAccountId = it.optString("variance_loss_account_id"),
+                varianceLossAccountCode = it.optString("variance_loss_account_code"),
+                varianceLossAccountName = it.optString("variance_loss_account_name"),
+                effectiveFrom = it.optString("effective_from"),
+                effectiveTo = it.optString("effective_to").takeIf { value -> value.isNotBlank() && value != "null" }.orEmpty(),
+                status = it.optString("status"),
+                reason = it.optString("reason"),
+                createdBy = "",
+                createdAt = "",
+                approvedBy = it.optString("approved_by"),
+                approvedAt = it.optString("approved_at"),
+                approvalReason = it.optString("approval_reason"),
+                rejectedBy = "",
+                rejectedAt = "",
+                rejectionReason = "",
+                retiredBy = "",
+                retiredAt = "",
+                retirementReason = "",
+                updatedAt = "",
+                events = emptyList()
+            )
+        }
+        return OwnSettlementAccountMappingResolution(
+            resolution = payload.optString("resolution"),
+            sourceType = payload.optString("source_type"),
+            sourceId = payload.optString("source_id"),
+            settlementType = payload.optString("settlement_type"),
+            provider = payload.optString("provider"),
+            sourceDate = payload.optString("source_date").takeIf { it.isNotBlank() && it != "null" }.orEmpty(),
+            mapping = mapping
+        )
+    }
+
     override suspend fun createSettlementAccountMapping(draft: OwnSettlementAccountMappingDraft): String {
         require(draft.settlementType in setOf("cod_courier", "bank", "mobile_wallet"))
         require(draft.provider.trim().length in 1..120)
@@ -458,6 +520,7 @@ class SupabaseOwnAccountingRepository(
         private const val CREATE_SETTLEMENT_ACCOUNT_MAPPING_RPC = "/rest/v1/rpc/admin_create_own_settlement_account_mapping"
         private const val REVIEW_SETTLEMENT_ACCOUNT_MAPPING_RPC = "/rest/v1/rpc/admin_review_own_settlement_account_mapping"
         private const val RETIRE_SETTLEMENT_ACCOUNT_MAPPING_RPC = "/rest/v1/rpc/admin_retire_own_settlement_account_mapping"
+        private const val SETTLEMENT_ACCOUNT_MAPPING_FOR_SOURCE_RPC = "/rest/v1/rpc/admin_get_own_settlement_account_mapping_for_source"
     }
 
     private fun decimal(row: JSONObject, key: String): BigDecimal =
