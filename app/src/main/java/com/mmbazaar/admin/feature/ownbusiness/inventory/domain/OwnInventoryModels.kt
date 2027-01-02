@@ -128,9 +128,27 @@ data class OwnStocktakeSession(
 
 data class OwnStocktakeStartResult(val sessionId: String, val lineCount: Int)
 
+data class OwnStocktakeSessionSummary(
+    val id: String,
+    val binId: String,
+    val binName: String,
+    val warehouseName: String,
+    val purpose: String,
+    val status: String,
+    val startedAt: String,
+    val lineCount: Int,
+    val pendingCount: Int,
+    val recountCount: Int,
+    val investigationCount: Int,
+    val approvalCount: Int,
+    val approvedCount: Int,
+    val appliedCount: Int
+)
+
 interface OwnStocktakeRepository {
     suspend fun startStocktake(binId: String, purpose: String): OwnStocktakeStartResult
     suspend fun fetchStocktake(sessionId: String): OwnStocktakeSession
+    suspend fun fetchStocktakeSessions(limit: Int, offset: Int): List<OwnStocktakeSessionSummary>
     suspend fun submitBlindCount(lineId: String, quantity: Int)
     suspend fun submitIndependentRecount(lineId: String, quantity: Int)
     suspend fun resolveInvestigation(lineId: String, finalQuantity: Int, reason: String)
