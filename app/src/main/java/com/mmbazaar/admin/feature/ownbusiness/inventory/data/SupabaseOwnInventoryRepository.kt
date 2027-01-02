@@ -98,6 +98,36 @@ class SupabaseOwnInventoryRepository(
         }
     }
 
+    override suspend fun fetchBinTransferReconciliation(limit: Int, offset: Int): OwnBinTransferReconciliation {
+        require(limit in 1..500 && offset >= 0)
+        val payload = stocktakeRpc("/rest/v1/rpc/admin_get_own_bin_transfer_reconciliation",
+            JSONObject().put("p_limit", limit).put("p_offset", offset))
+        val rows = payload.optJSONArray("rows") ?: JSONArray()
+        val items = buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val productId = row.optString("product_id").trim()
+                if (productId.isBlank()) continue
+                add(OwnBinTransferReconciliationRow(
+                    productId = productId, productTitle = row.optString("product_title"),
+                    transferCount = row.optLong("transfer_count"), transferredUnits = row.optLong("transferred_units"),
+                    inconsistentEventCount = row.optLong("inconsistent_event_count"),
+                    allocationLedgerTotal = row.optLong("allocation_ledger_total"),
+                    binBalanceTotal = row.optLong("bin_balance_total"), balanceDifference = row.optLong("balance_difference")
+                ))
+            }
+        }
+        return OwnBinTransferReconciliation(
+            productCount = payload.optInt("product_count"),
+            transferEventCount = payload.optLong("transfer_event_count"),
+            transferredUnits = payload.optLong("transferred_units"),
+            inconsistentTransferEventCount = payload.optLong("inconsistent_transfer_event_count"),
+            binBalanceMismatchCount = payload.optInt("bin_balance_mismatch_count"),
+            binBalanceDifferenceUnits = payload.optLong("bin_balance_difference_units"),
+            rows = items
+        )
+    }
+
     override suspend fun fetchReturnRecoveryReconciliation(limit: Int, offset: Int): OwnReturnRecoveryReconciliation {
         require(limit in 1..500 && offset >= 0)
         val payload = stocktakeRpc("/rest/v1/rpc/admin_get_own_return_stock_recovery_reconciliation",
