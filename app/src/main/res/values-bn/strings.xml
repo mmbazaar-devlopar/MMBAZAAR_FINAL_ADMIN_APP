@@ -3825,4 +3825,11 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_stocktake_bin_required">প্রথমে একটি সক্রিয় বিন নির্বাচন করুন।</string>
     <string name="own_stocktake_start_validation">সক্রিয় বিন নির্বাচন করে ৩–৫০০ অক্ষরের কারণ লিখুন।</string>
 
+    <string name="own_stocktake_status_pending">গণনার অপেক্ষায়</string>
+    <string name="own_stocktake_status_recount">স্বাধীন পুনর্গণনা আবশ্যক</string>
+    <string name="own_stocktake_status_investigation">তদন্ত আবশ্যক</string>
+    <string name="own_stocktake_status_approval">অনুমোদনের অপেক্ষায়</string>
+    <string name="own_stocktake_status_approved">অনুমোদিত, এখনো প্রয়োগ হয়নি</string>
+    <string name="own_stocktake_status_applied">প্রয়োগ সম্পন্ন</string>
+
 </resources>
