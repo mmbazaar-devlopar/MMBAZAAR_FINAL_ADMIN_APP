@@ -2522,6 +2522,11 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_accounting_journal_source_amount">Source amount: ৳ %1$s</string>
     <string name="own_accounting_journal_source_refunded_amount">রসিদের বিপরীতে ফেরত: ৳ %1$s</string>
     <string name="own_accounting_journal_source_effective_amount">কার্যকর ফেরত-পরবর্তী রসিদ: ৳ %1$s</string>
+    <string name="own_accounting_journal_source_return_id">রিটার্ন রেফারেন্স: %1$s</string>
+    <string name="own_accounting_journal_source_collection_id">মূল কালেকশন: %1$s</string>
+    <string name="own_accounting_journal_source_reason">উৎসের কারণ: %1$s</string>
+    <string name="own_order_detail_refund_create_journal">উৎস-সংযুক্ত refund journal draft তৈরি</string>
+    <string name="own_order_detail_refund_source_label">কাস্টমার refund • রিটার্ন %1$s</string>
     <string name="own_accounting_journal_source_date">Source date: %1$s</string>
     <string name="own_accounting_journal_open_expense">সংযুক্ত Expense history খুলুন</string>
     <string name="own_accounting_journal_related_heading">সম্পর্কিত Journal</string>
