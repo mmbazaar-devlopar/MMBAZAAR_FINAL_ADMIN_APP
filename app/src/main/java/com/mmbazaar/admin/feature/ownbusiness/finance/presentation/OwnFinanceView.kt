@@ -17,6 +17,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCustomerCollection
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnLegacyPaymentChannelRecord
+import com.mmbazaar.admin.feature.ownbusiness.finance.accounting.domain.OwnJournalSourceContext
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSettlementReversalAllocationRequest
 import java.text.NumberFormat
 import java.time.Instant
@@ -66,6 +67,7 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             settlementId: String, reversalReference: String, reason: String,
             items: List<OwnSettlementReversalAllocationRequest>
         )
+        fun createAccountingJournal(context: OwnJournalSourceContext)
     }
     private val body = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
@@ -457,7 +459,25 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
                     12f, WARNING
                 ), spaced())
                 card.addView(label(reversal.reason, 11f, MUTED))
+                card.addView(button(context.getString(R.string.own_finance_ui_settlement_create_journal)) {
+                    actions.createAccountingJournal(OwnJournalSourceContext(
+                        sourceType = "own_collection_settlement_reversal",
+                        sourceId = reversal.reversalId,
+                        label = reversal.reversalReference,
+                        sourceAmount = reversal.totalReversedAmount,
+                        sourceDate = reversal.createdAt
+                    ))
+                }, spaced())
             }
+            card.addView(button(context.getString(R.string.own_finance_ui_settlement_create_journal)) {
+                actions.createAccountingJournal(OwnJournalSourceContext(
+                    sourceType = "own_collection_settlement",
+                    sourceId = batch.settlementId,
+                    label = "${batch.provider} • ${batch.batchReference}",
+                    sourceAmount = batch.grossAllocatedAmount,
+                    sourceDate = batch.createdAt
+                ))
+            }, spaced())
             val canReverse = batch.items.any { item ->
                 item.settlementItemId.isNotBlank() &&
                     (item.effectiveAllocatedAmount ?: item.allocatedAmount.subtract(item.reversedAmount)).compareTo(java.math.BigDecimal.ZERO) > 0
