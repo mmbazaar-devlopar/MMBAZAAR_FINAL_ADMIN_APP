@@ -55,6 +55,15 @@ data class OwnProcurementState(
     val supplierDiscrepanciesNextOffset: Int = 0,
     val supplierDiscrepanciesTotalCount: Int = 0,
     val supplierDiscrepanciesError: String? = null,
+    val supplierClaims: List<OwnSupplierClaim> = emptyList(),
+    val supplierClaimsLoading: Boolean = false,
+    val supplierClaimsHasMore: Boolean = false,
+    val supplierClaimsNextOffset: Int = 0,
+    val supplierClaimsTotalCount: Int = 0,
+    val supplierClaimsError: String? = null,
+    val supplierClaimDetail: OwnSupplierClaimDetail? = null,
+    val supplierClaimDetailLoading: Boolean = false,
+    val supplierClaimDetailError: String? = null,
     val payablesLoading: Boolean = false,
     val payablesPermissionDenied: Boolean = false,
     val supplierPayableDetail: OwnSupplierPayableDetail? = null,
@@ -84,6 +93,8 @@ class OwnProcurementController(
     private var payableDetailRequestSequence = 0L
     private var payableEventsRequestSequence = 0L
     private var supplierDiscrepancyRequestSequence = 0L
+    private var supplierClaimRequestSequence = 0L
+    private var supplierClaimDetailRequestSequence = 0L
     private var purchaseOrderDetailRequestSequence = 0L
     private var purchaseOrderReceiptHistoryRequestSequence = 0L
     private var requisitionDetailRequestSequence = 0L
@@ -128,6 +139,7 @@ class OwnProcurementController(
                 )
                 loadSupplierPayables()
                 loadSupplierDiscrepancies(reset = true)
+                loadSupplierClaims(reset = true)
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(loading = false)
                 throw cancelled
@@ -520,6 +532,149 @@ class OwnProcurementController(
                         supplierDiscrepanciesError = failure.message ?: "Supplier discrepancy queue লোড হয়নি।"
                     )
                 }
+            }
+        }
+    }
+
+    fun refreshSupplierClaims() = loadSupplierClaims(reset = true)
+
+    fun loadMoreSupplierClaims() {
+        val current = mutableState.value
+        if (current.supplierClaimsLoading || !current.supplierClaimsHasMore) return
+        loadSupplierClaims(reset = false)
+    }
+
+    private fun loadSupplierClaims(reset: Boolean) {
+        val current = mutableState.value
+        if (current.supplierClaimsLoading) return
+        if (!reset && !current.supplierClaimsHasMore) return
+        val requestOffset = if (reset) 0 else current.supplierClaimsNextOffset
+        val sequence = ++supplierClaimRequestSequence
+        mutableState.value = current.copy(
+            supplierClaimsLoading = true,
+            supplierClaims = if (reset) emptyList() else current.supplierClaims,
+            supplierClaimsHasMore = if (reset) false else current.supplierClaimsHasMore,
+            supplierClaimsNextOffset = if (reset) 0 else current.supplierClaimsNextOffset,
+            supplierClaimsError = null
+        )
+        scope.launch {
+            try {
+                val page = repository.fetchSupplierClaims(requestOffset, 50)
+                if (sequence == supplierClaimRequestSequence) {
+                    val prior = if (reset) emptyList() else mutableState.value.supplierClaims
+                    mutableState.value = mutableState.value.copy(
+                        supplierClaims = (prior + page.claims).distinctBy { it.id },
+                        supplierClaimsLoading = false,
+                        supplierClaimsHasMore = page.hasMore,
+                        supplierClaimsNextOffset = page.nextOffset,
+                        supplierClaimsTotalCount = page.totalCount,
+                        supplierClaimsError = null
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                if (sequence == supplierClaimRequestSequence) {
+                    mutableState.value = mutableState.value.copy(supplierClaimsLoading = false)
+                }
+                throw cancelled
+            } catch (failure: Exception) {
+                if (sequence == supplierClaimRequestSequence) {
+                    mutableState.value = mutableState.value.copy(
+                        supplierClaimsLoading = false,
+                        supplierClaimsError = failure.message ?: "Supplier claim register লোড হয়নি।"
+                    )
+                }
+            }
+        }
+    }
+
+    fun openSupplierClaim(id: String) {
+        if (id.isBlank()) return
+        val sequence = ++supplierClaimDetailRequestSequence
+        mutableState.value = mutableState.value.copy(
+            supplierClaimDetail = null, supplierClaimDetailLoading = true,
+            supplierClaimDetailError = null
+        )
+        scope.launch {
+            try {
+                val detail = repository.fetchSupplierClaimDetail(id)
+                if (sequence == supplierClaimDetailRequestSequence) {
+                    mutableState.value = mutableState.value.copy(
+                        supplierClaimDetail = detail, supplierClaimDetailLoading = false,
+                        supplierClaimDetailError = null
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                if (sequence == supplierClaimDetailRequestSequence) {
+                    mutableState.value = mutableState.value.copy(supplierClaimDetailLoading = false)
+                }
+                throw cancelled
+            } catch (failure: Exception) {
+                if (sequence == supplierClaimDetailRequestSequence) {
+                    mutableState.value = mutableState.value.copy(
+                        supplierClaimDetailLoading = false,
+                        supplierClaimDetailError = failure.message ?: "Supplier claim detail লোড হয়নি।"
+                    )
+                }
+            }
+        }
+    }
+
+    fun createSupplierClaim(sourceType: String, sourceLineId: String, reason: String) {
+        if (mutableState.value.loading || mutableState.value.saving) return
+        if (sourceType !in setOf("goods_receipt_item", "supplier_invoice_item") ||
+            sourceLineId.isBlank() || reason.trim().length !in 3..2000) {
+            mutableState.value = mutableState.value.copy(error = "Claim source এবং ৩–২০০০ অক্ষরের কারণ আবশ্যক।")
+            return
+        }
+        mutableState.value = mutableState.value.copy(saving = true, error = null, success = null)
+        scope.launch {
+            try {
+                val id = repository.createSupplierClaim(sourceType, sourceLineId, reason)
+                mutableState.value = mutableState.value.copy(
+                    saving = false, success = "Supplier claim ${id.take(8)} জমা হয়েছে।"
+                )
+                loadSupplierClaims(reset = true)
+                openSupplierClaim(id)
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(saving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    saving = false,
+                    error = failure.message ?: "Supplier claim জমা করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun transitionSupplierClaim(input: OwnSupplierClaimTransitionInput) {
+        if (mutableState.value.loading || mutableState.value.saving) return
+        val current = mutableState.value.supplierClaimDetail
+        if (current == null || current.claim.id != input.claimId ||
+            current.claim.updatedAt != input.expectedUpdatedAt) {
+            mutableState.value = mutableState.value.copy(
+                supplierClaimDetailError = "Supplier claim snapshot পরিবর্তিত হয়েছে। Refresh করে আবার চেষ্টা করুন।"
+            )
+            return
+        }
+        mutableState.value = mutableState.value.copy(saving = true, supplierClaimDetailError = null)
+        scope.launch {
+            try {
+                repository.transitionSupplierClaim(input)
+                mutableState.value = mutableState.value.copy(
+                    saving = false, success = "Supplier claim response/status history সংরক্ষিত হয়েছে।"
+                )
+                openSupplierClaim(input.claimId)
+                loadSupplierClaims(reset = true)
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(saving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    saving = false,
+                    supplierClaimDetailError = failure.message ?: "Supplier claim update সংরক্ষণ করা যায়নি।"
+                )
+                openSupplierClaim(input.claimId)
             }
         }
     }
