@@ -157,6 +157,11 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
                 11f, MUTED
             ))
             card.addView(label(
+                context.getString(R.string.own_accounting_ui_source_lineage_counts,
+                    readiness.linkedSourceJournalCount, readiness.missingSourceJournalCount, readiness.unresolvedSourceJournalCount),
+                11f, if (readiness.missingSourceJournalCount + readiness.unresolvedSourceJournalCount > 0) WARNING else MUTED
+            ))
+            card.addView(label(
                 if (readiness.canLock) context.getString(R.string.own_accounting_ui_lock_ready)
                 else context.getString(R.string.own_accounting_ui_lock_blocked),
                 11f, MUTED
