@@ -1081,6 +1081,17 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 procurementController.transitionSupplierReturnCase(input)
             override fun refreshSupplierReturnCases() = procurementController.refreshSupplierReturnCases()
             override fun loadMoreSupplierReturnCases() = procurementController.loadMoreSupplierReturnCases()
+            override fun createSupplierReplacementShipment(input: com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnSupplierReplacementShipmentCreateInput) =
+                procurementController.createSupplierReplacementShipment(input)
+            override fun openSupplierReplacementShipment(id: String) = procurementController.openSupplierReplacementShipment(id)
+            override fun transitionSupplierReplacementShipment(input: com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnSupplierReplacementShipmentTransitionInput) =
+                procurementController.transitionSupplierReplacementShipment(input)
+            override fun recordSupplierReplacementReceipt(input: com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnSupplierReplacementReceiptInput) =
+                procurementController.recordSupplierReplacementReceipt(input)
+            override fun inspectSupplierReplacementShipment(input: com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnSupplierReplacementInspectionInput) =
+                procurementController.inspectSupplierReplacementShipment(input)
+            override fun refreshSupplierReplacementShipments() = procurementController.refreshSupplierReplacementShipments()
+            override fun loadMoreSupplierReplacementShipments() = procurementController.loadMoreSupplierReplacementShipments()
             override fun loadMorePayableEvents() = procurementController.loadMoreSupplierPayableEvents()
             override fun loadMoreRequisitionTimeline() = procurementController.loadMoreRequisitionTimeline()
             override fun backToPurchases() = showPurchases()
