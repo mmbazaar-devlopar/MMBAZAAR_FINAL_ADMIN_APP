@@ -3541,6 +3541,15 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_order_detail_shipment_event_out_for_delivery">ডেলিভারির জন্য বের হয়েছে</string>
     <string name="own_order_detail_shipment_event_delivery_failed">ডেলিভারি ব্যর্থ</string>
     <string name="own_order_detail_shipment_event_exception">ডেলিভারি ব্যতিক্রম</string>
+    <string name="own_order_detail_shipment_event_delivered">ডেলিভারি সম্পন্ন</string>
+    <string name="own_order_detail_shipment_event_returned_to_origin">উৎসে ফেরত</string>
+    <string name="own_order_detail_shipment_event_other">অন্যান্য ইভেন্ট</string>
+    <string name="own_order_detail_package_attempt_outcome_delivered">ডেলিভারি সম্পন্ন</string>
+    <string name="own_order_detail_package_attempt_outcome_failed">ব্যর্থ</string>
+    <string name="own_order_detail_package_attempt_outcome_recipient_unavailable">গ্রহীতাকে পাওয়া যায়নি</string>
+    <string name="own_order_detail_package_attempt_outcome_address_issue">ঠিকানাজনিত সমস্যা</string>
+    <string name="own_order_detail_package_attempt_outcome_refused">গ্রহণে অস্বীকৃতি</string>
+    <string name="own_order_detail_package_attempt_outcome_return_to_origin">উৎসে ফেরত</string>
     <string name="own_order_detail_outcome_failed">ব্যর্থ</string>
     <string name="own_order_detail_outcome_recipient_unavailable">প্রাপক অনুপস্থিত</string>
     <string name="own_order_detail_outcome_address_issue">ঠিকানায় সমস্যা</string>
