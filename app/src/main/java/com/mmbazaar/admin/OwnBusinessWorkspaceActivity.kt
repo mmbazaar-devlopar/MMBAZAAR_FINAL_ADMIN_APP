@@ -1198,6 +1198,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
 
     private fun showOrderDetail(orderId: String, focusProductId: String? = null) {
         if (!allowed(AdminAction.MANAGE_ORDERS) || orderId.isBlank()) return
+        if (allowed(AdminAction.MANAGE_PRODUCTS)) ordersController.loadActiveBins()
         if (courierController.state.value.couriers.isEmpty()) courierController.load()
         body.removeAllViews()
         val view = OwnOrderDetailView(
