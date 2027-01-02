@@ -2026,6 +2026,8 @@ SLA: %5$s • Escalation L%6$d • v%7$d
     <string name="own_procurement_ui_goods_receive">Create goods receipt / GRN</string>
     <string name="own_procurement_ui_register_invoice">Register supplier invoice</string>
     <string name="own_procurement_ui_grn_title">GRN %1$s • %2$s</string>
+    <string name="own_procurement_ui_grn_replacement_source">Replacement source: %1$s • supplier shipment ref %2$s</string>
+    <string name="own_procurement_ui_grn_open_replacement_source">Open source replacement shipment</string>
     <string name="own_procurement_ui_grn_export_evidence">Share inspection evidence (CSV)</string>
     <string name="own_procurement_ui_grn_export_subject">GRN inspection evidence — %1$s</string>
     <string name="own_procurement_ui_grn_export_chooser">Share GRN inspection evidence</string>
