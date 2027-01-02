@@ -366,7 +366,10 @@ class OwnOrderDetailView(
                 }
             }
         }
-        if (focusedBinReleaseEvents.isNotEmpty()) {
+        if (canManageProducts && focusedBinReleaseEvents.isEmpty()) {
+            section(context.getString(R.string.own_order_detail_bin_release_evidence))
+            content.addView(text(context.getString(R.string.own_order_detail_bin_release_empty), 12f, MUTED), spaced())
+        } else if (focusedBinReleaseEvents.isNotEmpty()) {
             section(context.getString(R.string.own_order_detail_bin_release_evidence))
             when {
                 state.activeBinsLoading -> content.addView(text(
