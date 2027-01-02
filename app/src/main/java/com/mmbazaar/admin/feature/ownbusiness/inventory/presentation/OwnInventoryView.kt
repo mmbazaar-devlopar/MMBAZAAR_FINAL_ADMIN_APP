@@ -62,6 +62,7 @@ class OwnInventoryView(
     private val binTransferStatus = TextView(context)
     private val binTransferRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val orderStockStatus = TextView(context)
+    private val orderStockFreshness = TextView(context)
     private val orderStockRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val orderStockLoadMoreButton = button(context.getString(R.string.own_inventory_order_stock_load_more)) {
         actions.onLoadMoreOrderStockReconciliation()
@@ -123,6 +124,7 @@ class OwnInventoryView(
         content.addView(binTransferRows, spaced())
         content.addView(label(context.getString(R.string.own_inventory_order_stock_title), 20f, INK, true), spaced())
         content.addView(orderStockStatus, spaced())
+        content.addView(orderStockFreshness, spaced())
         content.addView(button(context.getString(R.string.own_inventory_order_stock_refresh)) {
             actions.onLoadOrderStockReconciliation()
         }, spaced())
@@ -389,6 +391,11 @@ class OwnInventoryView(
         if (pendingEvidenceNotFound) {
             orderStockStatus.append("\n" + context.getString(R.string.own_inventory_order_stock_resume_missing))
         }
+        orderStockFreshness.text = state.orderStockLoadedAt?.let {
+            context.getString(R.string.own_inventory_order_stock_freshness, it)
+        }.orEmpty()
+        orderStockFreshness.visibility = if (state.orderStockLoadedAt != null) View.VISIBLE else View.GONE
+        orderStockFreshness.setTextColor(MUTED)
         orderStockStatus.setTextColor(
             if (state.orderStockReconciliationError != null || (state.orderStockReconciliation?.mismatchCount ?: 0) > 0) DANGER else MUTED
         )
