@@ -3855,4 +3855,11 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_stocktake_event_cancelled">সেশন বাতিল</string>
     <string name="own_stocktake_session_cancelled">বাতিল</string>
 
+    <string name="own_stocktake_session_status_counting">গণনা চলছে</string>
+    <string name="own_stocktake_session_status_review">পর্যালোচনা তালিকা</string>
+    <string name="own_stocktake_session_status_approved">সব লাইন অনুমোদিত</string>
+    <string name="own_stocktake_session_status_applied">সব অনুমোদিত লাইন প্রয়োগ হয়েছে</string>
+    <string name="own_stocktake_session_status_cancelled">বাতিল</string>
+    <string name="own_stocktake_event_status_changed">সেশনের অবস্থা পরিবর্তন</string>
+
 </resources>
