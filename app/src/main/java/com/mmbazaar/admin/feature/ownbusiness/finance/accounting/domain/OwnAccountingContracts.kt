@@ -40,6 +40,14 @@ data class OwnJournalDraft(
     val sourceId: String = ""
 )
 
+data class OwnJournalSourceContext(
+    val sourceType: String,
+    val sourceId: String,
+    val label: String,
+    val sourceAmount: BigDecimal? = null,
+    val sourceDate: String = ""
+)
+
 data class OwnJournalSummary(
     val id: String,
     val number: String,
