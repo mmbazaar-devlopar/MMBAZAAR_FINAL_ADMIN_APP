@@ -2818,6 +2818,8 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_replacement_history">অপরিবর্তনীয় Shipment, Receipt ও Inspection History</string>
     <string name="own_procurement_ui_replacement_event_reason">কারণ/evidence: %1$s</string>
     <string name="own_procurement_ui_replacement_history_truncated">সর্বশেষ ৫০টি ইভেন্ট দেখানো হচ্ছে। পুরোনো history সংরক্ষিত আছে।</string>
+    <string name="own_procurement_ui_replacement_expected_date_summary">প্রত্যাশিত arrival: %1$s</string>
+    <string name="own_procurement_ui_replacement_cancel">পরিকল্পিত replacement shipment বাতিল করুন</string>
     <string name="own_procurement_ui_replacement_mark_in_transit">Supplier shipment In Transit করুন</string>
     <string name="own_procurement_ui_replacement_record_receipt">Physical receipt রেকর্ড করুন</string>
     <string name="own_procurement_ui_replacement_record_inspection">Quality inspection রেকর্ড করুন</string>
