@@ -3511,6 +3511,11 @@ Reason: %4$s</string>
     <string name="own_accounting_ui_accounts">Chart of Accounts</string>
     <string name="own_accounting_ui_settlement_mappings">Settlement Account Mapping Policy</string>
     <string name="own_accounting_ui_settlement_mappings_notice">Configuration only. No journal is created or posted. Manual Finance review and accounting-period controls remain mandatory.</string>
+    <string name="own_accounting_ui_source_mapping_matched">Approved mapping: %1$s • %2$s • Version %3$d • effective %4$s to %5$s</string>
+    <string name="own_accounting_ui_source_mapping_accounts">Settlement asset: %1$s %2$s • Collection clearing: %3$s %4$s • Fee: %5$s %6$s • Variance gain: %7$s %8$s • Variance loss: %9$s %10$s</string>
+    <string name="own_accounting_ui_source_mapping_missing">No approved mapping for %1$s • %2$s • source date %3$s. Create/review a mapping before using account-role guidance.</string>
+    <string name="own_accounting_ui_source_mapping_metadata_missing">Settlement type, provider or source date is missing; no mapping was inferred.</string>
+    <string name="own_accounting_ui_source_mapping_manual_only">Account roles are reference guidance only. Finance must manually choose debit/credit lines, balance, submit, review and post within an open period.</string>
     <string name="own_accounting_ui_add_settlement_mapping">Create settlement mapping version</string>
     <string name="own_accounting_ui_no_settlement_mappings">No settlement account mappings have been configured.</string>
     <string name="own_accounting_ui_settlement_mapping_heading">%1$s • %2$s • Version %3$d</string>
