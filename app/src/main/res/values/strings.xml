@@ -1010,6 +1010,7 @@
     <string name="own_order_detail_outstanding">Outstanding</string>
     <string name="own_order_detail_original_unit_cost">Original unit cost snapshot</string>
     <string name="own_order_detail_receipt">Receipt</string>
+    <string name="own_order_detail_recovery_receipt_source_format">%1$s • %2$s</string>
     <string name="own_order_detail_lines">Lines</string>
     <string name="own_order_detail_inventory_adjustment">Inventory adjustment</string>
     <string name="own_order_detail_qc_reason">QC reason</string>
