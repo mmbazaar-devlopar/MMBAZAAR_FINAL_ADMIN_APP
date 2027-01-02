@@ -12549,3 +12549,27 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Complete the GRN inspection UI with sample-size and structured checklist controls, display stored checklist evidence on GRN detail, and keep disposition derived from accepted/rejected quantities; no build/test/check.
 
+## 368. Own Procurement — GRN quality inspection UI and evidence rendering
+
+- **Updated at:** 2027-01-02 14:00 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Procurement / GRN quality inspection.
+- **Blueprint alignment:** Master Blueprint §6.9 and Progress §87.3 Quality Control.
+- **Implemented in this batch:**
+  - Replaced the quantity-only GRN inspection dialog with per-line sample-size input and a four-part checklist: product/SKU identity, product condition, packaging integrity and label/marking correctness.
+  - Each checklist item requires an explicit Pass, Fail or N/A selection before inspection can be submitted.
+  - Accepted quantity remains the disposition driver; rejected quantity is derived from received minus accepted. No unapproved quarantine or supplier-return state was introduced.
+  - Preserved explicit PO destination warehouse and active-bin selection requirements for any accepted quantity.
+  - GRN detail now displays stored sample size and checklist results alongside existing disposition, inspection note, actor/time and inventory posting provenance.
+  - Added Bengali and English field labels, validation, result labels and detail summaries.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** The four checklist items are a generic receiving baseline; category-specific inspection templates and quarantine/return disposition require approved business policy. Existing read/write permissions and atomic bin posting remain unchanged.
+- **Blockers / approvals:** No new blocker. Category-specific QC templates and quarantine policy require business approval.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Screen/action traceability:** Own Procurement → GRN detail → Inspect receipt → sample size + per-line quality checklist → accepted/rejected quantity disposition → PO-matched active bin posting → GRN detail checklist evidence.
+- **Next single task:** Retrofit the existing GRN inspection workflow with per-check note capture and show the persisted check notes in GRN detail; do not create another inspection workflow; no build/test/check.
+

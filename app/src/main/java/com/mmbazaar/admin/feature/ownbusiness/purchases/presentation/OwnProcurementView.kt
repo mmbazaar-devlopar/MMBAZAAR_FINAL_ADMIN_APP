@@ -19,6 +19,20 @@ import com.mmbazaar.admin.feature.ownbusiness.warehouses.domain.OwnWarehouseDest
 import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnActiveBinOption
 import java.math.BigDecimal
 
+private data class OwnGrnInspectionCheckField(
+    val checkId: String,
+    val label: String,
+    val group: android.widget.RadioGroup,
+    val error: TextView
+)
+
+private data class OwnGrnInspectionLineFields(
+    val line: OwnGoodsReceiptLine,
+    val accepted: EditText,
+    val sampleSize: EditText,
+    val checks: List<OwnGrnInspectionCheckField>
+)
+
 /** Own-only procurement workspace. All writes are routed through the authenticated procurement controller. */
 class OwnProcurementView(
     context: Context,
@@ -462,6 +476,25 @@ class OwnProcurementView(
                                 context.getString(R.string.own_procurement_ui_po_receipt_no_posting_expected),
                                 10f, MUTED
                             ))
+                        }
+                        receiptLine.inspectionSampleSize?.let { sampleSize ->
+                            receiptCard.addView(label(context.getString(
+                                R.string.own_procurement_ui_inspection_sample_summary,
+                                sampleSize, receiptLine.receivedQuantity
+                            ), 10f, MUTED))
+                        }
+                        if (receiptLine.inspectionChecklist.isNotEmpty()) {
+                            val checklistSummary = receiptLine.inspectionChecklist.joinToString(" • ") { check ->
+                                val result = when (check.result) {
+                                    "pass" -> context.getString(R.string.own_procurement_ui_inspection_pass)
+                                    "fail" -> context.getString(R.string.own_procurement_ui_inspection_fail)
+                                    else -> context.getString(R.string.own_procurement_ui_inspection_not_applicable)
+                                }
+                                "${check.label}: $result"
+                            }
+                            receiptCard.addView(label(context.getString(
+                                R.string.own_procurement_ui_inspection_checklist_summary, checklistSummary
+                            ), 10f, MUTED))
                         }
                         if (receiptLine.inspectionNote.isNotBlank()) {
                             receiptCard.addView(label(context.getString(
@@ -1036,9 +1069,45 @@ class OwnProcurementView(
         purchaseOrder: OwnPurchaseOrderDetail?,
         activeBins: List<OwnActiveBinOption>
     ) {
+        val checklistDefinitions = listOf(
+            "product_identity" to R.string.own_procurement_ui_inspection_check_identity,
+            "product_condition" to R.string.own_procurement_ui_inspection_check_condition,
+            "packaging" to R.string.own_procurement_ui_inspection_check_packaging,
+            "labeling" to R.string.own_procurement_ui_inspection_check_labeling
+        )
         val fields = grn.items.filter { it.inspectionStatus == "pending" }.map { line ->
-            line to input(context.getString(R.string.own_procurement_ui_accepted_qty_hint, line.productTitle), InputType.TYPE_CLASS_NUMBER)
-                .apply { setText(line.receivedQuantity.toString()) }
+            val accepted = input(
+                context.getString(R.string.own_procurement_ui_accepted_qty_hint, line.productTitle),
+                InputType.TYPE_CLASS_NUMBER
+            ).apply { setText(line.receivedQuantity.toString()) }
+            val sampleSize = input(
+                context.getString(R.string.own_procurement_ui_inspection_sample_size_hint),
+                InputType.TYPE_CLASS_NUMBER
+            ).apply { setText(line.receivedQuantity.toString()) }
+            val checks = checklistDefinitions.map { (checkId, labelId) ->
+                val checkLabel = context.getString(labelId)
+                val group = android.widget.RadioGroup(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    listOf(
+                        "pass" to R.string.own_procurement_ui_inspection_pass,
+                        "fail" to R.string.own_procurement_ui_inspection_fail,
+                        "not_applicable" to R.string.own_procurement_ui_inspection_not_applicable
+                    ).forEach { (result, resultLabel) ->
+                        addView(android.widget.RadioButton(context).apply {
+                            id = View.generateViewId()
+                            tag = result
+                            text = context.getString(resultLabel)
+                            textSize = 11f
+                            setTextColor(INK)
+                        })
+                    }
+                }
+                val error = label(context.getString(R.string.own_procurement_ui_inspection_check_required), 10f, DANGER).apply {
+                    visibility = View.GONE
+                }
+                OwnGrnInspectionCheckField(checkId, checkLabel, group, error)
+            }
+            OwnGrnInspectionLineFields(line, accepted, sampleSize, checks)
         }
         if (fields.isEmpty()) return
         val warehouseId = purchaseOrder?.deliveryAddressSnapshot?.warehouseId
@@ -1068,15 +1137,29 @@ class OwnProcurementView(
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(8), dp(20), dp(4))
             addView(label(context.getString(R.string.own_procurement_ui_grn_destination_notice), 12f, MUTED))
+            addView(label(context.getString(R.string.own_procurement_ui_inspection_disposition_notice), 11f, MUTED), spaced())
             if (warehouseId == null) {
                 addView(label(context.getString(R.string.own_procurement_ui_grn_destination_no_snapshot), 12f, DANGER, true), spaced())
             } else if (eligibleBins.isEmpty()) {
                 addView(label(context.getString(R.string.own_procurement_ui_grn_destination_no_active_bins), 12f, DANGER, true), spaced())
             }
             addView(binPicker, spaced())
-            fields.forEach { (line, field) ->
-                addView(label(context.getString(R.string.own_procurement_ui_received_qty, line.productTitle, line.receivedQuantity), 12f, MUTED), spaced())
-                addView(field, spaced())
+            fields.forEach { row ->
+                addView(label(context.getString(
+                    R.string.own_procurement_ui_received_qty, row.line.productTitle, row.line.receivedQuantity
+                ), 12f, MUTED, true), spaced())
+                addView(label(context.getString(R.string.own_procurement_ui_inspection_sample_size_hint), 11f, MUTED), spaced())
+                addView(row.sampleSize, spaced())
+                addView(label(context.getString(
+                    R.string.own_procurement_ui_accepted_qty_hint, row.line.productTitle
+                ), 11f, MUTED), spaced())
+                addView(row.accepted, spaced())
+                addView(label(context.getString(R.string.own_procurement_ui_inspection_checklist_title), 12f, INK, true), spaced())
+                row.checks.forEach { check ->
+                    addView(label(check.label, 11f, MUTED), spaced())
+                    addView(check.group, spaced())
+                    addView(check.error, spaced())
+                }
             }
             addView(note, spaced())
         }
@@ -1088,12 +1171,42 @@ class OwnProcurementView(
             .create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val lines = fields.map { (line, field) ->
-                    val accepted = field.text.toString().toIntOrNull() ?: 0
-                    OwnProcurementInspectionLineInput(
-                        line.id, accepted, (line.receivedQuantity - accepted).coerceAtLeast(0),
-                        note.text.toString()
-                    )
+                val lines = mutableListOf<OwnProcurementInspectionLineInput>()
+                for (row in fields) {
+                    val accepted = row.accepted.text.toString().toIntOrNull()
+                    if (accepted == null || accepted !in 0..row.line.receivedQuantity) {
+                        row.accepted.error = context.getString(R.string.own_procurement_ui_inspection_qty_validation)
+                        return@setOnClickListener
+                    }
+                    val sampleSize = row.sampleSize.text.toString().toIntOrNull()
+                    if (sampleSize == null || sampleSize !in 1..row.line.receivedQuantity) {
+                        row.sampleSize.error = context.getString(R.string.own_procurement_ui_inspection_sample_size_validation)
+                        return@setOnClickListener
+                    }
+                    val checklist = mutableListOf<OwnProcurementInspectionCheck>()
+                    for (check in row.checks) {
+                        val checkedId = check.group.checkedRadioButtonId
+                        if (checkedId == -1) {
+                            check.error.visibility = View.VISIBLE
+                            return@setOnClickListener
+                        }
+                        val selected = check.group.findViewById<android.widget.RadioButton>(checkedId)
+                        checklist.add(OwnProcurementInspectionCheck(
+                            checkId = check.checkId,
+                            label = check.label,
+                            result = selected.tag?.toString().orEmpty()
+                        ))
+                        check.error.visibility = View.GONE
+                    }
+                    lines.add(OwnProcurementInspectionLineInput(
+                        receiptItemId = row.line.id,
+                        receivedQuantity = row.line.receivedQuantity,
+                        acceptedQuantity = accepted,
+                        rejectedQuantity = row.line.receivedQuantity - accepted,
+                        sampleSize = sampleSize,
+                        checklist = checklist,
+                        note = note.text.toString()
+                    ))
                 }
                 val acceptedTotal = lines.sumOf { it.acceptedQuantity }
                 if (acceptedTotal > 0 && warehouseId == null) {
