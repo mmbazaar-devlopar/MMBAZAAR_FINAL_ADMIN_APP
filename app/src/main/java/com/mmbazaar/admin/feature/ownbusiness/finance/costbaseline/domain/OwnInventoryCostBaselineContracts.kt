@@ -60,8 +60,28 @@ data class OwnInventoryCostBaseline(
 class OwnInventoryCostBaselineOutcomeUnknownException(cause: Throwable? = null) :
     Exception("Cost baseline creation outcome is unknown; retry with the same request ID.", cause)
 
+data class OwnInventoryCostBaselineCoverageRow(
+    val productId: String,
+    val productTitle: String,
+    val currentStock: Long,
+    val baselineId: String?,
+    val baselineQuantity: Long?,
+    val valuationDate: String?,
+    val status: String
+)
+
+data class OwnInventoryCostBaselineCoverage(
+    val productCount: Int,
+    val coveredCount: Int,
+    val missingBaselineCount: Int,
+    val quantityMismatchCount: Int,
+    val rows: List<OwnInventoryCostBaselineCoverageRow>,
+    val hasMore: Boolean
+)
+
 interface OwnInventoryCostBaselineRepository {
     suspend fun fetch(status: String = "all", limit: Int = 100): List<OwnInventoryCostBaseline>
+    suspend fun fetchCoverage(limit: Int = 200, offset: Int = 0): OwnInventoryCostBaselineCoverage
     suspend fun create(draft: OwnInventoryCostBaselineDraft): String
     suspend fun submit(id: String, reason: String)
     suspend fun review(id: String, decision: String, confirmedQuantity: Long, confirmedTotalValue: BigDecimal, reason: String)
