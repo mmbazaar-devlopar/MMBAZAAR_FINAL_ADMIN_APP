@@ -340,13 +340,13 @@ class SupabaseOwnInventoryRepository(
         }
     }
 
-    override suspend fun fetchStocktakeEvents(sessionId: String, limit: Int): List<OwnStocktakeEvent> {
+    override suspend fun fetchStocktakeEvents(sessionId: String, limit: Int, offset: Int): OwnStocktakeEventPage {
         require(UUID.fromString(sessionId).toString() == sessionId.lowercase())
-        require(limit in 1..500)
+        require(limit in 1..200 && offset >= 0)
         val payload = stocktakeRpc("/rest/v1/rpc/admin_get_own_stocktake_events",
-            JSONObject().put("p_session_id", sessionId).put("p_limit", limit))
+            JSONObject().put("p_session_id", sessionId).put("p_limit", limit).put("p_offset", offset))
         val rows = payload.optJSONArray("events") ?: JSONArray()
-        return buildList {
+        val events = buildList {
             for (index in 0 until rows.length()) {
                 val row = rows.optJSONObject(index) ?: continue
                 val id = row.optString("id").trim()
@@ -362,6 +362,7 @@ class SupabaseOwnInventoryRepository(
                 ))
             }
         }
+        return OwnStocktakeEventPage(events, payload.optInt("total_count", events.size), payload.optBoolean("has_more"))
     }
 
     override suspend fun cancelStocktakeSession(sessionId: String, reason: String) {
