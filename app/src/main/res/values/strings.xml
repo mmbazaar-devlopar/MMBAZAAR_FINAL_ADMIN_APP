@@ -3888,4 +3888,12 @@ Reason: %4$s</string>
     <string name="own_inventory_return_recovery_error">Return recovery reconciliation unavailable: %1$s</string>
     <string name="own_inventory_return_recovery_refresh">Refresh return recovery reconciliation</string>
 
+    <string name="own_inventory_bin_transfer_title">Bin transfer ledger reconciliation</string>
+    <string name="own_inventory_bin_transfer_summary">Products %1$d • Transfers %2$d • Units moved %3$d • Invalid transfer events %4$d • Bin balance mismatches %5$d • Difference units %6$d</string>
+    <string name="own_inventory_bin_transfer_row">Transfers %1$d • Units %2$d • Invalid events %3$d</string>
+    <string name="own_inventory_bin_transfer_balance">Allocation ledger %1$d • Sum of bin balances %2$d • Difference %3$d</string>
+    <string name="own_inventory_bin_transfer_loading">Loading bin transfer reconciliation…</string>
+    <string name="own_inventory_bin_transfer_error">Bin transfer reconciliation unavailable: %1$s</string>
+    <string name="own_inventory_bin_transfer_refresh">Refresh bin transfer reconciliation</string>
+
 </resources>
