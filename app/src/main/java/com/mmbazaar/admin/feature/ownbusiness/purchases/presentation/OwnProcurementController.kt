@@ -519,6 +519,54 @@ class OwnProcurementController(
         }
     }
 
+    fun recordSupplierPayableCreditNote(input: OwnSupplierPayableCreditNoteInput) {
+        if (mutableState.value.loading || mutableState.value.saving) return
+        val current = mutableState.value.supplierPayableDetail
+        if (current == null || current.payable.id != input.payableId) {
+            mutableState.value = mutableState.value.copy(error = "Credit note রেকর্ড করার আগে সঠিক Supplier Payable detail refresh করুন।")
+            return
+        }
+        if (!current.paymentEventsReconciled || !current.creditNoteEventsReconciled) {
+            mutableState.value = mutableState.value.copy(error = "Payment অথবা credit-note event reconciliation mismatch থাকায় নতুন credit note বন্ধ রাখা হয়েছে।")
+            return
+        }
+        if (current.payable.creditNoteAmount != input.expectedCreditNoteAmount ||
+            current.updatedAt != input.expectedUpdatedAt) {
+            mutableState.value = mutableState.value.copy(error = "Payable snapshot পরিবর্তিত হয়েছে। নতুন detail refresh করে আবার চেষ্টা করুন।")
+            return
+        }
+        if (input.amount <= java.math.BigDecimal.ZERO || input.amount > current.payable.outstandingAmount) {
+            mutableState.value = mutableState.value.copy(error = "Credit note amount শূন্যের বেশি এবং বর্তমান outstanding-এর মধ্যে হতে হবে।")
+            return
+        }
+        if (input.requestId.isBlank() || input.creditNoteReference.isBlank() ||
+            input.creditNoteReference.length > 200 || input.reason.trim().length !in 3..2000) {
+            mutableState.value = mutableState.value.copy(error = "Credit note request ID, reference এবং ৩–২০০০ অক্ষরের কারণ বাধ্যতামূলক।")
+            return
+        }
+        mutableState.value = mutableState.value.copy(saving = true, error = null, success = null)
+        scope.launch {
+            try {
+                repository.recordSupplierPayableCreditNote(input)
+                mutableState.value = mutableState.value.copy(
+                    saving = false, success = "Supplier credit note রেকর্ড হয়েছে; payable outstanding হালনাগাদ হয়েছে।"
+                )
+                loadSupplierPayableDetail(input.payableId)
+                loadSupplierPayables()
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(saving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    saving = false,
+                    payableDetailPermissionDenied = failure is SupabaseHttpException && failure.statusCode in 401..403,
+                    error = failure.message ?: "Supplier credit note রেকর্ড করা যায়নি।"
+                )
+                loadSupplierPayableDetail(input.payableId)
+            }
+        }
+    }
+
     fun loadSupplierPayableDetail(id: String) {
         if (id.isBlank()) return
         val requestSequence = ++payableDetailRequestSequence
