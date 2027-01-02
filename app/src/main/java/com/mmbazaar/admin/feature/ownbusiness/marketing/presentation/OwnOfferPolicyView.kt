@@ -177,33 +177,41 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
         selectedPolicy = state.selected
         selectedRetentionPolicy = state.selectedRetentionPolicy
         retentionPreviewResult.text = state.retentionPreview?.let(::formatRetentionPreview)
-            ?: if (state.retentionPreviewLoading) "Calculating reminder eligibility…" else ""
+            ?: if (state.retentionPreviewLoading) context.getString(R.string.own_marketing_retention_calculating) else ""
         retentionList.removeAllViews()
         state.retentionPolicies.forEach { policy ->
             val card = LinearLayout(context).apply { orientation = VERTICAL; setPadding(dp(10), dp(8), dp(10), dp(8)); setBackgroundColor(Color.rgb(246, 247, 248)) }
             card.addView(label(policy.name, 14f, true), params())
-            card.addView(label("${policy.status.uppercase()} • v${policy.version} • ${policy.minimumDaysAfterDelivery} days • ${policy.maxCustomerMessagesPerWindow}/${policy.frequencyWindowDays} days", 10f), params())
-            card.addView(button("Open reminder policy") { actions.selectRepeatPurchasePolicy(policy.id) }, params())
+            card.addView(label(context.getString(R.string.own_marketing_retention_policy_card_summary,
+                localizedRetentionPolicyStatus(policy.status), policy.version, policy.minimumDaysAfterDelivery,
+                policy.maxCustomerMessagesPerWindow, policy.frequencyWindowDays), 10f), params())
+            card.addView(button(context.getString(R.string.own_marketing_retention_open_policy)) { actions.selectRepeatPurchasePolicy(policy.id) }, params())
             retentionList.addView(card, params())
         }
         retentionDetail.removeAllViews()
         state.selectedRetentionPolicy?.let { policy ->
             val card = LinearLayout(context).apply { orientation = VERTICAL; setPadding(dp(12), dp(10), dp(12), dp(10)); setBackgroundColor(Color.rgb(249, 249, 247)) }
             card.addView(label(policy.name, 15f, true), params())
-            card.addView(label("${policy.status.uppercase()} • version ${policy.version}", 11f), params())
-            card.addView(label("Minimum days after delivery: ${policy.minimumDaysAfterDelivery} • Message cap: ${policy.maxCustomerMessagesPerWindow} per ${policy.frequencyWindowDays} days • Channels: ${policy.allowedChannels.joinToString()}", 11f), params())
-            policy.events.forEach { event -> card.addView(label("${event.eventType}: ${event.fromStatus} → ${event.toStatus} • ${event.reason}", 10f), params()) }
+            card.addView(label(context.getString(R.string.own_marketing_retention_policy_version,
+                localizedRetentionPolicyStatus(policy.status), policy.version), 11f), params())
+            card.addView(label(context.getString(R.string.own_marketing_retention_policy_details,
+                policy.minimumDaysAfterDelivery, policy.maxCustomerMessagesPerWindow,
+                policy.frequencyWindowDays, policy.allowedChannels.joinToString { localizedRetentionChannel(it) }), 11f), params())
+            policy.events.forEach { event -> card.addView(label(
+                context.getString(R.string.own_marketing_retention_event_summary,
+                    localizedRetentionEvent(event.eventType), localizedRetentionPolicyStatus(event.fromStatus),
+                    localizedRetentionPolicyStatus(event.toStatus), event.reason), 10f), params()) }
             if (!state.retentionSaving) {
                 if (policy.status in setOf("draft", "rejected")) {
-                    card.addView(button("Edit reminder policy") { showRepeatPolicyEditor(policy) }, params())
-                    card.addView(button("Submit reminder policy") { askRetentionReason("submit") }, params())
+                    card.addView(button(context.getString(R.string.own_marketing_retention_edit)) { showRepeatPolicyEditor(policy) }, params())
+                    card.addView(button(context.getString(R.string.own_marketing_retention_submit)) { askRetentionReason("submit") }, params())
                 }
                 if (policy.status == "in_review" && state.canApprove) {
-                    card.addView(button("Approve reminder policy") { askRetentionReason("approve") }, params())
-                    card.addView(button("Reject reminder policy") { askRetentionReason("reject") }, params())
+                    card.addView(button(context.getString(R.string.own_marketing_retention_approve)) { askRetentionReason("approve") }, params())
+                    card.addView(button(context.getString(R.string.own_marketing_retention_reject)) { askRetentionReason("reject") }, params())
                 }
                 if (policy.status in setOf("draft", "rejected", "approved")) {
-                    card.addView(button("Archive reminder policy") { askRetentionReason("archive") }, params())
+                    card.addView(button(context.getString(R.string.own_marketing_retention_archive)) { askRetentionReason("archive") }, params())
                 }
             }
             retentionDetail.addView(card, params())
