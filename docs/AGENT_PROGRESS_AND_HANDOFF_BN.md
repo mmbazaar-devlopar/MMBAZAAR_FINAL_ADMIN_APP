@@ -11796,3 +11796,30 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Inventory → Physical Stocktake → approved line → apply → stale snapshot response → preserved stale evidence → fresh count revision → independent recount/investigation/approval → guarded apply.
 - **Next single task:** Add stocktake operator identity resolution through an authorized staff directory projection, without exposing private auth profile fields or weakening RLS. No build/test/check.
 
+
+## 343. Own Inventory — minimal authorized stocktake actor identity projection
+
+- **Updated at:** 2027-01-02 17:42 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory / stocktake audit actor attribution.
+- **Implemented in this batch:**
+  - Added a narrowly scoped server projection that resolves requested auth actor IDs to staff display names using the existing staff directory.
+  - The projection is guarded by the existing Own inventory management permission and returns only actor ID and display name; email, phone, credentials and auth metadata are not exposed.
+  - Added typed repository mapping and controller resolution for each loaded event page.
+  - Audit timeline now shows the authorized staff display name, falling back to a localized unavailable-identity label when no staff mapping is available.
+- **Changed files:**
+  - supabase/migrations/20270102330000_own_stocktake_actor_display_projection.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/domain/OwnInventoryModels.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnStocktakeController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnStocktakeView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 4ce214ac25276618ecca1be50a5f9096b577abb8; f94ff52a1d59aca6f7d83e393fc80b837b137210; aee45d95674aa4d2463726f98e502a5868ae0472; 215f1753d65c015448dd8da0725c9f0cf096ae24; c12e823573c6a3fbc162f29764f0d33acb805cdf; ccbfa605e3f44707f55fe10b8a384d1d5b04f642.
+- **Remaining work:** The projection relies on the existing public.staff uid/name contract; no auth profile fields are queried. Session and event pagination remain as currently bounded. Migrations remain unapplied.
+- **Blockers / approvals:** Finance-approved inventory valuation method remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Inventory → Physical Stocktake → immutable event timeline → authorized actor-name projection → localized fallback for unavailable staff mapping.
+- **Next single task:** Add inventory valuation baseline coverage and missing-cost exception visibility only, without calculating monetary valuation or COGS until Finance policy is approved. No build/test/check.
+
