@@ -100,6 +100,39 @@ class SupabaseOwnInventoryRepository(
         }
     }
 
+    override suspend fun fetchStocktakeApplicationReconciliation(limit: Int, offset: Int): OwnStocktakeApplicationReconciliation {
+        require(limit in 1..500 && offset >= 0)
+        val payload = stocktakeRpc("/rest/v1/rpc/admin_get_own_stocktake_application_reconciliation",
+            JSONObject().put("p_limit", limit).put("p_offset", offset))
+        val rows = payload.optJSONArray("rows") ?: JSONArray()
+        val items = buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val lineId = row.optString("line_id").trim()
+                if (lineId.isBlank()) continue
+                add(OwnStocktakeApplicationReconciliationRow(
+                    lineId = lineId, sessionId = row.optString("session_id"),
+                    productId = row.optString("product_id"), productTitle = row.optString("product_title"),
+                    revision = row.optInt("revision"), status = row.optString("status"),
+                    binSnapshot = row.optLong("bin_snapshot"), aggregateSnapshot = row.optLong("aggregate_snapshot"),
+                    approvedCount = if (row.isNull("approved_count")) null else row.optLong("approved_count"),
+                    delta = row.optLong("delta"),
+                    appliedEventId = row.optString("applied_event_id").takeIf { it.isNotBlank() && it != "null" },
+                    issue = row.optString("issue")
+                ))
+            }
+        }
+        return OwnStocktakeApplicationReconciliation(
+            appliedLineCount = payload.optInt("applied_line_count"),
+            approvedPendingApplicationCount = payload.optInt("approved_pending_application_count"),
+            staleLineCount = payload.optInt("stale_line_count"),
+            supersededLineCount = payload.optInt("superseded_line_count"),
+            missingBinEventCount = payload.optInt("missing_bin_event_count"),
+            mismatchedBinEventCount = payload.optInt("mismatched_bin_event_count"),
+            rows = items
+        )
+    }
+
     override suspend fun fetchOrderStockConsumptionReconciliation(limit: Int, offset: Int): OwnOrderStockConsumptionReconciliation {
         require(limit in 1..500 && offset >= 0)
         val payload = stocktakeRpc("/rest/v1/rpc/admin_get_own_order_stock_consumption_reconciliation",
