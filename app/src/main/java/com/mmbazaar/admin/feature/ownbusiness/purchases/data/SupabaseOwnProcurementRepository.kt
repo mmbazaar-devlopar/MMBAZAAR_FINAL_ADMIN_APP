@@ -1106,7 +1106,7 @@ class SupabaseOwnProcurementRepository(
 
     private fun mapSupplierReturnCase(row: JSONObject): OwnSupplierReturnCase {
         val evidence = row.optJSONObject("evidence_snapshot") ?: JSONObject()
-        val summary = "Rejected source quantity ${evidence.optInt("rejected_quantity")} • Return quantity ${row.optInt("return_quantity")} • Custody bin ${evidence.optString("custody_bin_code")}"
+        val summary = "Rejected source quantity ${evidence.optInt("rejected_quantity")} • Return quantity ${row.optInt("return_quantity")} • ${evidence.optString("custody_warehouse_name")} / ${evidence.optString("custody_bin_code")}"
         val latest = row.optJSONObject("latest_event") ?: JSONObject()
         return OwnSupplierReturnCase(
             id = row.optString("id"),
