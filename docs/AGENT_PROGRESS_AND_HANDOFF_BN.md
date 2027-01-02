@@ -11102,3 +11102,38 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None. Private download remains actor-scoped by storage policy; no public object access.
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
 - **Next single task:** Wire statement CSV export reason capture, export-history list and authorized download action into the OwnStatementImportView and its existing feature controller/state path, with Bengali/English UI resources and explicit loading/error/empty states.
+
+
+## 320. Own Finance — statement export history, reason capture ও private download UI
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Finance / Statement export governance; Blueprint Sections 7, 9, 12 ও 15.
+- **Blueprint alignment:** Immutable statement export metadata, exact import/scope snapshot, Finance-authorized export history and fresh private signed download.
+- **Implemented:**
+  - Wired the existing statement export repository methods into Own Finance controller state and actions; no duplicate CSV, hashing, upload or RPC implementation was introduced.
+  - Added a bounded 30-record export history page with import-scoped filtering, load-more support, stable export-ID deduplication and request-generation protection against stale scope responses.
+  - Added a reason-capture dialog on each statement import history card. Export creation delegates to the existing repository flow, which serializes the selected immutable import snapshot, hashes and privately uploads the CSV, then records the immutable export metadata through the Finance RPC.
+  - Added export history cards displaying filename, row count, byte size, timestamp, reason and SHA-256. Private object paths and storage credentials are not exposed.
+  - Added a download action that first uses the existing Finance-authorized metadata RPC and then requests a fresh 120-second signed URL from private storage before opening it.
+  - Opening an import now loads its import-scoped export history; the page also loads global Finance export history on entry.
+  - Added English and Bengali resources for export reason, loading, empty, history, metadata and download states.
+  - Preserved actor-scoped private storage access, immutable export events, source statement rows, settlement allocations and accounting ledgers. No transfer, settlement or source-row mutation was added.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnStatementImportView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Controller export state/actions: `f3fc8a6059219b187495f77f883d9bc0fd9066cb`
+  - Controller import-scoped history refresh: `37fb4ce1b6e70d2da390bbef151eb410b0008bb9`
+  - Statement export history/reason/download UI: `aca875abc7df517ba66d102e7a62e5387e0392ff`
+  - Activity wiring: `bb54d4795d724ba3f815de5e4a5eeedd3cd89245`
+  - English resources: `b09dc7b069e91a5cbaeec8dab93585eb0aa5dd20`
+  - Bengali resources: `1b30991580cae736e669431f17a6e7a89666a0c1`
+  - Progress/handoff: recorded by this documentation update.
+- **UI/action traceability:** Own Finance → Statement Import → import history card → Create Private CSV Export → required reason → private upload + immutable export record → export history → fresh signed download. Global Finance export history is also available on page entry.
+- **Known limitations / deployment notes:** Migration `20270102130000_own_statement_export_history_private_download.sql` remains unapplied; export recording and history require its approved deployment. Private storage read remains restricted to the exporting actor. The export history uses bounded offset pagination. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Next single task:** Inspect the existing Own statement-dispute and settlement-allocation contracts for a source-backed compensation/reversal workflow; add explicit immutable reversal evidence only where an owning mutation contract exists. Do not rewrite source statement rows or settlement allocations, and do not initiate payments. Do not run build/test/check/audit/verification.
