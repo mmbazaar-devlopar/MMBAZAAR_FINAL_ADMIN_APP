@@ -681,9 +681,11 @@ class OwnProcurementView(
             } else {
                 grn.auditEvents.forEach { event ->
                     val actionLabel = when (event.action) {
-                        "received_pending_inspection" -> context.getString(R.string.own_procurement_ui_po_receipt_audit_received)
-                        "inspection_completed" -> context.getString(R.string.own_procurement_ui_po_receipt_audit_inspected)
-                        else -> event.action
+                        "received_pending_inspection" -> context.getString(R.string.own_procurement_ui_grn_audit_action_received_pending)
+                        "inspection_completed" -> context.getString(R.string.own_procurement_ui_grn_audit_action_inspection_completed)
+                        else -> event.action.takeIf(String::isNotBlank)?.replace(Regex("_"), " ")
+                            ?.replaceFirstChar { it.uppercase() }
+                            ?: context.getString(R.string.own_procurement_ui_grn_audit_action_unknown)
                     }
                     val eventCard = card()
                     eventCard.addView(label(context.getString(

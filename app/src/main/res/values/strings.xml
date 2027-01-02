@@ -2708,6 +2708,9 @@ Actor: %4$s</string>
     <string name="own_procurement_ui_grn_inspection_timeline_boundary_more">%1$d events loaded • older history remains</string>
     <string name="own_procurement_ui_grn_inspection_timeline_boundary_complete">All available inspection events loaded (%1$d)</string>
     <string name="own_procurement_ui_grn_inspection_timeline_latest">Latest event: %1$s • Actor: %2$s</string>
+    <string name="own_procurement_ui_grn_audit_action_received_pending">GRN received — inspection pending</string>
+    <string name="own_procurement_ui_grn_audit_action_inspection_completed">Quality inspection completed</string>
+    <string name="own_procurement_ui_grn_audit_action_unknown">Unknown audit event</string>
     <string name="own_procurement_ui_po_receipt_missing_inventory_posting">Accepted quantity has no linked inventory ledger entry. Reconciliation is required.</string>
     <string name="own_procurement_ui_po_receipt_no_posting_expected">No inventory posting expected because accepted quantity is zero.</string>
     <string name="own_procurement_ui_po_item_reconciliation">Accepted: %1$d • Ledger posted: %2$d • Rejected: %3$d • GRN lines: %4$d</string>

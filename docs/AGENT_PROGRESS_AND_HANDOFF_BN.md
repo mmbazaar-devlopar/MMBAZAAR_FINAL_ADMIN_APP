@@ -12835,3 +12835,25 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** GRN detail → inspection timeline → latest event timestamp/actor + loaded count + older-page boundary.
 - **Next single task:** Add explicit timeline event action labels for the inspection lifecycle and ensure unknown future audit actions remain safely readable; no build/test/check.
 
+## 380. Own Procurement — stable GRN inspection audit action labels
+
+- **Updated at:** 2027-01-02 14:00 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Procurement / GRN inspection audit evidence.
+- **Blueprint alignment:** Master Blueprint §6.9 and §6.12; extends Progress §372–379.
+- **Implemented in this batch:**
+  - Added explicit Bengali and English labels for receipt-pending-inspection and inspection-completed audit actions.
+  - Unknown future action values remain readable through a safe underscore-to-space, title-cased fallback.
+  - Blank/unknown action values receive a localized neutral label rather than rendering an empty heading.
+  - Preserved event IDs, timestamp, actor, expansion and pagination behavior.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** New lifecycle actions will use the readable fallback until a dedicated label is added.
+- **Blockers / approvals:** No new blocker. Category-specific QC templates and quarantine/return disposition require business approval.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Screen/action traceability:** GRN inspection timeline → stable known action labels / readable unknown action fallback.
+- **Next single task:** Add a focused "inspection completed" status summary to the GRN header that aggregates accepted/rejected units and the stored sample basis without duplicating the detailed audit timeline; no build/test/check.
+
