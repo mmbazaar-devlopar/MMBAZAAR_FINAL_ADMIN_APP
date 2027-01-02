@@ -13415,3 +13415,46 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Screen/action traceability:** Own Procurement → Purchase Order detail → receipt history → replacement shipment source → open exact shipment; older history uses the same source object and cursor pagination.
 - **Next single task:** Re-read the Master Blueprint, PROJECT_GUIDE.md and current handoff as authoritative project scope, build a remaining-work inventory from existing files and progress entries, then continue the next highest-priority unfinished Own Admin feature in a coherent batch. No Supplier/Reseller app work; no build/test/check/verification.
+
+
+## 397. Own Finance / Accounting — configurable, auditable settlement account-mapping policy
+
+- **Updated at:** 2027-01-02 17:16 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Finance & Accounting / Master Blueprint settlement journal mapping policy.
+- **Authority/continuity:** Resumed the unfinished Own Finance next task recorded in Progress/Handoff Section 323 under the permanent Own-first governance in Sections 101–102. PROJECT_GUIDE and Master Blueprint remain authoritative; no Supplier/Reseller work started.
+- **Source-first decision:** Settlement type and provider are explicit policy keys. Account IDs are selected from the existing active Own Chart of Accounts; no account IDs, debit/credit sides, provider defaults or journal formulas are hardcoded. The mapping is a configuration reference only and never creates/posts a journal.
+- **Implemented in this batch:**
+  - Added versioned Own settlement account mapping table for courier COD, bank and mobile-wallet settlement types, keyed by exact provider.
+  - Added configurable role assignments: settlement asset (cash/bank/wallet), collection clearing, provider fee expense, positive variance and negative variance accounts.
+  - Added effective-from/to dates, version numbering, draft/approved/rejected/retired lifecycle and immutable append-only mapping audit events.
+  - Added Finance-only creation, second-person review (creator cannot approve/reject own mapping), retirement, active-account validation, non-overlapping approved effective-date policy and version concurrency lock.
+  - Added a guard preventing chart accounts referenced by an approved settlement mapping from being archived until the mapping is retired.
+  - Added read-only mapping projection with account code/name and bounded audit events.
+  - Added typed domain contracts, repository/controller lifecycle, Accounting UI configuration dialog, account selectors sourced from active Chart of Accounts, approval/rejection/retirement controls and Bengali/English copy.
+  - Existing journal draft review, posting and accounting-period lock/reopen governance remain independent and unchanged. No automatic journal creation, balancing direction, approval or posting was added.
+- **Changed files:**
+  - `supabase/migrations/20270102570000_own_settlement_account_mapping_policy.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/domain/OwnAccountingContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/data/SupabaseOwnAccountingRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Mapping schema/RPC: `ddd8ba8c5a9c2e35acdff422ec6b14474f991611` (allow non-overlapping approved versions: `e3c9ee2505d8084349db709586d7abc304d5a0c3`; approved-account archive guard: `03c6a5979e313e1995372f13ea71f58cfd54d2b0`)
+  - Domain: `4773c1c1f74fd5e98e9d3ebbf5a26fe9746537e3`
+  - Repository: `c531a666b21f438771bd5db4b497086351c78f3d` (nullable field normalization: `ded3f797a505464241e7db90a141d4bb3b282b85`)
+  - Controller: `6f67f78c0116eb2b4aafcf5848e74a8697b265db`
+  - View: `7654421f684aeb6d32c5b76bedca98d65258b2f1` (localized settlement-type choices: `ca5b4b007bfc32a35487c5ae9366a4610a9c6e8c`)
+  - Workspace wiring: `a86df3fc7aa91f7f8d64654333e2f3a85ebe6cea`
+  - English resources: `c7d4f84746cc0d67ba9caa4bbfd3044ca83a78bc`
+  - Bengali resources: `4a2096dcbb64600391d73e3a2138eeaeb2887a01`
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** The approved mapping registry is not yet resolved against a specific settlement/reversal source and surfaced inside the source-linked journal draft context. Finance must still manually choose journal lines, balance, submit, review, post and respect period governance.
+- **Blockers / approvals:** No blocker for configuration. Account role/type semantics are deliberately Finance-configured rather than inferred; mapping approval is maker-checker and requires active chart accounts.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Screen/action traceability:** Own Accounting → Settlement Account Mapping Policy → create version → select active chart accounts for settlement asset/clearing/fee/variance roles → second Finance user approves/rejects → retire approved mapping; no journal is auto-created.
+- **Next single task:** Resolve the exact approved mapping for a source-linked Own settlement/reversal by settlement type, provider and source date, then display the mapped account-role references in the manual journal source context without auto-filling debit/credit lines or posting. No Supplier/Reseller app work; no build/test/check/verification.
