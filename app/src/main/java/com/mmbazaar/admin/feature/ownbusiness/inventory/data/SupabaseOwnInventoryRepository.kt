@@ -317,6 +317,29 @@ class SupabaseOwnInventoryRepository(
         )
     }
 
+    override suspend fun fetchStocktakeSessions(limit: Int, offset: Int): List<OwnStocktakeSessionSummary> {
+        require(limit in 1..100 && offset >= 0)
+        val payload = stocktakeRpc("/rest/v1/rpc/admin_list_own_stocktake_sessions",
+            JSONObject().put("p_limit", limit).put("p_offset", offset))
+        val rows = payload.optJSONArray("sessions") ?: JSONArray()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("id").trim()
+                if (id.isBlank()) continue
+                add(OwnStocktakeSessionSummary(
+                    id = id, binId = row.optString("bin_id"), binName = row.optString("bin_name"),
+                    warehouseName = row.optString("warehouse_name"), purpose = row.optString("purpose"),
+                    status = row.optString("status"), startedAt = row.optString("started_at"),
+                    lineCount = row.optInt("line_count"), pendingCount = row.optInt("pending_count"),
+                    recountCount = row.optInt("recount_count"), investigationCount = row.optInt("investigation_count"),
+                    approvalCount = row.optInt("approval_count"), approvedCount = row.optInt("approved_count"),
+                    appliedCount = row.optInt("applied_count")
+                ))
+            }
+        }
+    }
+
     override suspend fun submitBlindCount(lineId: String, quantity: Int) {
         require(quantity >= 0)
         stocktakeRpc("/rest/v1/rpc/admin_submit_own_stocktake_count",
