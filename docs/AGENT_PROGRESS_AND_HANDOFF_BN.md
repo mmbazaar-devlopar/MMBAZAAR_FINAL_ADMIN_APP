@@ -12291,3 +12291,24 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Screen/action traceability:** Selected reconciliation row → focused order detail → return/refresh → fresh reconciliation → bounded page continuation → same order/product detail reopened.
 - **Next single task:** Add a cancellation/escape action to the auto-resume path so operators can remain on the refreshed Inventory page without reopening the selected order detail; no build/test/check.
+
+## 361. Own Inventory — cancel selected-evidence auto-resume
+
+- **Updated at:** 2027-01-02 13:59 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory & OMS / reconciliation navigation control.
+- **Implemented in this batch:**
+  - Added a visible cancel-auto-open action while the refreshed reconciliation is searching for the previously selected order/product pair.
+  - Cancelling clears the pending identity so subsequent pagination results remain on the Inventory page rather than opening the order detail.
+  - The action is hidden when no resume is pending and does not cancel or mutate any server-side operation.
+  - Added Bengali and English copy.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** An in-flight read-only page request may finish after cancellation, but it will not trigger automatic navigation. Migration remains unapplied.
+- **Blockers / approvals:** No new blocker. Finance-approved inventory valuation method remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Refreshed Inventory → pending evidence search → cancel auto-open → remain on Inventory while read-only pagination completes.
+- **Next single task:** Add a concise completion indicator when auto-resume successfully opens the selected order/product, without adding duplicate navigation or reloading data; no build/test/check.
