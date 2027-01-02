@@ -310,6 +310,24 @@ data class OwnStatementImportHistoryPage(
     val imports: List<OwnStatementImportSummary>
 )
 
+data class OwnStatementExportSummary(
+    val exportId: String,
+    val importId: String,
+    val scopeSnapshot: String,
+    val reason: String,
+    val fileName: String,
+    val contentSha256: String,
+    val byteSize: Long,
+    val csvRowCount: Int,
+    val actorId: String,
+    val createdAt: String
+)
+
+data class OwnStatementExportHistoryPage(
+    val totalCount: Int,
+    val exports: List<OwnStatementExportSummary>
+)
+
 data class OwnStatementCollisionRow(
     val rowId: String,
     val importId: String,
@@ -432,6 +450,9 @@ interface OwnExpenseRepository {
     suspend fun importCollectionStatement(request: OwnStatementImportRequest): OwnStatementImport
     suspend fun fetchCollectionStatementImport(importId: String): OwnStatementImport
     suspend fun fetchStatementImportHistory(query: String, offset: Int, limit: Int): OwnStatementImportHistoryPage
+    suspend fun exportStatementImport(importId: String, reason: String): OwnStatementExportSummary
+    suspend fun fetchStatementExportHistory(importId: String? = null, offset: Int = 0, limit: Int = 50): OwnStatementExportHistoryPage
+    suspend fun createStatementExportSignedUrl(exportId: String): Pair<String, String>
     suspend fun fetchStatementCollisionGroup(statementRowId: String): OwnStatementCollisionGroup
     suspend fun resolveStatementCollision(requestId: String, statementRowId: String, reason: String, evidenceReference: String): OwnStatementCollisionGroup
     suspend fun reverseStatementCollisionResolution(requestId: String, statementRowId: String, reason: String, evidenceReference: String): OwnStatementCollisionGroup
