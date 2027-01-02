@@ -223,7 +223,10 @@ class SupabaseOwnAccountingRepository(
             relatedPayableId = sourceRow.optString("payable_id"),
             sourceRequestId = sourceRow.optString("request_id"),
             paymentChannel = sourceRow.optString("payment_channel"),
-            externalReference = sourceRow.optString("external_reference")
+            externalReference = sourceRow.optString("external_reference"),
+            sourceProvider = sourceRow.optString("provider"),
+            sourceTrackingReference = sourceRow.optString("tracking_ref"),
+            sourceActorId = sourceRow.optString("recorded_by")
         )
         val relatedRows = row.optJSONArray("related_journals") ?: JSONArray()
         val relatedJournals = buildList {
@@ -257,7 +260,7 @@ class SupabaseOwnAccountingRepository(
         } }
         val sourceType = draft.sourceType.trim()
         val sourceId = draft.sourceId.trim()
-        val rpc = if (sourceType in setOf("own_collection_settlement", "own_collection_settlement_reversal", "own_customer_collection", "own_customer_refund", "own_supplier_payable_payment")) {
+        val rpc = if (sourceType in setOf("own_collection_settlement", "own_collection_settlement_reversal", "own_customer_collection", "own_customer_refund", "own_supplier_payable_payment", "own_delivery_expense")) {
             require(sourceId.isNotBlank()) { "Source-linked journal requires a source record ID." }
             "/rest/v1/rpc/admin_create_own_source_journal_entry"
         } else {
