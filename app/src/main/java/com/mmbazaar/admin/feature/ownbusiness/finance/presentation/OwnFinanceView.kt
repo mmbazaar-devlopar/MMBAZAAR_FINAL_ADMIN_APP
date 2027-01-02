@@ -469,6 +469,20 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             }
             context.getString(R.string.own_finance_ui_unsettled_balance_batches, money.format(outstanding), overview.batches.size)
         } ?: context.getString(R.string.own_finance_ui_settlement_not_loaded)
+        settlementOverview?.providerSummaries?.forEach { summary ->
+            val card = card()
+            card.addView(label(context.getString(R.string.own_finance_ui_settlement_provider_summary_title,
+                summary.settlementType, summary.provider, summary.batchCount), 14f, INK, true))
+            card.addView(label(context.getString(R.string.own_finance_ui_settlement_provider_fee_summary,
+                money.format(summary.grossAllocatedAmount), money.format(summary.actualFeeAmount),
+                money.format(summary.expectedFeeAmount), money.format(summary.feeVarianceAmount)), 12f, MUTED))
+            card.addView(label(context.getString(R.string.own_finance_ui_settlement_provider_remittance_summary,
+                money.format(summary.expectedNetAmount), money.format(summary.actualReceivedAmount),
+                money.format(summary.remittanceVarianceAmount)), 12f, MUTED))
+            card.addView(label(context.getString(R.string.own_finance_ui_settlement_provider_reversal_summary,
+                money.format(summary.reversedAllocatedAmount)), 11f, WARNING))
+            settlementRows.addView(card, spaced())
+        }
         settlementOverview?.unsettledCollections?.forEach { row ->
             val card = card()
             card.addView(label(context.getString(R.string.own_finance_ui_order_channel, row.orderId, row.paymentChannel), 14f, INK, true))
