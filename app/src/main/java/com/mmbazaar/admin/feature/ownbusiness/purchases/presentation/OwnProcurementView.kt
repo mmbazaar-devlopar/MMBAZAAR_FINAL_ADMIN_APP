@@ -658,6 +658,12 @@ class OwnProcurementView(
             }
             panel.addView(label(context.getString(R.string.own_procurement_ui_grn_inspection_timeline_title), 14f, INK, true), spaced())
             if (grn.auditEvents.isNotEmpty()) {
+                val latestEvent = grn.auditEvents.last()
+                panel.addView(label(context.getString(
+                    R.string.own_procurement_ui_grn_inspection_timeline_latest,
+                    latestEvent.occurredAt,
+                    latestEvent.actorId.ifBlank { context.getString(R.string.own_procurement_ui_status_unknown) }
+                ), 10f, MUTED), spaced())
                 val boundary = if (grn.auditEventsHasMore) {
                     context.getString(R.string.own_procurement_ui_grn_inspection_timeline_boundary_more, grn.auditEvents.size)
                 } else {

@@ -424,8 +424,8 @@ class SupabaseOwnProcurementRepository(
         require(id.isNotBlank() && ((beforeCreatedAt == null) == (beforeId == null)))
         val row = JSONObject(callJson(GRN_AUDIT_PAGE_RPC, JSONObject()
             .put("p_goods_receipt_id", id)
-            .put("p_before_created_at", beforeCreatedAt?.let(::org.json.JSONObject))
-            .put("p_before_id", beforeId?.let(::org.json.JSONObject))
+            .put("p_before_created_at", beforeCreatedAt ?: JSONObject.NULL)
+            .put("p_before_id", beforeId ?: JSONObject.NULL)
             .put("p_limit", limit.coerceIn(1, 50))))
         return OwnGoodsReceiptAuditPage(
             events = mapGoodsReceiptAuditEvents(row.optJSONArray("events")),

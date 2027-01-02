@@ -12812,3 +12812,26 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** GRN audit paging error → retry current page or refresh latest page → deduplicated chronological merge → existing older cursor retained.
 - **Next single task:** Add a compact timeline event count summary with latest timestamp and actor identity so operators can confirm the newest audit evidence after refresh; no build/test/check.
 
+## 379. Own Procurement — latest GRN audit summary and null-cursor serialization
+
+- **Updated at:** 2027-01-02 14:00 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Procurement / GRN inspection audit evidence.
+- **Blueprint alignment:** Master Blueprint §6.9 and §6.12; extends Progress §372–378.
+- **Implemented in this batch:**
+  - Corrected initial/latest audit-page cursor serialization to send explicit JSON null values for both cursor fields, while older-page requests continue to send the timestamp/ID pair.
+  - Added a compact latest-event summary with the newest loaded event timestamp and actor identity below the timeline heading.
+  - Retained the loaded count and older-history boundary indicator.
+  - No audit data or cursor state is mutated by the summary.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** Latest summary reflects the newest event currently loaded; refreshing the first page remains the mechanism for retrieving events created after the current page was fetched.
+- **Blockers / approvals:** No new blocker. Category-specific QC templates and quarantine/return disposition require business approval.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Screen/action traceability:** GRN detail → inspection timeline → latest event timestamp/actor + loaded count + older-page boundary.
+- **Next single task:** Add explicit timeline event action labels for the inspection lifecycle and ensure unknown future audit actions remain safely readable; no build/test/check.
+
