@@ -35,6 +35,7 @@ class OwnInventoryView(
         fun onLoadProductVariants(productId: String)
         fun onExportMovements(reason: String)
         fun onLoadReconciliation()
+        fun onLoadReturnRecoveryReconciliation()
     }
 
     private val content = LinearLayout(context).apply {
@@ -47,6 +48,8 @@ class OwnInventoryView(
     private val summary = TextView(context)
     private val reconciliationStatus = TextView(context)
     private val reconciliationRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val returnRecoveryStatus = TextView(context)
+    private val returnRecoveryRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val products = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val movements = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val loadMoreMovementsButton = button(context.getString(R.string.own_inventory_load_more)) { actions.onLoadMoreMovements() }
@@ -80,6 +83,12 @@ class OwnInventoryView(
             actions.onLoadReconciliation()
         }, spaced())
         content.addView(reconciliationRows, spaced())
+        content.addView(label(context.getString(R.string.own_inventory_return_recovery_title), 20f, INK, true), spaced())
+        content.addView(returnRecoveryStatus, spaced())
+        content.addView(button(context.getString(R.string.own_inventory_return_recovery_refresh)) {
+            actions.onLoadReturnRecoveryReconciliation()
+        }, spaced())
+        content.addView(returnRecoveryRows, spaced())
         val search = EditText(context).apply {
             hint = context.getString(R.string.own_inventory_search_hint)
             setSingleLine(true)
@@ -196,6 +205,46 @@ class OwnInventoryView(
                 (state.reconciliation?.binAllocationOverageCount ?: 0) > 0)
                 DANGER else MUTED
         )
+        returnRecoveryStatus.text = when {
+            state.returnRecoveryLoading -> context.getString(R.string.own_inventory_return_recovery_loading)
+            state.returnRecoveryError != null -> context.getString(R.string.own_inventory_return_recovery_error, state.returnRecoveryError)
+            state.returnRecoveryReconciliation == null -> context.getString(R.string.own_inventory_reconciliation_not_loaded)
+            else -> context.getString(
+                R.string.own_inventory_return_recovery_summary,
+                state.returnRecoveryReconciliation.productCount,
+                state.returnRecoveryReconciliation.acceptedQuantity,
+                state.returnRecoveryReconciliation.recoveredQuantity,
+                state.returnRecoveryReconciliation.pendingQuantity,
+                state.returnRecoveryReconciliation.unassignedQuantity,
+                state.returnRecoveryReconciliation.overRecoveredQuantity,
+                state.returnRecoveryReconciliation.assignmentOverage
+            )
+        }
+        returnRecoveryStatus.setTextColor(
+            if (state.returnRecoveryError != null ||
+                (state.returnRecoveryReconciliation?.pendingQuantity ?: 0L) > 0 ||
+                (state.returnRecoveryReconciliation?.unassignedQuantity ?: 0L) > 0 ||
+                (state.returnRecoveryReconciliation?.overRecoveredQuantity ?: 0L) > 0 ||
+                (state.returnRecoveryReconciliation?.assignmentOverage ?: 0L) > 0) DANGER else MUTED
+        )
+        returnRecoveryRows.removeAllViews()
+        state.returnRecoveryReconciliation?.rows?.forEach { row ->
+            val card = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                background = cardBackground()
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+            }
+            card.addView(label(row.productTitle, 14f, INK, true))
+            card.addView(label(context.getString(
+                R.string.own_inventory_return_recovery_product_summary,
+                row.acceptedQuantity, row.recoveredQuantity, row.pendingQuantity
+            ), 12f, MUTED))
+            card.addView(label(context.getString(
+                R.string.own_inventory_return_recovery_bin_summary,
+                row.unassignedQuantity, row.overRecoveredQuantity, row.assignmentOverage
+            ), 12f, if (row.unassignedQuantity > 0 || row.overRecoveredQuantity > 0 || row.assignmentOverage > 0) DANGER else MUTED))
+            returnRecoveryRows.addView(card, spaced())
+        }
         reconciliationRows.removeAllViews()
         state.reconciliation?.products?.forEach { row ->
             val statusText = context.getString(when (row.status) {
