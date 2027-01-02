@@ -124,6 +124,7 @@ declare
   v_claim own_business.supplier_claims%rowtype;
   v_receipt_item own_business.goods_receipt_items%rowtype;
   v_receipt own_business.goods_receipts%rowtype;
+  v_po_item own_business.purchase_order_items%rowtype;
   v_po own_business.purchase_orders%rowtype;
   v_vendor own_business.procurement_vendors%rowtype;
   v_bin own_business.warehouse_locations%rowtype;
@@ -175,6 +176,9 @@ begin
   select * into v_receipt from own_business.goods_receipts
   where id=v_receipt_item.goods_receipt_id for share;
   if not found then raise exception 'Source GRN not found' using errcode='P0002'; end if;
+  select * into v_po_item from own_business.purchase_order_items
+  where id=v_receipt_item.purchase_order_item_id and purchase_order_id=v_receipt.purchase_order_id for share;
+  if not found then raise exception 'Source PO item not found' using errcode='P0002'; end if;
   select * into v_po from own_business.purchase_orders
   where id=v_receipt.purchase_order_id and vendor_id=v_claim.vendor_id for share;
   if not found or v_po.warehouse_id is null then
@@ -200,7 +204,7 @@ begin
     warehouse_id,custody_bin_id,custody_note,reason,evidence_snapshot,status,requested_by
   ) values (
     v_claim.id,v_receipt.id,v_receipt_item.id,v_claim.vendor_id,v_vendor.legal_name,
-    v_po.id,v_receipt_item.product_id,v_claim.product_title_snapshot,p_return_quantity,
+    v_po.id,v_po_item.product_id,v_claim.product_title_snapshot,p_return_quantity,
     v_po.warehouse_id,v_bin.id,v_custody_note,v_reason,
     v_claim.evidence_snapshot||jsonb_build_object(
       'return_quantity',p_return_quantity,'custody_warehouse_id',v_po.warehouse_id,
