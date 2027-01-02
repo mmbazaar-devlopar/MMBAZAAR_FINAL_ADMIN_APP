@@ -1443,11 +1443,17 @@ class OwnProcurementView(
         ).apply {
             timeZone = java.util.TimeZone.getTimeZone("UTC")
         }.format(java.util.Date())
+        val safeGrnNumber = grn.grnNumber
+            .replace(Regex("[^A-Za-z0-9._-]+"), "_")
+            .trim('_', '.')
+            .ifBlank { "receipt" }
+        val exportDateUtc = exportedAtUtc.substring(0, 10).replace("-", "")
+        val suggestedFilename = "GRN-${safeGrnNumber}-inspection-evidence-${exportDateUtc}.csv"
         val columns = listOf(
             "record_type", "grn_number", "purchase_order_id", "event_id", "action", "occurred_at", "actor_id",
             "product", "received_quantity", "accepted_quantity", "rejected_quantity", "disposition",
             "sample_size", "sample_basis", "check_id", "check_label", "check_result", "check_note", "inspection_note",
-            "exported_at_utc", "evidence_schema", "evidence_schema_version"
+            "exported_at_utc", "evidence_schema", "evidence_schema_version", "suggested_filename"
         )
         val rows = mutableListOf(columns)
         fun addLine(
@@ -1459,19 +1465,19 @@ class OwnProcurementView(
             if (checks.isEmpty()) {
                 rows.add(listOf(recordType, grn.grnNumber, grn.purchaseOrderId, eventId, action, occurredAt, actorId,
                     product, received.toString(), accepted.toString(), rejected.toString(), disposition,
-                    sampleSize?.toString().orEmpty(), sampleBasis, "", "", "", "", note, "", "", ""))
+                    sampleSize?.toString().orEmpty(), sampleBasis, "", "", "", "", note, "", "", "", ""))
             } else {
                 checks.forEach { check ->
                     rows.add(listOf(recordType, grn.grnNumber, grn.purchaseOrderId, eventId, action, occurredAt, actorId,
                         product, received.toString(), accepted.toString(), rejected.toString(), disposition,
-                        sampleSize?.toString().orEmpty(), sampleBasis, check.checkId, check.label, check.result, check.note, note, "", "", ""))
+                        sampleSize?.toString().orEmpty(), sampleBasis, check.checkId, check.label, check.result, check.note, note, "", "", "", ""))
                 }
             }
         }
         rows.add(listOf("METADATA", grn.grnNumber, grn.purchaseOrderId, "", "status=${grn.status}",
             "", "", "", "", "", "", "", "", "", "", "", "", "",
             "audit_events_loaded=${grn.auditEvents.size}; audit_history_complete=${!grn.auditEventsHasMore}",
-            exportedAtUtc, "mm_bazaar.own_grn_inspection_evidence", "1"))
+            exportedAtUtc, "mm_bazaar.own_grn_inspection_evidence", "1", suggestedFilename))
         grn.items.forEach { line ->
             addLine("CURRENT_LINE", product = line.productTitle, received = line.receivedQuantity,
                 accepted = line.acceptedQuantity, rejected = line.rejectedQuantity, disposition = line.inspectionStatus,
