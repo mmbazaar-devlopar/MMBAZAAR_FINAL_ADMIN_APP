@@ -776,6 +776,8 @@
     <string name="own_order_detail_qc_fail">QC Fail</string>
     <string name="own_order_detail_picked_complete">All items picked and required pack checks completed. No stock or payment changes now.</string>
     <string name="own_order_detail_packing_complete">Complete packing and set Packed status</string>
+    <string name="own_order_detail_packing_completion_title">Packing completion</string>
+    <string name="own_order_detail_packing_completion_reason_hint">Packing completion audit reason (required)</string>
     <string name="own_order_detail_shipment_missing">No shipment has been created. A manual carrier or courier record can be added after Packed status.</string>
     <string name="own_order_detail_assign_carrier">Assign carrier / shipment</string>
     <string name="own_order_detail_edit_shipment">Edit shipment assignment</string>
