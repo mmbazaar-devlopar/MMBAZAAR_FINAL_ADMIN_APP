@@ -271,7 +271,13 @@ internal object SettingsCategoryRegistry {
             definition("reseller.notifications.templates", "Notification templates", "Approved channel and consent policy required।", ValueType.POLICY, Availability.NEEDS_POLICY, owner = "Reseller Operations"))
     )
 
-    fun forScope(scope: Scope): List<Category> = categories.filter { it.scope == scope }
+    fun forScope(scope: Scope): List<Category> =
+        if (scope == Scope.OWN) {
+            com.mmbazaar.admin.feature.ownbusiness.settings.OwnSettingsCategoryContributor.categories
+        } else {
+            categories.filter { it.scope == scope }
+        }
+
     fun find(categoryId: String, scope: Scope): Category? =
-        categories.firstOrNull { it.categoryId == categoryId && it.scope == scope }
+        forScope(scope).firstOrNull { it.categoryId == categoryId }
 }
