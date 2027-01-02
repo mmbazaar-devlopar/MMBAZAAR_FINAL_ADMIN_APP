@@ -18,6 +18,7 @@ import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnStocktakeLineS
 class OwnStocktakeView(context: Context, private val actions: Actions) : ScrollView(context) {
     interface Actions {
         fun onLoadBins()
+        fun onLoadHistory()
         fun onStart(binId: String, purpose: String)
         fun onOpen(sessionId: String)
         fun onBlindCount(lineId: String, quantity: Int)
@@ -37,6 +38,7 @@ class OwnStocktakeView(context: Context, private val actions: Actions) : ScrollV
     private val purpose = input("Stocktake-এর উদ্দেশ্য / কারণ")
     private val sessionId = input("আগের Stocktake Session ID")
     private val lines = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val history = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private var binIds: List<String> = emptyList()
 
     init {
@@ -73,6 +75,31 @@ class OwnStocktakeView(context: Context, private val actions: Actions) : ScrollV
             context, android.R.layout.simple_spinner_item,
             state.bins.map { it.displayName }
         ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+        history.removeAllViews()
+        if (state.historyLoading) history.addView(text(context.getString(R.string.own_stocktake_busy), 12f, AdminDesignTokens.light.textSecondary))
+        if (state.history.isEmpty() && !state.historyLoading) {
+            history.addView(text(context.getString(R.string.own_stocktake_history_empty), 12f, AdminDesignTokens.light.textSecondary))
+        }
+        state.history.forEach { item ->
+            val historyCard = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.WHITE); cornerRadius = dp(12).toFloat()
+                    setStroke(dp(1), AdminDesignTokens.light.border)
+                }
+            }
+            historyCard.addView(text(item.warehouseName + " • " + item.binName, 14f, AdminDesignTokens.light.textPrimary, true))
+            historyCard.addView(text(context.getString(
+                R.string.own_stocktake_history_summary, item.status, item.startedAt, item.lineCount, item.appliedCount
+            ), 11f, AdminDesignTokens.light.textSecondary))
+            historyCard.addView(text(context.getString(
+                R.string.own_stocktake_history_queue, item.pendingCount, item.recountCount,
+                item.investigationCount, item.approvalCount, item.approvedCount
+            ), 11f, AdminDesignTokens.light.textSecondary))
+            historyCard.addView(button(context.getString(R.string.own_stocktake_open)) { actions.onOpen(item.id) })
+            history.addView(historyCard, spaced())
+        }
         lines.removeAllViews()
         val session = state.session ?: run {
             lines.addView(text("কোনো Stocktake session খোলা নেই।", 13f, AdminDesignTokens.light.textSecondary))
