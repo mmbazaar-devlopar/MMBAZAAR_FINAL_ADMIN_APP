@@ -23,6 +23,7 @@ data class OwnStocktakeState(
     val historyHasMore: Boolean = false,
     val events: List<OwnStocktakeEvent> = emptyList(),
     val eventsLoading: Boolean = false,
+    val eventsHasMore: Boolean = false,
     val loading: Boolean = false,
     val busyLineId: String? = null,
     val error: String? = null,
@@ -75,13 +76,33 @@ class OwnStocktakeController(
         }
     }
 
-    fun loadEvents(sessionId: String) {
-        if (sessionId.isBlank() || mutableState.value.eventsLoading) return
-        mutableState.value = mutableState.value.copy(eventsLoading = true)
+    fun loadMoreHistory() {
+        val current = mutableState.value
+        if (current.historyLoading || !current.historyHasMore) return
+        mutableState.value = current.copy(historyLoading = true)
         scope.launch {
             try {
-                val events = repository.fetchStocktakeEvents(sessionId, 200)
-                mutableState.value = mutableState.value.copy(events = events, eventsLoading = false)
+                val rows = repository.fetchStocktakeSessions(30, current.history.size)
+                val latest = mutableState.value
+                mutableState.value = latest.copy(
+                    history = latest.history + rows, historyLoading = false, historyHasMore = rows.size == 30
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(historyLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(historyLoading = false, error = failure.message ?: "আরও Stocktake history লোড হয়নি।")
+            }
+        }
+    }
+
+    fun loadEvents(sessionId: String) {
+        if (sessionId.isBlank() || mutableState.value.eventsLoading) return
+        mutableState.value = mutableState.value.copy(eventsLoading = true, eventsHasMore = false)
+        scope.launch {
+            try {
+                val page = repository.fetchStocktakeEvents(sessionId, 100, 0)
+                mutableState.value = mutableState.value.copy(events = page.events, eventsLoading = false, eventsHasMore = page.hasMore)
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(eventsLoading = false)
                 throw cancelled
@@ -89,6 +110,27 @@ class OwnStocktakeController(
                 mutableState.value = mutableState.value.copy(
                     eventsLoading = false, error = failure.message ?: "Stocktake event timeline লোড হয়নি।"
                 )
+            }
+        }
+    }
+
+    fun loadMoreEvents() {
+        val current = mutableState.value
+        val sessionId = current.session?.id ?: return
+        if (current.eventsLoading || !current.eventsHasMore) return
+        mutableState.value = current.copy(eventsLoading = true)
+        scope.launch {
+            try {
+                val page = repository.fetchStocktakeEvents(sessionId, 100, current.events.size)
+                val latest = mutableState.value
+                mutableState.value = latest.copy(
+                    events = latest.events + page.events, eventsLoading = false, eventsHasMore = page.hasMore
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(eventsLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(eventsLoading = false, error = failure.message ?: "আরও timeline event লোড হয়নি।")
             }
         }
     }
@@ -164,9 +206,10 @@ class OwnStocktakeController(
             try {
                 repository.cancelStocktakeSession(sessionId, reason.trim())
                 val latest = repository.fetchStocktake(sessionId)
-                val events = repository.fetchStocktakeEvents(sessionId, 200)
+                val eventPage = repository.fetchStocktakeEvents(sessionId, 100, 0)
                 mutableState.value = mutableState.value.copy(
-                    loading = false, session = latest, events = events, message = "Stocktake session বাতিল হয়েছে।"
+                    loading = false, session = latest, events = eventPage.events, eventsHasMore = eventPage.hasMore,
+                    message = "Stocktake session বাতিল হয়েছে।"
                 )
                 loadHistory()
             } catch (cancelled: CancellationException) {
