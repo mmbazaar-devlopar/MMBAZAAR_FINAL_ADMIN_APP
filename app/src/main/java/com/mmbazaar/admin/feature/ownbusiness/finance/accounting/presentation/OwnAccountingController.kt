@@ -50,11 +50,15 @@ class OwnAccountingController(
                 val periodAuditEvents = repository.fetchPeriodAuditEvents()
                 val reopenRequests = repository.fetchPeriodReopenRequests()
                 val journals = repository.fetchJournals()
+                val resolvedSource = mutable.value.journalSourceContext?.let {
+                    resolveSettlementMapping(it, settlementMappings)
+                }
                 mutable.value = mutable.value.copy(
                     loading = false, accounts = accounts, settlementMappings = settlementMappings,
                     periods = periods, periodReadiness = periodReadiness,
                     periodAuditEvents = periodAuditEvents,
-                    reopenRequests = reopenRequests, journals = journals, error = null
+                    reopenRequests = reopenRequests, journals = journals,
+                    journalSourceContext = resolvedSource, error = null
                 )
             } catch (cancelled: CancellationException) {
                 mutable.value = mutable.value.copy(loading = false)
@@ -120,9 +124,34 @@ class OwnAccountingController(
         require(context.sourceType in setOf("own_collection_settlement", "own_collection_settlement_reversal", "own_customer_collection", "own_customer_refund", "own_supplier_payable_payment", "own_delivery_expense"))
         require(context.sourceId.isNotBlank() && context.label.isNotBlank())
         mutable.value = mutable.value.copy(
-            journalSourceContext = context,
-            notice = "Source-linked journal draft প্রস্তুত করুন; account mapping ও posting Finance-এর manual approval-এর অধীন।",
+            journalSourceContext = resolveSettlementMapping(context, mutable.value.settlementMappings),
+            notice = "Source-linked journal draft প্রস্তুত করুন; account mapping, journal review, posting ও period governance Finance-এর manual control-এ থাকবে।",
             error = null
+        )
+    }
+
+    private fun resolveSettlementMapping(
+        context: OwnJournalSourceContext,
+        mappings: List<OwnSettlementAccountMapping>
+    ): OwnJournalSourceContext {
+        if (context.sourceType !in setOf("own_collection_settlement", "own_collection_settlement_reversal")) {
+            return context.copy(settlementMapping = null, settlementMappingResolution = "not_applicable")
+        }
+        val sourceDate = context.sourceDate.take(10)
+        if (context.settlementType !in setOf("cod_courier", "bank", "mobile_wallet") ||
+            context.provider.isBlank() || !sourceDate.matches(Regex("\\d{4}-\\d{2}-\\d{2}"))) {
+            return context.copy(settlementMapping = null, settlementMappingResolution = "source_metadata_missing")
+        }
+        val mapping = mappings.filter {
+            it.status == "approved" &&
+                it.settlementType == context.settlementType &&
+                it.provider.equals(context.provider.trim(), ignoreCase = true) &&
+                sourceDate >= it.effectiveFrom &&
+                (it.effectiveTo.isBlank() || sourceDate <= it.effectiveTo)
+        }.maxByOrNull { it.version }
+        return context.copy(
+            settlementMapping = mapping,
+            settlementMappingResolution = if (mapping == null) "missing" else "matched"
         )
     }
 
