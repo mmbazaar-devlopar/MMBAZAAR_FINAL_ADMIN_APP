@@ -10672,3 +10672,30 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None. No courier claim decision, return transition, refund approval or stock recovery authority changed.
 - **Next agent task:** Localize Own Order Detail collection/refund payment-channel labels, refund/collection summaries and return QC condition picker. Preserve payment channel machine codes and item-level refund allocations. Do not run build/test/check/audit/verification.
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, verification, migration execution or runtime operation was run.
+
+## 96. Own Order Detail payment-channel and return QC localization
+
+- **Updated at:** 2027-01-02 08:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E08 Own Orders → Collection / Refund / Return QC presentation
+- **Implemented:**
+  - Added resource-backed English/Bengali display labels for all supported Own payment channels: cash, COD cash, courier COD, bank, mobile wallet, card and other, plus an explicit unclassified label.
+  - Applied localized channel labels to the collection summary, refund history, refund approval summary and approved-refund execution disclosure. Unknown future channel values remain visible unchanged.
+  - Updated the collection and refund channel dropdowns to display localized labels while mapping the selected position back to the original machine code before repository/controller calls.
+  - Localized the customer return QC condition picker for good, damaged, incomplete and other. The selected option is mapped back to its original condition code; QC request payloads and server validation remain unchanged.
+  - Preserved refund amount/item allocation arithmetic, approval and execution separation, collection/refund ledgers and all permissions.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Order Detail UI: e4f41eb6c7b577a719f4da479b78d7c793c6477e
+  - English resources: 358f4432761eadb1e90c947e9c1667e16f82e1b8
+  - Bengali resources: b45f86b05424d9b0240836a475a686aed3a88ca0
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** Stock recovery dialog, attachment and audit panels, and the remaining Own Order Detail operational copy still require localization.
+- **Blockers / approvals:** None. No payment channel, refund allocation, QC condition code, approval authority or ledger behavior was changed.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
+- **Next single task:** Localize the Own Order Detail stock recovery dialog and its source-specific evidence/quantity/bin controls in English and Bengali, preserving accepted/rejected quantity rules, explicit active-Bin selection, recovery idempotency and the canonical inventory ledger.
+
