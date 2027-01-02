@@ -806,7 +806,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         productPimController.load(productId, product.categoryId)
     }
 
-    private fun showInventory() {
+    private fun showInventory(refresh: Boolean = true) {
         if (!allowed(AdminAction.MANAGE_PRODUCTS)) return
         body.removeAllViews()
         val view = OwnInventoryView(this, object : OwnInventoryView.Actions {
@@ -847,7 +847,7 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
         inventoryView = view
         body.addView(view, fill())
         notice.text = getString(R.string.own_notice_inventory)
-        inventoryController.load()
+        if (refresh) inventoryController.load() else view.render(inventoryController.state.value)
     }
 
     private fun showStocktake() {
@@ -1225,6 +1225,11 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                     pendingInventoryEvidenceOrderId = orderId
                     pendingInventoryEvidenceProductId = focusProductId
                     showInventory()
+                }
+                override fun returnToInventoryReconciliation() {
+                    pendingInventoryEvidenceOrderId = orderId
+                    pendingInventoryEvidenceProductId = focusProductId
+                    showInventory(refresh = false)
                 }
                 override fun reload(orderId: String) = ordersController.loadOrderDetail(orderId)
                 override fun recordOrderAttributionTouch(
