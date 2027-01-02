@@ -3850,4 +3850,9 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_stocktake_event_quantity">পরিমাণ: %1$d</string>
     <string name="own_stocktake_event_reason">কারণ: %1$s</string>
 
+    <string name="own_stocktake_cancel_session">অসমাপ্ত সেশন বাতিল করুন</string>
+    <string name="own_stocktake_cancel_reason">বাতিলের কারণ (১০–১০০০ অক্ষর)</string>
+    <string name="own_stocktake_event_cancelled">সেশন বাতিল</string>
+    <string name="own_stocktake_session_cancelled">বাতিল</string>
+
 </resources>
