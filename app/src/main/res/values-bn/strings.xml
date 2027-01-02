@@ -2503,6 +2503,7 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_accounting_journal_event_rejected">Journal প্রত্যাখ্যাত</string>
     <string name="own_accounting_journal_event_posted">Journal পোস্ট করা হয়েছে</string>
     <string name="own_accounting_journal_event_reversed">Journal reversal সম্পন্ন</string>
+    <string name="own_accounting_journal_event_source_linked">উৎস রেকর্ড এই journal draft-এর সঙ্গে যুক্ত</string>
     <string name="own_accounting_journal_event_unknown">অন্যান্য Journal event: %1$s</string>
 
 
