@@ -11547,3 +11547,25 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Inventory → Warehouse/bin stock → create count session → blind count → independent recount → investigation → Finance/Inventory approval → idempotent bin-aware adjustment → inventory ledger and audit trail.
 - **Next single task:** Implement the Own cycle-count/full-stocktake session and line workflow using the existing product/bin ledger and adjustment RPC; no monetary valuation calculation until Finance approves the valuation method. No Supplier/Reseller app work; no build/test/check/audit/verification.
 
+
+## 334. Own Inventory — physical stocktake server workflow foundation
+
+- **Updated at:** 2027-01-02 14:45 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory / physical cycle-count and full-stocktake.
+- **Implemented in this batch:**
+  - Added Own-only stocktake sessions and product/bin count snapshots, keeping expected quantities out of the count read model.
+  - Added blind-count submission, independent recount, investigation for differing recounts, independent approval and guarded application RPCs.
+  - Added append-only stocktake workflow evidence for session start, count, recount, investigation, approval, no-change confirmation and adjustment application.
+  - Application compares aggregate product stock and selected bin balance against the original snapshot; stale snapshots are rejected and require a new count.
+  - Approved variance reuses the existing bin-aware stock-adjustment routine. No monetary valuation or COGS method was introduced.
+- **Changed files:**
+  - supabase/migrations/20270102250000_own_inventory_physical_stocktake_workflow.sql
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHA:** 452caf56ab0cff1975106970da0cadd71031b89b (migration); progress update commit recorded separately.
+- **Remaining work:** Kotlin domain/repository/controller and full-page UI are not yet connected to the new RPCs. Migration is written but not applied. Finance valuation policy remains unresolved.
+- **Blockers / approvals:** No blocker for workflow foundation. Finance-approved inventory valuation method is required before monetary valuation/COGS implementation.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Inventory → Warehouse/bin → create stocktake → blind count → independent recount → investigate differing count → independent approval → stale-snapshot guarded application → inventory and stocktake evidence.
+- **Next single task:** Implement Kotlin typed domain/repository/controller and integrate a full-page stocktake workflow into the Own Inventory destination; then update this same handoff file. No Supplier/Reseller app work; no build/test/check/audit/verification.
+
