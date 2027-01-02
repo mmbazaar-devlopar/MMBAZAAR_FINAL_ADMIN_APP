@@ -163,7 +163,7 @@ internal object AdminScreenContractRegistry {
             HeaderMode.BUSINESS_SHELL_HEADER, listOf("bin_scoped_count_snapshot", "blind_count_entry",
                 "independent_recount", "third_party_variance_investigation", "independent_approval",
                 "stale_aggregate_and_bin_snapshot_guard", "idempotent_bin_aware_stock_adjustment",
-                "append_only_stocktake_evidence", "no_implicit_valuation_method"),
+                "append_only_stocktake_evidence", "stale_snapshot_recount_revision", "superseded_count_evidence_retention", "no_implicit_valuation_method"),
             "OwnInventoryRepository and private.own_stocktake_sessions / own_stocktake_lines / own_stocktake_events",
             "own.stocktake.open", "own.stocktake.access"),
         contract("own.inventory.warehouses", "own.inventory.warehouses", "own.warehouses",
