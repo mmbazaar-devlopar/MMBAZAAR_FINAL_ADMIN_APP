@@ -340,6 +340,30 @@ class SupabaseOwnInventoryRepository(
         }
     }
 
+    override suspend fun fetchStocktakeEvents(sessionId: String, limit: Int): List<OwnStocktakeEvent> {
+        require(UUID.fromString(sessionId).toString() == sessionId.lowercase())
+        require(limit in 1..500)
+        val payload = stocktakeRpc("/rest/v1/rpc/admin_get_own_stocktake_events",
+            JSONObject().put("p_session_id", sessionId).put("p_limit", limit))
+        val rows = payload.optJSONArray("events") ?: JSONArray()
+        return buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                val id = row.optString("id").trim()
+                if (id.isBlank()) continue
+                add(OwnStocktakeEvent(
+                    id = id,
+                    lineId = row.optString("line_id").takeIf { it.isNotBlank() && it != "null" },
+                    eventType = row.optString("event_type"),
+                    actorId = row.optString("actor_id"),
+                    quantity = if (row.isNull("quantity")) null else row.optInt("quantity"),
+                    reason = row.optString("reason").takeIf { it.isNotBlank() && it != "null" },
+                    createdAt = row.optString("created_at")
+                ))
+            }
+        }
+    }
+
     override suspend fun submitBlindCount(lineId: String, quantity: Int) {
         require(quantity >= 0)
         stocktakeRpc("/rest/v1/rpc/admin_submit_own_stocktake_count",
