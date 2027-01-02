@@ -22,6 +22,9 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
         fun reload()
         fun saveAccount(draft: OwnChartAccountDraft)
         fun archiveAccount(id: String, reason: String)
+        fun createSettlementAccountMapping(draft: OwnSettlementAccountMappingDraft)
+        fun reviewSettlementAccountMapping(id: String, approve: Boolean, reason: String)
+        fun retireSettlementAccountMapping(id: String, reason: String)
         fun createPeriod(code: String, name: String, from: String, to: String)
         fun lockPeriod(id: String, reason: String)
         fun requestPeriodReopen(id: String, reason: String)
@@ -47,6 +50,7 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
     private val sourceBox = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private var pendingJournalSource: OwnJournalSourceContext? = null
     private val accountsBox = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val settlementMappingsBox = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val periodsBox = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val journalsBox = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val detailsBox = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -65,6 +69,10 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
         body.addView(label(context.getString(R.string.own_accounting_ui_accounts), 19f, INK, true), spaced())
         body.addView(button(context.getString(R.string.own_accounting_ui_add_account)) { showAccountDialog() }, spaced())
         body.addView(accountsBox, spaced())
+        body.addView(label(context.getString(R.string.own_accounting_ui_settlement_mappings), 19f, INK, true), spaced())
+        body.addView(label(context.getString(R.string.own_accounting_ui_settlement_mappings_notice), 11f, MUTED), spaced())
+        body.addView(button(context.getString(R.string.own_accounting_ui_add_settlement_mapping)) { showSettlementMappingDialog() }, spaced())
+        body.addView(settlementMappingsBox, spaced())
         body.addView(label(context.getString(R.string.own_accounting_ui_periods), 19f, INK, true), spaced())
         body.addView(button(context.getString(R.string.own_accounting_ui_add_period)) { showPeriodDialog() }, spaced())
         body.addView(periodsBox, spaced())
@@ -120,6 +128,85 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
             }
             accountsBox.addView(card, spaced())
         }
+        settlementMappingsBox.removeAllViews()
+        if (state.settlementMappings.isEmpty()) {
+            settlementMappingsBox.addView(label(
+                context.getString(R.string.own_accounting_ui_no_settlement_mappings), 12f, MUTED
+            ))
+        }
+        state.settlementMappings.forEach { mapping ->
+            val card = card()
+            card.addView(label(
+                context.getString(
+                    R.string.own_accounting_ui_settlement_mapping_heading,
+                    settlementTypeLabel(mapping.settlementType), mapping.provider, mapping.version
+                ), 14f, INK, true
+            ))
+            card.addView(label(
+                context.getString(
+                    R.string.own_accounting_ui_settlement_mapping_status,
+                    localizedMappingStatus(mapping.status), mapping.effectiveFrom,
+                    mapping.effectiveTo.ifBlank { "—" }
+                ), 11f, MUTED
+            ))
+            card.addView(label(
+                context.getString(
+                    R.string.own_accounting_ui_settlement_mapping_roles,
+                    mapping.settlementAssetAccountCode, mapping.settlementAssetAccountName,
+                    mapping.collectionClearingAccountCode, mapping.collectionClearingAccountName,
+                    mapping.providerFeeExpenseAccountCode, mapping.providerFeeExpenseAccountName,
+                    mapping.varianceGainAccountCode, mapping.varianceGainAccountName,
+                    mapping.varianceLossAccountCode, mapping.varianceLossAccountName
+                ), 11f, MUTED
+            ))
+            if (mapping.reason.isNotBlank()) card.addView(label(
+                context.getString(R.string.own_accounting_ui_settlement_mapping_reason, mapping.reason),
+                11f, MUTED
+            ))
+            mapping.approvalReason.takeIf(String::isNotBlank)?.let {
+                card.addView(label(context.getString(R.string.own_accounting_ui_settlement_mapping_approval_reason, it), 11f, MUTED))
+            }
+            mapping.rejectionReason.takeIf(String::isNotBlank)?.let {
+                card.addView(label(context.getString(R.string.own_accounting_ui_settlement_mapping_rejection_reason, it), 11f, MUTED))
+            }
+            mapping.retirementReason.takeIf(String::isNotBlank)?.let {
+                card.addView(label(context.getString(R.string.own_accounting_ui_settlement_mapping_retirement_reason, it), 11f, MUTED))
+            }
+            if (mapping.events.isNotEmpty()) {
+                card.addView(label(context.getString(R.string.own_accounting_ui_settlement_mapping_history), 12f, INK, true), spaced())
+                mapping.events.forEach { event ->
+                    card.addView(label(
+                        "${event.eventType.replace('_', ' ').uppercase()} • ${event.createdAt} • ${event.previousStatus} → ${event.nextStatus}",
+                        10f, MUTED
+                    ))
+                    card.addView(label(context.getString(R.string.own_accounting_ui_settlement_mapping_event_reason, event.reason), 10f, MUTED))
+                }
+            }
+            when (mapping.status) {
+                "draft" -> {
+                    card.addView(button(context.getString(R.string.own_accounting_ui_settlement_mapping_approve)) {
+                        showReasonDialog(
+                            context.getString(R.string.own_accounting_ui_settlement_mapping_approve_title),
+                            context.getString(R.string.own_accounting_ui_review_reason)
+                        ) { actions.reviewSettlementAccountMapping(mapping.id, true, it) }
+                    }, spaced())
+                    card.addView(button(context.getString(R.string.own_accounting_ui_settlement_mapping_reject)) {
+                        showReasonDialog(
+                            context.getString(R.string.own_accounting_ui_settlement_mapping_reject_title),
+                            context.getString(R.string.own_accounting_ui_review_reason)
+                        ) { actions.reviewSettlementAccountMapping(mapping.id, false, it) }
+                    }, spaced())
+                }
+                "approved" -> card.addView(button(context.getString(R.string.own_accounting_ui_settlement_mapping_retire)) {
+                    showReasonDialog(
+                        context.getString(R.string.own_accounting_ui_settlement_mapping_retire_title),
+                        context.getString(R.string.own_accounting_ui_review_reason)
+                    ) { actions.retireSettlementAccountMapping(mapping.id, it) }
+                }, spaced())
+            }
+            settlementMappingsBox.addView(card, spaced())
+        }
+
         periodsBox.removeAllViews()
         if (periods.isEmpty()) periodsBox.addView(label(context.getString(R.string.own_accounting_ui_no_periods), 12f, MUTED))
         periods.forEach { period ->
@@ -410,6 +497,82 @@ class OwnAccountingView(context: Context, private val actions: Actions) : Scroll
                 11f, MUTED
             ), spaced())
         }
+    }
+
+    private fun showSettlementMappingDialog() {
+        val activeAccounts = accounts.filter { it.status == "active" }
+        if (activeAccounts.isEmpty()) {
+            AlertDialog.Builder(context)
+                .setTitle(context.getString(R.string.own_accounting_ui_settlement_mapping_no_accounts_title))
+                .setMessage(context.getString(R.string.own_accounting_ui_settlement_mapping_no_accounts_notice))
+                .setPositiveButton(context.getString(R.string.own_accounting_ui_close), null)
+                .show()
+            return
+        }
+        val accountLabels = activeAccounts.map { "${it.code} • ${it.name} (${localizedAccountType(it.type)})" }
+        val settlementType = spinner(listOf("cod_courier", "bank", "mobile_wallet"))
+        val provider = input(context.getString(R.string.own_accounting_ui_settlement_mapping_provider))
+        val settlementAsset = spinner(accountLabels)
+        val collectionClearing = spinner(accountLabels)
+        val feeExpense = spinner(accountLabels)
+        val varianceGain = spinner(accountLabels)
+        val varianceLoss = spinner(accountLabels)
+        val effectiveFrom = input(context.getString(R.string.own_accounting_ui_settlement_mapping_effective_from))
+        val effectiveTo = input(context.getString(R.string.own_accounting_ui_settlement_mapping_effective_to))
+        val reason = input(context.getString(R.string.own_accounting_ui_settlement_mapping_reason_input))
+        val fields = listOf<android.view.View>(
+            label(context.getString(R.string.own_accounting_ui_settlement_mapping_type), 12f, INK, true),
+            settlementType,
+            provider,
+            label(context.getString(R.string.own_accounting_ui_settlement_mapping_asset_account), 12f, INK, true),
+            settlementAsset,
+            label(context.getString(R.string.own_accounting_ui_settlement_mapping_clearing_account), 12f, INK, true),
+            collectionClearing,
+            label(context.getString(R.string.own_accounting_ui_settlement_mapping_fee_account), 12f, INK, true),
+            feeExpense,
+            label(context.getString(R.string.own_accounting_ui_settlement_mapping_variance_gain_account), 12f, INK, true),
+            varianceGain,
+            label(context.getString(R.string.own_accounting_ui_settlement_mapping_variance_loss_account), 12f, INK, true),
+            varianceLoss,
+            effectiveFrom,
+            effectiveTo,
+            reason
+        )
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_accounting_ui_settlement_mapping_create_title))
+            .setMessage(context.getString(R.string.own_accounting_ui_settlement_mapping_create_notice))
+            .setView(form(fields))
+            .setNegativeButton(context.getString(R.string.own_accounting_ui_close), null)
+            .setPositiveButton(context.getString(R.string.own_accounting_ui_settlement_mapping_create)) { _, _ ->
+                actions.createSettlementAccountMapping(OwnSettlementAccountMappingDraft(
+                    settlementType = settlementType.selectedItem?.toString().orEmpty(),
+                    provider = provider.text.toString().trim(),
+                    settlementAssetAccountId = activeAccounts.getOrNull(settlementAsset.selectedItemPosition)?.id.orEmpty(),
+                    collectionClearingAccountId = activeAccounts.getOrNull(collectionClearing.selectedItemPosition)?.id.orEmpty(),
+                    providerFeeExpenseAccountId = activeAccounts.getOrNull(feeExpense.selectedItemPosition)?.id.orEmpty(),
+                    varianceGainAccountId = activeAccounts.getOrNull(varianceGain.selectedItemPosition)?.id.orEmpty(),
+                    varianceLossAccountId = activeAccounts.getOrNull(varianceLoss.selectedItemPosition)?.id.orEmpty(),
+                    effectiveFrom = effectiveFrom.text.toString().trim(),
+                    effectiveTo = effectiveTo.text.toString().trim().takeIf(String::isNotBlank),
+                    reason = reason.text.toString().trim()
+                ))
+            }
+            .show()
+    }
+
+    private fun settlementTypeLabel(type: String): String = when (type) {
+        "cod_courier" -> context.getString(R.string.own_accounting_ui_settlement_type_cod_courier)
+        "bank" -> context.getString(R.string.own_accounting_ui_settlement_type_bank)
+        "mobile_wallet" -> context.getString(R.string.own_accounting_ui_settlement_type_mobile_wallet)
+        else -> type
+    }
+
+    private fun localizedMappingStatus(status: String): String = when (status) {
+        "draft" -> context.getString(R.string.own_accounting_ui_mapping_status_draft)
+        "approved" -> context.getString(R.string.own_accounting_ui_mapping_status_approved)
+        "rejected" -> context.getString(R.string.own_accounting_ui_mapping_status_rejected)
+        "retired" -> context.getString(R.string.own_accounting_ui_mapping_status_retired)
+        else -> status
     }
 
     private fun showAccountDialog() {
