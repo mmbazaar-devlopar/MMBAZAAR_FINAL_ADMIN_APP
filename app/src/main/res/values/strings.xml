@@ -1116,6 +1116,11 @@
     <string name="own_order_detail_transaction_reference_optional">Actual transaction reference (optional)</string>
     <string name="own_order_detail_collection_note_optional">Collection note (optional)</string>
     <string name="own_order_detail_stock_received_quantity_hint">Actual returned quantity (max %1$d)</string>
+    <string name="own_order_detail_recovery_condition_good">Good</string>
+    <string name="own_order_detail_recovery_condition_damaged">Damaged</string>
+    <string name="own_order_detail_recovery_condition_missing">Missing</string>
+    <string name="own_order_detail_recovery_condition_incomplete">Incomplete</string>
+    <string name="own_order_detail_recovery_condition_other">Other</string>
     <string name="own_order_detail_qc_accepted_default_hint">QC-accepted quantity (default 0)</string>
     <string name="own_order_detail_qc_note_optional">QC note (optional)</string>
     <string name="own_order_detail_receiving_qc_reason_hint">Receiving / QC reason (required)</string>
