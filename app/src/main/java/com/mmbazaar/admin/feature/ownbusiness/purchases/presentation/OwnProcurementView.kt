@@ -76,6 +76,11 @@ class OwnProcurementView(
         fun transitionSupplierDebitNote(input: OwnSupplierDebitNoteTransitionInput)
         fun refreshSupplierDebitNotes()
         fun loadMoreSupplierDebitNotes()
+        fun createSupplierReturnCase(input: OwnSupplierReturnCaseCreateInput)
+        fun openSupplierReturnCase(id: String)
+        fun transitionSupplierReturnCase(input: OwnSupplierReturnCaseTransitionInput)
+        fun refreshSupplierReturnCases()
+        fun loadMoreSupplierReturnCases()
         fun loadMorePayableEvents()
         fun loadMoreRequisitionTimeline()
         fun backToPurchases()
@@ -151,6 +156,7 @@ class OwnProcurementView(
             sectionSupplierDiscrepancies(metrics, state)
             sectionSupplierClaims(metrics, state)
             sectionSupplierDebitNotes(metrics, state)
+            sectionSupplierReturnCases(metrics, state)
         } else if (!state.loading) {
             metrics.addView(label(context.getString(R.string.own_procurement_ui_overview_empty), 13f, MUTED))
         }
@@ -2163,6 +2169,21 @@ class OwnProcurementView(
                         actions.openSupplierDebitNote(existingNote.id)
                     }, spaced())
                 }
+                if (claim.claimType == "quality_rejection" && claim.sourceType == "goods_receipt_item") {
+                    val existingReturn = state.supplierReturnCases.firstOrNull { it.claimId == claim.id }
+                    if (existingReturn == null) {
+                        panel.addView(button(context.getString(R.string.own_procurement_ui_supplier_return_create)) {
+                            showSupplierReturnBinPicker(claim, state.activeBins)
+                        }, spaced())
+                    } else {
+                        panel.addView(button(context.getString(
+                            R.string.own_procurement_ui_supplier_return_open,
+                            existingReturn.returnNumber
+                        )) {
+                            actions.openSupplierReturnCase(existingReturn.id)
+                        }, spaced())
+                    }
+                }
             }
             parent.addView(panel, spaced())
         }
@@ -2267,6 +2288,120 @@ class OwnProcurementView(
             }
             parent.addView(panel, spaced())
         }
+    }
+
+    private fun sectionSupplierReturnCases(parent: LinearLayout, state: OwnProcurementState) {
+        parent.addView(label(context.getString(R.string.own_procurement_ui_supplier_return_title), 14f, INK, true), spaced())
+        parent.addView(button(context.getString(R.string.own_procurement_ui_supplier_return_refresh)) {
+            actions.refreshSupplierReturnCases()
+        }, spaced())
+        parent.addView(label(context.getString(
+            R.string.own_procurement_ui_supplier_return_count,
+            state.supplierReturnCases.size, state.supplierReturnCasesTotalCount
+        ), 11f, MUTED), spaced())
+        if (state.supplierReturnCasesLoading && state.supplierReturnCases.isEmpty()) {
+            parent.addView(label(context.getString(R.string.own_procurement_ui_supplier_return_loading), 12f, MUTED))
+        } else if (state.supplierReturnCasesError != null) {
+            parent.addView(label(
+                context.getString(R.string.own_procurement_ui_supplier_return_error, state.supplierReturnCasesError),
+                12f, DANGER
+            ), spaced())
+        } else if (state.supplierReturnCases.isEmpty()) {
+            parent.addView(label(context.getString(R.string.own_procurement_ui_supplier_return_empty), 12f, MUTED))
+        }
+        state.supplierReturnCases.forEach { returnCase ->
+            val item = card()
+            item.addView(label("${returnCase.returnNumber} • ${returnCase.sourceReference}", 13f, INK, true))
+            item.addView(label(
+                "${returnCase.vendorName} • ${returnCase.productTitle} • ${returnCase.returnQuantity} • ${supplierReturnStatusLabel(returnCase.status)}",
+                11f, MUTED
+            ))
+            item.addView(label(returnCase.evidenceSummary, 11f, MUTED))
+            item.addView(button(context.getString(R.string.own_procurement_ui_supplier_return_open_action)) {
+                actions.openSupplierReturnCase(returnCase.id)
+            }, spaced())
+            parent.addView(item, spaced())
+        }
+        if (state.supplierReturnCasesHasMore) {
+            parent.addView(button(context.getString(R.string.own_procurement_ui_supplier_return_load_more)) {
+                actions.loadMoreSupplierReturnCases()
+            }, spaced())
+        }
+        if (state.supplierReturnCaseDetailLoading) {
+            parent.addView(label(context.getString(R.string.own_procurement_ui_supplier_return_detail_loading), 12f, MUTED), spaced())
+        }
+        state.supplierReturnCaseDetailError?.let {
+            parent.addView(label(context.getString(R.string.own_procurement_ui_supplier_return_error, it), 12f, DANGER), spaced())
+        }
+        state.supplierReturnCaseDetail?.let { detail ->
+            val returnCase = detail.returnCase
+            val panel = card()
+            panel.addView(label(
+                context.getString(R.string.own_procurement_ui_supplier_return_detail_title, returnCase.returnNumber),
+                14f, INK, true
+            ))
+            panel.addView(label(
+                "${returnCase.vendorName} • ${returnCase.productTitle} • Qty ${returnCase.returnQuantity} • ${supplierReturnStatusLabel(returnCase.status)}",
+                12f, MUTED
+            ))
+            panel.addView(label(returnCase.evidenceSummary, 11f, MUTED))
+            panel.addView(label(
+                context.getString(R.string.own_procurement_ui_supplier_return_custody, returnCase.custodyNote),
+                11f, MUTED
+            ))
+            panel.addView(label(
+                context.getString(R.string.own_procurement_ui_supplier_return_reason, returnCase.reason),
+                11f, MUTED
+            ))
+            if (returnCase.supplierResponse.isNotBlank()) panel.addView(label(
+                context.getString(R.string.own_procurement_ui_supplier_return_response, returnCase.supplierResponse),
+                11f, MUTED
+            ))
+            panel.addView(label(context.getString(R.string.own_procurement_ui_supplier_return_history), 13f, INK, true), spaced())
+            detail.events.forEach { event ->
+                panel.addView(label(
+                    "${event.eventType.replace('_', ' ')} • ${event.previousStatus} → ${event.nextStatus} • ${event.createdAt}",
+                    11f, MUTED
+                ))
+                panel.addView(label(
+                    context.getString(R.string.own_procurement_ui_supplier_return_event_reason, event.reason),
+                    11f, MUTED
+                ))
+                if (event.supplierResponse.isNotBlank()) panel.addView(label(
+                    context.getString(R.string.own_procurement_ui_supplier_return_response, event.supplierResponse),
+                    11f, MUTED
+                ))
+            }
+            if (detail.eventsHasMore) panel.addView(label(
+                context.getString(R.string.own_procurement_ui_supplier_return_history_truncated), 11f, MUTED
+            ))
+            val targets = when (returnCase.status) {
+                "requested" -> listOf("approved", "rejected", "cancelled")
+                "approved" -> listOf("packed", "cancelled")
+                "packed" -> listOf("dispatched", "cancelled")
+                "dispatched" -> listOf("supplier_received", "disputed")
+                "disputed" -> listOf("supplier_received", "closed")
+                "supplier_received" -> listOf("closed")
+                else -> emptyList()
+            }
+            if (targets.isNotEmpty()) panel.addView(button(
+                context.getString(R.string.own_procurement_ui_supplier_return_update_status)
+            ) { showSupplierReturnTransitionOptions(detail, targets) }, spaced())
+            parent.addView(panel, spaced())
+        }
+    }
+
+    private fun supplierReturnStatusLabel(status: String): String = when (status) {
+        "requested" -> context.getString(R.string.own_procurement_ui_supplier_return_status_requested)
+        "approved" -> context.getString(R.string.own_procurement_ui_supplier_return_status_approved)
+        "rejected" -> context.getString(R.string.own_procurement_ui_supplier_return_status_rejected)
+        "packed" -> context.getString(R.string.own_procurement_ui_supplier_return_status_packed)
+        "dispatched" -> context.getString(R.string.own_procurement_ui_supplier_return_status_dispatched)
+        "supplier_received" -> context.getString(R.string.own_procurement_ui_supplier_return_status_supplier_received)
+        "disputed" -> context.getString(R.string.own_procurement_ui_supplier_return_status_disputed)
+        "closed" -> context.getString(R.string.own_procurement_ui_supplier_return_status_closed)
+        "cancelled" -> context.getString(R.string.own_procurement_ui_supplier_return_status_cancelled)
+        else -> status.replace('_', ' ')
     }
 
     private fun supplierDebitNoteStatusLabel(status: String): String = when (status) {
