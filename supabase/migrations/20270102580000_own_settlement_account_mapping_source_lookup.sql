@@ -23,12 +23,12 @@ begin
   end if;
 
   if v_source_type='own_collection_settlement' then
-    select s.settlement_type,s.provider,s.created_at::date
+    select s.settlement_type,s.provider,(s.created_at at time zone 'Asia/Dhaka')::date
     into v_settlement_type,v_provider,v_source_date
     from own_business.customer_collection_settlements s
     where s.id=p_source_id;
   else
-    select s.settlement_type,s.provider,r.created_at::date
+    select s.settlement_type,s.provider,(r.created_at at time zone 'Asia/Dhaka')::date
     into v_settlement_type,v_provider,v_source_date
     from own_business.customer_collection_settlement_reversals r
     join own_business.customer_collection_settlements s on s.id=r.settlement_id
@@ -62,7 +62,7 @@ begin
     'variance_loss_account_code',vl.account_code,'variance_loss_account_name',vl.account_name,
     'effective_from',m.effective_from,'effective_to',m.effective_to,'status',m.status,
     'reason',m.reason,'approved_by',m.approved_by,'approved_at',m.approved_at,
-    'approval_reason',m.approval_reason,'version',m.version
+    'approval_reason',m.approval_reason
   ) into v_mapping
   from own_business.settlement_account_mappings m
   join own_business.chart_of_accounts sa on sa.id=m.settlement_asset_account_id
