@@ -24,6 +24,7 @@ data class OwnStocktakeState(
     val events: List<OwnStocktakeEvent> = emptyList(),
     val eventsLoading: Boolean = false,
     val eventsHasMore: Boolean = false,
+    val actorLabels: Map<String, String> = emptyMap(),
     val loading: Boolean = false,
     val busyLineId: String? = null,
     val error: String? = null,
@@ -102,7 +103,8 @@ class OwnStocktakeController(
         scope.launch {
             try {
                 val page = repository.fetchStocktakeEvents(sessionId, 100, 0)
-                mutableState.value = mutableState.value.copy(events = page.events, eventsLoading = false, eventsHasMore = page.hasMore)
+                val labels = repository.fetchStocktakeActorLabels(page.events.map { it.actorId }.filter { it.isNotBlank() }.toSet())
+                mutableState.value = mutableState.value.copy(events = page.events, eventsLoading = false, eventsHasMore = page.hasMore, actorLabels = labels)
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(eventsLoading = false)
                 throw cancelled
@@ -122,9 +124,11 @@ class OwnStocktakeController(
         scope.launch {
             try {
                 val page = repository.fetchStocktakeEvents(sessionId, 100, current.events.size)
+                val labels = repository.fetchStocktakeActorLabels(page.events.map { it.actorId }.filter { it.isNotBlank() }.toSet())
                 val latest = mutableState.value
                 mutableState.value = latest.copy(
-                    events = latest.events + page.events, eventsLoading = false, eventsHasMore = page.hasMore
+                    events = latest.events + page.events, eventsLoading = false, eventsHasMore = page.hasMore,
+                    actorLabels = latest.actorLabels + labels
                 )
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(eventsLoading = false)
@@ -254,8 +258,9 @@ class OwnStocktakeController(
                 repository.cancelStocktakeSession(sessionId, reason.trim())
                 val latest = repository.fetchStocktake(sessionId)
                 val eventPage = repository.fetchStocktakeEvents(sessionId, 100, 0)
+                val labels = repository.fetchStocktakeActorLabels(eventPage.events.map { it.actorId }.filter { it.isNotBlank() }.toSet())
                 mutableState.value = mutableState.value.copy(
-                    loading = false, session = latest, events = eventPage.events, eventsHasMore = eventPage.hasMore,
+                    loading = false, session = latest, events = eventPage.events, eventsHasMore = eventPage.hasMore, actorLabels = labels,
                     message = "Stocktake session বাতিল হয়েছে।"
                 )
                 loadHistory()
