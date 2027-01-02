@@ -12179,3 +12179,24 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Screen/action traceability:** Own Inventory → selected order/product → Own Order Detail → bin-release evidence → active-bin loading/error/retry/success label states.
 - **Next single task:** Add an explicit empty-state message when an order/product pair has no bin-release event, distinguishing zero recorded events from permission-hidden evidence; no build/test/check.
+
+## 356. Own Orders — explicit bin-release evidence empty state
+
+- **Updated at:** 2027-01-02 13:59 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory & OMS / order-bin evidence state semantics.
+- **Implemented in this batch:**
+  - Added an explicit empty state when a principal with Own product-management permission has no bin-release events for the selected order/product pair.
+  - Principals without product-management permission do not see the bin evidence section, preserving the server-side permission-hidden distinction.
+  - Kept the existing loading/error/retry states and event list behavior intact.
+  - Added Bengali and English empty-state copy.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** This is an evidence-only read surface. No stock correction or ledger repair is available from the screen. Migration remains unapplied.
+- **Blockers / approvals:** No new blocker. Finance-approved inventory valuation method remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Inventory → selected order/product → Own Order Detail → permission-aware bin-release evidence → populated / empty / loading / error-retry states.
+- **Next single task:** Add source-order/product identity and aggregate-to-bin-release quantity parity context directly to the selected-product evidence header, reusing the reconciliation row values without another database request; no build/test/check.
