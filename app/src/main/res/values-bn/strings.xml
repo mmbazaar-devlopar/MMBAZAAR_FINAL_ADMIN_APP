@@ -3872,4 +3872,13 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
 
     <string name="own_stocktake_unknown_actor">স্টাফ পরিচিতি পাওয়া যায়নি</string>
 
+    <string name="own_cost_baseline_coverage_title">অনুমোদিত কস্ট বেসলাইন কভারেজ</string>
+    <string name="own_cost_baseline_coverage_summary">Own পণ্য %1$d • কভার্ড %2$d • বেসলাইন নেই %3$d • পরিমাণে অমিল %4$d</string>
+    <string name="own_cost_baseline_coverage_missing">অনুমোদিত বেসলাইন নেই</string>
+    <string name="own_cost_baseline_coverage_mismatch">বর্তমান স্টক অনুমোদিত বেসলাইন snapshot-এর সঙ্গে মেলে না</string>
+    <string name="own_cost_baseline_coverage_ok">অনুমোদিত বেসলাইনের পরিমাণ বর্তমান স্টকের সঙ্গে মেলে</string>
+    <string name="own_cost_baseline_coverage_stock">বর্তমান স্টক: %1$d • বেসলাইন পরিমাণ: %2$s</string>
+    <string name="own_cost_baseline_coverage_more">আরও কভারেজ রো দেখুন</string>
+    <string name="own_cost_baseline_coverage_error">কভারেজ পাওয়া যায়নি: %1$s</string>
+
 </resources>
