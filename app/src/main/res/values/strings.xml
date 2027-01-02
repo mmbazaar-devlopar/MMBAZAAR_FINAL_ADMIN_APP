@@ -3696,6 +3696,9 @@ Reason: %4$s</string>
     <string name="own_marketing_followup_editor_validation">Enter valid bounded values, at least one explicitly selected channel and a reason.</string>
     <string name="own_marketing_followup_preview_eligible">Order follow-up eligible (preview only)</string>
     <string name="own_marketing_followup_preview_blocked">Order follow-up blocked</string>
+    <string name="own_marketing_followup_preview_policy">Policy: %1$s • version %2$d</string>
+    <string name="own_marketing_followup_preview_consent_event">Consent event: %1$s</string>
+    <string name="own_marketing_followup_preview_consent_time">Consent recorded at: %1$s</string>
     <string name="own_marketing_followup_preview_latest_order">Latest Own order: %1$s</string>
     <string name="own_marketing_followup_preview_last_activity">Last order progress: %1$s</string>
     <string name="own_marketing_followup_preview_days_since_activity">Days without progress: %1$s</string>
