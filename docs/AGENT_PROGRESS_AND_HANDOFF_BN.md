@@ -12596,3 +12596,24 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** GRN inspection → each checklist item Pass/Fail/N/A + optional note → inspection submit → GRN detail shows check result and note.
 - **Next single task:** Add server-side validation and truncation for per-check notes in the existing GRN inspection RPC, retaining backward compatibility for historical/older clients; no build/test/check.
 
+## 370. Own Procurement — server-side GRN checklist note hardening
+
+- **Updated at:** 2027-01-02 14:00 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Procurement / GRN quality inspection evidence.
+- **Blueprint alignment:** Master Blueprint §6.9; extends Progress §367–369.
+- **Implemented in this batch:**
+  - Hardened the existing private GRN inspection RPC with server-side limits for checklist ID and label lengths.
+  - Normalized optional checklist note values and truncated each persisted note to 500 characters before updating the receipt item.
+  - Preserved backward compatibility: older clients may omit sample-size/checklist fields; sample size defaults to the received quantity and checklist defaults to an empty array.
+  - Preserved existing result validation, accepted/rejected disposition, PO-matched bin guard and atomic stock/provenance posting.
+- **Backend migration:** supabase/migrations/20270102430000_own_grn_checklist_note_hardening.sql
+- **Changed files:**
+  - supabase/migrations/20270102430000_own_grn_checklist_note_hardening.sql
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** Checklist templates remain a generic receiving baseline. Category-specific templates and quarantine/return disposition require explicit business policy.
+- **Blockers / approvals:** No new blocker. Category-specific QC and quarantine/return policies require business approval.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Screen/action traceability:** GRN inspection checklist → optional per-check notes → authenticated private RPC validates and truncates notes → persisted GRN detail evidence.
+- **Next single task:** Retrofit the existing GRN inspection flow with an explicit sample-size basis indicator (full count vs sampled count) and preserve that basis in the evidence contract; no build/test/check.
+
