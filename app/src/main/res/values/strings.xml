@@ -2871,6 +2871,7 @@ Actor: %4$s</string>
     <string name="own_order_detail_claim_reason_hint">Describe the loss or damage</string>
     <string name="own_order_detail_claim_evidence">Linked order evidence</string>
     <string name="own_order_detail_claim_requested">Requested amount</string>
+    <string name="own_order_detail_claim_amount_currency">%1$s %2$s</string>
     <string name="own_order_detail_claim_approved">Approved amount</string>
     <string name="own_order_detail_claim_recovered">Confirmed recovery</string>
     <string name="own_order_detail_claim_reason">Claim reason</string>
