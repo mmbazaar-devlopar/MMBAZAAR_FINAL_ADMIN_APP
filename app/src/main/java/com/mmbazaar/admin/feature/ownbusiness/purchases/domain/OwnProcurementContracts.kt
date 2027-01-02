@@ -126,6 +126,12 @@ interface OwnProcurementRepository {
     suspend fun fetchSupplierReturnCaseDetail(id: String): OwnSupplierReturnCaseDetail
     suspend fun createSupplierReturnCase(input: OwnSupplierReturnCaseCreateInput): String
     suspend fun transitionSupplierReturnCase(input: OwnSupplierReturnCaseTransitionInput): String
+    suspend fun fetchSupplierReplacementShipments(offset: Int = 0, limit: Int = 50): OwnSupplierReplacementShipmentPage
+    suspend fun fetchSupplierReplacementShipmentDetail(id: String): OwnSupplierReplacementShipmentDetail
+    suspend fun createSupplierReplacementShipment(input: OwnSupplierReplacementShipmentCreateInput): String
+    suspend fun transitionSupplierReplacementShipment(input: OwnSupplierReplacementShipmentTransitionInput): String
+    suspend fun recordSupplierReplacementReceipt(input: OwnSupplierReplacementReceiptInput): String
+    suspend fun inspectSupplierReplacementShipment(input: OwnSupplierReplacementInspectionInput): String
     suspend fun fetchSupplierPayableDetail(id: String): OwnSupplierPayableDetail
     suspend fun fetchSupplierPayableEventPage(payableId: String, beforeCreatedAt: String? = null, beforeId: String? = null, limit: Int = 30): OwnSupplierPayableEventPage
     suspend fun recordSupplierPayablePayment(input: OwnSupplierPayablePaymentInput): String
@@ -800,6 +806,85 @@ data class OwnSupplierReturnCaseTransitionInput(
     val supplierReference: String,
     val supplierResponse: String,
     val reason: String,
+    val expectedUpdatedAt: String
+)
+
+data class OwnSupplierReplacementShipmentPage(
+    val shipments: List<OwnSupplierReplacementShipment>,
+    val totalCount: Int,
+    val hasMore: Boolean,
+    val nextOffset: Int
+)
+
+data class OwnSupplierReplacementShipment(
+    val id: String,
+    val shipmentNumber: String,
+    val returnCaseId: String,
+    val claimId: String,
+    val vendorName: String,
+    val productTitle: String,
+    val warehouseId: String,
+    val expectedQuantity: Int,
+    val supplierShipmentReference: String,
+    val expectedArrivalDate: String,
+    val status: String,
+    val receivedQuantity: Int,
+    val acceptedQuantity: Int,
+    val rejectedQuantity: Int,
+    val receiptBinId: String,
+    val receiptNote: String,
+    val inspectionNote: String,
+    val reason: String,
+    val evidenceSummary: String,
+    val updatedAt: String
+)
+
+data class OwnSupplierReplacementShipmentEvent(
+    val id: String,
+    val eventType: String,
+    val previousStatus: String,
+    val nextStatus: String,
+    val reason: String,
+    val evidenceSummary: String,
+    val actorId: String,
+    val createdAt: String
+)
+
+data class OwnSupplierReplacementShipmentDetail(
+    val shipment: OwnSupplierReplacementShipment,
+    val events: List<OwnSupplierReplacementShipmentEvent>,
+    val eventsHasMore: Boolean
+)
+
+data class OwnSupplierReplacementShipmentCreateInput(
+    val returnCaseId: String,
+    val expectedQuantity: Int,
+    val supplierShipmentReference: String,
+    val expectedArrivalDate: String?,
+    val reason: String,
+    val expectedReturnUpdatedAt: String
+)
+
+data class OwnSupplierReplacementShipmentTransitionInput(
+    val shipmentId: String,
+    val targetStatus: String,
+    val reason: String,
+    val expectedUpdatedAt: String
+)
+
+data class OwnSupplierReplacementReceiptInput(
+    val shipmentId: String,
+    val receivedQuantity: Int,
+    val receiptBinId: String,
+    val receiptNote: String,
+    val expectedUpdatedAt: String
+)
+
+data class OwnSupplierReplacementInspectionInput(
+    val shipmentId: String,
+    val acceptedQuantity: Int,
+    val rejectedQuantity: Int,
+    val inspectionNote: String,
     val expectedUpdatedAt: String
 )
 
