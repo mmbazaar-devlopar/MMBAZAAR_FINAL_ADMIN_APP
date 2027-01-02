@@ -2872,6 +2872,7 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_order_detail_claim_reason_hint">হারানো বা ক্ষতির বিবরণ লিখুন</string>
     <string name="own_order_detail_claim_evidence">সংযুক্ত অর্ডার প্রমাণ</string>
     <string name="own_order_detail_claim_requested">দাবিকৃত পরিমাণ</string>
+    <string name="own_order_detail_claim_amount_currency">%1$s %2$s</string>
     <string name="own_order_detail_claim_approved">অনুমোদিত পরিমাণ</string>
     <string name="own_order_detail_claim_recovered">নিশ্চিতভাবে আদায়</string>
     <string name="own_order_detail_claim_reason">ক্লেইমের কারণ</string>
