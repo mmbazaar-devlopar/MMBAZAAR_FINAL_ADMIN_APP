@@ -3540,6 +3540,15 @@ Reason: %4$s</string>
     <string name="own_order_detail_shipment_event_out_for_delivery">Out for delivery</string>
     <string name="own_order_detail_shipment_event_delivery_failed">Delivery failed</string>
     <string name="own_order_detail_shipment_event_exception">Delivery exception</string>
+    <string name="own_order_detail_shipment_event_delivered">Delivered</string>
+    <string name="own_order_detail_shipment_event_returned_to_origin">Returned to origin</string>
+    <string name="own_order_detail_shipment_event_other">Other event</string>
+    <string name="own_order_detail_package_attempt_outcome_delivered">Delivered</string>
+    <string name="own_order_detail_package_attempt_outcome_failed">Failed</string>
+    <string name="own_order_detail_package_attempt_outcome_recipient_unavailable">Recipient unavailable</string>
+    <string name="own_order_detail_package_attempt_outcome_address_issue">Address issue</string>
+    <string name="own_order_detail_package_attempt_outcome_refused">Refused</string>
+    <string name="own_order_detail_package_attempt_outcome_return_to_origin">Return to origin</string>
     <string name="own_order_detail_outcome_failed">Failed</string>
     <string name="own_order_detail_outcome_recipient_unavailable">Recipient unavailable</string>
     <string name="own_order_detail_outcome_address_issue">Address issue</string>
