@@ -1569,6 +1569,97 @@ class OwnProcurementView(
         dialog.show()
     }
 
+    private fun showSupplierReturnBinPicker(
+        claim: OwnSupplierClaim,
+        activeBins: List<OwnActiveBinOption>
+    ) {
+        val eligibleBins = activeBins.filter { it.warehouseId == claim.warehouseId }
+        if (eligibleBins.isEmpty()) {
+            AlertDialog.Builder(context)
+                .setTitle(context.getString(R.string.own_procurement_ui_supplier_return_no_bin_title))
+                .setMessage(context.getString(R.string.own_procurement_ui_supplier_return_no_bin_notice))
+                .setPositiveButton(context.getString(R.string.own_procurement_ui_close), null)
+                .show()
+            return
+        }
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_procurement_ui_supplier_return_select_custody_bin))
+            .setItems(eligibleBins.map { it.displayName }.toTypedArray()) { _, index ->
+                showSupplierReturnCreateDialog(claim, eligibleBins[index])
+            }
+            .setNegativeButton(context.getString(R.string.own_procurement_ui_close), null)
+            .show()
+    }
+
+    private fun showSupplierReturnCreateDialog(claim: OwnSupplierClaim, bin: OwnActiveBinOption) {
+        val quantity = input(
+            context.getString(R.string.own_procurement_ui_supplier_return_quantity),
+            InputType.TYPE_CLASS_NUMBER
+        ).apply { setText(claim.rejectedQuantity.toString()) }
+        val custodyNote = input(context.getString(R.string.own_procurement_ui_supplier_return_custody_note))
+        val reason = input(context.getString(R.string.own_procurement_ui_supplier_return_reason_input))
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_procurement_ui_supplier_return_create_title))
+            .setMessage(context.getString(
+                R.string.own_procurement_ui_supplier_return_create_notice,
+                claim.claimNumber, bin.displayName, claim.rejectedQuantity
+            ))
+            .setView(form(listOf(quantity, custodyNote, reason)))
+            .setNegativeButton(context.getString(R.string.own_procurement_ui_close), null)
+            .setPositiveButton(context.getString(R.string.own_procurement_ui_supplier_return_submit)) { _, _ ->
+                actions.createSupplierReturnCase(OwnSupplierReturnCaseCreateInput(
+                    claimId = claim.id,
+                    returnQuantity = quantity.text.toString().trim().toIntOrNull() ?: 0,
+                    custodyBinId = bin.id,
+                    custodyNote = custodyNote.text.toString().trim(),
+                    reason = reason.text.toString().trim(),
+                    expectedClaimUpdatedAt = claim.updatedAt
+                ))
+            }
+            .show()
+    }
+
+    private fun showSupplierReturnTransitionOptions(
+        detail: OwnSupplierReturnCaseDetail,
+        targets: List<String>
+    ) {
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.own_procurement_ui_supplier_return_choose_status))
+            .setItems(targets.map(::supplierReturnStatusLabel).toTypedArray()) { _, index ->
+                showSupplierReturnTransitionDialog(detail, targets[index])
+            }
+            .setNegativeButton(context.getString(R.string.own_procurement_ui_close), null)
+            .show()
+    }
+
+    private fun showSupplierReturnTransitionDialog(
+        detail: OwnSupplierReturnCaseDetail,
+        targetStatus: String
+    ) {
+        val reference = input(context.getString(R.string.own_procurement_ui_supplier_return_supplier_reference_input))
+        val response = input(context.getString(R.string.own_procurement_ui_supplier_return_response_input))
+        val reason = input(context.getString(R.string.own_procurement_ui_supplier_return_transition_reason))
+        AlertDialog.Builder(context)
+            .setTitle(context.getString(
+                R.string.own_procurement_ui_supplier_return_transition_title,
+                supplierReturnStatusLabel(targetStatus)
+            ))
+            .setMessage(context.getString(R.string.own_procurement_ui_supplier_return_transition_notice))
+            .setView(form(listOf(reference, response, reason)))
+            .setNegativeButton(context.getString(R.string.own_procurement_ui_close), null)
+            .setPositiveButton(context.getString(R.string.own_procurement_ui_supplier_return_save_status)) { _, _ ->
+                actions.transitionSupplierReturnCase(OwnSupplierReturnCaseTransitionInput(
+                    returnCaseId = detail.returnCase.id,
+                    targetStatus = targetStatus,
+                    supplierReference = reference.text.toString().trim(),
+                    supplierResponse = response.text.toString().trim(),
+                    reason = reason.text.toString().trim(),
+                    expectedUpdatedAt = detail.returnCase.updatedAt
+                ))
+            }
+            .show()
+    }
+
     private fun showSupplierDebitNoteCreateDialog(claim: OwnSupplierClaim) {
         val amount = input(
             context.getString(R.string.own_procurement_ui_supplier_debit_note_amount),
