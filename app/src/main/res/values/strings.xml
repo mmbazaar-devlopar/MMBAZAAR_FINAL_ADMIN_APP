@@ -3864,4 +3864,9 @@ Reason: %4$s</string>
     <string name="own_stocktake_load_more_history">Load more sessions</string>
     <string name="own_stocktake_load_more_events">Load more timeline events</string>
 
+    <string name="own_stocktake_status_stale">Snapshot stale — fresh count required</string>
+    <string name="own_stocktake_refresh_stale">Start a fresh count cycle</string>
+    <string name="own_stocktake_event_snapshot_stale">Stock snapshot became stale</string>
+    <string name="own_stocktake_event_stale_reopened">Fresh count revision opened</string>
+
 </resources>
