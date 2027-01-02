@@ -1,0 +1,128 @@
+package com.mmbazaar.admin.feature.ownbusiness.inventory.presentation
+
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnActiveBinOption
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnInventoryRepository
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnStocktakeLine
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnStocktakeLineStatus
+import com.mmbazaar.admin.feature.ownbusiness.inventory.domain.OwnStocktakeSession
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+data class OwnStocktakeState(
+    val bins: List<OwnActiveBinOption> = emptyList(),
+    val binsLoading: Boolean = false,
+    val session: OwnStocktakeSession? = null,
+    val loading: Boolean = false,
+    val busyLineId: String? = null,
+    val error: String? = null,
+    val message: String? = null
+) {
+    val pendingLines: List<OwnStocktakeLine>
+        get() = session?.lines.orEmpty().filter { it.status != OwnStocktakeLineStatus.APPLIED }
+}
+
+class OwnStocktakeController(
+    private val repository: OwnInventoryRepository,
+    private val scope: CoroutineScope
+) {
+    private val mutableState = MutableStateFlow(OwnStocktakeState())
+    val state: StateFlow<OwnStocktakeState> = mutableState.asStateFlow()
+
+    fun loadBins() {
+        if (mutableState.value.binsLoading) return
+        mutableState.value = mutableState.value.copy(binsLoading = true, error = null)
+        scope.launch {
+            try {
+                val bins = repository.fetchActiveBins()
+                mutableState.value = mutableState.value.copy(bins = bins, binsLoading = false)
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(binsLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    binsLoading = false, error = failure.message ?: "Active bin তালিকা পাওয়া যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun start(binId: String, purpose: String) {
+        if (mutableState.value.loading || mutableState.value.busyLineId != null) return
+        if (mutableState.value.bins.none { it.id == binId } || purpose.trim().length !in 3..500) {
+            mutableState.value = mutableState.value.copy(error = "Active bin ও ৩–৫০০ অক্ষরের stocktake reason দিন।")
+            return
+        }
+        mutableState.value = mutableState.value.copy(loading = true, error = null, message = null)
+        scope.launch {
+            try {
+                val result = repository.startStocktake(binId, purpose.trim())
+                val session = repository.fetchStocktake(result.sessionId)
+                mutableState.value = mutableState.value.copy(
+                    loading = false, session = session, message = "Stocktake session তৈরি হয়েছে (" + result.lineCount + "টি পণ্য)।"
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(loading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(loading = false, error = failure.message ?: "Stocktake শুরু হয়নি।")
+            }
+        }
+    }
+
+    fun open(sessionId: String) {
+        if (mutableState.value.loading) return
+        mutableState.value = mutableState.value.copy(loading = true, error = null)
+        scope.launch {
+            try {
+                val session = repository.fetchStocktake(sessionId)
+                mutableState.value = mutableState.value.copy(loading = false, session = session)
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(loading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(loading = false, error = failure.message ?: "Stocktake লোড হয়নি।")
+            }
+        }
+    }
+
+    fun submitBlindCount(lineId: String, quantity: Int) =
+        mutate(lineId, "Blind count জমা হয়েছে।") { repository.submitBlindCount(lineId, quantity) }
+
+    fun submitRecount(lineId: String, quantity: Int) =
+        mutate(lineId, "Independent recount জমা হয়েছে।") { repository.submitIndependentRecount(lineId, quantity) }
+
+    fun resolveInvestigation(lineId: String, quantity: Int, reason: String) =
+        mutate(lineId, "Investigation resolution জমা হয়েছে।") { repository.resolveInvestigation(lineId, quantity, reason) }
+
+    fun approve(lineId: String, reason: String) =
+        mutate(lineId, "Count line অনুমোদিত হয়েছে।") { repository.approveStocktakeLine(lineId, reason) }
+
+    fun apply(lineId: String) =
+        mutate(lineId, "Approved count inventory ledger-এ প্রয়োগ হয়েছে।") { repository.applyStocktakeLine(lineId) }
+
+    private fun mutate(lineId: String, successMessage: String, action: suspend () -> Unit) {
+        if (lineId.isBlank() || mutableState.value.loading || mutableState.value.busyLineId != null) return
+        mutableState.value = mutableState.value.copy(busyLineId = lineId, error = null, message = null)
+        scope.launch {
+            try {
+                action()
+                val sessionId = mutableState.value.session?.id
+                val latest = sessionId?.let { repository.fetchStocktake(it) }
+                mutableState.value = mutableState.value.copy(
+                    busyLineId = null, session = latest ?: mutableState.value.session, message = successMessage
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(busyLineId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    busyLineId = null, error = failure.message ?: "Stocktake action সম্পন্ন হয়নি।"
+                )
+            }
+        }
+    }
+}
