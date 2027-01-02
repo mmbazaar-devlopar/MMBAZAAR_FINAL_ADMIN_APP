@@ -43,7 +43,6 @@ class OwnInventoryView(
         fun onLoadBinTransferReconciliation()
         fun onLoadMoreOrderStockReconciliation()
         fun onOpenOrderDetail(orderId: String, productId: String, evidenceContext: String, autoResumed: Boolean)
-        fun onLoadOrderStockReconciliation()
         fun onLoadOrderStockConsumptionReconciliation()
         fun onLoadStocktakeApplicationReconciliation()
     }
@@ -81,12 +80,10 @@ class OwnInventoryView(
         pendingEvidenceLookupFailed = false
         isRetainedSnapshot = false
         visibility = View.GONE
-        actions.onLoadOrderStockReconciliation()
+        actions.onLoadOrderStockConsumptionReconciliation()
     }.apply { visibility = View.GONE }
     private val stocktakeApplicationStatus = TextView(context)
     private val stocktakeApplicationRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-    private val orderStockStatus = TextView(context)
-    private val orderStockRows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val products = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val movements = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val loadMoreMovementsButton = button(context.getString(R.string.own_inventory_load_more)) { actions.onLoadMoreMovements() }
@@ -132,17 +129,6 @@ class OwnInventoryView(
             actions.onLoadBinTransferReconciliation()
         }, spaced())
         content.addView(binTransferRows, spaced())
-        content.addView(label(context.getString(R.string.own_inventory_order_stock_title), 20f, INK, true), spaced())
-        content.addView(orderStockStatus, spaced())
-        content.addView(orderStockFreshness, spaced())
-        content.addView(button(context.getString(R.string.own_inventory_order_stock_refresh)) {
-            isRetainedSnapshot = false
-            actions.onLoadOrderStockReconciliation()
-        }, spaced())
-        content.addView(orderStockRows, spaced())
-        content.addView(orderStockLoadMoreButton, spaced())
-        content.addView(cancelEvidenceResumeButton, spaced())
-        content.addView(retryEvidenceResumeButton, spaced())
         content.addView(label(context.getString(R.string.own_inventory_stocktake_application_title), 20f, INK, true), spaced())
         content.addView(stocktakeApplicationStatus, spaced())
         content.addView(button(context.getString(R.string.own_inventory_stocktake_application_refresh)) {
@@ -151,10 +137,15 @@ class OwnInventoryView(
         content.addView(stocktakeApplicationRows, spaced())
         content.addView(label(context.getString(R.string.own_inventory_order_stock_title), 20f, INK, true), spaced())
         content.addView(orderStockStatus, spaced())
+        content.addView(orderStockFreshness, spaced())
         content.addView(button(context.getString(R.string.own_inventory_order_stock_refresh)) {
+            isRetainedSnapshot = false
             actions.onLoadOrderStockConsumptionReconciliation()
         }, spaced())
         content.addView(orderStockRows, spaced())
+        content.addView(orderStockLoadMoreButton, spaced())
+        content.addView(cancelEvidenceResumeButton, spaced())
+        content.addView(retryEvidenceResumeButton, spaced())
         val search = EditText(context).apply {
             hint = context.getString(R.string.own_inventory_search_hint)
             setSingleLine(true)
@@ -213,11 +204,11 @@ class OwnInventoryView(
         val pendingOrderId = pendingEvidenceOrderId
         val pendingProductId = pendingEvidenceProductId
         if (!pendingOrderId.isNullOrBlank() && !pendingProductId.isNullOrBlank() &&
-            !state.orderStockLoading && state.orderStockError != null
+            !state.orderStockReconciliationLoading && state.orderStockReconciliationError != null
         ) pendingEvidenceLookupFailed = true
         cancelEvidenceResumeButton.visibility = if (canManageOrders && !pendingOrderId.isNullOrBlank() && !pendingProductId.isNullOrBlank()) View.VISIBLE else View.GONE
         if (canManageOrders && !pendingOrderId.isNullOrBlank() && !pendingProductId.isNullOrBlank() &&
-            !pendingEvidenceNotFound && !pendingEvidenceLookupFailed && !state.orderStockLoading && state.orderStockReconciliation != null
+            !pendingEvidenceNotFound && !pendingEvidenceLookupFailed && !state.orderStockReconciliationLoading && state.orderStockReconciliation != null
         ) {
             val pendingRow = state.orderStockReconciliation.rows.firstOrNull {
                 it.orderId == pendingOrderId && it.productId == pendingProductId
@@ -231,12 +222,13 @@ class OwnInventoryView(
                     pendingRow.orderId,
                     pendingRow.productId,
                     context.getString(
-                        R.string.own_inventory_order_stock_detail_context,
-                        state.orderStockLoadedAt ?: "—",
-                        pendingRow.reservationQuantity, pendingRow.reservationEventQuantity,
+                        R.string.own_inventory_order_stock_consumption_detail_context,
+                        state.orderStockConsumptionLoadedAt ?: "—",
+                        pendingRow.consumedQuantity, pendingRow.linkedQuantity,
                         pendingRow.adjustmentQuantity, pendingRow.binReleaseQuantity,
-                        pendingRow.unmatchedReservationQuantity, pendingRow.overConsumedQuantity,
-                        pendingRow.adjustmentDifference, pendingRow.binDifference
+                        pendingRow.consumedQuantity - pendingRow.linkedQuantity,
+                        pendingRow.linkedQuantity - pendingRow.adjustmentQuantity,
+                        pendingRow.consumedQuantity - pendingRow.binReleaseQuantity
                     )
                 , autoResumed = true)
             } else if (state.orderStockReconciliation.hasMore) {
@@ -423,7 +415,7 @@ class OwnInventoryView(
             if (state.orderStockReconciliationError != null || (state.orderStockReconciliation?.mismatchCount ?: 0) > 0) DANGER else MUTED
         )
         orderStockLoadMoreButton.visibility = if (state.orderStockReconciliation?.hasMore == true) View.VISIBLE else View.GONE
-        orderStockLoadMoreButton.isEnabled = !state.orderStockLoading
+        orderStockLoadMoreButton.isEnabled = !state.orderStockReconciliationLoading
         orderStockRows.removeAllViews()
         state.orderStockReconciliation?.rows?.forEach { row ->
             val card = LinearLayout(context).apply {
@@ -452,44 +444,6 @@ class OwnInventoryView(
                     , autoResumed = false)
                 }, spaced())
             }
-            orderStockRows.addView(card, spaced())
-        }
-        orderStockStatus.text = when {
-            state.orderStockLoading -> context.getString(R.string.own_inventory_order_stock_loading)
-            state.orderStockError != null -> context.getString(R.string.own_inventory_order_stock_error, state.orderStockError)
-            state.orderStockReconciliation == null -> context.getString(R.string.own_inventory_reconciliation_not_loaded)
-            else -> context.getString(
-                R.string.own_inventory_order_stock_summary,
-                state.orderStockReconciliation.orderProductPairCount,
-                state.orderStockReconciliation.affectedPairCount,
-                state.orderStockReconciliation.reservationQuantity,
-                state.orderStockReconciliation.reservationEventQuantity,
-                state.orderStockReconciliation.adjustmentQuantity,
-                state.orderStockReconciliation.binReleaseQuantity,
-                state.orderStockReconciliation.unmatchedReservationQuantity,
-                state.orderStockReconciliation.overConsumedQuantity
-            )
-        }
-        orderStockStatus.setTextColor(
-            if (state.orderStockError != null || (state.orderStockReconciliation?.affectedPairCount ?: 0) > 0) DANGER else MUTED
-        )
-        orderStockRows.removeAllViews()
-        state.orderStockReconciliation?.rows?.forEach { row ->
-            val card = LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-                background = cardBackground()
-                setPadding(dp(12), dp(10), dp(12), dp(10))
-            }
-            card.addView(label(row.productTitle, 14f, INK, true))
-            card.addView(label(context.getString(
-                R.string.own_inventory_order_stock_row, row.orderId, row.orderItemCount,
-                row.reservationQuantity, row.reservationEventQuantity, row.adjustmentQuantity, row.binReleaseQuantity
-            ), 12f, MUTED))
-            card.addView(label(context.getString(
-                R.string.own_inventory_order_stock_difference, row.unmatchedReservationQuantity,
-                row.overConsumedQuantity, row.reservationEventDifference, row.adjustmentDifference, row.binDifference
-            ), 12f, if (row.unmatchedReservationQuantity > 0 || row.overConsumedQuantity > 0 ||
-                row.reservationEventDifference != 0L || row.adjustmentDifference != 0L || row.binDifference != 0L) DANGER else MUTED))
             orderStockRows.addView(card, spaced())
         }
         stocktakeApplicationStatus.text = when {
