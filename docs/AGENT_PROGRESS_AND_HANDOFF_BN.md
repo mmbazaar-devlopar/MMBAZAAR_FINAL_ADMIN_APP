@@ -11053,3 +11053,27 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Blockers / approvals:** None for metadata projection. Actual file download remains behind the existing authenticated private-evidence signed-URL action; no public URL or raw object path was added to history.
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
 - **Next single task:** Continue Own Finance P1 by implementing a finance-only statement export history with immutable export metadata, filter/scope snapshot, actor/time attribution, reason and authorized download access. Do not mutate source statement rows or settlement allocations; preserve private evidence and export access controls. Do not run build/test/check/audit/verification.
+
+
+## 318. Own Finance — immutable statement export history ও private download authorization contract
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Finance / bank-mobile statement export governance.
+- **Implemented in this batch:**
+  - Added a private immutable export-event table with request idempotency fingerprint, source import reference, JSON scope/filter snapshot, operator reason, filename, SHA-256, byte size, CSV row count, actor and timestamp.
+  - Added immutable update/delete protection and Finance-only RPCs to record an export, page/filter export history and resolve a download object reference.
+  - Added a dedicated non-public statement-export storage bucket with bounded file size and CSV MIME types. Storage insert is restricted to the authenticated Finance actor's own folder; read is restricted to a matching immutable export event and its actor.
+  - Export-event creation requires an existing Own statement import, a matching import_id in the scope snapshot, a server-authenticated actor, bounded metadata and an already-uploaded private object at the deterministic actor/request path. Request ID replay with different metadata is rejected.
+  - Download RPC returns only metadata and the private object path after Finance authorization; clients must still request a fresh signed URL through private storage authorization. No public URL is generated.
+  - Source statement import/row tables and settlement allocations are not modified.
+- **Changed files:**
+  - supabase/migrations/20270102130000_own_statement_export_history_private_download.sql
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Export history/storage/RPC migration: f2b8a50ae020b2fbc910bbcd7da473f400e0a9ef
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** Kotlin domain/repository upload, CSV serialization/hash, history projection, signed download action and Finance UI wiring are not implemented in this batch. Migration is written but not applied. The storage read policy currently limits direct object access to the exporting actor; broader Finance-role access would require a deliberate authorization policy change, not a client-side bypass.
+- **Blockers / approvals:** None for immutable audit metadata and actor-scoped private access. No source statement row, settlement allocation or financial ledger mutation was introduced.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
+- **Next single task:** Implement the Kotlin Own Finance statement export domain/repository flow: create a bounded CSV from a selected immutable import snapshot, hash and privately upload it, record metadata through the new RPC, list export history and open a freshly authorized signed download. Then wire the history and export controls into the statement page without changing source rows or settlement allocations.
