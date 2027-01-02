@@ -12617,3 +12617,30 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** GRN inspection checklist → optional per-check notes → authenticated private RPC validates and truncates notes → persisted GRN detail evidence.
 - **Next single task:** Retrofit the existing GRN inspection flow with an explicit sample-size basis indicator (full count vs sampled count) and preserve that basis in the evidence contract; no build/test/check.
 
+## 371. Own Procurement — explicit GRN inspection sample basis
+
+- **Updated at:** 2027-01-02 14:00 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Procurement / GRN quality inspection evidence.
+- **Blueprint alignment:** Master Blueprint §6.9; extends Progress §367–370.
+- **Implemented in this batch:**
+  - Added a persisted, server-derived sample basis: full_count when the inspected sample equals the received quantity, sampled_count otherwise.
+  - Extended the existing GRN inspection RPC to derive and store the basis atomically with sample size and checklist evidence; clients cannot select or forge the basis.
+  - Extended the GRN detail read model and Kotlin domain mapping to return the stored basis.
+  - Added a live UI indicator while entering sample size and a persisted full-count/sampled-count label in GRN detail.
+  - Legacy clients continue to receive the server default of full received quantity and are recorded as full_count.
+- **Backend migration:** supabase/migrations/20270102440000_own_grn_inspection_sample_basis.sql
+- **Changed files:**
+  - supabase/migrations/20270102440000_own_grn_inspection_sample_basis.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** Historical inspection rows keep a null basis because no reliable sample-size evidence exists; they are not backfilled or inferred.
+- **Blockers / approvals:** No new blocker. Category-specific QC templates and quarantine/return disposition require business approval.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Screen/action traceability:** GRN inspection → sample-size entry → live full-count/sampled-count basis → authenticated RPC derives basis → GRN detail shows persisted basis.
+- **Next single task:** Add a bounded, read-only GRN inspection evidence timeline so historical checklist/sample/disposition changes are visible without overwriting prior inspection records; no build/test/check.
+

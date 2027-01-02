@@ -2119,7 +2119,10 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_inspection_check_note_hint">এই যাচাইয়ের জন্য ঐচ্ছিক মন্তব্য</string>
     <string name="own_procurement_ui_inspection_check_note_summary">মন্তব্য: %1$s</string>
     <string name="own_procurement_ui_inspection_disposition_notice">গৃহীত ও প্রত্যাখ্যাত পরিমাণ থেকে চূড়ান্ত disposition নির্ধারিত হবে; checklist ফলাফল পরিদর্শন প্রমাণ হিসেবে সংরক্ষিত থাকবে।</string>
-    <string name="own_procurement_ui_inspection_sample_summary">পরিদর্শিত নমুনা: প্রাপ্ত %2$d ইউনিটের মধ্যে %1$d ইউনিট</string>
+    <string name="own_procurement_ui_inspection_sample_summary">পরিদর্শিত নমুনা: প্রাপ্ত %2$d ইউনিটের মধ্যে %1$d ইউনিট • %3$s</string>
+    <string name="own_procurement_ui_inspection_full_count">সম্পূর্ণ পরিমাণ পরিদর্শন</string>
+    <string name="own_procurement_ui_inspection_sampled_count">নমুনাভিত্তিক পরিদর্শন</string>
+    <string name="own_procurement_ui_inspection_basis_unknown">পরিদর্শনের ভিত্তি নির্ধারণে সঠিক নমুনার সংখ্যা লিখুন।</string>
     <string name="own_procurement_ui_inspection_checklist_summary">যাচাই তালিকা: %1$s</string>
     <string name="own_procurement_ui_quantity_required">ধনাত্মক পরিমাণ লিখুন।</string>
     <string name="own_procurement_ui_price_required">সঠিক unit cost লিখুন।</string>

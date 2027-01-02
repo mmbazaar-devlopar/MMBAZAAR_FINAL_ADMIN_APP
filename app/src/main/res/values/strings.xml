@@ -2118,7 +2118,10 @@ SLA: %5$s • Escalation L%6$d • v%7$d
     <string name="own_procurement_ui_inspection_check_note_hint">Optional note for this check</string>
     <string name="own_procurement_ui_inspection_check_note_summary">Note: %1$s</string>
     <string name="own_procurement_ui_inspection_disposition_notice">Final disposition is derived from accepted and rejected quantities; checklist results are retained as inspection evidence.</string>
-    <string name="own_procurement_ui_inspection_sample_summary">Sample inspected: %1$d of %2$d received units</string>
+    <string name="own_procurement_ui_inspection_sample_summary">Sample inspected: %1$d of %2$d received units • %3$s</string>
+    <string name="own_procurement_ui_inspection_full_count">Full count inspection</string>
+    <string name="own_procurement_ui_inspection_sampled_count">Sampled inspection</string>
+    <string name="own_procurement_ui_inspection_basis_unknown">Enter a valid sample size to determine inspection basis.</string>
     <string name="own_procurement_ui_inspection_checklist_summary">Checklist: %1$s</string>
     <string name="own_procurement_ui_quantity_required">Enter a positive quantity.</string>
     <string name="own_procurement_ui_price_required">Enter a valid unit cost.</string>

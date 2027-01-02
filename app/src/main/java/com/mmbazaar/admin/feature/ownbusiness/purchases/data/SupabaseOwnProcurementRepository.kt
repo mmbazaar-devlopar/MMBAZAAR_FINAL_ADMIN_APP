@@ -355,6 +355,7 @@ class SupabaseOwnProcurementRepository(
                     inspectionStatus = item.optString("inspection_status"),
                     inspectionNote = item.optString("inspection_note"),
                     inspectionSampleSize = if (item.isNull("inspection_sample_size")) null else item.optInt("inspection_sample_size"),
+                    inspectionSampleBasis = item.optString("inspection_sample_basis").takeIf(String::isNotBlank),
                     inspectionChecklist = (item.optJSONArray("inspection_checklist") ?: JSONArray()).let { checks ->
                         buildList {
                             for (index in 0 until checks.length()) {

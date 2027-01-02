@@ -366,6 +366,7 @@ data class OwnGoodsReceiptLine(
     val inspectionStatus: String,
     val inspectionNote: String = "",
     val inspectionSampleSize: Int? = null,
+    val inspectionSampleBasis: String? = null,
     val inspectionChecklist: List<OwnProcurementInspectionCheck> = emptyList(),
     val inspectedBy: String = "",
     val inspectedAt: String = "",

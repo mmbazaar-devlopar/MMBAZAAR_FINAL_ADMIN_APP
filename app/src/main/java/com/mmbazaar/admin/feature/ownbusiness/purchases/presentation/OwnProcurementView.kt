@@ -31,6 +31,7 @@ private data class OwnGrnInspectionLineFields(
     val line: OwnGoodsReceiptLine,
     val accepted: EditText,
     val sampleSize: EditText,
+    val sampleBasis: TextView,
     val checks: List<OwnGrnInspectionCheckField>
 )
 
@@ -481,7 +482,11 @@ class OwnProcurementView(
                         receiptLine.inspectionSampleSize?.let { sampleSize ->
                             receiptCard.addView(label(context.getString(
                                 R.string.own_procurement_ui_inspection_sample_summary,
-                                sampleSize, receiptLine.receivedQuantity
+                                sampleSize, receiptLine.receivedQuantity,
+                                receiptLine.inspectionSampleBasis?.let { basis ->
+                                    if (basis == "full_count") context.getString(R.string.own_procurement_ui_inspection_full_count)
+                                    else context.getString(R.string.own_procurement_ui_inspection_sampled_count)
+                                } ?: context.getString(R.string.own_procurement_ui_inspection_basis_unknown)
                             ), 10f, MUTED))
                         }
                         if (receiptLine.inspectionChecklist.isNotEmpty()) {
@@ -1088,6 +1093,21 @@ class OwnProcurementView(
                 context.getString(R.string.own_procurement_ui_inspection_sample_size_hint),
                 InputType.TYPE_CLASS_NUMBER
             ).apply { setText(line.receivedQuantity.toString()) }
+            val sampleBasis = label("", 10f, MUTED)
+            fun updateSampleBasis() {
+                val value = sampleSize.text.toString().toIntOrNull()
+                sampleBasis.text = when {
+                    value == line.receivedQuantity -> context.getString(R.string.own_procurement_ui_inspection_full_count)
+                    value != null && value in 1 until line.receivedQuantity -> context.getString(R.string.own_procurement_ui_inspection_sampled_count)
+                    else -> context.getString(R.string.own_procurement_ui_inspection_basis_unknown)
+                }
+            }
+            sampleSize.addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = updateSampleBasis()
+                override fun afterTextChanged(s: android.text.Editable?) = Unit
+            })
+            updateSampleBasis()
             val checks = checklistDefinitions.map { (checkId, labelId) ->
                 val checkLabel = context.getString(labelId)
                 val group = android.widget.RadioGroup(context).apply {
@@ -1117,7 +1137,7 @@ class OwnProcurementView(
                 }
                 OwnGrnInspectionCheckField(checkId, checkLabel, group, note, error)
             }
-            OwnGrnInspectionLineFields(line, accepted, sampleSize, checks)
+            OwnGrnInspectionLineFields(line, accepted, sampleSize, sampleBasis, checks)
         }
         if (fields.isEmpty()) return
         val warehouseId = purchaseOrder?.deliveryAddressSnapshot?.warehouseId
@@ -1160,6 +1180,7 @@ class OwnProcurementView(
                 ), 12f, MUTED, true), spaced())
                 addView(label(context.getString(R.string.own_procurement_ui_inspection_sample_size_hint), 11f, MUTED), spaced())
                 addView(row.sampleSize, spaced())
+                addView(row.sampleBasis, spaced())
                 addView(label(context.getString(
                     R.string.own_procurement_ui_accepted_qty_hint, row.line.productTitle
                 ), 11f, MUTED), spaced())
