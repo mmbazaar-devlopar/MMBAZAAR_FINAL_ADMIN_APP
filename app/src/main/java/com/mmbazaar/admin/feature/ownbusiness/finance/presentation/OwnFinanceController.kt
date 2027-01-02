@@ -881,6 +881,7 @@ class OwnFinanceController(
                 )
                 loadStatementEvidence(imported.importId)
                 loadStatementDisputes(imported.importId)
+                loadStatementExportHistory(imported.importId, refresh = true)
                 loadStatementHistory(mutable.value.statementHistoryQuery, refresh = true)
             } catch (cancelled: CancellationException) {
                 mutable.value = mutable.value.copy(statementImportLoading = false)
