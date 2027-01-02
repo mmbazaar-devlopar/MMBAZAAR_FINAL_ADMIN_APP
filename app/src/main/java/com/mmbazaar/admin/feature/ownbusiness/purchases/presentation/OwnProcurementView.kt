@@ -1838,10 +1838,27 @@ class OwnProcurementView(
                     context.getString(R.string.own_procurement_ui_supplier_discrepancy_inspection_status, row.inspectionStatus),
                     11f, MUTED
                 ))
+                if (row.inspectionSampleSize != null) item.addView(label(
+                    context.getString(
+                        R.string.own_procurement_ui_inspection_sample_summary,
+                        row.inspectionSampleSize,
+                        row.receivedQuantity,
+                        row.inspectionSampleBasis.ifBlank { context.getString(R.string.own_procurement_ui_inspection_basis_unknown) }
+                    ), 11f, MUTED
+                ))
                 if (row.inspectionNote.isNotBlank()) item.addView(label(
                     context.getString(R.string.own_procurement_ui_supplier_discrepancy_inspection_note, row.inspectionNote),
                     11f, MUTED
                 ))
+                if (row.inspectionChecklist.isNotEmpty()) {
+                    val checklistSummary = row.inspectionChecklist.joinToString(" • ") { check ->
+                        "${check.label}: ${check.result}" + check.note.takeIf(String::isNotBlank)?.let { " — $it" }.orEmpty()
+                    }
+                    item.addView(label(
+                        context.getString(R.string.own_procurement_ui_inspection_checklist_summary, checklistSummary),
+                        11f, MUTED
+                    ))
+                }
             } else {
                 item.addView(label(context.getString(
                     R.string.own_procurement_ui_supplier_discrepancy_invoice_summary,
