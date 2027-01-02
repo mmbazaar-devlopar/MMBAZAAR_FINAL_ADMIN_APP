@@ -2857,6 +2857,8 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
 
     <string name="own_order_detail_tracking_timeline">কুরিয়ার ট্র্যাকিং টাইমলাইন</string>
     <string name="own_order_detail_tracking_event">%1$s • %2$s • উৎস: %3$s</string>
+    <string name="own_order_detail_tracking_source_operator">অপারেটর</string>
+    <string name="own_order_detail_tracking_source_webhook">কুরিয়ার ওয়েবহুক</string>
     <string name="own_order_detail_tracking_location">\nঅবস্থান: %1$s</string>
     <string name="own_order_detail_tracking_description">\n%1$s</string>
 
