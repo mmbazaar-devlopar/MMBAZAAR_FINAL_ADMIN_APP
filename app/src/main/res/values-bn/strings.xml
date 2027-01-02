@@ -3697,6 +3697,9 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_marketing_followup_editor_validation">সীমার মধ্যে সঠিক মান, স্পষ্টভাবে নির্বাচিত অন্তত একটি চ্যানেল এবং কারণ দিন।</string>
     <string name="own_marketing_followup_preview_eligible">অর্ডার ফলো-আপের যোগ্য (শুধু প্রিভিউ)</string>
     <string name="own_marketing_followup_preview_blocked">অর্ডার ফলো-আপ অনুমোদিত নয়</string>
+    <string name="own_marketing_followup_preview_policy">নীতি: %1$s • সংস্করণ %2$d</string>
+    <string name="own_marketing_followup_preview_consent_event">সম্মতি ইভেন্ট: %1$s</string>
+    <string name="own_marketing_followup_preview_consent_time">সম্মতি নথিভুক্ত: %1$s</string>
     <string name="own_marketing_followup_preview_latest_order">সর্বশেষ Own অর্ডার: %1$s</string>
     <string name="own_marketing_followup_preview_last_activity">অর্ডারের সর্বশেষ অগ্রগতি: %1$s</string>
     <string name="own_marketing_followup_preview_days_since_activity">অগ্রগতি ছাড়া দিন: %1$s</string>
