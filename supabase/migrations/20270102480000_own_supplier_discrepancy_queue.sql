@@ -97,6 +97,7 @@ begin
         'purchase_order_unit_cost',poi.unit_cost,
         'discrepancy_code',case
           when poi.id is null then 'missing_po_link'
+          when ii.product_id is distinct from poi.product_id then 'product_link_mismatch'
           when ii.invoiced_quantity>coalesce(receipts.accepted_quantity,0) then 'invoice_exceeds_accepted'
           when ii.invoiced_quantity<>poi.ordered_quantity then 'po_quantity_variance'
           when ii.unit_cost<>poi.unit_cost then 'unit_cost_variance'
