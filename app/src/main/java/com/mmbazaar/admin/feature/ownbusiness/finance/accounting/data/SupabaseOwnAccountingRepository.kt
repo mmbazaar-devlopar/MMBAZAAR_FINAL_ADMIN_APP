@@ -216,7 +216,10 @@ class SupabaseOwnAccountingRepository(
             refundedAmount = if (sourceRow.isNull("refunded_amount") || !sourceRow.has("refunded_amount")) null
                 else sourceRow.optString("refunded_amount").toBigDecimalOrNull(),
             effectiveAmount = if (sourceRow.isNull("effective_amount") || !sourceRow.has("effective_amount")) null
-                else sourceRow.optString("effective_amount").toBigDecimalOrNull()
+                else sourceRow.optString("effective_amount").toBigDecimalOrNull(),
+            sourceReason = sourceRow.optString("reason"),
+            relatedReturnId = sourceRow.optString("return_id"),
+            relatedCollectionId = sourceRow.optString("collection_id")
         )
         val relatedRows = row.optJSONArray("related_journals") ?: JSONArray()
         val relatedJournals = buildList {
@@ -250,7 +253,7 @@ class SupabaseOwnAccountingRepository(
         } }
         val sourceType = draft.sourceType.trim()
         val sourceId = draft.sourceId.trim()
-        val rpc = if (sourceType in setOf("own_collection_settlement", "own_collection_settlement_reversal", "own_customer_collection")) {
+        val rpc = if (sourceType in setOf("own_collection_settlement", "own_collection_settlement_reversal", "own_customer_collection", "own_customer_refund")) {
             require(sourceId.isNotBlank()) { "Source-linked journal requires a source record ID." }
             "/rest/v1/rpc/admin_create_own_source_journal_entry"
         } else {
