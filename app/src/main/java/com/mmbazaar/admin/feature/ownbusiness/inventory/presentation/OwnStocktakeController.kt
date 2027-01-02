@@ -152,6 +152,34 @@ class OwnStocktakeController(
     fun apply(lineId: String) =
         mutate(lineId, "Approved count inventory ledger-এ প্রয়োগ হয়েছে।") { repository.applyStocktakeLine(lineId) }
 
+    fun cancelSession(reason: String) {
+        val sessionId = mutableState.value.session?.id ?: return
+        if (mutableState.value.loading || mutableState.value.busyLineId != null) return
+        if (reason.trim().length !in 10..1000) {
+            mutableState.value = mutableState.value.copy(error = "Cancellation reason ১০–১০০০ অক্ষরের হতে হবে।")
+            return
+        }
+        mutableState.value = mutableState.value.copy(loading = true, error = null, message = null)
+        scope.launch {
+            try {
+                repository.cancelStocktakeSession(sessionId, reason.trim())
+                val latest = repository.fetchStocktake(sessionId)
+                val events = repository.fetchStocktakeEvents(sessionId, 200)
+                mutableState.value = mutableState.value.copy(
+                    loading = false, session = latest, events = events, message = "Stocktake session বাতিল হয়েছে।"
+                )
+                loadHistory()
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(loading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    loading = false, error = failure.message ?: "Stocktake session বাতিল হয়নি।"
+                )
+            }
+        }
+    }
+
     private fun mutate(lineId: String, successMessage: String, action: suspend () -> Unit) {
         if (lineId.isBlank() || mutableState.value.loading || mutableState.value.busyLineId != null) return
         mutableState.value = mutableState.value.copy(busyLineId = lineId, error = null, message = null)
