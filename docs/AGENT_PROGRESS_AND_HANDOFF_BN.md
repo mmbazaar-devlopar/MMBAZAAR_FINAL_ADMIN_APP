@@ -13081,3 +13081,46 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Screen/action traceability:** Own Procurement → Supplier discrepancy queue → rejected GRN / invoice variance row → existing GRN or invoice detail → inspect source evidence; read-only only.
 - **Next single task:** Add an immutable, Finance/Product-authorized supplier claim register linked to exact discrepancy source-line IDs, with reason, evidence snapshot, supplier response and status history; keep debit-note issuance, payable changes and stock/return operations as separate later approvals. No Supplier/Reseller app work; no build/test/check/verification.
+
+
+## 389. Own Procurement — immutable supplier claim register and response history
+
+- **Updated at:** 2027-01-02 17:16 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Procurement / Master Blueprint §6.11 supplier claim lifecycle.
+- **Source-first decision:** Claims can originate only from a persisted rejected GRN item or a persisted supplier invoice item that currently fails the three-way match. The server builds the evidence snapshot; the client cannot submit arbitrary quantities, prices, vendor identity or source evidence.
+- **Implemented in this batch:**
+  - Added Own supplier claim and append-only claim event tables with RLS enabled and direct table access revoked.
+  - Added one immutable claim per exact source type/source-line identity, a generated claim number, source and vendor snapshots, product/PO references, submission reason and server-captured evidence JSON.
+  - GRN claims require a completed inspection and rejected quantity greater than zero. Invoice claims require a current persisted PO/accepted-GRN/unit-cost/product-link variance.
+  - Added Finance/Product-authorized claim submission, returning an existing claim for a previously claimed source line rather than creating a duplicate.
+  - Added controlled status transitions: submitted → acknowledged/disputed/accepted/rejected; acknowledged → disputed/accepted/rejected; disputed → accepted/rejected; accepted/rejected → closed.
+  - Supplier response and supplier reference are manually captured by authorized Own staff. Each status transition writes an immutable event and procurement audit record, with an expected-updated-at stale snapshot guard.
+  - Added bounded claim list and claim detail read models; detail returns the latest 50 immutable events and discloses when older events exist.
+  - Added typed domain models, Supabase repository mapping, controller paging/sequence guards, claim submission from discrepancy rows, claim list/detail UI, response/status dialog and Bengali/English copy.
+  - Claim acceptance does not create a debit note, payable adjustment, supplier return, replacement or stock movement.
+- **Changed files:**
+  - `supabase/migrations/20270102490000_own_supplier_claim_register.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Claim schema/RPC: `08ceb3323ec865627809f72b49ae1ea2478572f1` (immutability and paging hardening: `efd5bce9f8be927f0f52bd798f69412cec7aac67`; source-line idempotency: `a146b4ee6371a52e02917a167526f5415cedfd56`)
+  - Domain: `cb26a336346e5b217a9910f8917d6bb5af3f3036`
+  - Repository: `6691e824c66b5cfcdeb05190a7675e0766b567c7`
+  - Controller: `9deaa35f99b80386b9b75eb50d751df6223d34cd`
+  - View: `3380a64e517f276d7dd3dd2ee8b9b53a7100081f` (submission/response dialogs: `6fa3309c8eed4faa7f7cc69b5a8253d72cb09f63`)
+  - Workspace wiring: `6d37513c0b096d6899d92029f62d062e6b194f60`
+  - English resources: `a82fd58e79187eb936133e6c7b16fad2d2f4a52e`
+  - Bengali resources: `0c1af29b98f20cf0b333b9636cf86aa95e308824`
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** Buyer-issued debit-note issuance and its supplier acknowledgement/settlement remain separate from the claim lifecycle. Supplier returns, replacement shipment, returned-stock custody and inventory reversal remain unimplemented and must not be inferred from claim acceptance.
+- **Blockers / approvals:** Debit-note amount and reference must be explicitly entered and approved by Finance; no amount is calculated from rejected quantity or price difference automatically. A debit note must not reduce a payable until an explicit accounting reconciliation event is recorded.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Screen/action traceability:** Own Procurement → Supplier discrepancy queue → Create supplier claim → immutable source evidence snapshot + claim submission event → supplier response/status transition → immutable claim history. Finance/Product permission is enforced server-side.
+- **Next single task:** Add a Finance-controlled buyer-issued supplier debit-note register that can be created only from an accepted supplier claim, requires an explicit amount/document reference/reason, stores immutable evidence and status history, and does not automatically alter payable or inventory balances. No Supplier/Reseller app work; no build/test/check/verification.
