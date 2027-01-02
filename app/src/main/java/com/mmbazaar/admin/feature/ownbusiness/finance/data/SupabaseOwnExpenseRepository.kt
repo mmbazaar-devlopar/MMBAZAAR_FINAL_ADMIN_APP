@@ -3,6 +3,9 @@ package com.mmbazaar.admin.feature.ownbusiness.finance.data
 import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRequest
 import com.mmbazaar.admin.core.auth.AuthenticatedSupabaseRestGateway
 import com.mmbazaar.admin.core.auth.SupabaseHttpException
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCourierClaimCurrencySummary
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCourierClaimReconciliation
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCourierClaimReconciliationItem
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnCustomerCollection
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpense
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnExpenseCursor
@@ -429,6 +432,49 @@ class SupabaseOwnExpenseRepository(
         } catch (failure: IOException) {
             throw OwnCollectionOutcomeUnknownException(failure)
         }
+    }
+
+    override suspend fun fetchCourierClaimReconciliation(): OwnCourierClaimReconciliation {
+        val response = gateway.executeAuthenticated(AuthenticatedSupabaseRequest(
+            method = "POST", pathAndQuery = "/rest/v1/rpc/admin_get_own_courier_claim_reconciliation", body = "{}"
+        ))
+        requireSuccess(response.statusCode)
+        val payload = JSONObject(response.body)
+        val totalsJson = payload.optJSONArray("totals_by_currency") ?: JSONArray()
+        val totals = buildList {
+            for (index in 0 until totalsJson.length()) {
+                val row = totalsJson.optJSONObject(index) ?: continue
+                add(OwnCourierClaimCurrencySummary(
+                    currencyCode = row.optString("currency_code"), claimCount = row.optInt("claim_count"),
+                    submittedCount = row.optInt("submitted_count"), underReviewCount = row.optInt("under_review_count"),
+                    approvedCount = row.optInt("approved_count"), rejectedCount = row.optInt("rejected_count"),
+                    partiallyRecoveredCount = row.optInt("partially_recovered_count"), recoveredCount = row.optInt("recovered_count"),
+                    requestedAmount = decimal(row, "requested_amount"), approvedAmount = decimal(row, "approved_amount"),
+                    recoveredAmount = decimal(row, "recovered_amount"), outstandingApprovedAmount = decimal(row, "outstanding_approved_amount")
+                ))
+            }
+        }
+        val claimJson = payload.optJSONArray("claims") ?: JSONArray()
+        val claims = buildList {
+            for (index in 0 until claimJson.length()) {
+                val row = claimJson.optJSONObject(index) ?: continue
+                val id = row.optString("claim_id").trim()
+                if (id.isBlank()) continue
+                add(OwnCourierClaimReconciliationItem(
+                    claimId = id, claimCode = row.optString("claim_code"), orderId = row.optString("order_id"),
+                    courierName = row.optString("courier_name"), claimType = row.optString("claim_type"),
+                    status = row.optString("status"), requestedAmount = decimal(row, "requested_amount"),
+                    approvedAmount = decimal(row, "approved_amount"), recoveredAmount = decimal(row, "recovered_amount"),
+                    outstandingApprovedAmount = decimal(row, "outstanding_approved_amount"),
+                    currencyCode = row.optString("currency_code"), submittedAt = row.optString("submitted_at"),
+                    updatedAt = row.optString("updated_at")
+                ))
+            }
+        }
+        return OwnCourierClaimReconciliation(
+            asOf = payload.optString("as_of"), totalClaimCount = payload.optInt("total_claim_count"),
+            itemsTruncated = payload.optBoolean("items_truncated"), totalsByCurrency = totals, claims = claims
+        )
     }
 
     override suspend fun fetchDeliveryExpenses(offset: Int, limit: Int): List<OwnDeliveryExpense> {
