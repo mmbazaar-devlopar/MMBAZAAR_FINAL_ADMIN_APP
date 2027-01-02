@@ -362,29 +362,40 @@ class OwnOfferPolicyView(context: Context, private val actions: Actions) : Linea
             hint = hintText; setText(value); singleLine = true
             if (numeric) inputType = android.text.InputType.TYPE_CLASS_NUMBER
         }
-        val name = textField("Policy name", existing?.name.orEmpty())
-        val minimumDays = textField("Minimum days after delivery", (existing?.minimumDaysAfterDelivery ?: 30).toString(), true)
-        val windowDays = textField("Frequency window days", (existing?.frequencyWindowDays ?: 30).toString(), true)
-        val messageCap = textField("Maximum customer messages in window", (existing?.maxCustomerMessagesPerWindow ?: 2).toString(), true)
+        val name = textField(context.getString(R.string.own_marketing_retention_editor_name), existing?.name.orEmpty())
+        val minimumDays = textField(context.getString(R.string.own_marketing_retention_editor_minimum_days),
+            existing?.minimumDaysAfterDelivery?.toString().orEmpty(), true)
+        val windowDays = textField(context.getString(R.string.own_marketing_retention_editor_frequency_window),
+            existing?.frequencyWindowDays?.toString().orEmpty(), true)
+        val messageCap = textField(context.getString(R.string.own_marketing_retention_editor_message_cap),
+            existing?.maxCustomerMessagesPerWindow?.toString().orEmpty(), true)
         val channels = listOf("email", "sms", "whatsapp", "push")
         val checks = channels.map { channel -> android.widget.CheckBox(context).apply {
-            text = channel; isChecked = existing?.allowedChannels?.contains(channel) ?: (channel == "email" || channel == "sms")
+            text = localizedRetentionChannel(channel)
+            tag = channel
+            isChecked = existing?.allowedChannels?.contains(channel) == true
         } }
-        val reason = EditText(context).apply { hint = "Reason (minimum 4 characters)"; minLines = 2; gravity = android.view.Gravity.TOP }
+        val reason = EditText(context).apply {
+            hint = context.getString(R.string.own_marketing_retention_editor_reason_hint)
+            minLines = 2
+            gravity = android.view.Gravity.TOP
+        }
         listOf(name, minimumDays, windowDays, messageCap).forEach { panel.addView(it, params()) }
-        panel.addView(label("Allowed consent channels", 12f, true), params())
+        panel.addView(label(context.getString(R.string.own_marketing_retention_allowed_channels), 12f, true), params())
         checks.forEach { panel.addView(it, params()) }
         panel.addView(reason, params())
-        AlertDialog.Builder(context).setTitle(if (existing == null) "New repeat-purchase reminder policy" else "Edit reminder policy draft")
-            .setMessage("This policy configures eligibility only. It does not schedule, enqueue or send reminders.")
-            .setView(panel).setNegativeButton("Cancel", null)
-            .setPositiveButton("Save draft") { _, _ ->
+        AlertDialog.Builder(context).setTitle(context.getString(
+            if (existing == null) R.string.own_marketing_retention_editor_new_title
+            else R.string.own_marketing_retention_editor_edit_title))
+            .setMessage(context.getString(R.string.own_marketing_retention_editor_note))
+            .setView(panel).setNegativeButton(context.getString(R.string.common_cancel), null)
+            .setPositiveButton(context.getString(R.string.own_marketing_retention_save_draft)) { _, _ ->
                 val min = minimumDays.text.toString().toIntOrNull()
                 val window = windowDays.text.toString().toIntOrNull()
                 val cap = messageCap.text.toString().toIntOrNull()
-                val selectedChannels = checks.filter { it.isChecked }.map { it.text.toString() }
+                val selectedChannels = checks.filter { it.isChecked }.mapNotNull { it.tag as? String }
                 if (name.text.toString().trim().length !in 3..120 || min == null || min !in 1..3650 || window == null || window !in 1..90 || cap == null || cap !in 1..20 || selectedChannels.isEmpty() || reason.text.toString().trim().length !in 4..500) {
-                    android.widget.Toast.makeText(context, "Enter valid bounded values, at least one channel and a reason.", android.widget.Toast.LENGTH_LONG).show()
+                    android.widget.Toast.makeText(context, context.getString(R.string.own_marketing_retention_editor_validation), android.widget.Toast.LENGTH_LONG).show()
                     return@setPositiveButton
                 }
                 actions.saveRepeatPurchasePolicy(existing?.id, existing?.version, OwnRepeatPurchaseReminderDraft(
