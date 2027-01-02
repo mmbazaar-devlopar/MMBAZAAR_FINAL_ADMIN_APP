@@ -12925,3 +12925,25 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Procurement → GRN detail → Share inspection evidence (CSV) → Android share chooser → CSV payload with partial-history marker.
 - **Next single task:** Add an explicit warning/confirmation before exporting when older audit pages remain unloaded, so partial evidence exports cannot be mistaken for a complete audit history; no build/test/check.
 
+## 384. Own Procurement — partial GRN evidence export confirmation
+
+- **Updated at:** 2027-01-02 14:00 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Procurement / GRN quality inspection evidence.
+- **Blueprint alignment:** Master Blueprint §6.9 and §6.12; extends Progress §367–383.
+- **Implemented in this batch:**
+  - Added a confirmation dialog when the GRN audit cursor indicates older events remain unloaded.
+  - The dialog states the loaded event count and explains that older events remain on the server.
+  - Users can cancel or explicitly export the partial evidence; fully loaded histories export without the warning.
+  - Extracted the read-only Android share action into a single helper so confirmed and complete exports use the same CSV payload.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** Export remains a shareable CSV text payload; no local file is written and no audit record is changed.
+- **Blockers / approvals:** No new blocker. Category-specific QC templates and quarantine/return disposition require business approval.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Screen/action traceability:** GRN detail → CSV export → partial history warning → cancel or explicit partial export → share chooser.
+- **Next single task:** Add an export timestamp and a stable evidence schema/version marker to the CSV metadata so exported snapshots can be identified later without modifying the underlying audit data; no build/test/check.
+

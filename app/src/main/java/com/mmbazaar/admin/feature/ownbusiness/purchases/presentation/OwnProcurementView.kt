@@ -562,18 +562,16 @@ class OwnProcurementView(
             val panel = card()
             panel.addView(label(context.getString(R.string.own_procurement_ui_grn_title, grn.grnNumber, procurementStatusLabel(grn.status)), 15f, INK, true))
             panel.addView(button(context.getString(R.string.own_procurement_ui_grn_export_evidence)) {
-                val csv = buildGrnInspectionEvidenceCsv(grn)
-                val sendIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-                    type = "text/csv"
-                    putExtra(android.content.Intent.EXTRA_SUBJECT,
-                        context.getString(R.string.own_procurement_ui_grn_export_subject, grn.grnNumber))
-                    putExtra(android.content.Intent.EXTRA_TEXT, csv)
+                if (grn.auditEventsHasMore) {
+                    AlertDialog.Builder(context)
+                        .setTitle(R.string.own_procurement_ui_grn_export_partial_title)
+                        .setMessage(context.getString(R.string.own_procurement_ui_grn_export_partial_message, grn.auditEvents.size))
+                        .setNegativeButton(R.string.own_procurement_ui_cancel, null)
+                        .setPositiveButton(R.string.own_procurement_ui_grn_export_partial_confirm) { _, _ -> shareGrnInspectionEvidence(grn) }
+                        .show()
+                } else {
+                    shareGrnInspectionEvidence(grn)
                 }
-                val chooser = android.content.Intent.createChooser(
-                    sendIntent, context.getString(R.string.own_procurement_ui_grn_export_chooser)
-                )
-                if (context !is android.app.Activity) chooser.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                context.startActivity(chooser)
             }, spaced())
             val inspectedLines = grn.items.filter { it.inspectionStatus != "pending" }
             if (inspectedLines.isNotEmpty()) {
@@ -1422,6 +1420,21 @@ class OwnProcurementView(
         }
         dialog.show()
         dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.92f).toInt(), -2)
+    }
+
+    private fun shareGrnInspectionEvidence(grn: OwnGoodsReceiptDetail) {
+        val csv = buildGrnInspectionEvidenceCsv(grn)
+        val sendIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+            type = "text/csv"
+            putExtra(android.content.Intent.EXTRA_SUBJECT,
+                context.getString(R.string.own_procurement_ui_grn_export_subject, grn.grnNumber))
+            putExtra(android.content.Intent.EXTRA_TEXT, csv)
+        }
+        val chooser = android.content.Intent.createChooser(
+            sendIntent, context.getString(R.string.own_procurement_ui_grn_export_chooser)
+        )
+        if (context !is android.app.Activity) chooser.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(chooser)
     }
 
     private fun buildGrnInspectionEvidenceCsv(grn: OwnGoodsReceiptDetail): String {

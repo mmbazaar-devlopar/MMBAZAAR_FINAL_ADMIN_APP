@@ -2030,6 +2030,9 @@ SLA: %5$s • Escalation L%6$d • সংস্করণ %7$d
     <string name="own_procurement_ui_grn_export_evidence">পরিদর্শন প্রমাণ CSV হিসেবে শেয়ার করুন</string>
     <string name="own_procurement_ui_grn_export_subject">GRN পরিদর্শন প্রমাণ — %1$s</string>
     <string name="own_procurement_ui_grn_export_chooser">GRN পরিদর্শন প্রমাণ শেয়ার করুন</string>
+    <string name="own_procurement_ui_grn_export_partial_title">আংশিক অডিট ইতিহাস এক্সপোর্ট</string>
+    <string name="own_procurement_ui_grn_export_partial_message">বর্তমানে %1$dটি অডিট ইভেন্ট লোড হয়েছে। আরও পুরোনো ইভেন্ট সার্ভারে রয়েছে। এই আংশিক ইতিহাস এক্সপোর্ট করবেন?</string>
+    <string name="own_procurement_ui_grn_export_partial_confirm">আংশিক প্রমাণ এক্সপোর্ট করুন</string>
     <string name="own_procurement_ui_complete_inspection">Inspection সম্পন্ন করুন</string>
     <string name="own_procurement_ui_invoice_title">Invoice %1$s • %2$s</string>
     <string name="own_procurement_ui_invoice_total">Vendor: %1$s • Total ৳ %2$s</string>
