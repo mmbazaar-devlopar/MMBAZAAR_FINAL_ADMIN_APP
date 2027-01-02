@@ -2528,6 +2528,11 @@ Actor: %4$s</string>
     <string name="own_accounting_journal_source_payment_channel">Payment channel: %1$s</string>
     <string name="own_accounting_journal_source_external_reference">External payment reference: %1$s</string>
     <string name="own_accounting_journal_source_request_id">Payment request ID: %1$s</string>
+    <string name="own_accounting_journal_source_provider">Delivery provider: %1$s</string>
+    <string name="own_accounting_journal_source_tracking_reference">Delivery tracking reference: %1$s</string>
+    <string name="own_accounting_journal_source_actor">Recorded by: %1$s</string>
+    <string name="own_finance_ui_delivery_create_journal">Create delivery-cost journal draft</string>
+    <string name="own_finance_ui_delivery_source_label">Own delivery cost • order %1$s</string>
     <string name="own_finance_ui_payable_payment_source_label">Own supplier payable %1$s • %2$s</string>
     <string name="own_order_detail_refund_create_journal">Create source-linked refund journal draft</string>
     <string name="own_order_detail_refund_source_label">Customer refund • return %1$s</string>
