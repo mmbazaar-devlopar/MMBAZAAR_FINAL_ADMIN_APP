@@ -2502,6 +2502,7 @@ Actor: %4$s</string>
     <string name="own_accounting_journal_event_rejected">Journal rejected</string>
     <string name="own_accounting_journal_event_posted">Journal posted</string>
     <string name="own_accounting_journal_event_reversed">Journal reversed</string>
+    <string name="own_accounting_journal_event_source_linked">Source record linked to this journal draft</string>
     <string name="own_accounting_journal_event_unknown">Other journal event: %1$s</string>
 
 
