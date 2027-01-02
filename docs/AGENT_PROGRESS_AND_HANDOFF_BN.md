@@ -10913,3 +10913,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
 - **Next single task:** Continue Own Order Detail localization by reviewing stock recovery receipt summaries, lifecycle and reservation audit lines, and order attachment/return evidence labels for remaining raw machine codes or mixed Bengali/English text. Preserve event order, audit actor references and all inventory/return evidence semantics.
 
+## 106. Own Order Detail recovery receipt and audit source labels
+
+- **Updated at:** 2027-01-02 08:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E08 Own Orders → Stock Recovery Receipt / Inventory Audit
+- **Implemented:**
+  - Stock recovery receipt summaries now render source codes through the existing bilingual recovery-source mapping instead of exposing raw machine values.
+  - Added a resource-backed source/timestamp summary format for English and Bengali.
+  - Retained localized stock ledger event names, reservation states, cancellation recovery counts, private evidence metadata and actor/reason audit context.
+  - Preserved inventory adjustment IDs, Bin IDs, receipt timestamps, source codes in persisted records and all recovery ledger behavior.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Order Detail UI: eb68ddab241fd5d44d3e2eb3204fec3c22509b4d
+  - English resources: f4228b842d9357f05efa92f1d4d764bc2771c132
+  - Bengali resources: 51b3ad1992d3b6d08c6035e7dfaa6c19eeaa61e6
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** Other Own Order Detail operational surfaces and their raw dynamic fields may still need review and localization.
+- **Blockers / approvals:** None. No stock recovery source, inventory adjustment, Bin assignment, actor identity or audit data changed.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
+- **Next single task:** Continue the Own Order Detail localization sweep by reviewing customer delivery, shipment quote/coverage and product/fulfilment summary lines for hard-coded labels and untranslated resource values, without altering saved quote snapshots or customer-consent records.
+
