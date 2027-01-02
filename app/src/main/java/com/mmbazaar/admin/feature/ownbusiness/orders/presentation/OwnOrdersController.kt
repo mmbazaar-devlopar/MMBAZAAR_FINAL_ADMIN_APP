@@ -163,6 +163,30 @@ class OwnOrdersController(
     private var nextDeliveryExceptionOffset = 0
     val state: StateFlow<OwnOrdersState> = mutableState.asStateFlow()
 
+    fun loadActiveBins() {
+        val current = mutableState.value
+        if (current.activeBins.isNotEmpty() || current.activeBinsLoading) return
+        mutableState.value = current.copy(activeBinsLoading = true, activeBinsError = null)
+        scope.launch {
+            try {
+                val bins = activeBinDirectory.fetchActiveBins()
+                mutableState.value = mutableState.value.copy(
+                    activeBins = bins,
+                    activeBinsLoading = false,
+                    activeBinsError = null
+                )
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(activeBinsLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    activeBinsLoading = false,
+                    activeBinsError = failure.message ?: "Active bin directory could not be loaded."
+                )
+            }
+        }
+    }
+
     fun load() {
         val current = mutableState.value
         if (current.loading || current.loadingMore) return
