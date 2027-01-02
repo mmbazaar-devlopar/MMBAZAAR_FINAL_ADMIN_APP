@@ -3282,6 +3282,7 @@ Reason: %4$s</string>
     <string name="own_accounting_ui_close_readiness_unavailable">Close readiness is unavailable. Refresh accounting data.</string>
     <string name="own_accounting_ui_lock_blockers">Lock blockers: %1$d (Submitted %2$d, Approved %3$d)</string>
     <string name="own_accounting_ui_journal_counts">Draft: %1$d • Rejected: %2$d • Posted: %3$d • Reversed: %4$d</string>
+    <string name="own_accounting_ui_source_lineage_counts">Source lineage • linked %1$d • missing %2$d • unsupported %3$d</string>
     <string name="own_accounting_ui_lock_ready">Read model: no pending-review blocker. Server lock RPC remains authoritative.</string>
     <string name="own_accounting_ui_lock_blocked">Resolve submitted/approved journals before lock. Drafts are disclosed but are not current server lock blockers.</string>
     <string name="own_accounting_ui_checked_at">Checked: %1$s</string>
