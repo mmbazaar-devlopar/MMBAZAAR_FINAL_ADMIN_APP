@@ -12902,3 +12902,26 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** GRN detail header → accepted/rejected totals + sample basis + immutable inspection-completed timestamp/actor.
 - **Next single task:** Add an inspection-evidence export action for the current GRN using the existing read-only detail/audit data, without introducing a new write path; no build/test/check.
 
+## 383. Own Procurement — read-only GRN inspection evidence export
+
+- **Updated at:** 2027-01-02 14:00 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Procurement / GRN quality inspection evidence.
+- **Blueprint alignment:** Master Blueprint §6.9 and §6.12; extends Progress §367–382.
+- **Implemented in this batch:**
+  - Added a share/export action to the existing GRN detail header using the already-loaded read-only receipt, checklist and audit timeline data.
+  - Generates CSV text containing GRN/PO metadata, current line dispositions, sample size/basis, checklist results and per-check notes, plus immutable audit snapshots.
+  - Includes an explicit metadata marker indicating whether older audit pages remain unloaded; partial history is not represented as complete.
+  - Uses the Android share chooser with text/csv and does not create a database write path or request storage permission.
+  - Added Bengali and English export action/chooser copy.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** Export includes only currently loaded audit pages; operators should load older pages first when a complete history export is required.
+- **Blockers / approvals:** No new blocker. Category-specific QC templates and quarantine/return disposition require business approval.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Screen/action traceability:** Own Procurement → GRN detail → Share inspection evidence (CSV) → Android share chooser → CSV payload with partial-history marker.
+- **Next single task:** Add an explicit warning/confirmation before exporting when older audit pages remain unloaded, so partial evidence exports cannot be mistaken for a complete audit history; no build/test/check.
+

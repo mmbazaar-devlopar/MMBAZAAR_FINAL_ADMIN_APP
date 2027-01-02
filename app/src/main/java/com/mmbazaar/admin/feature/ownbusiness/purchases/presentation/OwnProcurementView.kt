@@ -561,6 +561,20 @@ class OwnProcurementView(
         state.goodsReceiptDetail?.let { grn ->
             val panel = card()
             panel.addView(label(context.getString(R.string.own_procurement_ui_grn_title, grn.grnNumber, procurementStatusLabel(grn.status)), 15f, INK, true))
+            panel.addView(button(context.getString(R.string.own_procurement_ui_grn_export_evidence)) {
+                val csv = buildGrnInspectionEvidenceCsv(grn)
+                val sendIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                    type = "text/csv"
+                    putExtra(android.content.Intent.EXTRA_SUBJECT,
+                        context.getString(R.string.own_procurement_ui_grn_export_subject, grn.grnNumber))
+                    putExtra(android.content.Intent.EXTRA_TEXT, csv)
+                }
+                val chooser = android.content.Intent.createChooser(
+                    sendIntent, context.getString(R.string.own_procurement_ui_grn_export_chooser)
+                )
+                if (context !is android.app.Activity) chooser.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(chooser)
+            }, spaced())
             val inspectedLines = grn.items.filter { it.inspectionStatus != "pending" }
             if (inspectedLines.isNotEmpty()) {
                 val acceptedTotal = inspectedLines.sumOf { it.acceptedQuantity }
@@ -1408,6 +1422,55 @@ class OwnProcurementView(
         }
         dialog.show()
         dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.92f).toInt(), -2)
+    }
+
+    private fun buildGrnInspectionEvidenceCsv(grn: OwnGoodsReceiptDetail): String {
+        val columns = listOf(
+            "record_type", "grn_number", "purchase_order_id", "event_id", "action", "occurred_at", "actor_id",
+            "product", "received_quantity", "accepted_quantity", "rejected_quantity", "disposition",
+            "sample_size", "sample_basis", "check_id", "check_label", "check_result", "check_note", "inspection_note"
+        )
+        val rows = mutableListOf(columns)
+        fun addLine(
+            recordType: String, eventId: String = "", action: String = "", occurredAt: String = "", actorId: String = "",
+            product: String = "", received: Int = 0, accepted: Int = 0, rejected: Int = 0, disposition: String = "",
+            sampleSize: Int? = null, sampleBasis: String = "", checks: List<OwnProcurementInspectionCheck> = emptyList(),
+            note: String = ""
+        ) {
+            if (checks.isEmpty()) {
+                rows.add(listOf(recordType, grn.grnNumber, grn.purchaseOrderId, eventId, action, occurredAt, actorId,
+                    product, received.toString(), accepted.toString(), rejected.toString(), disposition,
+                    sampleSize?.toString().orEmpty(), sampleBasis, "", "", "", "", note))
+            } else {
+                checks.forEach { check ->
+                    rows.add(listOf(recordType, grn.grnNumber, grn.purchaseOrderId, eventId, action, occurredAt, actorId,
+                        product, received.toString(), accepted.toString(), rejected.toString(), disposition,
+                        sampleSize?.toString().orEmpty(), sampleBasis, check.checkId, check.label, check.result, check.note, note))
+                }
+            }
+        }
+        rows.add(listOf("METADATA", grn.grnNumber, grn.purchaseOrderId, "", "status=${grn.status}",
+            "", "", "", "", "", "", "", "", "", "", "", "", "",
+            "audit_events_loaded=${grn.auditEvents.size}; audit_history_complete=${!grn.auditEventsHasMore}"))
+        grn.items.forEach { line ->
+            addLine("CURRENT_LINE", product = line.productTitle, received = line.receivedQuantity,
+                accepted = line.acceptedQuantity, rejected = line.rejectedQuantity, disposition = line.inspectionStatus,
+                sampleSize = line.inspectionSampleSize, sampleBasis = line.inspectionSampleBasis.orEmpty(),
+                checks = line.inspectionChecklist, note = line.inspectionNote)
+        }
+        grn.auditEvents.forEach { event ->
+            if (event.inspectionLines.isEmpty()) {
+                addLine("AUDIT_EVENT", event.id, event.action, event.occurredAt, event.actorId, note = event.note)
+            } else {
+                event.inspectionLines.forEach { line ->
+                    addLine("AUDIT_SNAPSHOT", event.id, event.action, event.occurredAt, event.actorId,
+                        line.productTitle, line.receivedQuantity, line.acceptedQuantity, line.rejectedQuantity,
+                        line.inspectionStatus, line.sampleSize, line.sampleBasis.orEmpty(), line.checklist, line.note)
+                }
+            }
+        }
+        fun csvCell(value: String): String = "\"${value.replace("\"", "\"\"")}\""
+        return rows.joinToString("\r\n") { row -> row.joinToString(",") { csvCell(it) } }
     }
 
     private fun showInvoiceReviewDialog(invoice: OwnSupplierInvoiceDetail) {
