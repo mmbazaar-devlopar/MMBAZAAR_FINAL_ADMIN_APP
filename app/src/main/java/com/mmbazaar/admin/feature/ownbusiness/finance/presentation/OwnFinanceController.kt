@@ -23,6 +23,7 @@ import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportR
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportRetryStore
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.PendingOwnStatementImportRequest
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementImportSummary
+import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementExportSummary
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementCollisionGroup
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidence
 import com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnStatementEvidenceRetentionPolicy
@@ -91,6 +92,14 @@ data class OwnFinanceState(
     val statementHistory: List<OwnStatementImportSummary> = emptyList(),
     val statementHistoryHasMore: Boolean = false,
     val statementHistoryError: String? = null,
+    val statementExportLoading: Boolean = false,
+    val statementExportSaving: Boolean = false,
+    val statementExportDownloadId: String? = null,
+    val statementExportImportId: String? = null,
+    val statementExports: List<OwnStatementExportSummary> = emptyList(),
+    val statementExportHasMore: Boolean = false,
+    val statementExportError: String? = null,
+    val statementExportNotice: String? = null,
     val statementCollisionLoading: Boolean = false,
     val statementCollisionSaving: Boolean = false,
     val statementCollisionGroup: OwnStatementCollisionGroup? = null,
@@ -154,6 +163,8 @@ class OwnFinanceController(
     private var nextCollectionOffset = 0
     private var nextDeliveryExpenseOffset = 0
     private var nextStatementHistoryOffset = 0
+    private var nextStatementExportOffset = 0
+    private var statementExportRequestGeneration = 0L
     private var nextStatementDisputeQueueOffset = 0
     private val pageSize = 50
     private data class PendingCollection(val requestId: String, val orderId: String, val amount: BigDecimal, val method: String, val paymentChannel: String, val reference: String, val note: String)
@@ -1426,6 +1437,103 @@ class OwnFinanceController(
                 mutable.value = mutable.value.copy(
                     statementCollisionSaving = false,
                     statementCollisionError = failure.message ?: "Collision decision সংরক্ষণ করা যায়নি। একই তথ্য দিয়ে retry করুন।"
+                )
+            }
+        }
+    }
+
+    fun loadStatementExportHistory(importId: String? = mutable.value.statementImport?.importId, refresh: Boolean = true) {
+        val current = mutable.value
+        val cleanImportId = importId?.trim()?.takeIf { it.isNotBlank() }
+        val changedScope = cleanImportId != current.statementExportImportId
+        if (current.statementExportLoading && !refresh && !changedScope) return
+        val generation = if (refresh || changedScope) {
+            statementExportRequestGeneration += 1
+            nextStatementExportOffset = 0
+            statementExportRequestGeneration
+        } else statementExportRequestGeneration
+        val offset = if (refresh || changedScope) 0 else nextStatementExportOffset
+        mutable.value = current.copy(
+            statementExportLoading = true,
+            statementExportImportId = cleanImportId,
+            statementExports = if (offset == 0) emptyList() else current.statementExports,
+            statementExportHasMore = if (offset == 0) false else current.statementExportHasMore,
+            statementExportError = null,
+            statementExportNotice = null
+        )
+        scope.launch {
+            try {
+                val page = repository.fetchStatementExportHistory(cleanImportId, offset, 30)
+                if (generation != statementExportRequestGeneration) return@launch
+                nextStatementExportOffset = offset + page.exports.size
+                val merged = if (offset == 0) page.exports else (mutable.value.statementExports + page.exports).distinctBy { it.exportId }
+                mutable.value = mutable.value.copy(
+                    statementExportLoading = false,
+                    statementExports = merged,
+                    statementExportHasMore = nextStatementExportOffset < page.totalCount,
+                    statementExportError = null
+                )
+            } catch (cancelled: CancellationException) {
+                if (generation == statementExportRequestGeneration) mutable.value = mutable.value.copy(statementExportLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                if (generation == statementExportRequestGeneration) mutable.value = mutable.value.copy(
+                    statementExportLoading = false,
+                    statementExportError = failure.message ?: "Statement export history could not be loaded."
+                )
+            }
+        }
+    }
+
+    fun loadMoreStatementExportHistory() {
+        val current = mutable.value
+        if (!current.statementExportHasMore || current.statementExportLoading) return
+        loadStatementExportHistory(current.statementExportImportId, refresh = false)
+    }
+
+    fun exportStatementImport(importId: String, reason: String) {
+        val cleanReason = reason.trim()
+        if (importId.isBlank() || cleanReason.length !in 3..500 || mutable.value.statementExportSaving) {
+            mutable.value = mutable.value.copy(statementExportError = "Export reason must contain 3–500 characters.")
+            return
+        }
+        mutable.value = mutable.value.copy(statementExportSaving = true, statementExportError = null, statementExportNotice = null)
+        scope.launch {
+            try {
+                val created = repository.exportStatementImport(importId, cleanReason)
+                mutable.value = mutable.value.copy(
+                    statementExportSaving = false,
+                    statementExportNotice = "Private CSV export recorded: ${created.fileName}",
+                    statementExportError = null
+                )
+                loadStatementExportHistory(importId, refresh = true)
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(statementExportSaving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    statementExportSaving = false,
+                    statementExportError = failure.message ?: "Statement export could not be recorded."
+                )
+            }
+        }
+    }
+
+    fun downloadStatementExport(exportId: String, onReady: (String, String) -> Unit) {
+        if (exportId.isBlank() || mutable.value.statementExportDownloadId != null) return
+        mutable.value = mutable.value.copy(statementExportDownloadId = exportId, statementExportError = null)
+        scope.launch {
+            try {
+                val (fileName, signedUrl) = repository.createStatementExportSignedUrl(exportId)
+                mutable.value = mutable.value.copy(statementExportDownloadId = null, statementExportError = null)
+                onReady(fileName, signedUrl)
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(statementExportDownloadId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(
+                    statementExportDownloadId = null,
+                    statementExportError = failure.message ?: "Private statement export download is unavailable."
                 )
             }
         }
