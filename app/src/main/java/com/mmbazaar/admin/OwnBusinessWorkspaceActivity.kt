@@ -1655,6 +1655,11 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 accountingController.prepareJournalSource(context)
                 showAccounting()
             }
+            override fun openAccountingJournal(journalId: String) {
+                if (!allowed(AdminAction.MANAGE_FINANCE) || journalId.isBlank()) return
+                showAccounting()
+                accountingController.openJournal(journalId)
+            }
         })
         financeView = view
         body.addView(view, fill())
