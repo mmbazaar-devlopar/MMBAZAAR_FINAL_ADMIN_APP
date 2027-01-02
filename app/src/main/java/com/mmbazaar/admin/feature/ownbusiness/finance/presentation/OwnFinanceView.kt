@@ -663,6 +663,15 @@ class OwnFinanceView(context: Context, private val actions: Actions) : ScrollVie
             if (expense.trackingRef.isNotBlank()) card.addView(label(context.getString(R.string.own_finance_ui_tracking_label, expense.trackingRef), 12f, MUTED))
             if (expense.note.isNotBlank()) card.addView(label(expense.note, 12f, MUTED))
             card.addView(label(formatDate(expense.incurredAt), 11f, MUTED))
+            card.addView(button(context.getString(R.string.own_finance_ui_delivery_create_journal)) {
+                actions.createAccountingJournal(OwnJournalSourceContext(
+                    sourceType = "own_delivery_expense",
+                    sourceId = expense.id,
+                    label = context.getString(R.string.own_finance_ui_delivery_source_label, expense.orderId),
+                    sourceAmount = expense.amount,
+                    sourceDate = expense.incurredAt
+                ))
+            }, spaced())
             deliveryRows.addView(card, spaced())
         }
         if (state.deliveryExpenses.isEmpty() && !state.deliveryExpensesLoading && state.deliveryExpensesError == null) {
