@@ -13295,3 +13295,44 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Screen/action traceability:** Own Procurement → accepted supplier debit note → Reconcile to payable → choose same-vendor payable → enter supplier-issued credit-note reference and Finance reason → linked immutable credit-note payable event → payable outstanding reduced exactly once.
 - **Next single task:** Implement an explicit Warehouse/Product-authorized posting path from accepted replacement inspection evidence to the existing GRN/bin stock ledger, with duplicate protection and source lineage; never post stock from receipt alone or auto-create a GRN without a deliberate authorized action. No Supplier/Reseller app work; no build/test/check/verification.
+
+
+## 394. Own Warehouse — explicit accepted replacement stock posting through canonical GRN/bin ledger
+
+- **Updated at:** 2027-01-02 17:16 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Warehouse & Procurement / Master Blueprint §6.13 replacement receipt stock posting.
+- **Source-first decision:** Replacement receipt and inspection remain evidence-only. Stock is posted only after a deliberate Warehouse/Product action, and only the already-inspected accepted quantity is passed through the existing canonical GRN inspection/warehouse-bin ledger function.
+- **Implemented in this batch:**
+  - Added a unique source link from goods receipts to supplier replacement shipments and immutable posting timestamp/actor on the shipment.
+  - Added explicit Warehouse/Product-authorized stock-posting RPC with expected-updated-at guard, accepted/partially-accepted status requirement, positive accepted quantity and active destination bin in the source PO warehouse.
+  - The RPC creates one source-linked GRN for the replacement shipment, preserves the original PO item lineage without incrementing the original PO received quantity, and delegates accepted/rejected processing to the existing canonical GRN inspection function.
+  - Existing GRN logic therefore remains responsible for accepted-only product stock, inventory purchase provenance, weighted purchase cost and warehouse-bin stock event creation.
+  - Rejected replacement quantity remains rejected; receipt alone and inspection alone do not post stock. A shipment with zero accepted quantity cannot post.
+  - Added one-GRN-per-shipment idempotency, posting event/audit, and replacement shipment list/detail projection of the linked GRN number.
+  - Added typed posting input, repository operation, controller-side accepted quantity/active-bin/stale snapshot guards, explicit bin picker and posting reason dialog, and Bengali/English labels.
+- **Changed files:**
+  - `supabase/migrations/20270102540000_own_replacement_shipment_explicit_stock_posting.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Stock-posting schema/RPC: `2dae6c87a0b3a5e18088e6fde3f4dab574017382` (PO warehouse snapshot guard: `75a3df191512e9df2ca235f8ac1cbaca7796d4c9`)
+  - Domain: `8fb03b649321c69df9b3f4b7199569904f981abf` (replacement vendor identity: `62aa22949e19a3f1452d555d6782d9cc9da269f8`)
+  - Repository: `e7049df7b47344bc478d679a4d2ac0ee682ee00e`
+  - Controller: `e927065534c564c07e8601686f1b4a2bb65cbdb3`
+  - View: `205f84148814c76892ab74d0d77760bfb4c4818b`
+  - Workspace wiring: `2733176ae9b9c60f965c186d2219f9492013dcbe`
+  - English resources: `7f4776bc4e4866214b8d52497b00771044019060`
+  - Bengali resources: `9dd9b0c3b028e6d25a4318a459eba8b7ea94d68b`
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** Replacement posting lineage is surfaced on the replacement shipment. The GRN/inventory reconciliation screens have not yet been extended with a human-readable replacement source badge or cross-link.
+- **Blockers / approvals:** No blocker for the explicit posting path. It requires Product/Warehouse permission and a same-warehouse active bin. No supplier payable/payment effect is created.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Screen/action traceability:** Own Procurement → replacement shipment → received → inspected accepted/partially accepted → Post accepted replacement quantity to stock → choose active PO-warehouse bin → explicit reason → one linked GRN → existing accepted-only product/bin stock ledger.
+- **Next single task:** Surface replacement-shipment lineage in the existing GRN detail, inventory purchase provenance and warehouse-bin reconciliation read models, with direct navigation back to the replacement shipment; preserve the existing read-only and audit semantics. No Supplier/Reseller app work; no build/test/check/verification.
