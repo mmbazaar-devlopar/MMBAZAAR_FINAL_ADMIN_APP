@@ -13253,3 +13253,45 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Screen/action traceability:** Own Procurement → approved supplier return → plan replacement shipment → mark in transit → select active bin in source PO warehouse → record physical receipt → inspect accepted/rejected quantities → immutable evidence history. No automatic GRN or stock movement.
 - **Next single task:** Add an explicit Finance reconciliation from an accepted buyer debit note to a supplier-issued credit note and matching supplier payable, with exact amount/vendor checks, one-time idempotent linkage and an immutable reconciliation event; only this explicit action may reduce payable outstanding. No Supplier/Reseller app work; no build/test/check/verification.
+
+
+## 393. Own Finance — explicit accepted debit-note to supplier payable reconciliation
+
+- **Updated at:** 2027-01-02 17:16 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Finance & Procurement / Master Blueprint §6.11 supplier debit/credit note reconciliation.
+- **Source-first decision:** A buyer-issued debit note reduces a supplier payable only after the supplier has explicitly accepted the debit note and Finance records the supplier-issued credit-note reference against a payable for the same vendor. Reconciliation amount is the immutable debit-note amount; the client cannot override it.
+- **Implemented in this batch:**
+  - Added a nullable supplier debit-note source link to payable credit-note events, with a unique one-time link index.
+  - Added an immutable reconciliation register linking exactly one accepted buyer debit note, one same-vendor supplier payable and one payable credit-note event.
+  - Added Finance-only reconciliation RPC with stale snapshots for debit note and payable, exact BDT amount, open/partially-paid payable restriction, same-vendor validation, outstanding-balance guard and supplier credit-note reference/reason requirements.
+  - The explicit reconciliation records a credit_note payable event and updates cumulative credit-note amount/outstanding/status in the same transaction; it does not record a cash payment.
+  - Reconciliation is idempotent by debit note; conflicting second applications are rejected.
+  - Extended debit-note list/detail projections with payable reconciliation reference, invoice and amount.
+  - Added typed reconciliation input/model, repository mapping, controller-side payable detail refresh and balance/vendor guard, and a Finance UI action that chooses an eligible same-supplier payable and records the supplier credit-note reference.
+  - Existing standalone supplier credit-note recording remains separate; debit-note reconciliation is explicit and linked.
+- **Changed files:**
+  - supabase/migrations/20270102530000_own_supplier_debit_note_payable_reconciliation.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Reconciliation schema/RPC: 74aa23c794b2badd87fc5f4d28b844965a939491 (open-payable restriction: 25ed85dbd39adc2c6210ba49f861b0568419fa21)
+  - Domain: dca9756cbea35d89a0b8fa1fc92e18887c549020
+  - Repository: 408293dfbf7c3574d10889ff0af75536ed8e678d (debit-note vendor mapping: 92aa89ac2d582cb1ef6a9e711adfe2277e7f9ce8)
+  - Controller: 449518189e658a587fbfdfe8c9acfff5625892d7 (failure feedback preservation: 9ae946260a13f04ff63b7cc8572afc2b40d30aab)
+  - View: 8b83f5f83db956e4e4c800e19ee80fb76459df54
+  - Workspace wiring: 218ada49fa563ab3e72aaf86272e1140f4a1d04a
+  - English resources: ab540f9c9db1ae5ca18b22285fc1216f7a08ed3a
+  - Bengali resources: f6a9dfe90d11be1cdf2a73673220a31958008148
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** Replacement inspection acceptance is still evidence-only. An accepted replacement must be linked to an explicit GRN/warehouse receipt and authorized inventory posting before it can affect available stock.
+- **Blockers / approvals:** No blocker for explicit payable reconciliation. Warehouse/Product authorization is required for any later accepted replacement stock posting; a supplier shipment receipt or inspection alone is not sufficient.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Screen/action traceability:** Own Procurement → accepted supplier debit note → Reconcile to payable → choose same-vendor payable → enter supplier-issued credit-note reference and Finance reason → linked immutable credit-note payable event → payable outstanding reduced exactly once.
+- **Next single task:** Implement an explicit Warehouse/Product-authorized posting path from accepted replacement inspection evidence to the existing GRN/bin stock ledger, with duplicate protection and source lineage; never post stock from receipt alone or auto-create a GRN without a deliberate authorized action. No Supplier/Reseller app work; no build/test/check/verification.
