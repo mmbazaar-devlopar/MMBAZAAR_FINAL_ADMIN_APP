@@ -13124,3 +13124,45 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Screen/action traceability:** Own Procurement → Supplier discrepancy queue → Create supplier claim → immutable source evidence snapshot + claim submission event → supplier response/status transition → immutable claim history. Finance/Product permission is enforced server-side.
 - **Next single task:** Add a Finance-controlled buyer-issued supplier debit-note register that can be created only from an accepted supplier claim, requires an explicit amount/document reference/reason, stores immutable evidence and status history, and does not automatically alter payable or inventory balances. No Supplier/Reseller app work; no build/test/check/verification.
+
+
+## 390. Own Procurement / Finance — buyer-issued supplier debit-note register
+
+- **Updated at:** 2027-01-02 17:16 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Procurement & Finance / Master Blueprint §6.11 debit note and supplier claim.
+- **Source-first decision:** A debit note can be issued only from a supplier claim whose status is explicitly `accepted`. The amount is entered by Finance; it is never calculated automatically from rejected quantity, PO variance or unit-cost difference.
+- **Implemented in this batch:**
+  - Added immutable Own supplier debit-note records and append-only status events, with RLS enabled and direct table access revoked.
+  - Added Finance-only debit-note issuance with a positive explicit BDT amount, unique buyer document reference per supplier, required reason and a stale accepted-claim snapshot guard.
+  - Captured the accepted supplier claim and its server-generated evidence snapshot in the debit note.
+  - Added one debit note per accepted claim; exact repeat issuance returns the existing note, while conflicting issuance data is rejected.
+  - Added supplier response/status lifecycle: issued → acknowledged/disputed/accepted/rejected; acknowledged → disputed/accepted/rejected; disputed → accepted/rejected; accepted/rejected → closed.
+  - Added immutable issuance fields, immutable event history, Finance audit records, bounded list/detail read models and latest-50 event disclosure.
+  - Added typed Kotlin contracts, repository operations, controller paging/stale-snapshot handling, accepted-claim issuance dialog, debit-note list/detail and supplier-response UI, and Bengali/English resources.
+  - Debit-note issuance and supplier response do not post a payable adjustment, payment, inventory movement or return. Any later accounting reconciliation must be a separate explicit operation.
+- **Changed files:**
+  - `supabase/migrations/20270102500000_own_supplier_debit_note_register.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/domain/OwnProcurementContracts.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/data/SupabaseOwnProcurementRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementController.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Debit-note schema/RPC: `d971ed3457384c998ef81e7d37cd15598e1c3406`
+  - Domain: `90264358ff77a0751db884a2e5c46ff844103a83`
+  - Repository: `ad3daf1eedf9cb7b2488d847a5b24b547074cc60`
+  - Controller: `c1204cfae856b92dc4fb56961f73c1740159efac`
+  - View: `0e6e9097b51ad6dfc428c28d2c83f32c8347b1f7` (issuance/response dialogs: `4a7c77e7307886cd3dc23112bd5024355ff0e65d`)
+  - Workspace wiring: `e6a5787bb3745423ce4c8fe68179f4f816e4255f`
+  - English resources: `ab4395ae87ba91d65a90e6c8394bbfdb60e0c650`
+  - Bengali resources: `ddb4021c17fd90b663e3fcd645d1fa5f23a5ce37`
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** Debit-note records do not yet reconcile to supplier payable balances when the supplier accepts them. Supplier returns, replacement shipment, returned-goods custody, warehouse inspection and inventory reversal remain separate.
+- **Blockers / approvals:** No blocker for recording a buyer-issued note. A payable reduction must be based on a separately recorded supplier credit note or an approved accounting adjustment; no automatic cross-ledger posting is permitted.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Screen/action traceability:** Own Procurement → accepted supplier claim → Issue buyer debit note → explicit BDT amount + document reference + Finance reason → immutable debit-note evidence/status history → manually captured supplier response. No payable or stock side effect.
+- **Next single task:** Implement a source-linked supplier return and replacement-shipment register for accepted quality claims, with explicit warehouse custody and receiving/inspection evidence; do not decrement inventory or create replacement stock until an authorized warehouse movement is separately recorded. No Supplier/Reseller app work; no build/test/check/verification.
