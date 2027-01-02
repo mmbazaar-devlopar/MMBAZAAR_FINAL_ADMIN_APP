@@ -299,7 +299,10 @@ data class OwnStatementImportSummary(
     val importedRowCount: Int,
     val collisionRowCount: Int,
     val actorId: String,
-    val importedAt: String
+    val importedAt: String,
+    val sourceEvidenceCount: Int = 0,
+    val latestSourceEvidenceFileName: String = "",
+    val latestSourceEvidenceVerifiedAt: String = ""
 )
 
 data class OwnStatementImportHistoryPage(
