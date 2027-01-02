@@ -2856,6 +2856,8 @@ Actor: %4$s</string>
 
     <string name="own_order_detail_tracking_timeline">Courier tracking timeline</string>
     <string name="own_order_detail_tracking_event">%1$s • %2$s • source: %3$s</string>
+    <string name="own_order_detail_tracking_source_operator">Operator</string>
+    <string name="own_order_detail_tracking_source_webhook">Courier webhook</string>
     <string name="own_order_detail_tracking_location">\nLocation: %1$s</string>
     <string name="own_order_detail_tracking_description">\n%1$s</string>
 
