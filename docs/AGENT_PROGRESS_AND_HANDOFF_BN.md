@@ -11512,3 +11512,20 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Finance → Collection settlement reconciliation → provider/type summary → fee and remittance variance → per-batch settlement and reversal detail → existing explicit correction workflow.
 - **Next single task:** Inspect the Master Blueprint P1 payment attempt/failure analysis requirement and determine whether an authoritative Own payment-attempt ledger exists; if no such source contract exists, document the integration dependency rather than synthesizing attempts from order status or statement rows. No Supplier/Reseller app work; no build/test/check/audit/verification.
 
+## 332. Own Finance — payment attempt/failure analysis dependency assessment
+
+- **Updated at:** 2027-01-02 14:24 Asia/Dhaka
+- **Status:** BLOCKED_ON_APPROVED_GATEWAY_CONTRACT
+- **Phase/Epic:** Own Business only / P1 Finance / Master Blueprint §12.11 payment failure and chargeback analysis.
+- **Finding:** Current source contracts include actual customer collection requests/receipts, statement import rows, settlement batches and immutable dispute/chargeback cases. No authoritative Own payment-attempt/intent ledger, payment-attempt RPC or gateway transaction event contract exists in the repository.
+- **Decision:** Do not synthesize failed attempts from pending/unpaid orders, missing collections, statement mismatches, collection requests or chargeback cases. These are distinct facts and must remain distinct.
+- **Documented prerequisites:** Approved gateway/provider; immutable attempt/request IDs; provider transaction reference; amount/currency; defined attempt status transitions and failure codes; verified server-side webhook signature/replay protection; explicit linkage to actual receipt, statement, dispute and refund facts; safe retention/redaction. Credentials and OTPs remain server-side and are not stored in Android.
+- **Changed files:**
+  - docs/PAYMENT_ATTEMPT_FAILURE_ANALYSIS_DEPENDENCY_BN.md
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHA:** recorded by this documentation batch.
+- **Remaining work:** Payment-attempt/failure analysis remains blocked until the business selects and approves a gateway and its server-side event contract. Current statement/dispute/chargeback and settlement reconciliation remain usable independently.
+- **Blockers / approvals:** Explicit gateway selection, merchant account onboarding and provider-neutral attempt/webhook contract approval are required. No payment provider was selected or invoked.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Next single task:** Continue the Master Blueprint P1 review outside payment-attempt analytics; inspect current Own stock/inventory financial reconciliation and select only a source-backed variance or valuation control with an explicit inventory ledger contract. No Supplier/Reseller app work; no build/test/check/audit/verification.
+
