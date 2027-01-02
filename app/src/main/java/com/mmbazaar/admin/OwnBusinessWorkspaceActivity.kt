@@ -1092,6 +1092,8 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
                 procurementController.recordSupplierReplacementReceipt(input)
             override fun inspectSupplierReplacementShipment(input: com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnSupplierReplacementInspectionInput) =
                 procurementController.inspectSupplierReplacementShipment(input)
+            override fun postSupplierReplacementToStock(input: com.mmbazaar.admin.feature.ownbusiness.purchases.domain.OwnSupplierReplacementStockPostInput) =
+                procurementController.postSupplierReplacementToStock(input)
             override fun refreshSupplierReplacementShipments() = procurementController.refreshSupplierReplacementShipments()
             override fun loadMoreSupplierReplacementShipments() = procurementController.loadMoreSupplierReplacementShipments()
             override fun loadMorePayableEvents() = procurementController.loadMoreSupplierPayableEvents()
