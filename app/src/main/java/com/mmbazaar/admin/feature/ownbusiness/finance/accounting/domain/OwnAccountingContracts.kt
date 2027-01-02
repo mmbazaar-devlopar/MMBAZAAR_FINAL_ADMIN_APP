@@ -13,6 +13,68 @@ data class OwnChartAccount(
     val description: String
 )
 
+data class OwnSettlementAccountMapping(
+    val id: String,
+    val settlementType: String,
+    val provider: String,
+    val version: Int,
+    val settlementAssetAccountId: String,
+    val settlementAssetAccountCode: String,
+    val settlementAssetAccountName: String,
+    val collectionClearingAccountId: String,
+    val collectionClearingAccountCode: String,
+    val collectionClearingAccountName: String,
+    val providerFeeExpenseAccountId: String,
+    val providerFeeExpenseAccountCode: String,
+    val providerFeeExpenseAccountName: String,
+    val varianceGainAccountId: String,
+    val varianceGainAccountCode: String,
+    val varianceGainAccountName: String,
+    val varianceLossAccountId: String,
+    val varianceLossAccountCode: String,
+    val varianceLossAccountName: String,
+    val effectiveFrom: String,
+    val effectiveTo: String,
+    val status: String,
+    val reason: String,
+    val createdBy: String,
+    val createdAt: String,
+    val approvedBy: String,
+    val approvedAt: String,
+    val approvalReason: String,
+    val rejectedBy: String,
+    val rejectedAt: String,
+    val rejectionReason: String,
+    val retiredBy: String,
+    val retiredAt: String,
+    val retirementReason: String,
+    val updatedAt: String,
+    val events: List<OwnSettlementAccountMappingEvent>
+)
+
+data class OwnSettlementAccountMappingEvent(
+    val id: String,
+    val eventType: String,
+    val previousStatus: String,
+    val nextStatus: String,
+    val reason: String,
+    val actorId: String,
+    val createdAt: String
+)
+
+data class OwnSettlementAccountMappingDraft(
+    val settlementType: String,
+    val provider: String,
+    val settlementAssetAccountId: String,
+    val collectionClearingAccountId: String,
+    val providerFeeExpenseAccountId: String,
+    val varianceGainAccountId: String,
+    val varianceLossAccountId: String,
+    val effectiveFrom: String,
+    val effectiveTo: String?,
+    val reason: String
+)
+
 data class OwnAccountingPeriod(
     val id: String,
     val code: String,
@@ -167,6 +229,10 @@ data class OwnGeneralLedgerRow(
 
 interface OwnAccountingRepository {
     suspend fun fetchAccounts(): List<OwnChartAccount>
+    suspend fun fetchSettlementAccountMappings(limit: Int = 100): List<OwnSettlementAccountMapping>
+    suspend fun createSettlementAccountMapping(draft: OwnSettlementAccountMappingDraft): String
+    suspend fun reviewSettlementAccountMapping(id: String, approve: Boolean, reason: String): String
+    suspend fun retireSettlementAccountMapping(id: String, reason: String): String
     suspend fun saveAccount(account: OwnChartAccountDraft): String
     suspend fun archiveAccount(accountId: String, reason: String)
     suspend fun fetchPeriods(): List<OwnAccountingPeriod>
