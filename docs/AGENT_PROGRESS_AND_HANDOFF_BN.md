@@ -10750,3 +10750,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
 - **Next single task:** Localize the Own Order Detail shipment tracking, package delivery attempt and RTO reattempt dialogs/timeline metadata in English and Bengali, preserving all provider event codes, package/version guards, evidence requirements and immutable event history.
 
+## 99. Own Order Detail shipment tracking and package attempt localization
+
+- **Updated at:** 2027-01-02 08:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E08 Own Orders → Shipment Tracking / Package Delivery / RTO Reattempt
+- **Implemented:**
+  - Added bilingual tracking-event labels for label creation, pickup scheduling, pickup, transit, out-for-delivery, delivery failure/exception, delivery completion, return-to-origin and other events.
+  - Added bilingual package delivery-attempt outcome labels for delivered, failed, recipient unavailable, address issue, refused and return-to-origin.
+  - Applied localized display labels to the manual shipment tracking, package tracking and package RTO reattempt tracking dropdowns, plus package delivery and RTO reattempt delivery-attempt dropdowns.
+  - Machine event/outcome values continue to be sent unchanged to the repository and backend. Existing package/shipment versions, proof requirements, idempotency and immutable event records remain intact.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Order Detail UI: b91c7cca42fa1f4176b26c5a43ada5e16b757ea3
+  - English resources: 27dc27d5fecaec83f98746de8d8720b0023b62c3
+  - Bengali resources: 663f127aca31c1dda3ec73a848cb9f28c95ae750
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** Additional Own Order Detail claim/return/refund event details and lifecycle audit/dialog copy remain for later localization batches.
+- **Blockers / approvals:** None. No tracking event, delivery outcome, package lifecycle, courier reattempt or evidence contract changed.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
+- **Next single task:** Continue Own Order Detail localization by migrating courier claim review/recovery dialogs and claim event summaries to bilingual resources, preserving independent finance approval, amount caps, evidence links and immutable decision/recovery history.
+
