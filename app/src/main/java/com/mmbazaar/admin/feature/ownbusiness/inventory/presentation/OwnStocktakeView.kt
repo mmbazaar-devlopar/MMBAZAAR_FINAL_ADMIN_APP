@@ -93,7 +93,7 @@ class OwnStocktakeView(context: Context, private val actions: Actions) : ScrollV
             }
             historyCard.addView(text(item.warehouseName + " • " + item.binName, 14f, AdminDesignTokens.light.textPrimary, true))
             historyCard.addView(text(context.getString(
-                R.string.own_stocktake_history_summary, item.status, item.startedAt, item.lineCount, item.appliedCount
+                R.string.own_stocktake_history_summary, context.getString(sessionStatusResource(item.status)), item.startedAt, item.lineCount, item.appliedCount
             ), 11f, AdminDesignTokens.light.textSecondary))
             historyCard.addView(text(context.getString(
                 R.string.own_stocktake_history_queue, item.pendingCount, item.recountCount,
@@ -114,6 +114,7 @@ class OwnStocktakeView(context: Context, private val actions: Actions) : ScrollV
                 "adjustment_applied" -> R.string.own_stocktake_event_applied
                 "count_confirmed_no_change" -> R.string.own_stocktake_event_no_change
                 "session_cancelled" -> R.string.own_stocktake_event_cancelled
+                "session_status_changed" -> R.string.own_stocktake_event_status_changed
                 else -> R.string.own_stocktake_event_timeline
             }
             val eventCard = LinearLayout(context).apply {
@@ -201,6 +202,14 @@ class OwnStocktakeView(context: Context, private val actions: Actions) : ScrollV
                 if (reason.text.toString().trim().length !in 10..1000) status.text = "যথাযথ approval reason দিন।"
                 else submit(reason.text.toString())
             }.show()
+    }
+
+    private fun sessionStatusResource(status: String): Int = when (status) {
+        "review" -> R.string.own_stocktake_session_status_review
+        "approved" -> R.string.own_stocktake_session_status_approved
+        "applied" -> R.string.own_stocktake_session_status_applied
+        "cancelled" -> R.string.own_stocktake_session_status_cancelled
+        else -> R.string.own_stocktake_session_status_counting
     }
 
     private fun input(hintText: String) = EditText(context).apply { hint = hintText; setSingleLine(true); textSize = 14f }
