@@ -10800,3 +10800,25 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
 - **Next single task:** Continue Own Order Detail customer-return logistics and refund approval localization, focusing on remaining raw status/event labels and dialog summaries while preserving return quantity reservations, QC linkage, independent refund approval and actual execution evidence.
 
+## 101. Own Order Detail return, refund and shipment audit labels
+
+- **Updated at:** 2027-01-02 08:22 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Epic / Feature:** E08 Own Orders → Return / Refund / Shipment Audit Presentation
+- **Implemented:**
+  - Replaced remaining raw shipment/package delivery outcome values in package and shipment attempt summaries with the existing bilingual delivery-outcome localizer.
+  - Localized shipment lifecycle event and tracking timeline event names using the existing shipment event label mapping.
+  - Localized customer return event timeline names using the existing return event mapping.
+  - Kept customer-entered reasons, provider descriptions, tracking references and external transaction values unchanged as source evidence.
+  - Preserved return logistics lifecycle actions, return quantity reservations, QC linkage, refund maker-checker approval, actual refund execution evidence and immutable ledgers.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Order Detail UI: 6d124a4c7b905cc466ca607873046f0dc37a71f9
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** The remaining Own Order Detail operational copy, event actor/reason suffixes, shipment destination and courier/return snapshot labels may still need localization.
+- **Blockers / approvals:** None. No order, shipment, return, refund or finance business rule changed.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
+- **Next single task:** Localize Own Order Detail destination amendment, courier coverage/customer consent and shipment/return snapshot metadata, preserving immutable snapshot values, audit reasons and all destination/dispatch guards.
+
