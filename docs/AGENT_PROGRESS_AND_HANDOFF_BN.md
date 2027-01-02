@@ -13533,3 +13533,33 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
 - **Screen/action traceability:** Own Finance settlement/reversal → source-linked Accounting Journal → server-resolved mapping status/account roles for the exact source → manual journal lines and review remain separate.
 - **Next single task:** Review the Master Blueprint and current accounting contracts for source-journal manual entry requirements, then add an explicit, non-posting account-role suggestion panel that lets Finance copy a selected mapping role into a journal line without auto-selecting debit/credit side or amount. No Supplier/Reseller app work; no build/test/check/verification.
+
+
+## 400. Own Finance / Accounting — explicit account-role suggestions in manual journal lines
+
+- **Updated at:** 2027-01-02 17:16 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Finance & Accounting / manual settlement journal workflow.
+- **Source-first decision:** Only an approved mapping resolved for the exact settlement/reversal source is offered as an account-role reference. A role suggestion does not choose debit/credit direction, amount, balancing entry, period or journal status.
+- **Implemented in this batch:**
+  - Added per-journal-line account-role selector when the source context has a matched approved settlement mapping.
+  - Exposed settlement asset, collection clearing, provider fee expense, positive variance and negative variance roles with their mapped account codes.
+  - Added an explicit “Use selected role account for this line” action that changes only that line's chart-account spinner.
+  - Debit, credit, amount and line description remain untouched by role selection; Finance must manually enter and balance all lines.
+  - No suggestion panel is shown when the source mapping is missing, unresolved or not applicable.
+  - Added Bengali/English copy that explicitly explains account-only behavior and preserves manual journal submission/review/posting and open-period controls.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - Manual journal role selector: `78c4693b6976c861b88ff25e9535e18ac0d68a00`
+  - English mapping role labels: `04f4a7f50d57242170823dca2c096d559f6c5a69`
+  - Bengali mapping role labels: `b513caa97cd83d2e629da13c7d0e4fda22c62d5c`
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** The mapping role chosen in a line is represented by the selected account ID; mapping version/role is not separately persisted on the journal line. The current feature remains an explicit account selector aid, not an accounting posting engine.
+- **Blockers / approvals:** No blocker. Finance remains responsible for line direction, amount, balance, review and posting.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Screen/action traceability:** Own Finance settlement/reversal → source-linked journal → per-line mapping role selector → explicit account-only selection → manual debit/credit and amount entry → balanced draft → existing Finance review/period posting controls.
+- **Next single task:** Review the current Master Blueprint and Own Finance source-journal policy for whether mapping version/role provenance must be persisted on each journal line; if required, add optional source mapping/role lineage without changing journal balancing or posting rules. No Supplier/Reseller app work; no build/test/check/verification.
