@@ -11680,3 +11680,32 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Inventory → Physical Stocktake → open session → session line queue + immutable event timeline → continue authorized count/recount/investigation/approval/application actions.
 - **Next single task:** Implement a safe session close/cancel workflow for sessions that cannot be completed, with a mandatory reason, append-only event and protection against cancelling any applied line; do not run build/test/check. No Supplier/Reseller app work.
 
+
+## 339. Own Inventory — reason-bearing stocktake session cancellation
+
+- **Updated at:** 2027-01-02 16:12 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory / stocktake session lifecycle governance.
+- **Implemented in this batch:**
+  - Added a guarded session-cancellation RPC with a mandatory 10–1000 character reason.
+  - Cancellation is denied for applied/completed sessions and for any session containing an already-applied stocktake line; stock ledger changes are never reversed by cancellation.
+  - Cancellation updates only the stocktake session lifecycle and appends a session_cancelled event with the previous status and reason.
+  - Added typed repository and controller cancellation operation, a full-page cancel action, and bilingual copy.
+  - The UI hides cancellation after any line has been applied; server-side enforcement remains authoritative.
+- **Changed files:**
+  - supabase/migrations/20270102280000_own_stocktake_session_cancellation.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/domain/OwnInventoryModels.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/data/SupabaseOwnInventoryRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnStocktakeController.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnStocktakeView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:** 0928d63e4511d5701394a0854e24b446453ee053; 2c82da0221dbbdcfe681aebb9805d1792e4ba841; 7b06dcc7eaa8b23f74dfdb5cfd07013c94c0639f; 2a354ab11b0af474b6cc159fa5263a189185f0c2; f36b0f331279a5e150cf2421fb61d5a6aec88051; 11ecb7a2f7dca8ae2331e41675ba57ab315acc3f; 72cd51287b883832f1e356c53bcd02231215b222.
+- **Remaining work:** Session-level actor display name resolution, explicit pagination for session/event history, and concurrency/recovery UX remain. Migrations are not applied.
+- **Blockers / approvals:** Finance-approved inventory valuation method remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Inventory → Physical Stocktake → session detail → cancel unfinished session with reason; cancellation event appears in immutable timeline; applied inventory lines cannot be cancelled.
+- **Next single task:** Add explicit count-session completion/closure rules for all-variance-confirmed or approved lines and make session status accurately reflect count/review/approved/applied lifecycle, without silently applying adjustments. No build/test/check.
+
