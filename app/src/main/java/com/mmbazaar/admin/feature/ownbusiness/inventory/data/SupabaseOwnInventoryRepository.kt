@@ -163,7 +163,17 @@ class SupabaseOwnInventoryRepository(
                     missingPurchase = row.optBoolean("missing_purchase"),
                     purchaseMismatch = row.optBoolean("purchase_mismatch"),
                     missingBin = row.optBoolean("missing_bin"),
-                    binMismatch = row.optBoolean("bin_mismatch")
+                    binMismatch = row.optBoolean("bin_mismatch"),
+                    sourceReplacementShipmentId = row.optString("source_replacement_shipment_id")
+                        .takeIf { it.isNotBlank() && it != "null" },
+                    replacementShipmentNumber = row.optString("replacement_shipment_number")
+                        .takeIf { it.isNotBlank() && it != "null" },
+                    supplierShipmentReference = row.optString("supplier_shipment_reference")
+                        .takeIf { it.isNotBlank() && it != "null" },
+                    replacementShipmentStatus = row.optString("replacement_shipment_status")
+                        .takeIf { it.isNotBlank() && it != "null" },
+                    replacementPostedAt = row.optString("replacement_posted_at")
+                        .takeIf { it.isNotBlank() && it != "null" }
                 ))
             }
         }
