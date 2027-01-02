@@ -9,6 +9,8 @@ import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnReferralAttrib
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnCustomerContactVerificationDraft
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnRepeatPurchaseReminderDraft
 import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnRepeatPurchaseReminderPolicy
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnStaleOrderFollowupDraft
+import com.mmbazaar.admin.feature.ownbusiness.marketing.domain.OwnStaleOrderFollowupPolicy
 import org.json.JSONObject
 import com.mmbazaar.admin.integration.ownbusiness.cost.OwnCouponMarginEstimator
 import kotlinx.coroutines.CancellationException
@@ -41,7 +43,13 @@ data class OwnOfferPolicyState(
     val retentionPolicies: List<OwnRepeatPurchaseReminderPolicy> = emptyList(),
     val selectedRetentionPolicy: OwnRepeatPurchaseReminderPolicy? = null,
     val retentionPreviewLoading: Boolean = false,
-    val retentionPreview: JSONObject? = null
+    val retentionPreview: JSONObject? = null,
+    val followupLoading: Boolean = false,
+    val followupSaving: Boolean = false,
+    val followupPolicies: List<OwnStaleOrderFollowupPolicy> = emptyList(),
+    val selectedFollowupPolicy: OwnStaleOrderFollowupPolicy? = null,
+    val followupPreviewLoading: Boolean = false,
+    val followupPreview: JSONObject? = null
 )
 
 class OwnOfferPolicyController(
@@ -57,6 +65,8 @@ class OwnOfferPolicyController(
     private var qualificationGeneration = 0L
     private var retentionGeneration = 0L
     private var retentionPreviewGeneration = 0L
+    private var followupGeneration = 0L
+    private var followupPreviewGeneration = 0L
 
     fun load(refresh: Boolean = true) {
         val current = mutable.value
@@ -305,6 +315,91 @@ class OwnOfferPolicyController(
             }
         }
     }
+    fun loadStaleOrderFollowupPolicies() {
+        val request = ++followupGeneration
+        mutable.value = mutable.value.copy(followupLoading = true, error = null)
+        scope.launch {
+            try {
+                val page = repository.listStaleOrderFollowupPolicies("all", 0, 50)
+                if (request == followupGeneration) {
+                    val selectedId = mutable.value.selectedFollowupPolicy?.id
+                    mutable.value = mutable.value.copy(followupLoading = false, followupPolicies = page.items,
+                        selectedFollowupPolicy = page.items.firstOrNull { it.id == selectedId })
+                }
+            } catch (cancelled: CancellationException) {
+                if (request == followupGeneration) mutable.value = mutable.value.copy(followupLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                if (request == followupGeneration) mutable.value = mutable.value.copy(followupLoading = false,
+                    error = failure.message ?: "Stale-order follow-up policies could not be loaded.")
+            }
+        }
+    }
+
+    fun selectStaleOrderFollowupPolicy(policyId: String) {
+        val policy = mutable.value.followupPolicies.firstOrNull { it.id == policyId } ?: return
+        followupPreviewGeneration++
+        mutable.value = mutable.value.copy(selectedFollowupPolicy = policy, followupPreview = null, followupPreviewLoading = false)
+    }
+
+    fun saveStaleOrderFollowupPolicy(policyId: String?, expectedVersion: Long?, draft: OwnStaleOrderFollowupDraft) {
+        if (mutable.value.followupSaving) return
+        mutable.value = mutable.value.copy(followupSaving = true, error = null, notice = null)
+        scope.launch {
+            try {
+                val result = repository.saveStaleOrderFollowupPolicy(policyId, expectedVersion, draft)
+                val page = repository.listStaleOrderFollowupPolicies("all", 0, 50)
+                val savedId = result.optString("id")
+                mutable.value = mutable.value.copy(followupSaving = false, followupPolicies = page.items,
+                    selectedFollowupPolicy = page.items.firstOrNull { it.id == savedId },
+                    notice = "Stale-order follow-up policy saved as draft (" + savedId + ").")
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(followupSaving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(followupSaving = false, error = failure.message ?: "Follow-up policy could not be saved.")
+            }
+        }
+    }
+
+    fun transitionStaleOrderFollowupPolicy(action: String, reason: String) {
+        val policy = mutable.value.selectedFollowupPolicy ?: return
+        if (mutable.value.followupSaving || (action == "approve" || action == "reject") && !mutable.value.canApprove) return
+        mutable.value = mutable.value.copy(followupSaving = true, error = null, notice = null)
+        scope.launch {
+            try {
+                repository.transitionStaleOrderFollowupPolicy(policy.id, policy.version, action, reason)
+                val page = repository.listStaleOrderFollowupPolicies("all", 0, 50)
+                mutable.value = mutable.value.copy(followupSaving = false, followupPolicies = page.items,
+                    selectedFollowupPolicy = page.items.firstOrNull { it.id == policy.id },
+                    notice = "Stale-order follow-up policy status updated.")
+            } catch (cancelled: CancellationException) {
+                mutable.value = mutable.value.copy(followupSaving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutable.value = mutable.value.copy(followupSaving = false, error = failure.message ?: "Follow-up policy workflow action failed.")
+            }
+        }
+    }
+
+    fun previewStaleOrderFollowup(policyId: String, customerKey: String, channel: String) {
+        if (mutable.value.followupPreviewLoading) return
+        val request = ++followupPreviewGeneration
+        mutable.value = mutable.value.copy(followupPreviewLoading = true, followupPreview = null, error = null, notice = null)
+        scope.launch {
+            try {
+                val result = repository.previewStaleOrderFollowup(policyId, customerKey, channel)
+                if (request == followupPreviewGeneration) mutable.value = mutable.value.copy(followupPreviewLoading = false, followupPreview = result)
+            } catch (cancelled: CancellationException) {
+                if (request == followupPreviewGeneration) mutable.value = mutable.value.copy(followupPreviewLoading = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                if (request == followupPreviewGeneration) mutable.value = mutable.value.copy(followupPreviewLoading = false,
+                    error = failure.message ?: "Stale-order follow-up eligibility preview could not be generated.")
+            }
+        }
+    }
+
     fun clearSelection() {
         mutable.value = mutable.value.copy(selected = null, error = null, notice = null)
     }
