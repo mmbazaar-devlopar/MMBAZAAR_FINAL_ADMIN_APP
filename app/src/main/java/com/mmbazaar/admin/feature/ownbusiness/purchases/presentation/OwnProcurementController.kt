@@ -73,6 +73,15 @@ data class OwnProcurementState(
     val supplierDebitNoteDetail: OwnSupplierDebitNoteDetail? = null,
     val supplierDebitNoteDetailLoading: Boolean = false,
     val supplierDebitNoteDetailError: String? = null,
+    val supplierReturnCases: List<OwnSupplierReturnCase> = emptyList(),
+    val supplierReturnCasesLoading: Boolean = false,
+    val supplierReturnCasesHasMore: Boolean = false,
+    val supplierReturnCasesNextOffset: Int = 0,
+    val supplierReturnCasesTotalCount: Int = 0,
+    val supplierReturnCasesError: String? = null,
+    val supplierReturnCaseDetail: OwnSupplierReturnCaseDetail? = null,
+    val supplierReturnCaseDetailLoading: Boolean = false,
+    val supplierReturnCaseDetailError: String? = null,
     val payablesLoading: Boolean = false,
     val payablesPermissionDenied: Boolean = false,
     val supplierPayableDetail: OwnSupplierPayableDetail? = null,
@@ -106,6 +115,8 @@ class OwnProcurementController(
     private var supplierClaimDetailRequestSequence = 0L
     private var supplierDebitNoteRequestSequence = 0L
     private var supplierDebitNoteDetailRequestSequence = 0L
+    private var supplierReturnCaseRequestSequence = 0L
+    private var supplierReturnCaseDetailRequestSequence = 0L
     private var purchaseOrderDetailRequestSequence = 0L
     private var purchaseOrderReceiptHistoryRequestSequence = 0L
     private var requisitionDetailRequestSequence = 0L
@@ -152,6 +163,7 @@ class OwnProcurementController(
                 loadSupplierDiscrepancies(reset = true)
                 loadSupplierClaims(reset = true)
                 loadSupplierDebitNotes(reset = true)
+                loadSupplierReturnCases(reset = true)
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(loading = false)
                 throw cancelled
@@ -838,6 +850,157 @@ class OwnProcurementController(
                     supplierDebitNoteDetailError = failure.message ?: "Supplier debit note update সংরক্ষণ করা যায়নি।"
                 )
                 openSupplierDebitNote(input.debitNoteId)
+            }
+        }
+    }
+
+    fun refreshSupplierReturnCases() = loadSupplierReturnCases(reset = true)
+
+    fun loadMoreSupplierReturnCases() {
+        val current = mutableState.value
+        if (current.supplierReturnCasesLoading || !current.supplierReturnCasesHasMore) return
+        loadSupplierReturnCases(reset = false)
+    }
+
+    private fun loadSupplierReturnCases(reset: Boolean) {
+        val current = mutableState.value
+        if (current.supplierReturnCasesLoading) return
+        if (!reset && !current.supplierReturnCasesHasMore) return
+        val offset = if (reset) 0 else current.supplierReturnCasesNextOffset
+        val sequence = ++supplierReturnCaseRequestSequence
+        mutableState.value = current.copy(
+            supplierReturnCasesLoading = true,
+            supplierReturnCases = if (reset) emptyList() else current.supplierReturnCases,
+            supplierReturnCasesHasMore = if (reset) false else current.supplierReturnCasesHasMore,
+            supplierReturnCasesNextOffset = if (reset) 0 else current.supplierReturnCasesNextOffset,
+            supplierReturnCasesError = null
+        )
+        scope.launch {
+            try {
+                val page = repository.fetchSupplierReturnCases(offset, 50)
+                if (sequence == supplierReturnCaseRequestSequence) {
+                    val prior = if (reset) emptyList() else mutableState.value.supplierReturnCases
+                    mutableState.value = mutableState.value.copy(
+                        supplierReturnCases = (prior + page.cases).distinctBy { it.id },
+                        supplierReturnCasesLoading = false,
+                        supplierReturnCasesHasMore = page.hasMore,
+                        supplierReturnCasesNextOffset = page.nextOffset,
+                        supplierReturnCasesTotalCount = page.totalCount,
+                        supplierReturnCasesError = null
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                if (sequence == supplierReturnCaseRequestSequence) {
+                    mutableState.value = mutableState.value.copy(supplierReturnCasesLoading = false)
+                }
+                throw cancelled
+            } catch (failure: Exception) {
+                if (sequence == supplierReturnCaseRequestSequence) {
+                    mutableState.value = mutableState.value.copy(
+                        supplierReturnCasesLoading = false,
+                        supplierReturnCasesError = failure.message ?: "Supplier return register লোড হয়নি।"
+                    )
+                }
+            }
+        }
+    }
+
+    fun openSupplierReturnCase(id: String) {
+        if (id.isBlank()) return
+        val sequence = ++supplierReturnCaseDetailRequestSequence
+        mutableState.value = mutableState.value.copy(
+            supplierReturnCaseDetail = null, supplierReturnCaseDetailLoading = true,
+            supplierReturnCaseDetailError = null
+        )
+        scope.launch {
+            try {
+                val detail = repository.fetchSupplierReturnCaseDetail(id)
+                if (sequence == supplierReturnCaseDetailRequestSequence) {
+                    mutableState.value = mutableState.value.copy(
+                        supplierReturnCaseDetail = detail, supplierReturnCaseDetailLoading = false,
+                        supplierReturnCaseDetailError = null
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                if (sequence == supplierReturnCaseDetailRequestSequence) {
+                    mutableState.value = mutableState.value.copy(supplierReturnCaseDetailLoading = false)
+                }
+                throw cancelled
+            } catch (failure: Exception) {
+                if (sequence == supplierReturnCaseDetailRequestSequence) {
+                    mutableState.value = mutableState.value.copy(
+                        supplierReturnCaseDetailLoading = false,
+                        supplierReturnCaseDetailError = failure.message ?: "Supplier return case detail লোড হয়নি।"
+                    )
+                }
+            }
+        }
+    }
+
+    fun createSupplierReturnCase(input: OwnSupplierReturnCaseCreateInput) {
+        if (mutableState.value.loading || mutableState.value.saving) return
+        val claim = mutableState.value.supplierClaimDetail?.claim
+        if (claim == null || claim.id != input.claimId || claim.status != "accepted" ||
+            claim.claimType != "quality_rejection" || claim.sourceType != "goods_receipt_item" ||
+            claim.updatedAt != input.expectedClaimUpdatedAt) {
+            mutableState.value = mutableState.value.copy(
+                error = "Supplier return-এর আগে accepted quality claim detail refresh করুন।"
+            )
+            return
+        }
+        if (input.returnQuantity <= 0 || input.custodyBinId.isBlank() ||
+            input.custodyNote.trim().length !in 3..2000 || input.reason.trim().length !in 3..2000) {
+            mutableState.value = mutableState.value.copy(error = "Return quantity, custody bin এবং reason সঠিকভাবে দিন।")
+            return
+        }
+        mutableState.value = mutableState.value.copy(saving = true, error = null, success = null)
+        scope.launch {
+            try {
+                val id = repository.createSupplierReturnCase(input)
+                mutableState.value = mutableState.value.copy(
+                    saving = false, success = "Supplier return ${id.take(8)} custody register-এ জমা হয়েছে; stock অপরিবর্তিত।"
+                )
+                loadSupplierReturnCases(reset = true)
+                openSupplierReturnCase(id)
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(saving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    saving = false, error = failure.message ?: "Supplier return request জমা করা যায়নি।"
+                )
+            }
+        }
+    }
+
+    fun transitionSupplierReturnCase(input: OwnSupplierReturnCaseTransitionInput) {
+        if (mutableState.value.loading || mutableState.value.saving) return
+        val current = mutableState.value.supplierReturnCaseDetail
+        if (current == null || current.returnCase.id != input.returnCaseId ||
+            current.returnCase.updatedAt != input.expectedUpdatedAt) {
+            mutableState.value = mutableState.value.copy(
+                supplierReturnCaseDetailError = "Return case snapshot পরিবর্তিত হয়েছে। Refresh করে আবার চেষ্টা করুন।"
+            )
+            return
+        }
+        mutableState.value = mutableState.value.copy(saving = true, supplierReturnCaseDetailError = null)
+        scope.launch {
+            try {
+                repository.transitionSupplierReturnCase(input)
+                mutableState.value = mutableState.value.copy(
+                    saving = false, success = "Supplier return status history সংরক্ষিত হয়েছে; stock অপরিবর্তিত।"
+                )
+                openSupplierReturnCase(input.returnCaseId)
+                loadSupplierReturnCases(reset = true)
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(saving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    saving = false,
+                    supplierReturnCaseDetailError = failure.message ?: "Supplier return status সংরক্ষণ করা যায়নি।"
+                )
+                openSupplierReturnCase(input.returnCaseId)
             }
         }
     }
