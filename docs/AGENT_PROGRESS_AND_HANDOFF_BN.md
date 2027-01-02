@@ -11179,3 +11179,30 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Finance → Collection settlement reconciliation → existing settlement batch → Record settlement reversal → external reference + reason + exact item allocations → immutable reversal RPC → effective unsettled balance and statement/qualification projections → reversal history on batch card.
 - **Known limitations / deployment notes:** Migration 20270102140000_own_collection_settlement_reversal_ledger.sql is written but not applied. External reversal references are operator-entered and are not independently verified against a bank, wallet or courier provider; the UI explicitly instructs Finance to record only externally confirmed reversals. No actual money movement or payment-provider operation is initiated. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
 - **Next single task:** Own Finance/Accounting retrofit — inspect the existing Own chart-of-accounts, journal source-lineage and reversal contracts; implement idempotent, auditable journal mapping for customer collection settlement and settlement reversal events, respecting accounting-period governance and avoiding duplicate debit/credit posting. No Supplier/Reseller work; no build/test/check/verification.
+
+## 322. Own Finance/Accounting — settlement ও reversal source journal idempotency এবং audit lineage
+
+- **Updated at:** 2027-01-02 13:02 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Finance → Accounting / source-linked customer collection settlement and settlement reversal journal drafts.
+- **Blueprint alignment:** Own-only ledger boundary, append-only journal audit, source lineage, balanced double-entry draft, Finance permission, open-period governance and no implicit account mapping.
+- **Implemented in this batch:**
+  - Added a Finance-authorized source-journal RPC for the two explicit Own collection source types: `own_collection_settlement` and `own_collection_settlement_reversal`.
+  - Added a canonical source-payload fingerprint on journal entries and transaction-scoped advisory locking by source type/ID. A retry with the same source and exact normalized period/date/description/line payload returns the existing journal ID; a different payload for an already-linked source is rejected instead of creating a duplicate debit/credit draft.
+  - The RPC delegates first-time journal creation to the existing accounting function, retaining its Finance authorization, active-account checks, balanced-line enforcement and open accounting-period/date guard. It only creates a draft; submit, maker-checker review and posting remain separate explicit actions.
+  - Added an append-only `source_linked` journal audit event with actor, timestamp and source identity. The journal detail timeline now renders this event in English and Bengali.
+  - Routed settlement and settlement-reversal source drafts through the idempotent RPC. Other existing journal source types continue using their established RPC.
+  - No chart-of-accounts defaults, debit/credit account assumptions, automatic posting, payment movement, source settlement mutation or cross-business ledger access were introduced. Finance still selects and reviews account lines manually because the repository does not define an authoritative settlement account mapping.
+- **Changed files:**
+  - `supabase/migrations/20270102150000_own_source_journal_idempotency.sql`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/data/SupabaseOwnAccountingRepository.kt`
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/accounting/presentation/OwnAccountingView.kt`
+  - `app/src/main/res/values/strings.xml`
+  - `app/src/main/res/values-bn/strings.xml`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHA:** recorded by this batch commit.
+- **Remaining work:** Existing settlement/reversal source drafts still require Finance to select chart accounts and balanced amounts; automatic mapping remains intentionally unavailable until a governed, explicitly configured mapping contract exists. Migration is written but not applied.
+- **Blockers / approvals:** No blocker for idempotent draft linkage. Automatic debit/credit mapping is not inferred because no authoritative account mapping or posting policy is seeded. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Own Finance → Settlement batch/reversal → Create source-linked journal draft → select open period and active accounts / enter balanced multi-line debit-credit amounts → idempotent source RPC → source-linked journal audit timeline → existing submit/review/post lifecycle.
+- **Next single task:** Extend the same source-lineage/idempotency contract to Own customer collection receipt events only after reading their canonical receipt/settlement ownership and effective-amount contract; do not infer revenue recognition or cash/bank account mapping, and keep all entries as Finance-reviewed drafts. No Supplier/Reseller work; no build/test/check/audit/verification.
+
