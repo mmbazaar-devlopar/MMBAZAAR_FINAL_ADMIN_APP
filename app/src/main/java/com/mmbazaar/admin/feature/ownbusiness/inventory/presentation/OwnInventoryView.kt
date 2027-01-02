@@ -39,7 +39,7 @@ class OwnInventoryView(
         fun onLoadReturnRecoveryReconciliation()
         fun onLoadBinTransferReconciliation()
         fun onLoadMoreOrderStockReconciliation()
-        fun onOpenOrderDetail(orderId: String, productId: String)
+        fun onOpenOrderDetail(orderId: String, productId: String, evidenceContext: String)
         fun onLoadOrderStockReconciliation()
         fun onLoadOrderStockConsumptionReconciliation()
         fun onLoadStocktakeApplicationReconciliation()
@@ -360,7 +360,17 @@ class OwnInventoryView(
             ), 12f, DANGER))
             if (canManageOrders) {
                 card.addView(button(context.getString(R.string.own_inventory_order_stock_open_order)) {
-                    actions.onOpenOrderDetail(row.orderId, row.productId)
+                    actions.onOpenOrderDetail(
+                        row.orderId,
+                        row.productId,
+                        context.getString(
+                            R.string.own_inventory_order_stock_detail_context,
+                            row.reservationQuantity, row.reservationEventQuantity,
+                            row.adjustmentQuantity, row.binReleaseQuantity,
+                            row.unmatchedReservationQuantity, row.overConsumedQuantity,
+                            row.adjustmentDifference, row.binDifference
+                        )
+                    )
                 }, spaced())
             }
             orderStockRows.addView(card, spaced())
