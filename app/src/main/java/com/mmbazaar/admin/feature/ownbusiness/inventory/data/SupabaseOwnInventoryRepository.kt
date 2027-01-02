@@ -294,6 +294,7 @@ class SupabaseOwnInventoryRepository(
                     "approval" -> OwnStocktakeLineStatus.APPROVAL
                     "approved" -> OwnStocktakeLineStatus.APPROVED
                     "applied" -> OwnStocktakeLineStatus.APPLIED
+                    "stale" -> OwnStocktakeLineStatus.STALE
                     else -> OwnStocktakeLineStatus.PENDING
                 }
                 add(OwnStocktakeLine(
@@ -396,8 +397,13 @@ class SupabaseOwnInventoryRepository(
             JSONObject().put("p_line_id", lineId).put("p_reason", reason.trim()))
     }
 
-    override suspend fun applyStocktakeLine(lineId: String) {
-        stocktakeRpc("/rest/v1/rpc/admin_apply_own_stocktake_line", JSONObject().put("p_line_id", lineId))
+    override suspend fun applyStocktakeLine(lineId: String): String {
+        val payload = stocktakeRpc("/rest/v1/rpc/admin_apply_own_stocktake_line", JSONObject().put("p_line_id", lineId))
+        return payload.optString("status")
+    }
+
+    override suspend fun refreshStaleStocktakeLine(lineId: String) {
+        stocktakeRpc("/rest/v1/rpc/admin_refresh_stale_own_stocktake_line", JSONObject().put("p_line_id", lineId))
     }
 
     private suspend fun stocktakeRpc(path: String, body: JSONObject): JSONObject {
