@@ -12741,3 +12741,25 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Procurement → GRN detail → inspection evidence timeline → collapsed event header → expand/collapse line-level immutable evidence.
 - **Next single task:** Add a clear audit-timeline page boundary indicator (loaded count and remaining-page state) so operators can tell whether they are viewing all or only part of the GRN inspection history; no build/test/check.
 
+## 376. Own Procurement — GRN audit timeline page boundary indicator
+
+- **Updated at:** 2027-01-02 14:00 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Procurement / GRN inspection audit evidence.
+- **Blueprint alignment:** Master Blueprint §6.9 and §6.12; extends Progress §372–375.
+- **Implemented in this batch:**
+  - Added a compact loaded-event count immediately below the GRN inspection timeline heading.
+  - The boundary copy distinguishes a partial timeline with older pages remaining from a fully loaded available history.
+  - The indicator updates from the existing cursor page state and accumulated event list; no additional request or query was added.
+  - Added Bengali and English boundary labels.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** The loaded count is the count of events returned by the existing bounded cursor flow, not an unbounded database total.
+- **Blockers / approvals:** No new blocker. Category-specific QC templates and quarantine/return disposition require business approval.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains CODE_WRITTEN_NOT_TESTED.
+- **Screen/action traceability:** Own Procurement → GRN detail → inspection evidence timeline heading → loaded count + older-history availability.
+- **Next single task:** Add a compact empty/error state for a GRN with no inspection events while the receipt is still pending, distinguishing "inspection not yet completed" from "audit history unavailable"; no build/test/check.
+

@@ -2702,6 +2702,8 @@ Actor: %4$s</string>
     <string name="own_procurement_ui_grn_inspection_timeline_load_more">Load older inspection events</string>
     <string name="own_procurement_ui_grn_inspection_event_expand">View inspection evidence</string>
     <string name="own_procurement_ui_grn_inspection_event_collapse">Hide inspection evidence</string>
+    <string name="own_procurement_ui_grn_inspection_timeline_boundary_more">%1$d events loaded • older history remains</string>
+    <string name="own_procurement_ui_grn_inspection_timeline_boundary_complete">All available inspection events loaded (%1$d)</string>
     <string name="own_procurement_ui_po_receipt_missing_inventory_posting">Accepted quantity has no linked inventory ledger entry. Reconciliation is required.</string>
     <string name="own_procurement_ui_po_receipt_no_posting_expected">No inventory posting expected because accepted quantity is zero.</string>
     <string name="own_procurement_ui_po_item_reconciliation">Accepted: %1$d • Ledger posted: %2$d • Rejected: %3$d • GRN lines: %4$d</string>

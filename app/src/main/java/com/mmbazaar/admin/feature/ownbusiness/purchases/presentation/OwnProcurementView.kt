@@ -656,6 +656,14 @@ class OwnProcurementView(
                 }
             }
             panel.addView(label(context.getString(R.string.own_procurement_ui_grn_inspection_timeline_title), 14f, INK, true), spaced())
+            if (grn.auditEvents.isNotEmpty()) {
+                val boundary = if (grn.auditEventsHasMore) {
+                    context.getString(R.string.own_procurement_ui_grn_inspection_timeline_boundary_more, grn.auditEvents.size)
+                } else {
+                    context.getString(R.string.own_procurement_ui_grn_inspection_timeline_boundary_complete, grn.auditEvents.size)
+                }
+                panel.addView(label(boundary, 10f, MUTED), spaced())
+            }
             if (grn.auditEvents.isEmpty()) {
                 panel.addView(label(context.getString(R.string.own_procurement_ui_grn_inspection_timeline_empty), 11f, MUTED))
             } else {
