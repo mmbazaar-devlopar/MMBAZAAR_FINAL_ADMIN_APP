@@ -1306,6 +1306,45 @@ class OwnProcurementController(
         }
     }
 
+    fun postSupplierReplacementToStock(input: OwnSupplierReplacementStockPostInput) {
+        if (mutableState.value.loading || mutableState.value.saving) return
+        val shipment = mutableState.value.supplierReplacementShipmentDetail?.shipment
+        if (shipment == null || shipment.id != input.shipmentId ||
+            shipment.status !in setOf("accepted", "partially_accepted") ||
+            shipment.acceptedQuantity <= 0 || shipment.postedGrnNumber.isNotBlank() ||
+            shipment.updatedAt != input.expectedUpdatedAt ||
+            mutableState.value.activeBins.none { it.id == input.binId && it.warehouseId == shipment.warehouseId }) {
+            mutableState.value = mutableState.value.copy(
+                supplierReplacementShipmentDetailError = "Stock posting-এর জন্য inspected accepted quantity, unposted shipment এবং source warehouse-এর active bin আবশ্যক।"
+            )
+            return
+        }
+        if (input.reason.trim().length !in 3..2000) {
+            mutableState.value = mutableState.value.copy(error = "Stock posting reason ৩–২০০০ অক্ষরের হতে হবে।")
+            return
+        }
+        mutableState.value = mutableState.value.copy(saving = true, supplierReplacementShipmentDetailError = null)
+        scope.launch {
+            try {
+                val grnId = repository.postSupplierReplacementToStock(input)
+                mutableState.value = mutableState.value.copy(
+                    saving = false,
+                    success = "Replacement accepted quantity existing GRN/bin ledger-এ পোস্ট হয়েছে: ${grnId.take(8)}।"
+                )
+                loadSupplierReplacementShipments(reset = true)
+                openSupplierReplacementShipment(input.shipmentId)
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(saving = false)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    saving = false,
+                    supplierReplacementShipmentDetailError = failure.message ?: "Replacement stock posting ব্যর্থ হয়েছে।"
+                )
+            }
+        }
+    }
+
     fun recordSupplierPayablePayment(input: OwnSupplierPayablePaymentInput) {
         if (mutableState.value.loading || mutableState.value.saving) return
         val current = mutableState.value.supplierPayableDetail
