@@ -190,8 +190,56 @@ class OwnStocktakeController(
     fun approve(lineId: String, reason: String) =
         mutate(lineId, "Count line অনুমোদিত হয়েছে।") { repository.approveStocktakeLine(lineId, reason) }
 
-    fun apply(lineId: String) =
-        mutate(lineId, "Approved count inventory ledger-এ প্রয়োগ হয়েছে।") { repository.applyStocktakeLine(lineId) }
+    fun apply(lineId: String) {
+        if (lineId.isBlank() || mutableState.value.busyLineId != null) return
+        mutableState.value = mutableState.value.copy(busyLineId = lineId, error = null, message = null)
+        scope.launch {
+            try {
+                val result = repository.applyStocktakeLine(lineId)
+                val sessionId = mutableState.value.session?.id
+                val latest = sessionId?.let { repository.fetchStocktake(it) }
+                mutableState.value = mutableState.value.copy(
+                    busyLineId = null, session = latest ?: mutableState.value.session,
+                    message = if (result == "stale") "Stock পরিবর্তিত হয়েছে; নতুন count cycle প্রয়োজন।"
+                        else "Approved count inventory ledger-এ প্রয়োগ হয়েছে।"
+                )
+                loadHistory()
+                sessionId?.let { loadEvents(it) }
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(busyLineId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    busyLineId = null, error = failure.message ?: "Stocktake application সম্পন্ন হয়নি।"
+                )
+            }
+        }
+    }
+
+    fun refreshStaleLine(lineId: String) {
+        if (lineId.isBlank() || mutableState.value.busyLineId != null) return
+        mutableState.value = mutableState.value.copy(busyLineId = lineId, error = null, message = null)
+        scope.launch {
+            try {
+                repository.refreshStaleStocktakeLine(lineId)
+                val sessionId = mutableState.value.session?.id
+                val latest = sessionId?.let { repository.fetchStocktake(it) }
+                mutableState.value = mutableState.value.copy(
+                    busyLineId = null, session = latest ?: mutableState.value.session,
+                    message = "নতুন snapshot-এ fresh count line তৈরি হয়েছে।"
+                )
+                loadHistory()
+                sessionId?.let { loadEvents(it) }
+            } catch (cancelled: CancellationException) {
+                mutableState.value = mutableState.value.copy(busyLineId = null)
+                throw cancelled
+            } catch (failure: Exception) {
+                mutableState.value = mutableState.value.copy(
+                    busyLineId = null, error = failure.message ?: "Fresh count cycle তৈরি হয়নি।"
+                )
+            }
+        }
+    }
 
     fun cancelSession(reason: String) {
         val sessionId = mutableState.value.session?.id ?: return
