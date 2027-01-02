@@ -89,7 +89,9 @@ data class OwnJournalSourceReference(
     val recordStatus: String = "",
     val amount: BigDecimal? = null,
     val sourceDate: String = "",
-    val linkedJournalId: String = ""
+    val linkedJournalId: String = "",
+    val refundedAmount: BigDecimal? = null,
+    val effectiveAmount: BigDecimal? = null
 )
 
 data class OwnRelatedJournal(
