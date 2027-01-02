@@ -789,7 +789,7 @@ class OwnOrderDetailView(
         }
         recovery.receipts.forEach { receipt ->
             cardSection {
-                line(context.getString(R.string.own_order_detail_receipt), "${receipt.source} • ${receipt.createdAt}")
+                line(context.getString(R.string.own_order_detail_receipt), context.getString(R.string.own_order_detail_recovery_receipt_source_format, localizedRecoverySource(receipt.source), receipt.createdAt))
                 line(context.getString(R.string.own_order_detail_label_reason), receipt.reason)
                 line(context.getString(R.string.own_order_detail_lines), receipt.items.size.toString())
                 receipt.items.forEach { item ->
