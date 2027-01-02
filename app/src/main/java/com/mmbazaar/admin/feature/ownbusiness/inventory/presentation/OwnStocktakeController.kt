@@ -152,7 +152,6 @@ class OwnStocktakeController(
                 )
                 loadHistory()
                 loadEvents(result.sessionId)
-                sessionId?.let { loadEvents(it) }
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(loading = false)
                 throw cancelled
@@ -212,6 +211,7 @@ class OwnStocktakeController(
                     message = "Stocktake session বাতিল হয়েছে।"
                 )
                 loadHistory()
+                sessionId?.let { loadEvents(it) }
             } catch (cancelled: CancellationException) {
                 mutableState.value = mutableState.value.copy(loading = false)
                 throw cancelled
