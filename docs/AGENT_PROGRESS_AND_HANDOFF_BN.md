@@ -12312,3 +12312,26 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
 - **Screen/action traceability:** Refreshed Inventory → pending evidence search → cancel auto-open → remain on Inventory while read-only pagination completes.
 - **Next single task:** Add a concise completion indicator when auto-resume successfully opens the selected order/product, without adding duplicate navigation or reloading data; no build/test/check.
+
+## 362. Own Orders — selected evidence auto-resume completion indicator
+
+- **Updated at:** 2027-01-02 13:59 Asia/Dhaka
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Inventory & OMS / reconciliation navigation feedback.
+- **Implemented in this batch:**
+  - Distinguished manual row opening from automatic reopening after a reconciliation refresh.
+  - The automatic-resume signal is passed through the existing navigation callback into Own Order Detail.
+  - Focused evidence header displays a concise success indicator only when the selected order/product was reopened from the refreshed snapshot.
+  - Added Bengali and English completion copy.
+- **Changed files:**
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/inventory/presentation/OwnInventoryView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/orders/presentation/OwnOrderDetailView.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Remaining work:** Completion feedback is local UI state; no server record or audit event is written for navigation. The reconciliation migration remains unapplied.
+- **Blockers / approvals:** No new blocker. Finance-approved inventory valuation method remains required for monetary valuation/COGS.
+- **Verification policy:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Screen/action traceability:** Refresh return → pending order/product match → automatic reopen → focused evidence header success indicator.
+- **Next single task:** Add a compact "return to reconciliation" navigation action on the focused order detail that preserves the selected evidence context but does not automatically refresh, allowing operators to return without starting a new read; no build/test/check.
