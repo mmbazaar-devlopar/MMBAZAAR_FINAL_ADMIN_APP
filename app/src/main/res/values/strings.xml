@@ -3854,4 +3854,11 @@ Reason: %4$s</string>
     <string name="own_stocktake_event_cancelled">Session cancelled</string>
     <string name="own_stocktake_session_cancelled">Cancelled</string>
 
+    <string name="own_stocktake_session_status_counting">Counting in progress</string>
+    <string name="own_stocktake_session_status_review">Review queue</string>
+    <string name="own_stocktake_session_status_approved">All lines approved</string>
+    <string name="own_stocktake_session_status_applied">All approved lines applied</string>
+    <string name="own_stocktake_session_status_cancelled">Cancelled</string>
+    <string name="own_stocktake_event_status_changed">Session status changed</string>
+
 </resources>
