@@ -1644,6 +1644,10 @@ class OwnBusinessWorkspaceActivity : ScopedPreferencesActivity() {
             ) = financeController.recordCollectionSettlement(
                 settlementType, provider, batchReference, feeAmount, actualReceived, reason, items
             )
+            override fun reverseSettlement(
+                settlementId: String, reversalReference: String, reason: String,
+                items: List<com.mmbazaar.admin.feature.ownbusiness.finance.domain.OwnSettlementReversalAllocationRequest>
+            ) = financeController.reverseCollectionSettlement(settlementId, reversalReference, reason, items)
         })
         financeView = view
         body.addView(view, fill())
