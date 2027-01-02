@@ -11206,3 +11206,64 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** Own Finance → Settlement batch/reversal → Create source-linked journal draft → select open period and active accounts / enter balanced multi-line debit-credit amounts → idempotent source RPC → source-linked journal audit timeline → existing submit/review/post lifecycle.
 - **Next single task:** Extend the same source-lineage/idempotency contract to Own customer collection receipt events only after reading their canonical receipt/settlement ownership and effective-amount contract; do not infer revenue recognition or cash/bank account mapping, and keep all entries as Finance-reviewed drafts. No Supplier/Reseller work; no build/test/check/audit/verification.
 
+
+
+## 322. Own Finance — settlement/reversal source-linked journal idempotency ও audit contract
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Finance & Accounting / collection settlement and immutable reversal journal lineage.
+- **Blueprint alignment:** Own Business-only accounting ledger; source-owned settlement and reversal records remain immutable; journal drafts must be balanced, auditable, period-governed and separately approved before posting.
+- **Implemented:**
+  - Added source_request_fingerprint to Own journal entries for source-linked settlement/reversal draft replay identity.
+  - Added Finance-authorized source validation for own_collection_settlement and own_collection_settlement_reversal; the source ID must resolve to the corresponding Own-owned immutable event.
+  - Added transaction advisory locking around source journal creation. An exact replay returns the existing journal ID; a different draft payload for an already-linked source is rejected rather than creating a duplicate or silently changing the original.
+  - Preserved the existing unique source-type/source-ID index, open accounting-period requirement, active-account checks, exact debit/credit balance, and draft → submit → independent review → post lifecycle.
+  - Added append-only source_linked journal audit event for settlement/reversal draft creation.
+  - Extended journal detail source resolver to disclose settlement provider/reference, reversal reference, source amount/date and linked journal ID. Existing expense, journal reversal, unresolved and not-provided states remain.
+  - Added the dedicated public admin_create_own_source_journal_entry RPC used by the Android source-journal path.
+  - Account mapping remains an explicit Finance user decision in the existing multi-line journal draft UI; no debit/credit account, fee/variance treatment, automatic posting or money movement was inferred.
+- **Changed files:**
+  - supabase/migrations/20270102150000_own_settlement_journal_source_contract.sql
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Source validation, idempotent journal draft, source resolver and audit event: 5d92af4abae881f82b0745b2cee4a5d4e3d2d2f5
+  - Dedicated RPC alias and source-linked event constraint alignment: 546b25c2c6262a69a5237627be4a3f0cde0a5a12
+  - Progress/handoff: recorded by this documentation update.
+- **Remaining/deployment notes:** Migration is written but not applied. No source journal is auto-posted. Existing source events with a manually created journal but no fingerprint are treated as already linked and cannot be silently replayed as a new draft.
+- **Validation:** CODE ONLY. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was run.
+- **Next:** Continue the settlement journal UX slice with a Finance-authorized read-only source-to-journal lifecycle projection; display existing journal state and route to its detail rather than offering a duplicate create action.
+
+
+## 323. Own Finance — settlement journal link projection ও existing journal detail navigation
+
+- **Updated at:** 2027-01-02 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Finance & Accounting / settlement source lineage and journal reconciliation UX.
+- **Implemented:**
+  - Added admin_get_own_settlement_journal_links, a Finance-authorized read-only RPC joining Own settlement/reversal IDs to their source-linked journal ID, number and lifecycle status.
+  - Extended Own settlement and reversal domain projections with optional linked journal metadata, retaining backward-safe defaults.
+  - Updated the Own Finance repository to load the authorized journal-link projection alongside settlement data and map each source event to its journal metadata.
+  - Updated settlement/reversal cards: unlinked sources expose the existing source-linked draft action; linked sources display journal number/status and open the existing journal detail instead of offering another create action.
+  - Added activity routing from settlement cards to the Own Accounting detail screen and Bengali/English labels.
+  - Kept the settlement ledger and journal ledger separate; projection is read-only and does not mutate settlement, journal or accounting records.
+- **Changed files:**
+  - supabase/migrations/20270102151000_own_settlement_journal_link_projection.sql
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/domain/OwnExpense.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/data/SupabaseOwnExpenseRepository.kt
+  - app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/finance/presentation/OwnFinanceView.kt
+  - app/src/main/java/com/mmbazaar/admin/OwnBusinessWorkspaceActivity.kt
+  - app/src/main/res/values/strings.xml
+  - app/src/main/res/values-bn/strings.xml
+  - docs/AGENT_PROGRESS_AND_HANDOFF_BN.md
+- **Commit SHAs:**
+  - Read-only settlement journal link RPC: 6a390081be1ca54a4571352a735a5ce3ab0012b0
+  - Domain projection: f6bae44acc5919226b0a0b061bbffaa8d7278214
+  - Repository mapping: 5accf17d21f0c4d4c7b2a98bbede58392329615d
+  - Finance source/link UI: 4145d9768e7580a15853545bf7c16de01593c148
+  - Activity navigation: ce58d9d61dd0bffc729abedbed339e6c36a9f622
+  - English resources: d17649eb309bd588c6f5d5caad9155d835c66c05
+  - Bengali resources: 1946b356b425002cd4222a32d3e9808330156ec1
+  - Progress/handoff: recorded by this documentation update.
+- **Remaining/deployment notes:** Both settlement-accounting migrations are written but not applied. The projection reads journal lifecycle state only; journal posting still requires the existing independent Finance review and open-period controls. No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow, APK build or runtime operation was performed.
+- **Next single task:** Continue Own Finance/Accounting by defining and implementing a configurable, auditable settlement account-mapping policy (cash/bank/wallet clearing, fees and variance) with no hard-coded chart-account IDs or automatic posting; retain manual Finance approval and period governance.
