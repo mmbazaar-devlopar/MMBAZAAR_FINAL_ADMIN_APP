@@ -906,6 +906,78 @@ class SupabaseOwnProcurementRepository(
             .put("p_expected_updated_at", input.expectedUpdatedAt))
     }
 
+    override suspend fun fetchSupplierDebitNotes(offset: Int, limit: Int): OwnSupplierDebitNotePage {
+        require(offset >= 0 && limit in 1..100)
+        val payload = JSONObject(callJson(SUPPLIER_DEBIT_NOTES_RPC, JSONObject()
+            .put("p_offset", offset).put("p_limit", limit)))
+        val rows = payload.optJSONArray("items") ?: JSONArray()
+        val notes = buildList {
+            for (index in 0 until rows.length()) {
+                val row = rows.optJSONObject(index) ?: continue
+                if (row.optString("id").isBlank()) continue
+                add(mapSupplierDebitNote(row))
+            }
+        }
+        return OwnSupplierDebitNotePage(
+            notes = notes,
+            totalCount = payload.optInt("total_count"),
+            hasMore = payload.optBoolean("has_more"),
+            nextOffset = payload.optInt("next_offset", offset + notes.size)
+        )
+    }
+
+    override suspend fun fetchSupplierDebitNoteDetail(id: String): OwnSupplierDebitNoteDetail {
+        require(id.isNotBlank()) { "Supplier debit note ID is required." }
+        val row = JSONObject(callJson(SUPPLIER_DEBIT_NOTE_DETAIL_RPC, JSONObject().put("p_debit_note_id", id)))
+        val note = mapSupplierDebitNote(row)
+        val eventRows = row.optJSONArray("events") ?: JSONArray()
+        val events = buildList {
+            for (index in 0 until eventRows.length()) {
+                val event = eventRows.optJSONObject(index) ?: continue
+                val eventId = event.optString("id").trim()
+                if (eventId.isBlank()) continue
+                add(OwnSupplierDebitNoteEvent(
+                    id = eventId,
+                    eventType = event.optString("event_type"),
+                    previousStatus = event.optString("previous_status"),
+                    nextStatus = event.optString("next_status"),
+                    reason = event.optString("reason"),
+                    supplierReference = event.optString("supplier_reference"),
+                    supplierResponse = event.optString("supplier_response"),
+                    actorId = event.optString("actor_id"),
+                    createdAt = event.optString("created_at")
+                ))
+            }
+        }
+        return OwnSupplierDebitNoteDetail(note, events, row.optBoolean("events_has_more"))
+    }
+
+    override suspend fun createSupplierDebitNote(input: OwnSupplierDebitNoteCreateInput): String {
+        require(input.claimId.isNotBlank() && input.amount > BigDecimal.ZERO && input.amount.scale() <= 2)
+        require(input.documentReference.trim().length in 1..200)
+        require(input.reason.trim().length in 3..2000 && input.expectedClaimUpdatedAt.isNotBlank())
+        return callScalar(CREATE_SUPPLIER_DEBIT_NOTE_RPC, JSONObject()
+            .put("p_claim_id", input.claimId)
+            .put("p_amount", input.amount)
+            .put("p_document_reference", input.documentReference.trim())
+            .put("p_reason", input.reason.trim())
+            .put("p_expected_claim_updated_at", input.expectedClaimUpdatedAt))
+    }
+
+    override suspend fun transitionSupplierDebitNote(input: OwnSupplierDebitNoteTransitionInput): String {
+        require(input.debitNoteId.isNotBlank() && input.expectedUpdatedAt.isNotBlank())
+        require(input.targetStatus in setOf("acknowledged", "disputed", "accepted", "rejected", "closed"))
+        require(input.reason.trim().length in 3..2000)
+        require(input.supplierReference.length <= 200 && input.supplierResponse.length <= 2000)
+        return callScalar(TRANSITION_SUPPLIER_DEBIT_NOTE_RPC, JSONObject()
+            .put("p_debit_note_id", input.debitNoteId)
+            .put("p_target_status", input.targetStatus)
+            .put("p_supplier_reference", input.supplierReference.trim())
+            .put("p_supplier_response", input.supplierResponse.trim())
+            .put("p_reason", input.reason.trim())
+            .put("p_expected_updated_at", input.expectedUpdatedAt))
+    }
+
     override suspend fun fetchSupplierPayableDetail(id: String): OwnSupplierPayableDetail {
         require(id.isNotBlank()) { "Supplier payable ID is required." }
         val row = JSONObject(callJson(PAYABLE_DETAIL_RPC, JSONObject().put("p_payable_id", id)))
@@ -956,6 +1028,37 @@ class SupabaseOwnProcurementRepository(
             creditNoteEventCount = creditNoteReconciliation.optInt("credit_note_event_count"),
             creditNoteEventDelta = decimal(creditNoteReconciliation, "credit_note_event_delta"),
             creditNoteEventsReconciled = creditNoteReconciliation.optBoolean("is_reconciled")
+        )
+    }
+
+    private fun mapSupplierDebitNote(row: JSONObject): OwnSupplierDebitNote {
+        val evidence = row.optJSONObject("evidence_snapshot") ?: JSONObject()
+        val sourceType = evidence.optString("source_type")
+        val evidenceSummary = if (sourceType == "goods_receipt_item") {
+            "GRN received ${evidence.optInt("received_quantity")} • accepted ${evidence.optInt("accepted_quantity")} • rejected ${evidence.optInt("rejected_quantity")}"
+        } else {
+            "Invoice qty ${evidence.optInt("invoice_quantity")} • PO qty ${evidence.optString("po_quantity")} • accepted GRN ${evidence.optInt("accepted_grn_quantity")}"
+        }
+        val latest = row.optJSONObject("latest_event") ?: JSONObject()
+        return OwnSupplierDebitNote(
+            id = row.optString("id"),
+            debitNoteNumber = row.optString("debit_note_no"),
+            claimId = row.optString("claim_id"),
+            vendorName = row.optString("vendor_name_snapshot"),
+            sourceReference = row.optString("source_reference"),
+            documentReference = row.optString("document_reference"),
+            amount = decimal(row, "amount"),
+            currencyCode = row.optString("currency_code"),
+            reason = row.optString("reason"),
+            evidenceSummary = evidenceSummary,
+            status = row.optString("status"),
+            supplierReference = row.optString("supplier_reference"),
+            supplierResponse = row.optString("supplier_response"),
+            issuedBy = row.optString("issued_by"),
+            issuedAt = row.optString("issued_at"),
+            updatedAt = row.optString("updated_at"),
+            latestEventType = latest.optString("event_type"),
+            latestEventAt = latest.optString("created_at")
         )
     }
 
@@ -1127,5 +1230,9 @@ class SupabaseOwnProcurementRepository(
         const val SUPPLIER_CLAIM_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_supplier_claim_detail"
         const val CREATE_SUPPLIER_CLAIM_RPC = "/rest/v1/rpc/admin_create_own_supplier_claim"
         const val TRANSITION_SUPPLIER_CLAIM_RPC = "/rest/v1/rpc/admin_transition_own_supplier_claim"
+        const val SUPPLIER_DEBIT_NOTES_RPC = "/rest/v1/rpc/admin_get_own_supplier_debit_notes"
+        const val SUPPLIER_DEBIT_NOTE_DETAIL_RPC = "/rest/v1/rpc/admin_get_own_supplier_debit_note_detail"
+        const val CREATE_SUPPLIER_DEBIT_NOTE_RPC = "/rest/v1/rpc/admin_create_own_supplier_debit_note"
+        const val TRANSITION_SUPPLIER_DEBIT_NOTE_RPC = "/rest/v1/rpc/admin_transition_own_supplier_debit_note"
     }
 }
