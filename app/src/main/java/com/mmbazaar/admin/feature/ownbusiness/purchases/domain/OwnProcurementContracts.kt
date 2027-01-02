@@ -379,6 +379,7 @@ data class OwnGoodsReceiptAuditPage(
 data class OwnGoodsReceiptDetail(
     val id: String,
     val purchaseOrderId: String,
+    val sourceReplacementShipmentId: String = "",
     val grnNumber: String,
     val status: String,
     val items: List<OwnGoodsReceiptLine>,
