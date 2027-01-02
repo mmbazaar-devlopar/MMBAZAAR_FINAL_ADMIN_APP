@@ -12947,3 +12947,28 @@ Build/test/compile/lint/audit/check/verification/runtime execution নিষি�
 - **Screen/action traceability:** GRN detail → CSV export → partial history warning → cancel or explicit partial export → share chooser.
 - **Next single task:** Add an export timestamp and a stable evidence schema/version marker to the CSV metadata so exported snapshots can be identified later without modifying the underlying audit data; no build/test/check.
 
+
+
+## 385. Own Procurement — versioned GRN inspection evidence export metadata
+
+- **Updated at:** 2027-01-02 17:16 +06:00 (Asia/Dhaka)
+- **Status:** CODE_WRITTEN_NOT_TESTED
+- **Phase/Epic:** Own Business only / P1 Procurement / GRN quality inspection evidence export.
+- **Blueprint alignment:** Master Blueprint §6.9 and §6.12; extends Progress §372–384.
+- **Implemented in this batch:**
+  - Added an export-time UTC timestamp to the GRN inspection evidence CSV metadata row using an ISO-8601 UTC representation.
+  - Added a stable evidence schema identifier, `mm_bazaar.own_grn_inspection_evidence`, and explicit schema version `1`.
+  - Extended the CSV header with `exported_at_utc`, `evidence_schema` and `evidence_schema_version`; the metadata row carries these values while ordinary current-line and audit-snapshot rows leave metadata-only columns blank.
+  - Captures one timestamp per generated export so every row in that CSV belongs to the same export snapshot.
+  - Preserved the existing partial-history marker and confirmation flow. No database write, audit mutation, storage upload or new export permission was introduced.
+- **Changed files:**
+  - `app/src/main/java/com/mmbazaar/admin/feature/ownbusiness/purchases/presentation/OwnProcurementView.kt`
+  - `docs/AGENT_PROGRESS_AND_HANDOFF_BN.md`
+- **Commit SHAs:**
+  - GRN export metadata: `dab85a5f27f08ce3f29a4746acff8acd5bd09795`
+  - Progress/handoff: recorded by this documentation commit.
+- **Remaining work:** Export is still a shareable CSV text payload containing only currently loaded audit pages; the existing partial-history confirmation remains authoritative. No persistent export record, file attachment, hash or server-side export archive is created.
+- **Blockers / approvals:** None for metadata. Category-specific QC templates and quarantine/return disposition still require their own approved policy. No inventory valuation method or COGS policy is inferred.
+- **Verification restriction:** No build, compile, test, lint, static analysis, audit, check, verification, migration execution, database query, CI/workflow or runtime operation was performed. Status remains `CODE_WRITTEN_NOT_TESTED`.
+- **Screen/action traceability:** Own Procurement → GRN detail → Share inspection evidence (CSV) → partial-history confirmation when needed → CSV metadata row with UTC export timestamp + stable schema ID/version → Android share chooser.
+- **Next single task:** Add an explicit, stable GRN export filename suggestion containing the GRN number and UTC export date, while retaining the existing Android share chooser and avoiding local file/storage writes; no build/test/check/verification.
